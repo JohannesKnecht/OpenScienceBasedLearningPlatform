@@ -21,7 +21,7 @@ A table stands on its own lines, with the header first:
 | Emma | 1815 |
 ```
 
-It has at most 4 columns and 5 rows, no empty line inside and no `|` within a cell. Put a line break before and after it.
+It has at most 4 columns and 5 rows, no empty line inside and no `|` within a cell. Put a line break before and after it. A program of several lines stands between two lines of three backticks, with at most 16 lines of 48 characters.
 
 ## What stays fixed
 

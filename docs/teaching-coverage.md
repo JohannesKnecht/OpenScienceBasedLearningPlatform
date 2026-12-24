@@ -1,6 +1,6 @@
 # Teaching coverage
 
-**329 of 458 courses have fewer than 10 lessons.** Those courses need at least 1,775 additional lessons in total. 381 courses have fewer than 10 lessons with all four teaching components.
+**329 of 458 courses have fewer than 10 lessons.** Those courses need at least 1,775 additional lessons in total. 380 courses have fewer than 10 lessons with all four teaching components.
 
 The minimum sets a first milestone. A broad course needs its own independent list of learning goals and unfamiliar problems.
 
@@ -8,7 +8,7 @@ A structural inventory and review suggestions. A clean row does not establish ac
 
 | Lessons in a course | Under 10 | 10–24 | 25–49 | 50–99 | 100–149 | 150–199 | 200+ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Courses | 329 | 100 | 16 | 6 | 2 | 2 | 3 |
+| Courses | 329 | 100 | 15 | 6 | 2 | 2 | 4 |
 
 A lesson counts in the last column when it has a recorded introduction, a guided example, a separate review and an explicit application target. The target still requires a reader to verify the reasoning.
 
@@ -17,7 +17,7 @@ A lesson counts in the last column when it has a recorded introduction, a guided
 | bio | 31 | 26 | 155 | 240 | 4 | 4–84 | 118 |
 | chem | 31 | 27 | 162 | 163 | 4 | 4–20 | 35 |
 | civil | 31 | 24 | 144 | 178 | 4 | 4–22 | 63 |
-| cs | 40 | 7 | 21 | 1235 | 10 | 7–231 | 904 |
+| cs | 40 | 7 | 21 | 1444 | 10 | 7–240 | 1141 |
 | data | 27 | 23 | 92 | 196 | 6 | 6–28 | 33 |
 | economics | 32 | 28 | 149 | 184 | 5 | 4–23 | 30 |
 | ee | 31 | 25 | 137 | 732 | 5 | 4–261 | 609 |
@@ -29,7 +29,7 @@ A lesson counts in the last column when it has a recorded introduction, a guided
 | psychology | 32 | 25 | 136 | 200 | 5 | 4–25 | 64 |
 | school | 13 | 0 | 0 | 179 | 14 | 12–16 | 12 |
 | shared courses | 27 | 10 | 34 | 493 | 14 | 6–59 | 258 |
-| All | 458 | 329 | 1775 | 5060 | 5 | 4–261 | 2692 |
+| All | 458 | 329 | 1775 | 5269 | 5 | 4–261 | 2929 |
 
 The final three columns count review suggestions. Inspect the specific evidence and proposed repair in the JSON report. A compact course may omit topics entirely. Compare its independent learning goals before assessing readiness.
 
@@ -128,7 +128,7 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Transportation Systems and Traffic Flow | 4 | 0 | 0 | 4 | 12 | 0 | 0 | 0 |
 | Structural Dynamics and Seismic Response | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 1 |
 | Environmental Engineering and Water Quality | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
-| Algorithm Design, Correctness and Complexity | 31 | 31 | 31 | 4 | 66 | 0 | 0 | 2 |
+| Algorithm Design, Correctness and Complexity | 240 | 240 | 240 | 240 | 724 | 5 | 1 | 220 |
 | Digital Logic and Computer Architecture | 10 | 10 | 10 | 0 | 24 | 0 | 0 | 5 |
 | Automata and Formal Languages | 31 | 0 | 31 | 4 | 66 | 1 | 0 | 7 |
 | Performance Engineering and Queueing Models | 7 | 0 | 0 | 0 | 18 | 1 | 0 | 1 |
@@ -142,7 +142,7 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Processor Datapaths and Control Design | 19 | 0 | 19 | 0 | 42 | 0 | 0 | 1 |
 | Digital Systems and Logic Design | 10 | 10 | 10 | 10 | 36 | 0 | 0 | 0 |
 | Distributed Systems and Fault Tolerance | 10 | 0 | 0 | 0 | 24 | 1 | 0 | 2 |
-| Software Design, Engineering and Testing | 10 | 10 | 10 | 10 | 24 | 2 | 0 | 35 |
+| Software Design, Engineering and Testing | 10 | 10 | 10 | 10 | 24 | 1 | 0 | 35 |
 | Advanced Graph Algorithms and Network Optimization | 10 | 10 | 10 | 10 | 35 | 0 | 0 | 0 |
 | Human–Computer Interaction and Accessible Design | 10 | 0 | 0 | 0 | 24 | 0 | 0 | 1 |
 | Input and Output Systems, Interrupts and Direct Memory Access | 26 | 0 | 26 | 0 | 56 | 7 | 0 | 6 |

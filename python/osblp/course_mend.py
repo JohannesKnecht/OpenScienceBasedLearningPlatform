@@ -1,8 +1,8 @@
 """Test written modules like a learner and let the author change exactly what the test found.
 
 `Mending` is the part of a course run that follows the writing. One separate run reads, solves and
-checks each module. The author answers with single changed fields, and only changed lessons are
-solved again. At the end the whole draft is installed on trial, and the author removes what is left.
+checks each module and rewrites what a beginner cannot follow. The author answers its findings with
+single changed fields, and only changed lessons are solved again. At the end the whole draft is installed on trial, and the author removes what is left.
 """
 from collections import defaultdict
 from copy import deepcopy
@@ -163,31 +163,50 @@ class Mending:
         data = {"Course": self.scope["about"], "Known terms": ", ".join(known),
                 "Findings": [f"{i}. {x}" for i, x in enumerate(found, 1)] or "none", "Notes of the beginner": notes or "none"}
 
-        # A fault that stood there before must not stop the repair of another lesson.
-        start = {k: [t for t in v if "sentence" in t] for k, v in taught.items()}
-        earlier = self.check_module(module, {**self.words, **start}, (30, 200))(self.plain(reply))[0]
-
         def check(answer):
-            new, part, errors = self.unflat(module, reply, before, answer)
+            errors = self.weigh(module, reply, taught, before, answer)[2]
             if [d.get("finding") for d in answer.get("decisions", [])] != list(range(1, len(found) + 1)):
                 errors.append(f"decisions must cover the findings 1 to {len(found)} in order")
-            if errors:
-                return fail(errors)
-            sentences = {k: [t for t in v if "sentence" in t] for k, v in {**taught, **part}.items()}
-            hard, _ = self.check_module(module, {**self.words, **sentences}, (30, 200))(self.plain(new))
-            hard = [x for x in hard if x not in earlier]
-            hard += [f"{k}: keep this sentence word for word: {x}" for k, now in answer["lessons"].items() for x in now.get("keep", [])
-                     if not any(x in now.get(field, "") for field in ("primer", "lesson", "insight"))]
-            rows = [{"id": k, **before["lessons"][k], "terms": [t for t in taught[k] if "sentence" in t], "keep": []}
-                    for k in answer["lessons"] if new.get("revise", {}).get(k, {}).get("text")]
-            hard += self.check_clear(rows)({r["id"]: {**{k: v for k, v in answer["lessons"][r["id"]].items() if k in TEXT},
-                                                      "terms": sentences[r["id"]]} for r in rows})[0]
-            hard += [f"{k}: the note for {t.get('term')} needs a reason of three or more words" for k, v in part.items() for t in v
-                     if "sentence" not in t and len(str(t.get("note", "")).split()) < 3]
-            return fail(hard)
+            return fail(errors)
         answer = self.ask(name, "mend", data, check, before)
         new, part, _ = self.unflat(module, reply, before, answer)
         return new, {**taught, **part}, [d["change"] for d in answer["decisions"]]
+
+    def weigh(self, module, reply, taught, before, answer):
+        """The module with the changed objects, its new sentences and every rule that the change breaks."""
+        new, part, errors = self.unflat(module, reply, before, answer)
+        if errors:
+            return new, part, errors
+        # A fault that stood there before must not stop the repair of another lesson.
+        start, sentences = ({k: [t for t in v if "sentence" in t] for k, v in x.items()} for x in (taught, {**taught, **part}))
+        earlier = self.check_module(module, {**self.words, **start}, (30, 200))(self.plain(reply))[0]
+        hard, _ = self.check_module(module, {**self.words, **sentences}, (30, 200))(self.plain(new))
+        hard = [x for x in hard if x not in earlier]
+        hard += [f"{k}: keep this sentence word for word: {x}" for k, now in answer["lessons"].items() for x in now.get("keep", [])
+                 if not any(x in now.get(field, "") for field in ("primer", "lesson", "insight"))]
+        rows = [{"id": k, **before["lessons"][k], "terms": start[k], "keep": []}
+                for k in answer["lessons"] if new.get("revise", {}).get(k, {}).get("text")]
+        hard += self.check_clear(rows)({r["id"]: {**{k: v for k, v in answer["lessons"][r["id"]].items() if k in TEXT},
+                                                  "terms": sentences[r["id"]]} for r in rows})[0]
+        hard += [f"{k}: the note for {t.get('term')} needs a reason of three or more words" for k, v in part.items() for t in v
+                 if "sentence" not in t and len(str(t.get("note", "")).split()) < 3]
+        return new, part, hard
+
+    def edit(self, module, reply, taught, better):
+        """Take the clearer texts of the first reader. One that breaks a rule goes to the author with the reason."""
+        left = {}
+        for key, texts in better.items():
+            before = self.flat(module, reply, taught, [key])
+            after = deepcopy(before)
+            now, named = after["lessons"][key], {t["term"].casefold(): t for t in texts.get("terms", [])}
+            now.update({k: v for k, v in texts.items() if k in TEXT})
+            now["terms"] = [{**t, **named.pop(t["term"].casefold(), {})} for t in now["terms"]] + list(named.values())
+            new, part, errors = self.weigh(module, reply, taught, before, after)
+            if errors:
+                left[key] = {"suggested": texts, "broken rules": errors}
+            else:
+                reply, taught = new, {**taught, **part}
+        return reply, taught, left
 
     def plain(self, reply):
         """What the check of a freshly written module knows."""
@@ -214,17 +233,23 @@ class Mending:
                     errors.append("give lesson, where, problem and fix for each fault")
                 if notes and set(r["reader"]) != set(ids):
                     errors.append(f"give notes for exactly these lessons: {ids}")
+                if notes and (odd := set(r.get("better", {})) - set(ids)):
+                    errors.append(f"better names unknown lessons: {sorted(odd)}")
                 return fail(errors)
-            data = self.blind(module, reply, {**glossary, **taught}, wanted, shown)
+            data, start = self.blind(module, reply, {**glossary, **taught}, wanted, shown), reply
+            if turn == 1:
+                for row, now in zip(data["Lessons"], self.flat(module, reply, taught, ids)["lessons"].values()):
+                    row.update({"terms": now["terms"], **({"keep": now["keep"]} if "keep" in now else {})})
             result = self.ask(f"{name}-{'review' if turn == 1 else 'solve'}-{turn}", "review" if turn == 1 else "solve", data, solved)
             found += self.compare(module, reply, result, keys)
-            notes = {k: v for k, v in result.get("reader", {}).items() if v.get("stumbles") or v.get("useless") or v.get("clear", 5) < 4}
-            if not found and not notes:
-                return reply, taught
-            new, taught, _ = self.mend(f"{name}-mend-{turn}", module, reply, taught, found, notes)
-            before, after = (self.flat(module, r, taught, ids) for r in (reply, new))
+            better = result.get("better", {})
+            reply, taught, left = self.edit(module, reply, taught, better)
+            notes = {k: v for k, v in result.get("reader", {}).items() if k not in better and v.get("clear", 5) < 4}
+            if found or notes or left:
+                reply, taught, _ = self.mend(f"{name}-mend-{turn}", module, reply, taught, found, {**notes, **left})
+            before, after = (self.flat(module, r, taught, ids) for r in (start, reply))
             shown = [k for k in ids if before["lessons"][k] != after["lessons"][k]]
-            reply, last, found = new, found, []
+            last, found = found, []
             if not shown:
                 return reply, taught
         # The last changes have no blind solution. A person should look at exactly these lessons.

@@ -85,6 +85,998 @@
       ]
     },
     {
+      "title": "Put a tidy routine on trial",
+      "targets": [
+        "read-pseudocode",
+        "precondition",
+        "specification",
+        "refute-algorithm"
+      ],
+      "task": "A programmer offers this routine for sorting a list `A` of whole numbers. It may assume that the list has at least one item. Positions start at 0 and `n` is the number of items.\n\n```\nfor i = 0 to n-2\n    if A[i] > A[i+1]\n        A[i] ← A[i+1]\nreturn A\n```\n\n1. Write the precondition and both clauses of the postcondition.\n2. Trace the routine on `[4, 1, 3]` and name the clause that the output violates.\n3. Find the smallest list length for which some list refutes the routine. Give such a list and explain why no shorter allowed list works.\n4. A user says that the routine is refuted if it ever gives a wrong result for an empty list. Decide whether this is right.",
+      "checks": [
+        "The precondition demands at least one whole number, and the postcondition demands nondecreasing order and each input value exactly as often as before, and no other values.",
+        "The trace changes the list to [1, 1, 3], which is in order but has lost the 4 and contains 1 twice, so the same-items clause is violated.",
+        "The smallest length is 2, for example [2, 1] gives [1, 1], while for length 1 the loop runs from 0 to -1, so its body never runs and the result is right.",
+        "The user is not right, because the empty list violates the precondition, so no result for it can refute the routine. In fact the loop body never runs and the empty list is returned."
+      ]
+    },
+    {
+      "title": "Choose a new sorting routine for a library",
+      "targets": [
+        "specification",
+        "stable-output",
+        "contract-strength"
+      ],
+      "task": "A library program sorts its loans by day with routine S. All three routines below return the same loans that they receive, sorted by day.\n\n| routine | accepted length | order of ties |\n| S | at most 100 | stable |\n| T | any length | any order |\n| U | any length | stable |\n\n1. For the input 3A, 1B, 3C, 1D, routine T returned 1B, 1D, 3C, 3A. The number is the day. Decide whether T kept its own contract, and name the tied pair whose order was reversed.\n2. Decide whether T can safely replace S.\n3. Decide whether U can safely replace S.\n4. Decide whether S can safely replace U.\n\nGive a reason for each decision that names the precondition or the postcondition.",
+      "checks": [
+        "T kept its own contract, because the days are in order and all four loans are present, but the pair A and C was reversed.",
+        "T cannot safely replace S, because it accepts more inputs but its postcondition no longer promises the order of ties.",
+        "U can safely replace S, because it accepts every list that S accepts and makes the same promises.",
+        "S cannot safely replace U, because a caller of U may supply 101 loans, which the precondition of S forbids."
+      ]
+    },
+    {
+      "title": "Rounds that are already paid for",
+      "targets": [
+        "sum-to-n",
+        "sum-shifted",
+        "sigma-notation"
+      ],
+      "task": "A routine works in 50 rounds. Round i makes exactly i comparisons. First write the total number of comparisons with a summation sign and evaluate it by pairing. Then suppose that the first 20 rounds were already done yesterday. Write the comparisons of the remaining rounds with a summation sign and find their number as a difference of two sums that start at 1. Finally, a colleague gets 1044 for the remaining rounds. Explain which mistake leads to this number.",
+      "checks": [
+        "The total is $\\sum_{i=1}^{50}i=50\\cdot 51/2=1275$ comparisons.",
+        "The remaining rounds are $\\sum_{i=21}^{50}i$, with the lower limit 21 because round 20 is already done.",
+        "Their number is $1275-20\\cdot 21/2=1275-210=1065$ comparisons.",
+        "The colleague subtracted the sum from 1 to 21, which is 231, and so lost the 21 comparisons of round 21."
+      ]
+    },
+    {
+      "title": "One search, three kinds of cost",
+      "targets": [
+        "best-worst",
+        "equal-chance",
+        "weighted-mean",
+        "instance"
+      ],
+      "task": "Linear search looks for a target in 12 slots. The target is always in exactly one slot. First give the fewest and the most comparisons, each with the position that causes it. Next assume that all positions are equally likely. Find the probability that the search ends within the first four slots, and find the average cost. Then assume instead that the target is in slot 1 with probability 3/4 and in slot 12 with probability 1/4. Find the new average cost and say which of the three costs changed and why.",
+      "checks": [
+        "The best case costs 1 comparison with the target in slot 1, and the worst case costs 12 with the target in slot 12.",
+        "With equally likely positions, the search ends within the first four slots with probability $4/12=1/3$, and the average cost is $(1+2+\\dots+12)/12=78/12=6.5$ comparisons.",
+        "With the new probabilities, the average cost is $1\\cdot 3/4+12\\cdot 1/4=15/4=3.75$ comparisons.",
+        "Only the average cost changed, because best and worst cost depend on which inputs are allowed and not on their probabilities."
+      ]
+    },
+    {
+      "title": "Defend a bound against every objection",
+      "targets": [
+        "big-o-witness",
+        "omega-witness",
+        "refute-big-o",
+        "dominant-term"
+      ],
+      "task": "A ticket checker makes $T(n)=2n^2-6n+5$ comparisons for $n\\ge 1$ tickets. First name the dominant term and state the simplest Theta form. Then prove the upper bound by naming $c$ and $n_0$ with $T(n)\\le c\\,n^2$. Next prove the lower bound with the factor $1$ by naming a starting size. Finally, a colleague claims that $T(n)$ is $O(n)$. Describe a bad size for any $c$ and $n_0$ that the colleague may propose.",
+      "checks": [
+        "The dominant term is $2n^2$, so the simplest form is $\\Theta(n^2)$.",
+        "The upper bound holds with $c=2$ and $n_0=1$, because $-6n+5$ is negative for every $n\\ge 1$.",
+        "The lower bound holds with $n_0=6$, because $n\\ge 6$ gives $6n\\le n^2$ and leaves at least $n^2$.",
+        "Any whole $n$ that is at least $6$, at least $n_0$ and greater than $c$ is bad, because then $T(n)\\ge n^2>c\\,n$."
+      ]
+    },
+    {
+      "title": "Choose a planner for two kinds of road map",
+      "targets": [
+        "crossover",
+        "combine-bounds",
+        "two-sizes"
+      ],
+      "task": "A delivery map has $v$ places and $e$ one-way roads. Planner A runs $v$ rounds, and each round takes $5$ steps for every place and $5$ steps for every road. Planner B first fills a table with $v^2$ cells at one step per cell. Then it runs $v$ rounds of $v^2$ steps each. Write the exact cost and a Theta bound for each planner. Then take $e=3v$ and find the sizes at which each planner is cheaper. Finally take $e=v^2/2$ and decide which planner you would use.",
+      "checks": [
+        "Planner A takes $5v(v+e)$ steps, which is $\\Theta(v(v+e))$, and planner B takes $v^2+v^3$ steps, which is $\\Theta(v^3)$.",
+        "For $e=3v$ planner A takes $20v^2$ steps, so dividing both costs by $v^2$ compares $20$ with $v+1$.",
+        "The crossover size is $v=19$, with B cheaper below it and A cheaper above it.",
+        "For $e=v^2/2$ planner A takes $5v^2+2.5v^3$ steps, so both are $\\Theta(v^3)$ and B is cheaper at every size because its constant factors are smaller."
+      ]
+    },
+    {
+      "title": "A growing photo archive",
+      "targets": [
+        "log-inverse",
+        "logs",
+        "log-quotient",
+        "log-loops"
+      ],
+      "task": "An archive holds $n$ photos, where $n$ is a power of two and $n\\ge8$. For each photo, version one sets $j$ to $n$ and halves it until it is 1. Version two does the same but already stops when $j$ is 8.\n\n1. Find the total number of halvings of version one for $n=1024$.\n2. Use the quotient rule to write the halvings per photo in version two with $\\log_2(n)$. Then find its total for $n=1024$.\n3. Decide whether both versions have the same Theta bound for their halvings, and give a reason.\n4. The archive starts with 1024 photos and doubles every year. Find the first whole number of years after which it holds at least 50000 photos.",
+      "checks": [
+        "Since $\\log_2(1024)=10$, version one makes $1024\\cdot10=10240$ halvings.",
+        "Version two makes $\\log_2(n/8)=\\log_2(n)-3$ halvings per photo, so the total is $1024\\cdot7=7168$.",
+        "Both totals are $\\Theta(n\\log n)$, because $\\log_2(n)-3$ is at least half of $\\log_2(n)$ once $n\\ge64$.",
+        "Five doublings give 32768 photos and six give 65536, so the archive needs 6 years."
+      ]
+    },
+    {
+      "title": "Four costs in disguise",
+      "targets": [
+        "log-rules",
+        "log-base",
+        "rank-growth",
+        "fractional-powers"
+      ],
+      "task": "Four methods solve the same problem with these costs.\n\n| method | cost |\n| A | $n\\cdot\\log_8(n^6)$ |\n| B | $n\\sqrt n$ |\n| C | $2^n$ |\n| D | $n^2/100$ |\n\n1. Write the cost of A as a constant times $n\\log_2(n)$.\n2. Write the cost of B as a single power of $n$.\n3. Order the four methods by growth, slowest first, and give a reason for each neighbouring pair.\n4. Find the cheapest method at $n=16$. Explain why this does not contradict your order.",
+      "checks": [
+        "The power rule gives $6n\\log_8(n)$, and $\\log_8(n)=\\frac13\\log_2(n)$, so A costs $2n\\log_2(n)$.",
+        "B costs $n^{1.5}$, because the square root has exponent 1/2.",
+        "The order is A, B, D, C, because $\\sqrt n$ outgrows $\\log n$, 1.5 is less than 2, and $2^n$ outgrows every fixed power.",
+        "At $n=16$ the costs of A, B, C and D are 128, 64, 65536 and 2.56, so D is cheapest there, but the growth order only describes large sizes."
+      ]
+    },
+    {
+      "title": "Prove a museum counter that runs backwards",
+      "targets": [
+        "fact-through-assignment",
+        "three-obligations",
+        "weak-invariant",
+        "goal-to-invariant",
+        "termination-measure"
+      ],
+      "task": "A museum stores its daily visitor numbers in a list `A` of `n` items. This loop should count the days with more than 100 visitors.\n`c = 0`\n`i = n`\n`while i > 0:`\n`    i = i - 1`\n`    if A[i] > 100: c = c + 1`\nA colleague offers the invariant $0 \\le c \\le n$ together with $0 \\le i \\le n$.\nFirst, use `A = [120, 80, 130]` to give a wrong final state that this invariant allows. Second, derive a stronger invariant from the goal. Note which positions form the processed part. Third, prove entry, preservation and exit in three short paragraphs, and substitute the new values in the preservation step. Fourth, name a termination measure and show that the loop stops.",
+      "checks": [
+        "The correct count is 2, so a final state with `i = 0` and `c` equal to 0, 1 or 3 is wrong but allowed by the colleague's invariant.",
+        "The stronger invariant says that `c` counts the days with more than 100 visitors at positions `i` to `n - 1`, and that $0 \\le i \\le n$.",
+        "Entry holds because no position is processed at `i = n`. Preservation adds the single position $i - 1$ of the old `i`. Exit uses the false loop condition and $i \\ge 0$ to get $i = 0$, so all positions are covered.",
+        "The measure is `i`. It is a nonnegative integer and falls by exactly 1 in each iteration, so the loop stops after `n` iterations."
+      ]
+    },
+    {
+      "title": "Find the smallest useful voucher",
+      "targets": [
+        "search-answer",
+        "two-pointers"
+      ],
+      "task": "A shop sells five different items for 2, 3, 7, 8 and 12 euros. A voucher of whole value `V` pays for any two different items whose prices add up to at most `V`. The shop wants the smallest `V` that allows at least 5 different pairs.\nFirst, explain why the test \"at least 5 pairs cost at most `V`\" is monotone. Second, describe how two pointers count the suitable pairs for one fixed `V` without looking at every pair. Think about which pairs are settled at once when the sum of the two end items is at most `V`. Third, search over the answers with the bounds 5 and 20, and round midpoints down. Write down each tested value and its number of pairs.",
+      "checks": [
+        "A larger voucher still pays for every pair that a smaller one pays for, so the number of pairs never falls and the test switches at most once.",
+        "If the sum of the end items is at most `V`, the left item fits with every remaining partner. Add `r - l` pairs and discard the left item. If the sum is above `V`, discard the right item, because it fits with no remaining partner.",
+        "The tested values are 12, 8, 10 and 11, with 5, 1, 4 and 5 pairs.",
+        "The smallest value is 11 euros. The five pairs have the sums 5, 9, 10, 10 and 11."
+      ]
+    },
+    {
+      "title": "Two methods, one list of orders",
+      "targets": [
+        "selection-sort",
+        "list-inversions",
+        "sort-insertion",
+        "unstable-swap"
+      ],
+      "task": "A shop sorts four orders by urgency. The number is the key: 3A, 1B, 3C, 2D. First list all inversions by their records. Then predict the number of shifts of insertion sort and give its final order. Next apply selection sort, show the list after each round and count comparisons and swaps. Finally say which method kept the order of A and C, and explain exactly which step of the other method reversed it.",
+      "checks": [
+        "The inversions are (3A,1B), (3A,2D) and (3C,2D), so insertion sort makes 3 shifts.",
+        "Insertion sort ends with 1B, 2D, 3A, 3C and keeps A before C, because it never shifts an equal key.",
+        "Selection sort gives 1B, 3A, 3C, 2D, then 1B, 2D, 3C, 3A, and round three changes nothing. It makes 6 comparisons and 2 swaps.",
+        "The swap of 3A with 2D in round two is a long swap that carries A past C, so selection sort reverses the tie."
+      ]
+    },
+    {
+      "title": "A guarantee for a sensor archive",
+      "targets": [
+        "insertion-extremes",
+        "nearly-sorted",
+        "choose-simple-sort"
+      ],
+      "task": "An archive holds 1000 distinct readings. Every reading stands at most two positions from its place after sorting. Give an upper bound for the shifts of insertion sort and compare it with the largest number of shifts for any input of this size. Then choose between insertion sort and selection sort for two devices. On device one comparisons are very expensive. On device two writes are very expensive, and you need the smaller guaranteed upper bound. Count one write per shift and one write for placing each of the 999 incoming readings. Justify both choices with numbers.",
+      "checks": [
+        "Two readings that form an inversion start at most 3 positions apart, so there are at most 3000 shifts, while a descending input would need 499500.",
+        "On device one insertion sort is better, with at most 3000 + 999 = 3999 comparisons against always 499500 for selection sort.",
+        "On device two selection sort has the smaller guarantee, with at most 2 times 999 = 1998 writes against the bound 3000 + 999 = 3999 for insertion sort.",
+        "The bound 3999 is only an upper limit, so an archive with fewer than 999 inversions would need fewer than 1998 writes with insertion sort."
+      ]
+    },
+    {
+      "title": "Is any door open?",
+      "targets": [
+        "recursion",
+        "recursion-proof",
+        "recursion-depth",
+        "write-recurrence",
+        "geometric-sum"
+      ],
+      "task": "A building has 64 doors, and a list stores `True` for each open door and `False` for each closed one. A routine should report whether at least one door is open. For a single door it returns the stored value. For a longer list it calls itself on the left half, then on the right half, and joins the two results with one `or`. (a) Prove by strong induction that the routine is correct for every list whose length is 1 or arises from 1 by repeated doubling. (b) Let $T(n)$ be the number of `or` operations. Write a recurrence for $T(n)$ with its base case. (c) Write $T(64)$ as a geometric sum and find its value with one subtraction. Then give the total number of calls. (d) Find the greatest number of calls that are active at once and explain why it is much smaller than the total.",
+      "checks": [
+        "The proof checks one door directly, assumes correctness for all smaller allowed lengths, notes that both halves are smaller allowed lengths and explains that an open door lies in one of the halves.",
+        "The recurrence is $T(1)=0$ and $T(n)=2T(n/2)+1$, because two calls on half the list always run and one `or` is local work.",
+        "The sum is $T(64)=1+2+4+8+16+32=64-1=63$, and with the 64 base cases there are 127 calls.",
+        "At most 7 calls are active, with the sizes 64, 32, 16, 8, 4, 2 and 1, because a finished call gives its frame back before the next one starts."
+      ]
+    },
+    {
+      "title": "Two ways to a long power",
+      "targets": [
+        "fast-power",
+        "write-recurrence",
+        "unroll-minus-one",
+        "geometric-sum",
+        "recurrence"
+      ],
+      "task": "A program needs the exact value of $7^{64}$. Long numbers take longer to multiply, so we use this simple cost model: a call that returns $7^n$ does $n$ steps of local work, and $7^1$ costs 1 step. Design A calls itself for $7^{n-1}$ and multiplies the result by 7. Design B calls itself once for $7^{n/2}$ and squares the result, where $n$ is a power of two. (a) Write a recurrence for the cost of each design. (b) Unroll both recurrences and find a formula for each cost. (c) Calculate both costs for $n=64$. (d) Compare the growth of the two costs. Explain why design B is not logarithmic in this model although it needs only 6 multiplications.",
+      "checks": [
+        "The recurrences are $A(1)=1$ with $A(n)=A(n-1)+n$ and $B(1)=1$ with $B(n)=B(n/2)+n$.",
+        "Unrolling gives $A(n)=1+2+\\dots+n=n(n+1)/2$ and $B(n)=n+n/2+\\dots+2+1=2n-1$.",
+        "For $n=64$ design A costs $64 \\cdot 65/2=2080$ steps and design B costs $2 \\cdot 64-1=127$ steps.",
+        "Design A grows quadratically and design B linearly, because the first call of B alone already costs $n$ steps and the halving costs below it add less than another $n$."
+      ]
+    },
+    {
+      "title": "Audit a counter that mishandles ties",
+      "targets": [
+        "merge-step",
+        "merge-invariant",
+        "inversions",
+        "all-inversions"
+      ],
+      "task": "A film club counts how far a member's scores $[3,1,4,4,2,6,4,5]$ are from ascending order. First, count all inversions with a recursion that returns the count and the sorted list, and give both results for each half of four items. Second, count the comparisons of the final merge when the left front wins ties. Third, state the invariant of that merge and prove the step that takes 2 from the right half. Fourth, a colleague's program takes the right front on ties and still adds one for every unconsumed left item. Work out the total that this program reports and explain the error.",
+      "checks": [
+        "The left half returns 1 and $[1,3,4,4]$, the right half returns 2 and $[2,4,5,6]$, and 3 cross inversions make the total $1+2+3=6$.",
+        "The final merge makes 5 comparisons, because the left half is then empty and 4, 5 and 6 are copied.",
+        "Before the step the output is $[1]$ and the unread suffixes are $[3,4,4]$ and $[2,4,5,6]$. The item 2 is at least 1 and at most every item that stays unread, so the output stays sorted and exceeds nothing unread.",
+        "The faulty program reports 9, because it also counts the 3 pairs of equal fours, although an inversion needs a strictly larger earlier item."
+      ]
+    },
+    {
+      "title": "Merge eight sorted log files",
+      "targets": [
+        "merge",
+        "bottom-up-merge",
+        "k-way-merge"
+      ],
+      "task": "A server stores 8 sorted log files with 128 lines each, so 1024 lines in total. Compare three plans for one sorted file. Plan A ignores the existing order and runs merge sort on all lines from singletons. Plan B treats each file as a run and merges neighbouring runs in rounds. Plan C uses a k-way merge with a heap. For A and B, count one write per line for each level or round. For C, count the output writes and bound the level steps in the heap, with at most $\\log_2 k$ steps per operation. Then say how many rounds plan B needs if a ninth sorted file with only 5 lines arrives, and what happens to that file in each round. Finally, compare the growth of the plans for $n$ lines in $k$ files.",
+      "checks": [
+        "Plan A has $\\log_2 1024=10$ merge levels and makes $10\\times1024=10240$ writes, while plan B needs $\\log_2 8=3$ rounds and makes $3\\times1024=3072$ writes.",
+        "Plan C writes each line once, so it makes 1024 output writes, and its 2048 heap operations take at most $2048\\times3=6144$ level steps.",
+        "With nine files plan B needs 4 rounds. The short file has no partner in the first three rounds, stays unchanged and is merged in the fourth.",
+        "Plan A grows like $n\\log n$, while plans B and C are bounded by a constant multiple of $n\\log k$ for $k \\ge 2$, which is better when $k$ is much smaller than $n$."
+      ]
+    },
+    {
+      "title": "Two designs for a map tool",
+      "targets": [
+        "tree-levels",
+        "count-leaves",
+        "dominant-level",
+        "master-theorem"
+      ],
+      "task": "A map tool can be built in two ways. Design A has the cost $T(n)=4T(n/2)+n^2$. Design B has the cost $T(n)=5T(n/2)+n$. In both designs $T(1)=1$ and $n$ is a power of two. For each design, list the number of nodes, the node size and the level cost on level $k$. Then give the number of leaves as a power of $n$ and say whether the root, the leaves or all levels dominate. Give both Theta bounds, confirm them with the master theorem and decide which design grows more slowly.",
+      "checks": [
+        "Level $k$ of A has $4^k$ nodes of size $n/2^k$ and costs $n^2$, while level $k$ of B has $5^k$ nodes of the same size and costs $(5/2)^k n$.",
+        "A has $n^2$ leaves and B has $n^{\\log_2 5}$ leaves, where the exponent is about 2.32.",
+        "In A all levels cost the same, so the bound is $\\Theta(n^2\\log n)$, and in B the leaves dominate, so the bound is $\\Theta(n^{\\log_2 5})$.",
+        "A grows more slowly, because the extra power of about $n^{0.32}$ in B eventually exceeds every constant multiple of $\\log n$."
+      ]
+    },
+    {
+      "title": "A small change in the split",
+      "targets": [
+        "guess-and-prove",
+        "uneven-split",
+        "shrinking-uneven-levels",
+        "choose-recurrence-method"
+      ],
+      "task": "A team compares two recursive programs. Program P has the cost $T(n)=T(n/5)+T(4n/5)+n$. Program Q has the cost $T(n)=T(n/5)+T(3n/5)+n$. Ignore rounding and assume that inputs of size 1 or below cost at most their size. Explain first why the master theorem from this module does not fit either program. Then find an upper bound for each program from its recursion tree. Prove your bound for Q by induction with a fixed constant. Finally show where the same proof breaks down for P.",
+      "checks": [
+        "Both programs make calls of two different sizes, so there is no single shrink factor and the master theorem does not fit.",
+        "Each level of P costs at most $n$ and the longest branch has about $\\log_{5/4} n$ steps, so P costs $O(n\\log n)$.",
+        "The shares of Q add up to $4/5$, so its total is at most $5n$, and the induction confirms this with $5\\cdot\\frac{n}{5}+5\\cdot\\frac{3n}{5}+n=5n$.",
+        "For P the guess $cn$ leads to $\\frac{cn}{5}+\\frac{4cn}{5}+n=(c+1)n$, so the step does not return to the same constant."
+      ]
+    },
+    {
+      "title": "Two calculations for a delivery firm",
+      "targets": [
+        "crossing-subarray",
+        "max-subarray",
+        "three-products",
+        "karatsuba-cost"
+      ],
+      "task": "A delivery firm notes its weekly results in thousands of euros: [4, -6, 3, 2, -1, 5, -7, 6].\n\n1. Cut the list in the middle. Find the best sum of each half and the best crossing sum, then name the maximum block sum and its block.\n2. The firm sends 62 parcels at 37 euros each. Find the total with exactly three products of digits or digit sums.\n3. Give the recurrence and the bound of both divide-and-conquer methods for inputs of size $n$. Compare each with a direct method that costs $\\Theta(n^2)$.\n4. A careless version of the block method makes three half-size calls instead of two, with the same linear local work. Give its bound and decide whether it still beats the direct method for large $n$.",
+      "checks": [
+        "The left half gives 5, the right half gives 6, and the crossing sum is 5+4=9, so the maximum block sum is 9 from the block 3, 2, -1, 5.",
+        "The three products are 18, 14 and 8 times 10, which is 80, so the middle sum is 48 and the total is 1800+480+14=2294 euros.",
+        "The block method follows $T(n)=2T(n/2)+n$ with $\\Theta(n\\log n)$, the multiplication follows $T(n)=3T(n/2)+n$ with $\\Theta(n^{\\log_2 3})$, and both grow more slowly than $n^2$.",
+        "The careless version costs $\\Theta(n^{\\log_2 3})$, about $n^{1.585}$, so it still beats $n^2$ for large $n$ but loses to the version with two calls."
+      ]
+    },
+    {
+      "title": "Radio masts that disturb each other",
+      "targets": [
+        "point-distance",
+        "closest-strip",
+        "closest-pair",
+        "closest-pair-cost"
+      ],
+      "task": "Two radio masts disturb each other most if they stand closest together. The dividing line is x=30. On the left stand P(24, 6), Q(29, 18) and R(18, 14). On the right stand S(33, 12), T(38, 25) and U(41, 2).\n\n1. Find the smallest squared distance within each half and the best distance found so far.\n2. List the masts in the strip in height order.\n3. Compare each strip mast only with following masts whose height gap is below the best distance. Name the closest pair of all six masts.\n4. For $n$ masts, explain why each strip mast needs at most seven comparisons. Then say what each call must return so that the whole method costs $\\Theta(n\\log n)$.",
+      "checks": [
+        "The left half has the smallest squared distance 100 from P and R, the right half has 164 from S and U, so the best distance so far is 10.",
+        "The gaps of P, Q, S and T to the line are 6, 1, 3 and 8, while R with 12 and U with 11 are outside, so the strip in height order is P, S, Q, T.",
+        "The compared pairs are P and S with 117, S and Q with 52, Q and T with 130, so S and Q are the closest pair with squared distance 52.",
+        "Eight squares of side $d/2$ hold at most one mast each, which leaves seven others, and each call returns its masts in height order so that merging gives $T(n)=2T(n/2)+n$."
+      ]
+    },
+    {
+      "title": "Find a delivery time without sorting",
+      "targets": [
+        "partition-scan",
+        "three-way-partition",
+        "selection",
+        "median-of-groups",
+        "linear-selection"
+      ],
+      "task": "A courier records 15 delivery times in minutes, in three groups of five. The groups are `[12, 7, 15, 7, 20]`, `[12, 3, 18, 9, 12]` and `[25, 30, 12, 5, 16]`. Find the 11th smallest time without sorting all times. First compute the median of medians and use it as pivot. Count the three regions of a three-way partition and find the remaining local rank. Then write the larger items in their original order and run one partition scan around the last of them. Give the boundary after each comparison and name the 11th smallest time. Finally explain for $n$ distinct items why this choice of pivot leads to linear time in the worst case, while always using the last item as pivot does not.",
+      "checks": [
+        "The group medians are 12, 12 and 16, so the pivot is 12, with 5 smaller, 4 equal and 6 larger times.",
+        "The pivot covers ranks 6 to 9, so rank 11 becomes local rank 2 among the larger times.",
+        "The scan of `[15, 20, 18, 25, 30, 16]` has the boundaries 1, 1, 1, 1, 1 and puts 16 at position 1, so the 11th smallest time is 16 minutes.",
+        "Groups of five give calls on at most $n/5$ and $7n/10$ items, whose shares add up to $9/10$, while the last item may remove only one item per partition and cause quadratic time."
+      ]
+    },
+    {
+      "title": "Defend quicksort for a library",
+      "targets": [
+        "quicksort",
+        "quicksort-proof",
+        "quicksort-stack"
+      ],
+      "task": "A library sorts 31 distinct shelf codes with quicksort. A partition of $n$ codes costs $n-1$ comparisons. The program calls the smaller side recursively, handles the larger side by a loop and makes no call for an empty side. In run A every pivot is the middle code of its part. In run B every pivot is the smallest code of its part. Calculate the comparisons of both runs. Give the largest number of calls that are active at once in each run, counting the first call. Then prove that both runs return a sorted arrangement. Finally judge the claim that a shallow stack shows that a run was fast.",
+      "checks": [
+        "Run A costs $30+2\\cdot 14+4\\cdot 6+8\\cdot 2=98$ comparisons, and run B costs $30+29+\\dots+1=465$.",
+        "Run A reaches 5 active calls with the sizes 31, 15, 7, 3 and 1, while run B has only 1 because its smaller side is always empty.",
+        "The proof uses strong induction, since both sides are shorter, the partition settles the order across the pivot and swaps keep the same items for any choice of pivot.",
+        "The claim is false, because run B has the shallower stack but needs far more comparisons."
+      ]
+    },
+    {
+      "title": "How many comparisons are between close neighbours?",
+      "targets": [
+        "indicator",
+        "linearity",
+        "random-pivot",
+        "harmonic-bound",
+        "sum-over-pairs",
+        "quicksort-expected"
+      ],
+      "task": "A music app sorts 32 songs with distinct lengths by quicksort with uniform random pivots. A comparison is called close if the rank distance of the two songs is 1, 2 or 3.\n\na) Define an indicator variable for one pair at rank distance $d$ and give its expected value with a reason.\nb) Find the expected number of close comparisons.\nc) Explain why you may add here, although the comparisons of different pairs influence each other.\nd) Use doubling blocks to bound the expected number of all comparisons from above, and compare this bound with the number of all pairs.",
+      "checks": [
+        "The indicator is 1 if the pair is compared, and its expected value is $2/(d+1)$, because an endpoint must be the first pivot among $d+1$ equally likely ranks.",
+        "There are 31, 30 and 29 pairs at distances 1, 2 and 3, so the expected number is $31\\cdot 1+30\\cdot\\frac{2}{3}+29\\cdot\\frac{1}{2}=65.5$.",
+        "Linearity of expectation holds for every sum of random variables, so independence is not needed.",
+        "The bound is $2\\cdot 32\\cdot 5=320$, because $\\frac{1}{2}+\\dots+\\frac{1}{32}$ touches 5 blocks, and this is below the $32\\cdot 31/2=496$ pairs."
+      ]
+    },
+    {
+      "title": "Faulty boxes that slip through",
+      "targets": [
+        "indicator",
+        "linearity",
+        "independent-trials",
+        "amplify"
+      ],
+      "task": "A scanner checks sealed boxes. A good box always passes. A faulty box passes one scan by mistake with probability $1/2$. All scans of one box are independent. A box is rejected as soon as one scan fails. A delivery contains 64 faulty boxes and many good ones.\n\na) Each box is scanned up to 8 times. Find the probability that a given faulty box is accepted.\nb) Find the expected number of accepted faulty boxes. Say whether the result needs independence between different boxes.\nc) Find the smallest number of scans per box that brings this expected number below $1/100$.\nd) Decide whether more scans can make the scanner reject a good box.",
+      "checks": [
+        "A faulty box must pass all 8 scans, so the probability is $(1/2)^8=1/256$.",
+        "One indicator per faulty box gives the expected number $64\\cdot\\frac{1}{256}=\\frac{1}{4}$, and linearity needs no independence between boxes.",
+        "The condition $64/2^k<1/100$ means $2^k>6400$, so 13 scans are needed, because $2^{12}=4096$ and $2^{13}=8192$.",
+        "A good box is never rejected, however often it is scanned, because the error is one-sided and a failed scan is certain proof of a fault."
+      ]
+    },
+    {
+      "title": "Audit the shuffle of a quiz app",
+      "targets": [
+        "count-orders",
+        "fair-shuffle",
+        "uniform-shuffle"
+      ],
+      "task": "A quiz app shows four different questions A, B, C, D in random order. For each of the four positions in turn, it swaps the question there with the question at any of the four positions, all equally likely and independent.\n\n1. Count the possible orders and the equally likely runs.\n2. Prove that the app is unfair without tracing any run.\n3. Change one detail of the method so that every order is equally likely. Give the new number of runs and the probability of each order.\n4. Start with A, B, C, D and find the choices for positions 1, 2 and 3 with which your new method produces D, C, B, A. Explain why no other choices work.",
+      "checks": [
+        "There are 4! = 24 orders and 4 * 4 * 4 * 4 = 256 equally likely runs.",
+        "Since 256 = 10 * 24 + 16, the runs cannot be shared equally among the orders, so the app is unfair.",
+        "The repaired method lets position i choose only from i to 4, which gives 4 * 3 * 2 * 1 = 24 runs and probability 1/24 for each order.",
+        "The choices are 4, 3, 3, and each is forced because it must fetch the wanted item to a position that never changes afterwards."
+      ]
+    },
+    {
+      "title": "Judge the promises of a tasting contest",
+      "targets": [
+        "draw-decision-tree",
+        "lower-bound",
+        "log-factorial",
+        "search-tree-bound",
+        "adversary"
+      ],
+      "task": "A contest compares juices of distinct sweetness. One comparison tells which of two juices is sweeter. No other information about the order is available, and all methods are deterministic.\n\n1. Draw the comparison tree of a method that finds the least sweet of three juices a, b, c. Give its depth and its number of leaves.\n2. For eight juices, find the lower bound that counting leaves gives for sorting them completely.\n3. For eight juices, find two lower bounds for naming the sweetest one. Use the leaf-counting argument for the first and an adversary argument for the second. Decide which bound is more useful.\n4. A company promises to sort any number n of juices with at most 3n comparisons. Refute the promise with the lower estimate for the logarithm of n! and one suitable n.",
+      "checks": [
+        "The tree compares a with b and then the less sweet one with c, so it has depth 2 and 4 leaves, although only 3 different answers exist.",
+        "Sorting eight juices needs at least 16 comparisons, because 8! = 40320 lies between 2^15 = 32768 and 2^16 = 65536.",
+        "For the sweetest of eight, counting 8 answers gives only 3, while the adversary forces 7 losers and so 7 comparisons, which is the stronger bound.",
+        "For n = 256 the lower estimate is 128 * 7 = 896 comparisons, which is more than 3 * 256 = 768, so the promise is false."
+      ]
+    },
+    {
+      "title": "Put an archive in order",
+      "targets": [
+        "key-frequencies",
+        "counting",
+        "radix",
+        "radix-proof",
+        "radix-cost"
+      ],
+      "task": "Each record of an archive has a shelf digit from 0 to 2, a box digit from 0 to 3 and an identifier. The records arrive as 21A, 03B, 20C, 11D, 03E, 21F. They must be sorted by shelf and, within a shelf, by box. Records with equal shelf and box must keep their arrival order.\n\n1. Write the frequency table and the cumulative counts for the box digits.\n2. Give the identifiers after a stable pass by box and after a second stable pass by shelf.\n3. State what is sorted after the first pass. Use it to explain why the second pass puts 11D before 20C and why it puts 20C before 21A.\n4. A larger archive has 1000 records, 100 shelves and 100 boxes on each shelf. Compare the estimate $d(n+b)$ for two passes in base 100 with one pass in base 10000.",
+      "checks": [
+        "The frequency table for the box digits is $[1,3,0,2]$ and the cumulative counts are $[1,4,4,6]$.",
+        "The identifiers read CADFBE after the pass by box and BEDCAF after the pass by shelf.",
+        "After the first pass the records are sorted by box, so 11D precedes 20C because the shelf digits differ, while 20C precedes 21A because the shelf digits tie and stability keeps the box order.",
+        "Two passes in base 100 cost $2\\cdot(1000+100)=2200$, while one pass in base 10000 costs $1000+10000=11000$, so two passes are the better choice."
+      ]
+    },
+    {
+      "title": "Judge an offer for a drone",
+      "targets": [
+        "heapsort",
+        "bound-by-sorting",
+        "choose-sort"
+      ],
+      "task": "A drone must sort 64 distances given as arbitrary decimals. It has spare memory for only a few values, and the cost must stay within $O(n\\log n)$ for every input. Equal distances may change places.\n\n1. Choose a sorting method. Reject merge sort and quicksort with one reason each.\n2. Show your method at work. Give the array after one extraction from the max-heap $[9,7,8,3,6]$.\n3. A seller offers a comparison-based queue for the drone. It promises at most 2 comparisons for every insert and at most 2 for every extract-minimum. Sorting 64 items needs at least 296 comparisons in the worst case. Decide whether the promise can be true and explain your answer.",
+      "checks": [
+        "Heapsort fits, because it works in place and stays within $O(n\\log n)$ for every input.",
+        "Merge sort needs extra space for all 64 items, and quicksort can take quadratic time in the worst case.",
+        "After one extraction the array is $[8,7,6,3,9]$, with a heap of four items and the sorted suffix $[9]$.",
+        "The promise is false, because 64 inserts and 64 extractions would sort with at most $128\\cdot 2=256$ comparisons, which is fewer than 296."
+      ]
+    },
+    {
+      "title": "Open the lock with two dials",
+      "targets": [
+        "breadth",
+        "queue-layers",
+        "state-graph",
+        "count-shortest"
+      ],
+      "task": "A lock has two dials. Each dial shows 0, 1, 2 or 3. One action raises or lowers one dial by one, and a dial cannot go below 0 or above 3. The lock jams for good if both dials show 1, so this situation is forbidden. The lock starts at (0,0) and opens at (3,3). First describe the vertices and edges of a state graph and give the number of allowed vertices. Then find the fewest actions that open the lock. Next find how many different shortest routes there are. Finally write down the distances stored in the queue after exactly four vertices have been removed and their neighbours have been entered. Explain why no later entry can have a distance below 3.",
+      "checks": [
+        "A vertex is a pair of dial values and an edge is one change of one dial by one, and without (1,1) there are 15 allowed vertices.",
+        "The fewest actions are 6, because each dial must rise by 3 and a route around (1,1) needs no extra action.",
+        "There are 8 shortest routes, since (2,3) and (3,2) each have route count 4.",
+        "The queue holds the distances 2, 3, 3, and every later entry comes from a removed vertex at distance 2 or more, so it is at least 3."
+      ]
+    },
+    {
+      "title": "Plan stations and teams for a town",
+      "targets": [
+        "multi-source",
+        "two-colour",
+        "odd-cycle"
+      ],
+      "task": "A town has seven squares A to G and the streets AB, BC, CD, DE, EA, DF and FG. Ambulances wait at A and at G. First use one search to find the number of streets from each square to its nearest ambulance. Next the town wants to give each square to a red or a blue cleaning team so that every street joins different teams. Search from A alone, colour by layers and decide whether this is possible. If it is not, give evidence that others can check without repeating your search. Finally the street CD is closed. Decide again and list both teams, with A in the red team.",
+      "checks": [
+        "With A and G both at distance 0, the squares B, E and F have distance 1, and C and D have distance 2.",
+        "The search from A puts C and D into layer 2, so the street CD is a conflict edge and the plan is impossible.",
+        "The evidence is the odd cycle A-B-C-D-E-A with five streets.",
+        "Without CD the plan works, with A, C, D and G in the red team and B, E and F in the blue team."
+      ]
+    },
+    {
+      "title": "Explain why a software build is stuck",
+      "targets": [
+        "dfs-visit",
+        "dfs-times",
+        "edge-kinds",
+        "extract-cycle"
+      ],
+      "task": "A build tool has the modules A, B, C, D, E and F. The edges are $A\\to C$, $A\\to E$, $C\\to F$, $F\\to B$, $B\\to C$, $E\\to F$ and $D\\to E$. An edge leads from a module to one that must be built after it. Run a complete depth-first search from A with neighbors in alphabetical order and restart if needed. Let the search continue even after it has found a cycle. Give the visiting order and the active period of every module. Then classify the edges that are not tree edges. Finally, write down a certificate that no build order exists and explain why it is one.",
+      "checks": [
+        "The visiting order is A, C, F, B, E, D, with a restart at D.",
+        "The active periods are A 1 to 10, C 2 to 7, F 3 to 6, B 4 to 5, E 8 to 9 and D 11 to 12.",
+        "The edge from B to C is a back edge, because the period of C contains that of B. The edges from E to F and from D to E are cross edges, because their periods are separate.",
+        "The active path A, C, F, B and the edge from B to C give the cycle C, F, B, C. Each of these modules would have to be built before itself. A is not on the cycle."
+      ]
+    },
+    {
+      "title": "Plan a school play and test a late change",
+      "targets": [
+        "indegree",
+        "unique-order",
+        "parallel-rounds",
+        "extract-cycle"
+      ],
+      "task": "A school play has five tasks. S is writing the script, C is making costumes, R is rehearsing, T is selling tickets and P is performing. The edges are $S\\to C$, $S\\to R$, $C\\to R$, $R\\to P$ and $T\\to P$. First find an order by removing tasks with zero remaining indegree, and take the first letter in the alphabet when there is a choice. Decide whether this order is unique. If it is not, name the one edge whose addition makes exactly the order you found the only possible one. Next, let each task take one round and let all ready tasks run together. Find the fewest rounds without and with this added edge. Finally, go back to the original edges and add $P\\to C$. State which tasks stay unscheduled and give a cycle that proves the plan impossible.",
+      "checks": [
+        "The order is S, C, R, T, P. It is not unique, because R and T are neighbors without an edge. Adding the edge from R to T makes exactly this order the only possible one. An edge from T to S would also leave only one order, but that is the different order T, S, C, R, P.",
+        "Without the added edge 4 rounds are enough, with S and T first, then C, then R, then P. The chain S, C, R, P shows that fewer are impossible.",
+        "With the edge from R to T all five tasks form one prerequisite chain, so 5 rounds are needed.",
+        "With the edge from P to C only S and T can be removed. C, R and P stay unscheduled, and the cycle is C, R, P, C."
+      ]
+    },
+    {
+      "title": "Repair the links of a help site",
+      "targets": [
+        "mutual-reach",
+        "condensation",
+        "last-finish",
+        "two-pass-scc"
+      ],
+      "task": "A help site has the pages A to G and the links `A->B`, `B->C`, `C->A`, `C->D`, `D->E`, `E->D`, `F->E`, `F->G`, `G->F`. First search the graph in depth from A, take neighbors and restarts in alphabetical order and record all finish times, with time starting at 1. Then search the reversed graph and list the strong components in the order in which they are found. Draw the component graph and compare the latest finish times along each of its edges. Finally decide whether one additional link can make every page reachable from every other page, and justify your decision.",
+      "checks": [
+        "The finish times are 6 for E, 7 for D, 8 for C, 9 for B, 10 for A, 13 for G and 14 for F.",
+        "The second pass starts at F, then A, then D, and finds {F, G}, {A, B, C} and {D, E} in this order.",
+        "The component graph has an edge from {A, B, C} to {D, E} with latest finish times 10 and 7, and an edge from {F, G} to {D, E} with 14 and 7.",
+        "One link is not enough, because neither {A, B, C} nor {F, G} has an incoming edge and one link can enter only one of them, while two links such as `D->A` and `D->F` suffice."
+      ]
+    },
+    {
+      "title": "Make a water network safe",
+      "targets": [
+        "undirected-dfs",
+        "low-value",
+        "bridges",
+        "cut-vertices"
+      ],
+      "task": "Water pipes join seven stations: AB, AC, BC, CD, DE, DF, EF, FG. Search this undirected graph in depth from A and visit neighbors in alphabetical order. Mark the tree edges and the back edges, and compute the discovery number and the low value of every station. Use these numbers to find all bridges and all cut vertices. Then propose one new pipe after which the network has no bridge and no cut vertex, and explain why it works.",
+      "checks": [
+        "The tree is the chain A, B, C, D, E, F, G with discovery numbers 1 to 7, and the back edges are CA and FD.",
+        "The low values of A, B, C, D, E, F, G are 1, 1, 1, 4, 4, 4, 7.",
+        "The bridges are CD and FG, and the cut vertices are C, D and F, while the root A has only one child and is not a cut vertex.",
+        "The new pipe must join G to A or to B, and either answer is correct. With AG every station gets the low value 1. With BG the low values of A to G are 1, 1, 1, 2, 2, 2, 2. In both cases no bridge test and no cut vertex test for an inner station holds any more, and the root A still has only one child. Any other pipe leaves a bridge or a cut vertex. For example, C stays a cut vertex with CG."
+      ]
+    },
+    {
+      "title": "One hall or two",
+      "targets": [
+        "greedy-fails",
+        "compare-rules",
+        "greedy",
+        "stays-ahead",
+        "fewest-rooms"
+      ],
+      "task": "A sports hall receives the requests $[0,5)$, $[4,6)$, $[5,9)$, $[8,13)$ and $[9,12)$. Touching endpoints are allowed.\n\n1. The manager wants to grant as many requests as possible in one hall and picks the shortest request first. Run this rule and refute it.\n2. Run the earliest-finish rule. Explain with an exchange argument why its first choice is safe.\n3. Use a stays-ahead argument on the finish times to show that no selection contains four requests.\n4. Now all five requests must be granted. Find the fewest halls and prove that the number is minimal.",
+      "checks": [
+        "Shortest first grants $[4,6)$ and then $[9,12)$, which is 2 requests, while $[0,5)$, $[5,9)$ and $[9,12)$ are three feasible requests.",
+        "The earliest-finish rule grants exactly these three, and $[0,5)$ is safe because it can replace the first request of any optimal selection without touching a later one.",
+        "The greedy finish times are 5, 9 and 12, so the third request of any selection ends at 12 or later, and no request starts at 12 or later.",
+        "Two halls are needed because $[0,5)$ and $[4,6)$ are simultaneous at time 4, and they are enough with $[0,5)$, $[5,9)$, $[9,12)$ in one hall and $[4,6)$, $[8,13)$ in the other."
+      ]
+    },
+    {
+      "title": "From preparation to the last delivery",
+      "targets": [
+        "critical-path",
+        "min-lateness",
+        "greedy-fails"
+      ],
+      "task": "A workshop first prepares its only machine. Design takes 2 hours. Cutting takes 3 hours and needs the design. Drying the paint takes 4 hours and needs nothing. Assembly takes 2 hours and needs cutting and drying. These tasks may run in parallel. As soon as assembly is finished, the machine does three jobs without breaks. All deadlines are counted from the start of the project.\n\n| job | hours | deadline |\n| J | 3 | 15 |\n| K | 2 | 10 |\n| L | 4 | 13 |\n\n1. Find the completion time of the preparation and a critical path.\n2. Find a job order with the smallest maximum lateness and prove that it is optimal.\n3. A worker suggests doing the shortest job first. Refute this rule for the maximum lateness.\n4. Drying now takes 6 hours. Find the new smallest maximum lateness.",
+      "checks": [
+        "Cutting finishes at 5 and drying at 4, so assembly runs from 5 to 7, and design, cutting, assembly form the critical path of 7 hours.",
+        "The order K, L, J finishes at 9, 13 and 16, so the maximum lateness is 1, and it is minimal because some job always ends at 16 and no deadline is later than 15.",
+        "Shortest first gives K, J, L with finish times 9, 12 and 16, so L is 3 hours late, which is worse than 1.",
+        "With 6 hours of drying, assembly ends at 8, the jobs finish at 10, 14 and 17, and the smallest maximum lateness is 2."
+      ]
+    },
+    {
+      "title": "Defend a code for a sensor",
+      "targets": [
+        "prefix-code",
+        "code-cost",
+        "huffman",
+        "huffman-proof",
+        "huffman-induction"
+      ],
+      "task": "A sensor sends the symbols K, L, M, N with frequencies 9, 4, 3, 2. An engineer proposes the code K=0, L=10, M=110, N=111. First decode 110010111 and say why no separators are needed. Then show that Huffman's algorithm can produce this tree, and calculate its coded length. Next, find how the length changes if L and N swap their code words. Finally, merge M and N, give the cost of the smaller tree and use it to explain why the full tree is optimal.",
+      "checks": [
+        "The message splits into 110, 0, 10, 111 and reads MKLN, and no separators are needed because no code word begins another.",
+        "The joins create the weights 5, 9 and 18, so the coded length is 32 bits, which agrees with 9 + 8 + 9 + 6.",
+        "Swapping L and N raises the length by 2 bits to 34, because the more frequent L moves deeper.",
+        "Merging M and N gives a tree of cost 27, which is optimal by the induction hypothesis, and expanding adds exactly 5 bits. Some optimal full tree has M and N as siblings, so 32 is optimal."
+      ]
+    },
+    {
+      "title": "Load a rescue boat twice",
+      "targets": [
+        "fractional-items",
+        "greedy-or-not"
+      ],
+      "task": "A rescue boat has room for 8 more kilograms. Three supplies have weight and value (5, 40), (4, 28) and (4, 24), in kilograms and points. First assume that the supplies are loose and can be divided. Find the greatest value and prove that it is optimal. Then assume that each supply is sealed and must stay whole. Apply the rule of highest value per kilogram first, skipping what does not fit. Compare it with the best load and name the exact step where your first proof breaks.",
+      "checks": [
+        "The values per kilogram are 8, 7 and 6, so the best divided load has 5 kilograms of the first supply and 3 of the second.",
+        "The divided load is worth 40 + 21 = 61 points, and any other full load can be improved or matched by exchanging equal weights for better goods.",
+        "With sealed supplies the rule gets only 40 points, while the second and third supplies together weigh 8 kilograms and give 52 points.",
+        "The proof breaks at the exchange, because replacing a sealed 4 kilogram supply by the 5 kilogram one would need 9 kilograms of room."
+      ]
+    },
+    {
+      "title": "Connect the rooms of a museum",
+      "targets": [
+        "tree-edge-swap",
+        "cut-edges",
+        "mst",
+        "prim"
+      ],
+      "task": "A museum wants to connect six rooms with data cables. The possible cables and their weights are AB 3, AC 6, BC 4, BD 8, CD 5, CE 7, DE 2, DF 9 and EF 10.\n\n1. Build a minimum spanning tree with Kruskal's algorithm. Give the accepted edges in order and the total weight.\n2. Start Prim's algorithm at F. Give the order in which the rooms join and compare the resulting tree with part 1.\n3. A colleague proposes the spanning tree AB, BC, BD, DE, DF. Turn it into a minimum spanning tree with a single edge swap and name the cycle that you use.\n4. Take the cut with the group $\\{A,B,C\\}$. List its crossing edges and use them to explain why the swap in part 3 leads to a safe edge.",
+      "checks": [
+        "Kruskal's algorithm accepts DE 2, AB 3, BC 4, CD 5 and DF 9 in this order, skips AC, CE and BD, and reaches the total weight 23.",
+        "Prim's algorithm from F adds the rooms in the order F, D, E, C, B, A and ends with the same five edges.",
+        "The colleague's tree weighs 26, and adding CD closes the cycle B, C, D, from which BD with weight 8 is removed to reach 23.",
+        "The crossing edges are BD 8, CD 5 and CE 7, and CD is the lightest, so any other crossing edge on a cycle with CD can be replaced by CD without extra weight."
+      ]
+    },
+    {
+      "title": "Plan and maintain a dense sensor network",
+      "targets": [
+        "kruskal-cost",
+        "prim-storage",
+        "heaviest-on-cycle",
+        "mst-change"
+      ],
+      "task": "A city has 512 sensors and 100000 possible radio links, with at most one link per pair of sensors. It needs a minimum spanning tree and wants to keep it up to date.\n\n1. Estimate the sorting in Kruskal's algorithm with $e \\log_2 v$ steps and the array version of Prim's algorithm with $v^2$ steps. Recommend one method, and explain why $\\log v$ may stand in for $\\log e$ up to a constant factor.\n2. The tree is finished. In it the path from sensor X to sensor Y has the weights 3, 8, 6 and 2. The link XY is outside the tree, and its weight drops from 11 to 5. Update the tree and state how the total weight changes.\n3. Prove that the removed link now belongs to no minimum spanning tree.\n4. Explain why the update is much cheaper than a new run of either method. Give an upper limit for the number of links on the examined cycle.",
+      "checks": [
+        "The estimates are 900000 steps for sorting and 262144 steps for the array version, so the array version is recommended, and $e<v^2$ gives $\\log e<2\\log v$.",
+        "The link XY closes a cycle with the weights 3, 8, 6, 2 and 5, so the link of weight 8 is removed and the total weight falls by 3.",
+        "The link of weight 8 is the unique heaviest edge of this cycle, so a tree containing it could swap it for a lighter crossing edge of the same cycle and would not be minimal.",
+        "The tree has 511 links, so the cycle has at most 512 links, which is tiny compared with the hundreds of thousands of steps of a new run."
+      ]
+    },
+    {
+      "title": "Defend the route of a night bus",
+      "targets": [
+        "subpath",
+        "tentative",
+        "paths",
+        "dijkstra",
+        "dijkstra-proof"
+      ],
+      "task": "A night bus runs on one-way roads with these costs in minutes.\n\n| road | minutes |\n| S to A | 7 |\n| S to B | 2 |\n| B to A | 3 |\n| A to T | 4 |\n\nThere is one more road from B to T that takes 9 minutes. First run Dijkstra's algorithm from S and write down every change of an estimate and of a predecessor record. Then recover the fastest route to T. Next look at the moment just before A is settled, and prove with an inequality chain that no route through another unsettled vertex reaches A faster. Finally use the fastest route to T to find the shortest time from B to T, and justify it without running the algorithm again.",
+      "checks": [
+        "The vertices are settled in the order S, B, A, T with distances 0, 2, 5 and 9, where A improves from 7 to 5 and T improves from 11 to 9.",
+        "The final records are p(B)=S, p(A)=B and p(T)=A, so the route reads S, B, A, T.",
+        "Before A is settled, the only other unsettled vertex is T with estimate 11, so a route to A through T costs at least 11, which is at least 5, because the rest costs at least 0.",
+        "The part from B to T takes 9-2=7 minutes and is shortest, because a faster part could be pasted in and would bring the whole route below 9."
+      ]
+    },
+    {
+      "title": "A discount that must not go below zero",
+      "targets": [
+        "remodel-route",
+        "dijkstra-heap",
+        "dijkstra-negative",
+        "dijkstra"
+      ],
+      "task": "A traveller has one voucher that lowers the price of a single road by 3 euros, but never below zero. The one-way roads are S to A for 5 euros, A to T for 2 euros, S to B for 4 euros and B to T for 6 euros. Describe a layered graph for this problem with all vertices and all edge costs. Run Dijkstra's algorithm on it with a heap and lazy deletion. Give the lowest total price and list the skipped entries. A colleague forgets the rule about zero and gives the discounted road from A to T the cost -1. Explain which step of the correctness proof is lost, even if the result on this map might still look plausible.",
+      "checks": [
+        "The graph has the copies S1, A1, B1, T1 with the voucher and S0, A0, B0, T0 without it, and both layers contain all roads at full price.",
+        "The voucher edges cost 2 from S1 to A0, 1 from S1 to B0, 0 from A1 to T0 and 3 from B1 to T0.",
+        "The lowest price is 4 euros by using the voucher from S to A and paying 2 euros from A to T, and the skipped entries are (7,T0) and (10,T1).",
+        "With the cost -1, the rest of a route after its first unsettled vertex may cost less than zero, so a settled vertex could later be reached more cheaply."
+      ]
+    },
+    {
+      "title": "A trading loop on the harbour map",
+      "targets": [
+        "cycles",
+        "bellman",
+        "bellman-detect",
+        "floyd-warshall",
+        "floyd-check"
+      ],
+      "task": "A trader moves between the ports S, A, B, C, D and E. The only directed edges are SA, AB, BC, CA, CD and SE with costs $2, 3, -4, 0, 5, 1$. First, give all estimates after three synchronous Bellman-Ford rounds from S. Second, say which round decides whether S reaches a negative cycle and what happens in it. Third, list the ports without a finite minimum walk cost from S. Fourth, start an all-pairs table from the direct costs and allow B as the first intermediate stop. Give the new entry from A to C. Finally, list the ports whose diagonal entries are negative after all Floyd-Warshall rounds, and explain why this list differs from your third answer.",
+      "checks": [
+        "After three rounds the estimates are S 0, A 2, B 5, C 1 and E 1, while D is still at infinity.",
+        "There are six vertices, so round six decides, and it lowers C from 1 to 0, which proves a reachable negative cycle.",
+        "A, B, C and D have no finite minimum, because the cycle through A, B and C costs $-1$ and can reach D, while S and E keep the costs 0 and 1.",
+        "Allowing B changes the entry from A to C from infinity to $3-4=-1$, and in the end only A, B and C have negative diagonal entries, because no closed route returns to D."
+      ]
+    },
+    {
+      "title": "One extra limit in the workshop plan",
+      "targets": [
+        "difference-limits",
+        "choose-shortest-path",
+        "dag-cost"
+      ],
+      "task": "Four jobs in a workshop start at the times $p$, $q$, $r$ and $t$. The limits are $q-p \\le -2$, $r-q \\le 3$, $t-r \\le -4$ and $t-p \\le -1$. Draw the constraint graph with an extra source. Choose the fastest correct shortest-path method for this graph, justify the choice and compute a valid set of times. Then the manager adds the limit $p-t \\le 2$. Decide which method is needed now and whether all five limits can hold. Finally, find the smallest whole number that could replace the 2 so that a valid plan exists.",
+      "checks": [
+        "The edges are $pq$ with cost $-2$, $qr$ with cost 3, $rt$ with cost $-4$ and $pt$ with cost $-1$, plus four zero-cost edges from the extra source.",
+        "This graph has no cycle, so one topological pass works despite the negative costs and gives $p=0$, $q=-2$, $r=0$ and $t=-4$.",
+        "The new edge $tp$ creates cycles in a graph with negative costs, so Bellman-Ford is needed, and the cycle through $p$, $q$, $r$ and $t$ costs $-2+3-4+2=-1$, so the five limits contradict each other.",
+        "The smallest possible limit is 3, because the cycle then costs 0, and the times $p=0$, $q=-2$, $r=1$ and $t=-3$ satisfy everything."
+      ]
+    },
+    {
+      "title": "Concerts with two evenings of rest",
+      "targets": [
+        "repeated-calls",
+        "memoization",
+        "last-step",
+        "take-or-skip",
+        "dp-proof"
+      ],
+      "task": "A singer is offered concerts on six evenings in a row. They pay 4, 7, 5, 6, 9 and 3 hundred euros. After each concert she must rest for at least the next two evenings. Let $B(n)$ be the greatest pay from the first $n$ evenings, with $B(n)=0$ for $n\\le0$. First write a recurrence for $B(n)$ by looking at the last evening. Then calculate $B(1)$ to $B(6)$. Next find how often a direct recursion that starts with $B(6)$ calls $B(2)$, and how many values with $n\\ge1$ a memoized version computes. Finally prove that your value of $B(6)$ is correct, using both directions and the smaller values as induction hypothesis.",
+      "checks": [
+        "The recurrence is $B(n)=\\max(B(n-1),\\,v_n+B(n-3))$, because a concert on evening $n$ excludes the two evenings before it.",
+        "The values are 4, 7, 7, 10, 16 and 16 hundred euros.",
+        "The direct recursion calls $B(2)$ three times, twice below $B(5)$ and once below the other call of $B(3)$, while memoization computes only six values.",
+        "Evenings 2 and 5 reach 16, and no plan is better, because skipping evening 6 gives at most $B(5)=16$ and taking it gives at most $3+B(3)=10$."
+      ]
+    },
+    {
+      "title": "A water pipe from exactly three pieces",
+      "targets": [
+        "last-step",
+        "fill-order",
+        "fewest-coins",
+        "dp-cost"
+      ],
+      "task": "A plumber joins pipe pieces of 1, 2 and 4 metres. They cost 3, 5 and 8 euros, and each kind is available without limit. Let $T[i][a]$ be the least cost of a pipe of exactly $a$ metres made from exactly $i$ pieces. Write the values for $i=0$ and a transition that tries every last piece. Decide what an impossible state stores. Give a valid direction for the loop over $i$ and say whether the direction of the inner loop over $a$ matters. Calculate $T[3][6]$. Finally give the time and the least space as Theta bounds for $k$ pieces, length $L$ and $c$ kinds of pieces, if only the final cost is wanted.",
+      "checks": [
+        "The start is $T[0][0]=0$ and $T[0][a]=\\infty$ for $a>0$, and $T[i][a]$ is the minimum of the price of a last piece $s\\le a$ plus $T[i-1][a-s]$, or infinity if nothing works.",
+        "The outer loop over $i$ rises, and the inner direction is free when two separate rows are used, because each entry reads only the previous row.",
+        "With $T[2][5]=11$, $T[2][4]=10$ and $T[2][2]=6$, the three last pieces give 14, 15 and 14, so $T[3][6]=14$ euros.",
+        "The table has about $k\\cdot L$ states with at most $c$ choices each, so the time is $\\Theta(kLc)$, and two rolling rows need only $\\Theta(L)$ space."
+      ]
+    },
+    {
+      "title": "Repair a label at two different price lists",
+      "targets": [
+        "edit",
+        "traceback",
+        "recover-subsequence",
+        "weighted-edit"
+      ],
+      "task": "A machine must change the label BOARD into BROAD. First, build the longest common subsequence table, walk back and write out one longest common subsequence. Second, find the edit distance with unit costs and use a traceback to list the operations. Third, let an insertion cost 2, a deletion cost 2 and a substitution cost 1. Find the smallest total price and list the operations again. Finally, explain which parts of the edit table changed between the two price lists and which parts stayed the same.",
+      "checks": [
+        "The longest common subsequence is BOAD with length 4, and exactly four match steps write its letters.",
+        "With unit costs the distance is 2, for example by inserting R after B and deleting the R before D.",
+        "With the new prices the total is 3, by substituting R for O, O for A and A for R, while the insertion plus the deletion would cost 4.",
+        "The states are still pairs of prefixes, but the boundary entries and the prices added in the transitions changed."
+      ]
+    },
+    {
+      "title": "Compare two visitor routes and search for a shared piece",
+      "targets": [
+        "subsequence-or-block",
+        "subsequence",
+        "common-block",
+        "naive-match"
+      ],
+      "task": "Two museum visitors walked through rooms in the orders ABCAB and ACAB. First, find the length of a longest common subsequence and decide whether that sequence is also a contiguous block of the first route. Second, find the longest common block with a table and say where its largest entry stands. Third, search for this block in ABCAB with naive matching. Test every possible start, leave a start at its first mismatch and count the comparisons. Finally, give a text of length 5 and a pattern of length 3 that need the largest possible number of comparisons.",
+      "checks": [
+        "The longest common subsequence is ACAB with length 4, and it is not a block of ABCAB because the first B must be skipped.",
+        "The longest common block is CAB with length 3, and its entry stands at position 5 of the first route and position 4 of the second.",
+        "The three starts need 1, 1 and 3 comparisons, so naive matching makes 5 comparisons.",
+        "The largest possible number is 3 times 3, which is 9, for example with the text AAAAA and the pattern AAB."
+      ]
+    },
+    {
+      "title": "Plan the work of a volunteer team",
+      "targets": [
+        "item-table",
+        "recover-items",
+        "unlimited-items"
+      ],
+      "task": "A volunteer team has 5 staff-days. A garden project needs 2 staff-days and helps 6 people. A mural needs 3 staff-days and helps 8 people. A website needs 4 staff-days and helps 11 people.\n\nFirst, each project can be done at most once. Fill the full table for the capacities 0 to 5 in the order garden, mural, website. Then recover the chosen projects from the table.\n\nSecond, every project may be repeated in other towns without limit. Fill a single row for the capacities 0 to 5 and say in which direction you visit the capacities and why.\n\nFinally, compare both results. For which capacities from 0 to 5 does repeating help more people?",
+      "checks": [
+        "The rows of the full table are 0, 0, 6, 6, 6, 6 after the garden, then 0, 0, 6, 8, 8, 14 after the mural, and 0, 0, 6, 8, 11, 14 after the website.",
+        "At capacity 5 the website leaves 14 unchanged and is skipped, the mural changes 6 to 14 and is taken, and the garden changes 0 to 6 at capacity 2 and is taken.",
+        "With repetition the row is 0, 0, 6, 8, 12, 14, and the capacities are visited upward so that an entry can already contain copies of the current project.",
+        "Repeating helps only at capacity 4, where two gardens help 12 people and the best plan without repetition helps 11."
+      ]
+    },
+    {
+      "title": "Design the refund desk of a shop",
+      "targets": [
+        "reach-sum",
+        "count-combinations",
+        "pseudo-polynomial",
+        "decision-version"
+      ],
+      "task": "A shop pays refunds with vouchers of 2, 3 and 7 euros.\n\nPart 1: Only one voucher of each value is left. Use a table of true and false entries to decide whether a refund of exactly 8 euros is possible.\n\nPart 2: Now every voucher is available without limit. In how many ways can 8 euros be paid if the order does not matter? How many ways are there if the order counts? Name the outer loop in each case.\n\nPart 3: The largest refund grows from 800 to 800000 euros. Compare the change in the number of digits with the change in the work for the table and name the type of bound.\n\nPart 4: Another shop has many different single vouchers. A routine answers whether some payable sum is at least $V$ and at most 500 euros. How many calls always suffice to find the largest payable sum up to 500 euros, and why does binary search work here?",
+      "checks": [
+        "In part 1 the reachable sums are 0, 2, 3, 5, 7, 9, 10 and 12, so a refund of exactly 8 euros is impossible.",
+        "In part 2 there are 2 combinations, 2+2+2+2 and 2+3+3, with the vouchers in the outer loop, and 4 ordered selections with the sums in the outer loop.",
+        "In part 3 the number of digits grows from 3 to 6 while the work grows by a factor of 1000, so the bound is pseudo-polynomial.",
+        "In part 4 there are 501 possible values from 0 to 500, so 9 calls suffice, and the search works because the answers switch only once from yes to no."
+      ]
+    },
+    {
+      "title": "One list of days, three different questions",
+      "targets": [
+        "best-block-ending-here",
+        "increasing-run",
+        "smallest-tails",
+        "weighted-intervals"
+      ],
+      "task": "A boat rental records its daily results in euros as `[3, -5, 4, 6, -7, 5, 8]`.\n\nFirst, find the largest sum of a nonempty block of consecutive days.\n\nSecond, find the length of the longest increasing subsequence. Write the best length for each last item, then repeat the work with the list of smallest tails. Decide whether the final list of tails is itself a subsequence of the records.\n\nThird, the only large boat has four requests. They are $[2,7)$ worth 9, $[0,2)$ worth 5, $[4,6)$ worth 4 and $[1,4)$ worth 8. Find the greatest total reward.\n\nFor each question, say in one sentence what a state stores.",
+      "checks": [
+        "The best sums ending at each day are 3, -2, 4, 10, 3, 8, 16, so the largest block sum is 16 and the block runs from the third day to the last.",
+        "The lengths by last item are 1, 1, 2, 3, 1, 3, 4, so the longest increasing subsequence has length 4, for example -5, 4, 5, 8.",
+        "The final tails are -7, 4, 5, 8, which is not a subsequence because -7 comes after 4 in the records, although the length 4 is right.",
+        "In finish order the best totals are 5, 8, 12, 14, so the answer is 14 with the requests from 0 to 2 and from 2 to 7."
+      ]
+    },
+    {
+      "title": "Choose the state from the shape",
+      "targets": [
+        "grid-routes",
+        "bracket-cost",
+        "interval-dp",
+        "tree-dp"
+      ],
+      "task": "A park team has three planning problems. For each one, name the state, give a valid fill order and calculate the best value.\n\nFirst, a cart moves only right or down from the top left to the bottom right cell. All cells on its way count.\n\n| left | middle | right |\n| 1 | 4 | 2 |\n| 3 | 1 | 5 |\n\nSecond, four tables of sizes 5 by 2, 2 by 6, 6 by 1 and 1 by 3 are multiplied in this order. Find the lowest number of multiplications. Compare it with working strictly from left to right.\n\nThird, lamps stand at the vertices of a tree. The root has value 4 and two children with values 3 and 6. The child with value 3 has two children with values 5 and 2. Directly joined lamps must not both be lit. Find the greatest total value.",
+      "checks": [
+        "The grid state is a cell, filled row by row, and the totals 1, 5, 7 and 4, 5, 10 give the lowest route cost 10.",
+        "The chain state is an interval of tables, filled by growing length, with 60, 12, 18 for pairs and 22, 18 for triples.",
+        "The best chain cost is 37 with the last split before the fourth table, while working from left to right costs 60 + 30 + 15 = 105.",
+        "The tree state is a vertex with two values, filled from the leaves upward, and the root returns 11 with it and 13 without it, so the answer is 13."
+      ]
+    },
+    {
+      "title": "Improve a water supply and prove that it is finished",
+      "targets": [
+        "valid-flow",
+        "cut-capacity",
+        "residual",
+        "augment",
+        "max-flow-min-cut",
+        "shortest-augment"
+      ],
+      "task": "A town pumps water from S to T through the stations A and B. An engineer hands you this plan.\n\n| edge | capacity | flow |\n| SA | 6 | 6 |\n| SB | 7 | 2 |\n| AB | 4 | 3 |\n| AT | 8 | 3 |\n| BT | 5 | 5 |\n\nFirst check that the flow is valid and give its flow value. Then list the residual edges and use breadth-first search to find a shortest augmenting path. Augment the flow and give all new flows. Finally, prove with a cut that the new flow is maximal.",
+      "checks": [
+        "The flow is valid with value 8, since A receives 6 and sends $3+3$, and B receives $2+3$ and sends 5.",
+        "The residual capacities are 5 on SB, 1 on AB and 5 on AT, and the backward edges have 6 from A to S, 2 from B to S, 3 from B to A, 3 from T to A and 5 from T to B.",
+        "The only and therefore shortest augmenting path is S, B, A, T with bottleneck 3, which gives SA 6, SB 5, AB 0, AT 6, BT 5 and the flow value 11.",
+        "Now only S and B are reachable, and the cut around them has capacity $6+5=11$ because AB enters the source side and does not count, so the flow is maximal."
+      ]
+    },
+    {
+      "title": "Interpreters for five talks",
+      "targets": [
+        "matching-flow",
+        "matching-obstacle",
+        "max-flow-min-cut"
+      ],
+      "task": "Five talks A, B, C, D and E take place at the same time. Each talk needs one interpreter, and each interpreter can take one talk.\n\n| interpreter | possible talks |\n| Ines | A, B |\n| Jon | A |\n| Kai | B |\n| Lia | B, C |\n| Mo | C, D, E |\n\nDescribe the flow network for this problem. Find a largest assignment and name its flow value. Prove with a group of interpreters that no larger assignment exists. Then choose one interpreter and one additional talk so that all five talks can be covered, and show the new assignment.",
+      "checks": [
+        "The network has edges from S to each interpreter, from each interpreter to the possible talks and from each talk to T, all with unit capacity.",
+        "A largest assignment has 4 pairs, for example Ines with A, Kai with B, Lia with C and Mo with D, so the maximum flow has value 4.",
+        "Ines, Jon and Kai together can take only A and B, so at least one of them stays without a talk and at most $5-1=4$ pairs are possible.",
+        "The extra talk must be D or E and must go to Ines, Jon or Kai, for example Jon with E, which allows Ines A, Kai B, Lia C, Mo D and Jon E."
+      ]
+    },
+    {
+      "title": "Overlapping signals from a lift",
+      "targets": [
+        "borders",
+        "prefix-table",
+        "kmp-search",
+        "kmp-cost"
+      ],
+      "task": "A lift reports each move as U for up or D for down. A technician searches the pattern UUDUU in the report UUDUUDUU and wants every occurrence, including overlapping ones. First find the longest proper border of the pattern and the shift it allows after a full match. Then compute the whole border table. Use it to give the matched length after each of the eight symbols and the starting position of every match, counting from 1. At a full match, give the full length 5, before any reduction. Finally count the fallbacks. Count the reduction after a full match as a fallback too, but make it only if another symbol follows. Explain with an amortized argument why eight symbols can never cause more than eight fallbacks.",
+      "checks": [
+        "The longest proper border is UU with length 2, so the shift after a full match is 3 places.",
+        "The border table is 0, 1, 0, 1, 2.",
+        "The matched lengths are 1, 2, 3, 4, 5, 3, 4, 5, and the matches start at positions 1 and 4.",
+        "There is one fallback, from 5 to 2, between the first match and the comparison of the sixth symbol. No symbol follows the second match, so no reduction is made there. In general each fallback uses up at least one of the at most eight raises by one."
+      ]
+    },
+    {
+      "title": "Fingerprints on a ticket roll",
+      "targets": [
+        "remainder-rules",
+        "negative-remainders",
+        "rolling-hash",
+        "hash-verify",
+        "kmp-cost"
+      ],
+      "task": "A ticket roll shows the digits 31523, and you search the pattern 152. Use base ten, modulus 7 and windows of three digits. First find the remainder of 100 and the fingerprints of the pattern and of the first window by calculating with remainders. Then roll the fingerprint to the second and the third window, and repair every negative result. State which windows need verification and what it shows. Finally compare the worst-case cost of this method with that of Knuth-Morris-Pratt for $n$ text symbols and $m$ pattern symbols.",
+      "checks": [
+        "100 leaves 2, the pattern 152 has fingerprint 5, and the first window 315 has fingerprint 0.",
+        "The first roll gives $0-3 \\cdot 2=-6$, which becomes 1, and then $1 \\cdot 10+2=12$ leaves 5. The second roll gives $5-1 \\cdot 2=3$, and then $3 \\cdot 10+3=33$ leaves 5.",
+        "The windows 152 and 523 need verification, which confirms 152 as a match and exposes 523 as a fingerprint collision.",
+        "Rabin-Karp with verification can cost $O(nm)$ in the worst case, while Knuth-Morris-Pratt always stays within $O(n+m)$."
+      ]
+    },
+    {
+      "title": "Cameras for a town",
+      "targets": [
+        "certificate",
+        "p-and-np",
+        "complement-reduction",
+        "reduction-direction"
+      ],
+      "task": "A town has 12 junctions, and some pairs are joined by streets. A camera at a junction watches every street that ends there. The camera problem asks whether $k$ cameras can watch all streets. Work through four parts. First, describe a certificate for 5 cameras and a way to check it. Second, count the candidates that exhaustive search must try for 5 cameras, and say whether this number proves that the problem lies outside P. Third, assume that independent set is hard and show by a reduction that the camera problem is hard. Say which independent set size belongs to 5 cameras in this town. Fourth, explain why a reduction in the other direction would not show this.",
+      "checks": [
+        "The certificate is a list of 5 different junctions, and the check goes once through all streets and looks for a listed endpoint, which takes polynomial time.",
+        "Exhaustive search has $\\binom{12}{5}=792$ candidates, but a slow method does not rule out a fast one, so nothing follows about P.",
+        "An instance of independent set with $n$ vertices and size $k$ becomes the same graph with $n-k$ cameras, both directions are proved, and 5 cameras belong to size 7.",
+        "Translating the camera problem into independent set would only show that a fast method for independent set solves the camera problem, which proves no hardness of the camera problem."
+      ]
+    },
+    {
+      "title": "From formulas straight to cliques",
+      "targets": [
+        "np-complete-meaning",
+        "clause-graph",
+        "clause-graph-proof",
+        "np-complete-proof"
+      ],
+      "task": "Prove that clique is NP-complete by starting directly from satisfiability with three literals per clause, which you may assume to be NP-complete. Use a new graph with one vertex per literal occurrence. Join two vertices exactly when they lie in different clauses and are not opposite literals. First, build this graph for (x or y or z) and (not x or y or not z), count its edges and compare it with the clause graph. Next, turn the assignment with x true and y and z false into a clique of size 2. Then write the general proof with all its parts. Finally, say what a polynomial algorithm for clique would mean for the problems in NP.",
+      "checks": [
+        "The new graph has $9-2=7$ edges, and it is the complement graph of the clause graph, which has the other 8 of the 15 pairs.",
+        "The assignment gives the clique with x from the first clause and not z from the second clause.",
+        "The general proof contains a certificate check for clique, a construction in polynomial time, the step from a satisfying assignment to a clique with one vertex per clause, and the step from such a clique back to an assignment.",
+        "A polynomial algorithm for clique would solve every problem in NP in polynomial time, so P would equal NP, but no such algorithm is known."
+      ]
+    },
+    {
+      "title": "Plan the repair round",
+      "targets": [
+        "backtracking",
+        "branch-bound",
+        "subset-dp",
+        "approx-ratio",
+        "tour-two-approx"
+      ],
+      "task": "A repair van starts at A, visits B, C and D and returns to A. The distances in kilometres are AB 4, AC 6, AD 5, BC 3, BD 7 and CD 5, equal in both directions. The triangle inequality holds.\n\n1. Use the minimum spanning tree with the edges BC, AB and AD. Walk around it from A, visit B before D and use shortcuts. Give the round trip, its length and the ratio that the tree length guarantees.\n2. A search uses this round trip as its best solution so far. It now examines the beginning A, C, B. Find a lower bound for every completion by noting that D still needs a way in and a way out. Decide whether to skip the branch, and say which choice is undone.\n3. Calculate the table entry for the visited set {B, C, D} with last place D. Use it to complete a round trip.\n4. The company grows to 200 places. Choose a method and give a reason.",
+      "checks": [
+        "The tree has length 12 and the round trip A, B, C, D, A has length 4 + 3 + 5 + 5 = 17, so the guaranteed ratio is 17/12 or about 1.42.",
+        "The beginning A, C, B costs 9 and each way at D costs at least 5, so every completion costs at least 19. This cannot beat 17, so the branch is skipped and the last choice B is undone.",
+        "The entry is min(7 + 5, 9 + 7) = 12, where 7 belongs to {B, C} with last C and 9 to {B, C} with last B. The way home gives 12 + 5 = 17. The entry already compares both round trips with D as the last place, A, B, C, D, A with 17 and A, C, B, D, A with 16 + 5 = 21. Apart from direction, the only round trip left is A, B, D, C, A with 4 + 7 + 5 + 6 = 22, so 17 is optimal.",
+        "For 200 places a table would need about 2^200 sets, and exact search has no useful worst-case bound. The tree method is fast and stays within twice the optimum as long as the triangle inequality holds."
+      ]
+    },
+    {
+      "title": "Watch every street",
+      "targets": [
+        "approx-ratio",
+        "cover-two-approx",
+        "set-cover-greedy",
+        "special-case"
+      ],
+      "task": "Guards at crossings must watch every street. A village has the streets AB, BC, CD and DE. A guard watches all streets that meet at the guard's crossing.\n\n1. Go through the streets in this order and take both ends of every uncovered street. Give the chosen crossings. Use the chosen streets to prove a lower bound, and state the ratio that it guarantees.\n2. Now treat each crossing as the set of streets that meet there. Apply greedy covering and choose the alphabetically first crossing in a tie. Compare the result with the lower bound from part 1.\n3. Assume that two crossings are enough. Without looking at the streets, how many of the 4 streets can remain at most after the first greedy choice?\n4. A region has 50000 crossings, and its street graph is a tree. A second region of the same size has a general graph. Choose a method for each region and state what it guarantees.",
+      "checks": [
+        "The streets AB and CD are chosen, which gives the crossings A, B, C and D. These two streets share no crossing, so every solution needs at least 2 guards and the ratio is at most 4/2 = 2.",
+        "Greedy covering takes B for AB and BC and then D for CD and DE. It uses 2 guards, which equals the lower bound, so this result is optimal.",
+        "One of two sufficient crossings must cover at least 4/2 = 2 streets, so at most 2 streets remain.",
+        "On the tree, dynamic programming with two values per vertex finds the optimum in linear time. On the large general graph, taking both ends guarantees at most twice the optimum, while greedy covering has only a logarithmic guarantee."
+      ]
+    },
+    {
+      "title": "The shortest busy period at a help desk",
+      "targets": [
+        "baseline-first",
+        "sliding-window",
+        "audit-proof",
+        "final-design"
+      ],
+      "task": "A help desk stores the number of calls for each of $n$ hours. Every number is positive. It wants the smallest number of consecutive hours with at least $t$ calls in total, where $t>0$. If no such block exists, the answer is 0. (1) Describe a baseline that adds the calls of each start hour and all later hours step by step. Give its worst time and name its wasted work. (2) Design a faster method with a window and give its time and extra space. (3) A colleague writes this inner loop: while the sum is at least $t$, record the length if it is the best so far. The proof shows only that the stored sum always matches the window. Find the gap, and give an input with one hour that reveals the bug. (4) Write a complete defence of the repaired design and compare it with the baseline.",
+      "checks": [
+        "The baseline takes quadratic worst time and adds the same hours again for each new start, while the total of the previous window could be reused.",
+        "The window method drops left hours while the sum is at least t, makes at most 2n end moves and needs linear time and constant extra space.",
+        "The proof never shows that the inner loop makes progress, and for the list [5] with t = 5 it runs forever because no hour is dropped.",
+        "The defence names the contract with positive numbers and the answer 0, an invariant about the window sum and the best length, termination by at most 2n moves, and linear against quadratic worst time."
+      ]
+    },
+    {
+      "title": "Two payments and a chain of offices",
+      "targets": [
+        "compare-pair-sum",
+        "choose-paradigm",
+        "doubling-experiment",
+        "match-constraints"
+      ],
+      "task": "A bank searches 100000 unsorted payments for two that add up to a given amount. (1) The present program takes 2, 8 and 32 seconds at sizes 5000, 10000 and 20000. Estimate the power of $n$ and predict the time at size 80000. (2) A new program may use 100 million simple steps. Judge the bounds $n^2$ and $n\\log_2 n$ for 100000 payments and say which constant factor the better one can afford. (3) Every run must stay within the budget, and there is almost no extra memory. Choose between heapsort with two pointers and a hash table with separate chaining, and compare bounds of the same kind. (4) The bank also wants to send a document from one office to another with as few handovers as possible. It knows which offices can hand documents to each other. Choose a design paradigm and give the deciding feature.",
+      "checks": [
+        "Each doubling multiplies the time by 4, so the exponent is about 2, and two more doublings give 32 times 16, which is 512 seconds.",
+        "The quadratic bound gives 10000 million steps and fails, while n log n gives fewer than 1.7 million steps and leaves room for a constant factor of about 58.",
+        "Heapsort with two pointers fits, because its worst time is O(n log n) with constant extra space, while the hash table has quadratic worst time and needs linear extra space.",
+        "Graph search fits, because offices are states and handovers are moves of equal cost, so breadth-first search finds the fewest handovers."
+      ]
+    },
+    {
       "title": "Selecting a sponsor program with deadlines",
       "targets": [
         "dfs",

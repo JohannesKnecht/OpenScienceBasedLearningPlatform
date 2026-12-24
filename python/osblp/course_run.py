@@ -38,7 +38,7 @@ from .programs import prompt_shape, recall_flags, validate_review, validate_tuto
 from .recall_checks import _leak
 
 PROMPTS = Path(__file__).parents[2] / "factory/prompts"
-ATTEMPTS, ROUNDS, TERM_ROUNDS = 5, 3, 7
+ATTEMPTS, ROUNDS, TERM_ROUNDS, NEAR = 5, 3, 7, 60
 ENTRY = "reads everyday English and can add, subtract and multiply small numbers"
 UNIT = {"id", "title", "source", "lesson", "cards", "task", "answers", "solution", "tutorial", "review", "checks"}
 CHANGE = {"cards", "tutorial", "review", "checks", "corrections"}
@@ -140,6 +140,9 @@ class Run(Mending):
         published = [u["id"] for u in self.scope["published"]]
         data = {"Course": self.scope["about"], "What the learner already knows": self.scope["entry"],
                 "Published lessons": [{k: u[k] for k in ("id", "title", "lesson", "task")} for u in self.scope["published"]]}
+        size = self.scope.get("size")
+        if size:
+            data["Size"] = f"About {size} lessons."
 
         def check(reply):
             errors, soft, seen = [], [], []
@@ -163,6 +166,8 @@ class Run(Mending):
                     titles.add(row["title"].casefold())
             if [x for x in seen if x in published] != published:
                 errors.append(f"keep every published lesson in this order: {published}")
+            if size and not 0.75 * size <= len(seen) <= 1.3 * size:
+                errors.append(f"the plan has {len(seen)} lessons. Plan about {size}")
             return errors, soft
 
         first = self.ask("plan", "plan", data, check)
@@ -222,7 +227,7 @@ class Run(Mending):
 
     # Stage 3: write, solve and repair each module
 
-    def check_module(self, module, glossary, limits=(40, 130)):
+    def check_module(self, module, glossary, limits=(40, 170)):
         old = {u["id"]: u for u in self.scope["published"]}
         fresh = [r["id"] for r in module["lessons"] if r["id"] not in old]
         repair = {r["id"]: old[r["id"]]["gaps"] for r in module["lessons"] if r["id"] in old}
@@ -346,11 +351,16 @@ class Run(Mending):
                 entry["published"] = {k: unit[k] for k in ("primer", "lesson", "cards", "task", "answers", "solution")}
                 entry["missing"] = [g for g in unit["gaps"] if g in ("cards", "tutorial", "review", "transfer")]
             lessons.append(entry)
-        outline = [f"{i}. {r['id']}: {r['title']}. New: {r['new']}" for i, r in enumerate(self.rows, 1)]
+        outline = self.outline(self.rows, start, lambda r: f"{r['id']}: {r['title']}", "New: ")
         return {"Course": self.scope["about"], "What the learner knew before the course": self.scope["entry"],
                 "Known terms": ", ".join([*self.scope["terms"], *(i["term"] for k in self.order[:start] for i in glossary[k])]),
                 "Outline of the whole course": "\n".join(outline), "Module": {"title": module["title"], "decision": module["decision"]},
                 "Lessons": lessons}
+
+    def outline(self, rows, start, name, mark=""):
+        """Numbered lessons. Far from the module only the names, because each request pays for the whole list."""
+        far = NEAR if self.scope.get("short") else len(self.rows)
+        return [f"{i}. {name(r)}. {mark}{r['new']}" if abs(i - 1 - start) <= far else f"{i}. {name(r)}" for i, r in enumerate(rows, 1)]
 
     def blind(self, module, reply, glossary, wanted, only=None):
         """The learner's view without answers, solutions or checks. `only` names the lessons to show."""
@@ -369,7 +379,7 @@ class Run(Mending):
                          "cards": unit["cards"] + change.get("cards", []) if key in fresh or change.get("cards") or only else [],
                          "practice": unit["task"], "review": review and review["task"]})
         start = self.order.index(module["lessons"][0]["id"])
-        outline = [f"{i}. {r['title']}. {r['new']}" for i, r in enumerate(self.rows[:start], 1)]
+        outline = self.outline(self.rows[:start], start, lambda r: r["title"])
         return {"Course": self.scope["about"], "What the learner knew before the course": self.scope["entry"],
                 "Known terms": ", ".join([*self.scope["terms"], *(i["term"] for k in self.order[:start] for i in glossary[k])]),
                 "Earlier lessons of the course": "\n".join(outline) or "none", "Lessons": rows,
@@ -961,7 +971,7 @@ def insert(draft, key, row):
     box[field] = text[:at] + row["gap"] + ("\n" if text[at:at + 1] == "|" else " ") + text[at:]
 
 
-def begin(root, workspace, course):
+def begin(root, workspace, course, size=None):
     """Freeze the published state, so a run does not change its inputs halfway."""
     space = Workspace(workspace)
     facts = brief(space, course)
@@ -987,7 +997,8 @@ def begin(root, workspace, course):
     scope = {"course": course, "workspace": str(Path(workspace).resolve()), "audience": audience,
              "about": {"title": row["title"], "outcome": row["outcome"], "audience": audience},
              "entry": {"foundations": shared, "earlier courses": entry}, "terms": sorted(terms, key=str.casefold),
-             "published": published, "final": bool(row.get("challenges")), "cues": sorted(cues), "tidy": True, "tested": True}
+             "published": published, "final": bool(row.get("challenges")), "cues": sorted(cues),
+             "tidy": True, "tested": True, "short": True, **({"size": size} if size else {})}
     root = Path(root)
     for name in ("requests", "replies"):
         (root / name).mkdir(parents=True, exist_ok=True)
@@ -1190,6 +1201,7 @@ def main(argv=None):
     start.add_argument("dir", type=Path)
     start.add_argument("workspace", type=Path)
     start.add_argument("course")
+    start.add_argument("--size", type=int, help="Lessons of this round, for example 60. Without it the plan covers the whole subject")
     line = sub.add_parser("queue")
     line.add_argument("workspace", type=Path)
     line.add_argument("--fields", nargs="*", default=[], help="Fields that come first, for example cs math ee")
@@ -1208,7 +1220,7 @@ def main(argv=None):
                 print(f"{key}\t{field}\t{count} lessons\t{later} later courses")
             return
         if args.action == "start":
-            begin(args.dir, args.workspace, args.course)
+            begin(args.dir, args.workspace, args.course, args.size)
         if args.action == "links":
             units = json.loads((args.dir / "draft.json").read_text(encoding="utf-8"))["units"]
             print("\n".join(absent(units, fetch)) or "Every article exists.")

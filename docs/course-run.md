@@ -8,7 +8,7 @@ python -m osblp.course_run start /outside/cs-databases content/workspace.json cs
 python -m osblp.course_run next /outside/cs-databases
 ```
 
-`queue` lists the courses that still need a run. The chosen fields come first, then the courses that most others build on. `next` prints the requests that wait for a reply. Give each one to a fresh model run. The [roles](../factory/roles/README.md) say who may do what, and `--batches 5` shares many requests among five runs. Then call `next` again until the draft is ready. A command can do the same without you. It gets the request on standard input and writes the reply file or prints the JSON.
+`queue` lists the courses that still need a run. The chosen fields come first, then the courses that most others build on. `start --size 60` plans a round of about 60 lessons instead of the whole subject. It covers fewer topics with the same small steps, and a later round can go on from there. `next` prints the requests that wait for a reply. Give each one to a fresh model run. The [roles](../factory/roles/README.md) say who may do what, and `--batches 5` shares many requests among five runs. Then call `next` again until the draft is ready. A command can do the same without you. It gets the request on standard input and writes the reply file or prints the JSON.
 
 ```sh
 python -m osblp.course_run run /outside/cs-os /outside/ee-logic --agent 'python factory/claude_agent.py' --jobs 16
@@ -29,8 +29,8 @@ An accepted reply stays accepted if a rule changes later. Its mark lies in `acce
 | Plan | A planner works backwards from exercises. A separate reviewer looks for missing steps, then the planner corrects the plan. | Known prerequisites, module size, order of the published lessons |
 | Glossary | One run fixes each term, its sentence and its first lesson. | One explanation per term, order of the terms |
 | Write | One run per module, all at the same time. | Format, cards, glossary sentences before the first use, recalculated answers, repeated tasks, transfer tasks |
-| Review | A separate run per module gets the lessons without answers. It reads each one as a beginner, notes every place that is hard to follow, solves all tasks and looks for errors. | Its answers against the key |
-| Mend | The author gets the disputed answers, the errors and the notes, decides each finding and rewrites only these passages. Changed lessons are solved again, up to three rounds. | The same as for writing, a decision per finding, kept terms and quoted sentences |
+| Review | A separate run per module gets the lessons without answers. It reads each one as a beginner, solves all tasks and looks for errors. Then it rewrites the passages that are hard to follow. | Its answers against the key. A new passage must keep every rule for texts, or the author gets it with the reason |
+| Mend | The author gets the disputed answers, the errors and the notes, decides each finding and changes only these passages. Changed lessons are solved again, up to three rounds. | The same as for writing, a decision per finding, kept terms and quoted sentences |
 | Final | One run writes the closing problem and a separate one checks it. | Four parts, known lessons |
 | Terms | A separate run lists the terms. Rules point to the glossary. Another run settles the rest and closes gaps. Each term is explained once, where the course first needs it. | The rules for [term records](term-extraction.md) |
 | Names | One run names the step of each lesson that has no new term yet. | A new name, an explaining sentence, no earlier use |

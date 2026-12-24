@@ -9,7 +9,7 @@ from osblp.course_extend import correct
 from test_course_run import GLOSSARY, MODULE, REPLY, SCOPE, lesson as written
 from test_path_terms import course, lesson, workspace
 
-CLEAR = {"stumbles": [], "useless": [], "clear": 5, "best_fix": ""}
+CLEAR = {"stumbles": [], "clear": 5}
 OLD = {**written("first"), "primer": "A tray row is a line of cups. Rows stand behind each other.", "gaps": [], "explained": []}
 
 
@@ -69,6 +69,33 @@ class MendTests(TestCase):
         self.answers(reader, lambda draft: {**draft, "decisions": []})
         self.improve()
         self.assertEqual({"first": lost}, self.asked[1][2]["Notes of the beginner"])
+
+    def test_a_clearer_text_of_the_reader_enters_the_lesson_and_is_solved_again(self):
+        sentence = "A tray row is a line of cups on one tray."
+        text = f"Look at a tray with six lines of cups. {sentence} So this tray has six rows, one behind the other, and each row looks the same."
+
+        def reader(_):
+            return {**self.solved()(None), "better": {"first": {"primer": text, "terms": [{"term": "tray row", "sentence": sentence}]}}}
+        self.answers(reader, lambda _: {"answers": {"first/practice": "18", "first/review": "5"}, "faults": []})
+        new, taught = self.improve()
+        self.assertEqual(["review", "solve"], [prompt for _, prompt, _ in self.asked])
+        self.assertEqual(sentence, self.asked[0][2]["Lessons"][0]["terms"][0]["sentence"].replace("cups.", "cups on one tray."))
+        self.assertEqual(text, new["units"][0]["tutorial"]["primer"])
+        self.assertEqual(sentence, taught["first"][0]["sentence"])
+        self.assertEqual(REPLY["units"][0]["task"], new["units"][0]["task"])
+
+    def test_a_clearer_text_that_breaks_a_rule_goes_to_the_author_with_the_reason(self):
+        broken = {"first": {"primer": "Look at the tray; it holds six lines of cups. Each line has three cups."}}
+
+        def repair(draft):
+            draft["lessons"]["first"]["insight"] = "A row is counted once, like a line of people."
+            return {**draft, "decisions": []}
+        self.answers(lambda _: {**self.solved()(None), "better": broken}, repair,
+                     lambda _: {"answers": {"first/practice": "18", "first/review": "5"}, "faults": []})
+        self.improve()
+        note = self.asked[1][2]["Notes of the beginner"]["first"]
+        self.assertEqual(broken["first"], note["suggested"])
+        self.assertIn("semicolon", " ".join(note["broken rules"]))
 
     def test_a_dispute_after_the_last_round_stays_visible(self):
         def repair(draft):
