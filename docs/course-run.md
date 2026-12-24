@@ -14,7 +14,7 @@ python -m osblp.course_run next /outside/cs-databases
 python -m osblp.course_run run /outside/cs-os /outside/ee-logic --agent 'python factory/claude_agent.py' --jobs 16
 ```
 
-One call can build several courses. Free places go to whichever course has open requests. [claude_agent.py](../factory/claude_agent.py) asks the `claude` command without any tools, waits when a usage limit is reached and writes time and cost of each request to `usage.jsonl`. `FACTORY_MODEL` and `FACTORY_EFFORT` choose the model and its effort. `FACTORY_MODEL_WRITE` does so for one stage.
+One call can build several courses. Free places go to whichever course has open requests. An empty file named `stop` in a run folder pauses that course after its running requests. [claude_agent.py](../factory/claude_agent.py) asks the `claude` command without any tools, waits when a usage limit is reached and writes time and cost of each request to `usage.jsonl`. `FACTORY_MODEL` and `FACTORY_EFFORT` choose the model and its effort. `FACTORY_MODEL_WRITE` does so for one stage.
 
 Keep the run folder outside the repository. A stopped run continues where it stood. A changed input gets a new request, and everything that depends on it follows. The run keeps the prompts of its first day in `prompts/`, so several courses can run while the factory improves.
 

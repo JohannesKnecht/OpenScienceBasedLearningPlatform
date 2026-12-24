@@ -15,7 +15,7 @@ import tempfile
 import time
 
 SYSTEM = "You are an experienced university teacher and a careful author. You answer with one JSON object and nothing else."
-STAGE = re.compile(r"(plan|glossary|write|solve|repair|final|terms|settle)(?=-|$)")
+STAGE = re.compile(r"(plan|glossary|write|solve|repair|final|terms|settle|anchors)(?=-|$)")
 
 
 def setting(name, stage, default):
@@ -24,7 +24,7 @@ def setting(name, stage, default):
 
 def main():
     request, text = os.environ.get("OSBLP_REQUEST", "request"), sys.stdin.read()
-    prefix = re.match(r"(terms|settle|plan|glossary|final)(?=-)", request)
+    prefix = re.match(r"(terms|settle|anchors|plan|glossary|final)(?=-)", request)
     stage = prefix[1] if prefix else (STAGE.findall(request) or ["request"])[-1]
     model, effort = setting("FACTORY_MODEL", stage, "opus"), setting("FACTORY_EFFORT", stage, "")
     command = ["claude", "-p", "--model", model, "--tools", "", "--strict-mcp-config", "--setting-sources", "",

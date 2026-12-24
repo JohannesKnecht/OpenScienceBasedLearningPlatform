@@ -187,6 +187,14 @@ class RunTests(TestCase):
             stuck = course_run.work([self.root], "echo limit >&2; false", 2)
         self.assertIn("limit", stuck[self.root])
 
+    def test_a_stop_file_pauses_one_course(self):
+        (self.root / "stop").touch()
+        with mock.patch.object(course_run, "advance") as step, redirect_stdout(io.StringIO()) as out:
+            self.assertEqual({}, course_run.work([self.root], "false", 2))
+        step.assert_not_called()
+        self.assertIn("stopped", out.getvalue())
+        self.assertFalse((self.root / "stop").exists())
+
     def test_a_term_is_explained_once_where_the_course_first_uses_it(self):
         self.run.course = "cups"
         ask = {"cups": [{"term": "rows"}, {"term": "lid"}], "cups:third": [{"term": "satisfies"}], "cups:first": [{"term": "row"}, {"term": "satisfy"}]}
@@ -223,6 +231,13 @@ class RunTests(TestCase):
         self.assertIn(good, draft["units"][1]["tutorial"]["primer"])
         self.assertEqual("spare count", draft["units"][1]["concepts"][0]["term"])
         self.assertEqual([{"term": "spare count", "quote": good}], rows["cups:second"])
+
+    def test_an_early_everyday_word_needs_no_revision_of_its_own(self):
+        with self.assertRaises(course_run.Pending):
+            self.ask(lambda r: ([], ["uses “read” before x explains it. Reword it unless it is everyday language"]))
+        self.reply({"n": 1})
+        self.assertEqual({"n": 1}, self.ask(lambda r: ([], ["uses “read” before x explains it. Reword it unless it is everyday language"])))
+        self.assertEqual([], self.run.open)
 
     def test_a_busy_server_gets_the_pause_it_asks_for(self):
         busy = course_run.HTTPError("u", 429, "busy", {"Retry-After": "40"}, None)

@@ -21,6 +21,13 @@ class AnswerCheckTests(TestCase):
     def test_every_accepted_form_must_agree(self):
         self.assertIn("21", mismatch("5*4", ["20", "21"]))
 
+    def test_a_number_may_also_be_spelled_with_a_word_a_unit_or_a_comma(self):
+        for rule, answers in (("2", ["2", "two", "2 pages"]), ("1024", ["1024", "1,024", "1024 bytes"]), ("5/2", ["2.5", "2,5"]),
+                              ("6/25", ["0.24", "24%"]), ("9.81", ["9.81", "9.81 m/s^2"]), ("15", ["15", "15 °C"])):
+            self.assertIsNone(mismatch(rule, answers), answers)
+        for answers in (["two"], ["2", "three"], ["2", "3 pages"], ["2", "2 of 5"], ["2", "a few"]):
+            self.assertIsNotNone(mismatch("2", answers), answers)
+
     def test_unsafe_or_unbounded_expressions_do_not_run(self):
         for text in ("__import__('os')", "(1).real", "open('x')", "9**9**9", "sum(1 for a in range(10**9))"):
             with self.subTest(text), self.assertRaises(ValueError):

@@ -115,8 +115,8 @@ class Run:
                 hard, soft = check(value)
             except (ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
                 value, hard, soft = None, [f"{type(error).__name__}: {error}"], []
-            if not hard and (not soft or shown):
-                # The settling of all terms decides about early uses again with the final text.
+            # The settling of all terms decides about early uses with the final text. They need no revision of their own.
+            if not hard and (shown or all("Reword it unless" in x for x in soft)):
                 self.open.extend(f"{name}: {x}" for x in soft if "Reword it unless" not in x)
                 return value
             shown = shown or bool(soft)
@@ -1000,12 +1000,23 @@ def answer(command, path):
 
 
 def work(roots, command, jobs):
-    """Keep all jobs busy over several courses. One stuck course does not stop the others."""
+    """Keep all jobs busy over several courses. One stuck course does not stop the others.
+
+    A file named "stop" in a run folder lets the running requests of that course finish and starts no new ones."""
     left, flying, stuck, tried = {Path(r): None for r in roots}, {}, {}, {}
     with ThreadPoolExecutor(jobs) as pool:
         while left:
             for root, run in list(left.items()):
-                if run is None:
+                if (root / "stop").exists():
+                    for item in [f for f, p in flying.items() if p.parent.parent == root.resolve() and f.cancel()]:
+                        del flying[item]
+                    if not any(p.parent.parent == root.resolve() for p in flying.values()):
+                        print(f"{root.name}: stopped", flush=True)
+                        (root / "stop").unlink()
+                        del left[root]
+                    continue
+                # Reading a course again takes seconds. Do it only when a job would be idle otherwise.
+                if run is None and len(flying) < jobs:
                     try:
                         run = left[root] = advance(root)
                     except (OSError, KeyError, TypeError, ValueError) as error:
@@ -1022,7 +1033,7 @@ def work(roots, command, jobs):
             if not flying:
                 break
             done, _ = wait(flying, return_when=FIRST_COMPLETED)
-            for item in done:
+            for item in [f for f in done if f in flying]:
                 path = flying.pop(item)
                 root = next(r for r in roots if Path(r).resolve() == path.parent.parent)
                 error = item.exception()

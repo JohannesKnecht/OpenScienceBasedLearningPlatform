@@ -236,6 +236,25 @@ def number(text):
     return Fraction(top) / Fraction(bottom or 1)
 
 
+_WORDS = {word: Fraction(n) for n, word in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+    "seventeen eighteen nineteen twenty".split())}
+
+
+def spelled(text):
+    """Values of another accepted spelling: a number word, a number with its unit or with a comma."""
+    text = text.strip().replace("−", "-").replace("$", "")
+    if text.casefold() in _WORDS:
+        return [_WORDS[text.casefold()]]
+    parts = re.fullmatch(r"([+-]?[\d.,/]*\d)\s*([^\d\s,.;](?:[^\d,;]|\^-?\d)*)?", text)
+    if not parts:
+        return []
+    digits, unit = parts[1], parts[2] or ""
+    options = {digits, re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", digits), digits.replace(",", ".")}
+    values = [v for d in sorted(options) if (v := number(d)) is not None]
+    return values + ([v / 100 for v in values] if unit.startswith("%") else [])
+
+
 def rounded(value, places):
     """Round half away from zero, as the prompts ask, rather than to the even digit."""
     scaled = abs(Fraction(value)) * 10**places
@@ -266,15 +285,15 @@ def mismatch(rule, answers):
             if answer.strip().casefold() != target.casefold():
                 return f"Expected {target}, found {answer}"
             continue
-        given = number(answer)
-        if given is None:
-            return f"{answer} is not a plain number. Record a manual check"
+        given = [number(answer)] if number(answer) is not None else [] if answer == answers[0] else spelled(answer)
+        if not given:
+            return f"{answer} is not a plain number. Put the plain number first or record a manual check"
         if places is not None:
-            matches = given == rounded(value, places)
+            matches = rounded(value, places) in given
         elif isinstance(value, float):
-            matches = math.isclose(given, value, rel_tol=1e-9, abs_tol=1e-12)
+            matches = any(math.isclose(n, value, rel_tol=1e-9, abs_tol=1e-12) for n in given)
         else:
-            matches = given == value
+            matches = value in given
         if not matches:
             return f"Recalculated {value}, found {answer}"
     return None
