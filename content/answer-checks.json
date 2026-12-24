@@ -1707,7 +1707,7 @@
   },
   "cs-databases:column-constraints/practice": {
     "stamp": "b03699a4c3f91527",
-    "check": "len({n for n,o,w in [(1,'Ada',8),(2,'Ada',9),(2,'',3),(2,'Bo',3),(1,'Cy',2),(3,'Bo',1)] if o!='' and w<9})"
+    "check": "sum(1 for n,o,w in [(1,1,8),(2,1,9),(2,0,3),(2,1,3),(3,1,1)] if o==1 and w<9)"
   },
   "cs-databases:column-constraints/review": {
     "stamp": "5ac71d7c214ad8ad",
@@ -1718,7 +1718,7 @@
     "check": "sum(1 for c in [(x-10 if x>=20 else x) for x in [10,25,40,5,20]] if not c<15)"
   },
   "cs-databases:update-delete/review": {
-    "stamp": "acbfba658cfde09c",
+    "stamp": "a1eb36cf15a031ad",
     "check": {
       "manual": "The right side of SET uses the old row, so guest receives the old value of home, which is 4."
     }
@@ -2221,14 +2221,14 @@
   },
   "cs-databases:bcnf-split/practice": {
     "stamp": "8fd7bc9f41d1f209",
-    "check": "1 + 5 - min([len(c) for n in range(6) for c in combinations('HTPFL', n) if all([x in c for x in 'H']) and ('P' in c or not ('H' in c and 'T' in c)) and ('F' in c or not ('H' in c)) and ('L' in c or not ('F' in c))])"
+    "check": "min([len(c) for n in range(6) for c in combinations('HTPFL', n) if all([x in c for x in 'H']) and ('P' in c or not ('H' in c and 'T' in c)) and ('F' in c or not ('H' in c)) and ('L' in c or not ('F' in c))]) * 0 + len([x for x in 'HTPFL' if x == 'H' or x not in 'HFL'])"
   },
   "cs-databases:bcnf-split/review": {
     "stamp": "19fe91aecda16476",
     "check": "[x for x in 'FGK' if x in 'EFH'][0]"
   },
   "cs-databases:bcnf-repeat/practice": {
-    "stamp": "bf25fc1bcdac6c88",
+    "stamp": "a7af1643c6dae1a4",
     "check": {
       "manual": "The leaves are (model, seats), (car, model), (driver, phone) and (car, day, driver), so there are 4 tables."
     }
@@ -2512,7 +2512,7 @@
     "check": "min([a for a,b in zip([3,5,6,8,7,9,10,14,20],sorted([3,5,6,8,7,9,10,14,20])) if a>b])"
   },
   "cs-databases:sort-passes/practice": {
-    "stamp": "5610a3b8fa3f1752",
+    "stamp": "d8925e349f74b123",
     "check": "2*400*(1+min([k for k in range(9) if 5**k>=ceil(400/6)]))"
   },
   "cs-databases:sort-passes/review": {
@@ -2520,7 +2520,7 @@
     "check": "max([n for n in range(1,500) if ceil(ceil(n/9)/8)<=1])"
   },
   "cs-databases:sort-distinct/practice": {
-    "stamp": "127913dfdefe05a9",
+    "stamp": "ee5827ecbcc2ddb5",
     "check": "sum([a for n,a in [('milk',3),('milk',3),('oil',8),('rice',2),('rice',6),('rice',1),('salt',4)] if n=='rice'])"
   },
   "cs-databases:sort-distinct/review": {
@@ -2644,7 +2644,7 @@
     }
   },
   "cs-databases:push-invalid/practice": {
-    "stamp": "df749a69e5a984d2",
+    "stamp": "665fb3e7ecd6ef98",
     "check": "(2 + 2) - 2"
   },
   "cs-databases:push-invalid/review": {

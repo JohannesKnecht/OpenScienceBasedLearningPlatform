@@ -28,6 +28,35 @@ class AnswerCheckTests(TestCase):
         for answers in (["two"], ["2", "three"], ["2", "3 pages"], ["2", "2 of 5"], ["2", "a few"]):
             self.assertIsNotNone(mismatch("2", answers), answers)
 
+    def test_other_notations_of_the_same_number_are_read(self):
+        for rule, answers in (("10000", ["10000", "10 000", "ten thousand"]), ("57", ["57", "fifty-seven"]), ("-40", ["-40", "minus 40", "- 40"]),
+                              ("5/1000000", ["0.000005", "5e-6", "5*10^-6"]), ("13", ["13", "x = 13", "step 13"]), ("63/32", ["63/32", "1 31/32"]),
+                              ("0x74", ["116", "0x74"]), ("1010", ["1010", "1 0 1 0"]), ("7", ["7", "seven bits"]), ("round(2/3,3)", ["0.667", "2/3"])):
+            self.assertIsNone(mismatch(rule, answers), answers)
+        for rule, answers in (("6", ["6", "step 7"]), ("round(2/3,3)", ["0.667", "3/4"]), ("5/1000000", ["0.000005", "5e-5"]), ("7", ["7", "eight bits"])):
+            self.assertIsNotNone(mismatch(rule, answers), answers)
+
+    def test_an_answer_with_several_parts_is_compared_part_by_part(self):
+        for rule, answers in (("(3*5+8, 3*(5+8))", ["23, 39", "23,39", "23 and 39", "(23, 39)", "23 39"]), ("[1,2]+[4-1]", ["1, 2, 3"]),
+                              ("(12, 3)", ["12, 3", "12 ms, 3 ms", "n=12, p=3"]), ("['A','B']", ["A, B", "A and B"]), ("sorted({1,2,4}-{2})", ["1, 4"])):
+            self.assertIsNone(mismatch(rule, answers), answers)
+        for answers in (["23, 40"], ["39, 23"], ["23"], ["23, 39, 1"], ["23, 39", "23, 38"]):
+            self.assertIsNotNone(mismatch("(3*5+8, 3*(5+8))", answers), answers)
+
+    def test_a_text_may_be_spelled_with_an_article_or_without_its_commas(self):
+        self.assertIsNone(mismatch("['none','backup'][1]", ["backup", "the backup"]))
+        self.assertIsNone(mismatch("'L'+'MK'", ["LMK", "L M K", "L, M, K", "L->M->K"]))
+        for answers in (["backup", "not backup"], ["backup", "copy"]):
+            self.assertIsNotNone(mismatch("'backup'", answers), answers)
+
+    def test_bits_and_slices(self):
+        self.assertEqual((0b1000, 0b1110, 40), evaluate("(12 & 10, 12 | 10, 5 << 3)"))
+        self.assertEqual("bc", evaluate("'abcd'[1:3]"))
+        self.assertEqual(-1, evaluate("(-1)**20001"))
+        for text in ("1 << 10**9", "9**9**9", "'a'*10**9", "[1]*10**9"):
+            with self.subTest(text), self.assertRaises(ValueError):
+                evaluate(text)
+
     def test_unsafe_or_unbounded_expressions_do_not_run(self):
         for text in ("__import__('os')", "(1).real", "open('x')", "9**9**9", "sum(1 for a in range(10**9))"):
             with self.subTest(text), self.assertRaises(ValueError):

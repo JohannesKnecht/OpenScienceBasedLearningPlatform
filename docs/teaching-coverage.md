@@ -138,7 +138,7 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Computability and Undecidability | 10 | 10 | 10 | 10 | 36 | 0 | 0 | 0 |
 | Concurrent Programming and Synchronization | 10 | 0 | 0 | 0 | 24 | 0 | 0 | 2 |
 | Scalable Data Systems and Storage Engines | 7 | 0 | 0 | 0 | 18 | 2 | 0 | 2 |
-| Database Design, Query Processing and Transactions | 185 | 185 | 185 | 185 | 559 | 3 | 0 | 112 |
+| Database Design, Query Processing and Transactions | 185 | 185 | 185 | 185 | 559 | 4 | 0 | 131 |
 | Processor Datapaths and Control Design | 19 | 0 | 19 | 0 | 42 | 0 | 0 | 1 |
 | Digital Systems and Logic Design | 10 | 10 | 10 | 10 | 36 | 0 | 0 | 0 |
 | Distributed Systems and Fault Tolerance | 10 | 0 | 0 | 0 | 24 | 1 | 0 | 2 |

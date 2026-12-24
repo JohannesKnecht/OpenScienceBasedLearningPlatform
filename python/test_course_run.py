@@ -81,6 +81,18 @@ class RunTests(TestCase):
         with self.assertRaises(course_run.Pending):
             self.ask(check, {"Data": "y"})
 
+    def test_a_changed_rule_does_not_reopen_an_accepted_reply(self):
+        with self.assertRaises(course_run.Pending):
+            self.ask(lambda r: ([], []))
+        path = self.reply({"n": 1})
+        never = lambda r: (["n must be 2"], [])
+        self.assertEqual({"n": 1}, self.ask(lambda r: ([], [])))
+        self.assertEqual({"n": 1}, self.ask(never))
+        # Without its reply the request is open again.
+        (self.root / "replies" / f"{path.stem}.json").unlink()
+        with self.assertRaises(course_run.Pending):
+            self.ask(never)
+
     def test_a_soft_point_gets_one_revision_and_then_stays_visible(self):
         check = lambda r: ([], ["may be odd"])
         for _ in range(2):
@@ -342,6 +354,11 @@ class RunTests(TestCase):
         self.assertEqual(text.index("buffer pool"), found)
         early = "The buffer is full. " + text
         self.assertEqual(4, course_run.term_records.locate(pool, course_run.without_longer(pool, [frame, pool], early)))
+        # "partial sum of a series" names no "sum of a series" yet.
+        total, part = {"term": "sum of a series", "sentence": "x"}, {"term": "partial sum", "aliases": ["partial sums"], "sentence": "x"}
+        text = "A partial sum of a series is finite. The sum of a series is their limit."
+        found = course_run.term_records.locate(total, course_run.without_longer(total, [part, total], text))
+        self.assertEqual(text.rindex("sum of a series"), found)
 
     def test_an_invented_article_is_named(self):
         units = [{"id": "a", "source": "https://en.wikipedia.org/wiki/Hash_join"}, {"id": "b", "source": "https://en.wikipedia.org/wiki/No_such"}]

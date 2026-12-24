@@ -7,6 +7,10 @@ _TEXT = {"id", "title", "source", "lesson", "task", "solution"}
 _KEYS = _TEXT | {"semester", "requires", "cards"}
 
 
+# The reserved name www.example.org may show what a host name looks like.
+LINK = re.compile(r"https?://|www\.(?!example\.(?:org|com|net)\b)", re.I)
+
+
 def recall_flags(rows, cards):
     """Check the same cues and answers shown by the browser, including previews."""
     seen = {}
@@ -86,7 +90,7 @@ def validate_review(uid, review):
             or not _text(review["task"]) or not _text(review["solution"])
             or not isinstance(review["answers"], list) or not review["answers"]
             or not all(_text(a) and len(a) <= 120 and "$" not in a for a in review["answers"])
-            or any(re.search(r"https?://|www\.", v, re.I)
+            or any(LINK.search(v)
                    for v in [review["task"], review["solution"], *review["answers"]])):
         raise ValueError(f"{uid}: expected review task, short answers and solution")
 
@@ -115,7 +119,7 @@ def validate_tutorial(uid, unit):
     seen = {tuple(prompt_shape(text)) for text in previous}
     unique = set()
     for text in chunks:
-        if not _text(text) or re.search(r"https?://|www\.", text, re.I):
+        if not _text(text) or LINK.search(text):
             raise ValueError(f"{uid}: expected a nonempty tutorial passage without links")
         shape = tuple(prompt_shape(text))
         # Repeated operations inside a single trace can legitimately change only
@@ -140,7 +144,7 @@ def course_cards(key, course):
         ids.add(unit["id"])
     if "sections" in course:
         validate_sections(key, course)
-    if any(re.search(r"https?://|www\.", text, re.I) for text in (course["title"], course["outcome"])):
+    if any(LINK.search(text) for text in (course["title"], course["outcome"])):
         raise ValueError(f"{key}: links belong in the source field only")
 
 
@@ -173,7 +177,7 @@ def validate_unit(key, unit, position=0):
     yield from _cards(unit["cards"], prefix, 2)
     visible = [*[unit[k] for k in _TEXT - {"source"}],
                *answers, *(side for pair in unit["cards"] for side in pair)]
-    if any(re.search(r"https?://|www\.", text, re.I) for text in visible):
+    if any(LINK.search(text) for text in visible):
         raise ValueError(f"{prefix}: links belong in the source field only")
 
 
@@ -207,7 +211,7 @@ def exam_tasks(course, tasks):
                     or not all(map(_text, task["checks"]))):
                 raise ValueError(f"{key}: each application needs at least two checks")
             text.extend(task["checks"])
-        if any(re.search(r"https?://|www\.", value, re.I) for value in text):
+        if any(LINK.search(value) for value in text):
             raise ValueError(f"{key}: links do not belong in exam material")
         yield {**task, "checks": task.get("checks", [])}
 

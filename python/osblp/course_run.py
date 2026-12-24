@@ -40,6 +40,8 @@ ATTEMPTS, ROUNDS, TERM_ROUNDS = 5, 3, 7
 ENTRY = "reads everyday English and can add, subtract and multiply small numbers"
 UNIT = {"id", "title", "source", "lesson", "cards", "task", "answers", "solution", "tutorial", "review", "checks"}
 CHANGE = {"cards", "tutorial", "review", "checks", "corrections"}
+LIMITS = {"shorten or split the question": ". It may have 24 words", "keep one answer and move examples into the lesson":
+          ". Write one sentence of at most 18 words without “such as” or “for example”"}
 CODE = re.compile(r"`[^`]*`|\$\$.*?\$\$|\$[^$]*\$", re.S)
 
 
@@ -118,6 +120,14 @@ class Run:
         folder = self.root / "prompts"
         body = ((folder if folder.is_dir() else PROMPTS) / f"{prompt}.md").read_text(encoding="utf-8")
         key, faults, last, shown = digest([body, data, draft])[:10], None, None, False
+        # An accepted reply stays accepted. A changed rule must not order finished work again.
+        mark = self.root / "accepted" / f"{name}-{key}.json"
+        if mark.exists():
+            row = json.loads(mark.read_text(encoding="utf-8"))
+            if (reply := self.root / "replies" / row["reply"]).exists():
+                self.open.extend(row["open"])
+                value = json.loads(reply.read_text(encoding="utf-8"))
+                return tidy(value) if self.scope.get("tidy") else value
         for attempt in range(ATTEMPTS):
             stem = f"{name}-{key}" + (f"-{attempt + 1}" if attempt else "")
             reply = (self.root / "replies" / f"{stem}.json").resolve()
@@ -133,7 +143,10 @@ class Run:
                 value, hard, soft = None, [f"{type(error).__name__}: {error}"], []
             # The settling of all terms decides about early uses with the final text. They need no revision of their own.
             if not hard and (shown or all("Reword it unless" in x for x in soft)):
-                self.open.extend(f"{name}: {x}" for x in soft if "Reword it unless" not in x)
+                left = [f"{name}: {x}" for x in soft if "Reword it unless" not in x]
+                mark.parent.mkdir(exist_ok=True)
+                mark.write_text(json.dumps({"reply": reply.name, "open": left}, ensure_ascii=False), encoding="utf-8")
+                self.open.extend(left)
                 return value
             shown = shown or bool(soft)
             faults, last = (hard, soft), reply
@@ -284,7 +297,7 @@ class Run:
         def cards(at, rows, first):
             shown = [{"id": f"{at} card {i}", "kind": "theorem", "front": q, "back": a}
                      for i, (q, a) in enumerate(rows, first)]
-            errors = [f"{f['card']}: {f['check']}" for f in recall_flags([], shown)]
+            errors = [f"{f['card']}: {f['check']}{LIMITS.get(f['check'], '')}" for f in recall_flags([], shown)]
             for c in shown:
                 if _leak(c["front"], c["back"]):
                     errors.append(f"{c['id']}: the question already gives the answer")
@@ -1056,10 +1069,12 @@ def advance(root):
 
 
 def without_longer(item, terms, text):
-    """Blank out longer terms, so that "buffer" is not found inside "buffer frame". Positions stay the same."""
+    """Blank out other terms that share a word, so that "buffer" is not found inside "buffer frame"
+    and "sum of a series" not inside "partial sum of a series". Positions stay the same."""
     own = [n.casefold() for n in [item["term"], *item.get("aliases", [])]]
+    parts = {w for o in own for w in o.split()}
     names = [n for t in terms if t is not item for n in [t["term"], *t.get("aliases", [])]
-             if any(o != n.casefold() and re.search(rf"\b{re.escape(o)}\b", n.casefold()) for o in own)]
+             if parts & set(n.casefold().split()) and not any(re.search(rf"\b{re.escape(n.casefold())}\b", o) for o in own)]
     for name in sorted(names, key=len, reverse=True):
         text = re.sub(rf"\b{re.escape(name)}\b", lambda m: "_" * len(m[0]), text, flags=re.I)
     return text

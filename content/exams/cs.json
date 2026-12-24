@@ -1470,7 +1470,7 @@
         "The table bike declares id INTEGER with a primary key and frame TEXT with NOT NULL and UNIQUE, and it is created first because rental refers to it.",
         "The table rental has the primary key (bike_id, start) and a foreign key from bike_id to the id of bike.",
         "The column days is an INTEGER with NOT NULL and a CHECK that accepts 1 but rejects 0.",
-        "Each wrong row changes only one thing: it repeats the pair of bike and date, names a missing bike on any date, or has 0 days on a new date."
+        "Each wrong row changes only one thing: it repeats the pair of bike and date, names a missing bike, or has a number of days below 1 or no number of days for an existing bike on a new date."
       ]
     },
     {
@@ -1479,12 +1479,12 @@
         "update-delete",
         "column-constraints"
       ],
-      "task": "The table snack is created by `CREATE TABLE snack (name TEXT UNIQUE, price INTEGER CHECK (price > 0))`. It has the rows (nuts, 5), (chips, 2), (fruit, 3) and (bar, 1). First, every snack with a price of at least 3 becomes 2 cheaper. Then all snacks with the price 1 are removed. Write both statements and give the final table. Explain why running the DELETE first gives another table. Then suppose that the first statement had no WHERE and ran on the original table. Say which rows would break the CHECK and what the table would hold afterwards.",
+      "task": "The table snack is created by `CREATE TABLE snack (name TEXT UNIQUE, price INTEGER CHECK (price > 0))`. It has the rows (nuts, 5), (chips, 2), (fruit, 3) and (bar, 1). First, every snack with a price of at least 3 becomes 2 cheaper. Then all snacks with the price 1 are removed. Write both statements and give the final table. Explain why running the DELETE first gives another table. Finally, suppose that the first statement is run on the original four rows without its WHERE. Which rows would break the CHECK, and what happens to the statement and the table?",
       "checks": [
         "The first statement is `UPDATE snack SET price = price - 2 WHERE price >= 3`, and it gives nuts 3, chips 2, fruit 1 and bar 1.",
         "The second statement is `DELETE FROM snack WHERE price = 1`, and the final table is (nuts, 3) and (chips, 2).",
         "If the DELETE runs first, it removes only bar, and fruit stays with the price 1 after the UPDATE.",
-        "Without WHERE, chips would get the price 0 and bar would get $-1$, and both values break the CHECK. The whole UPDATE is rejected, so the table keeps its four original rows."
+        "Without WHERE, chips would get the price 0 and bar would get $-1$, and both values break the CHECK. The whole UPDATE is therefore rejected, and all four rows keep their original prices."
       ]
     },
     {
@@ -1669,7 +1669,7 @@
       "checks": [
         "The closure of group and day gains sport, court and lamp, so the first claim follows. The closure of sport is only sport, so the second claim does not follow.",
         "The derivation adds day to both sides of $group\\to sport$ and then uses transitivity twice, first to reach court and then to reach lamp.",
-        "The two rows agree on sport, differ on court and violate none of the three given rules. For example, they differ on group, day, court and lamp."
+        "The two rows agree on sport and differ on group, day, court and lamp. They violate none of the three given rules."
       ]
     },
     {
@@ -2004,7 +2004,7 @@
         "The page nested loop costs $5+5\\cdot400=2005$ page reads. The index nested loop costs $5+100\\cdot5=505$.",
         "The block nested loop needs one block, because $7-2=5$ pages fit. It costs $5+400=405$. The hash table of 5 pages also fits, so the hash join costs $5+400=405$.",
         "With 20 rows the index nested loop costs $5+20\\cdot5=105$ and is now the cheapest.",
-        "Only the number of lookups has become smaller. The other three methods still read all 400 pages of orders at least once."
+        "Only the number of lookups has become smaller. The other two methods still read all 400 pages of orders."
       ]
     },
     {
@@ -2106,12 +2106,12 @@
         "changing-reads",
         "schedule-notation"
       ],
-      "task": "Transaction 1 prepares a report about hotel rooms. First it reads the price of room 8, which is 90 euros, and counts 5 rooms under 100 euros. Transaction 2 sets the price of room 8 to 95 euros, inserts room 21 for 80 euros and commits. Transaction 3 sets the price of room 8 to 60 euros and has not ended. Now transaction 1 reads the price of room 8 again without any protection and repeats its count. Then transaction 3 aborts. Which values does transaction 1 see, and which anomalies occur? Say which of them would remain if transaction 1 could read only committed data. Write all operations on the price x of room 8 as a schedule. Leave out the reads made by the two counts.",
+      "task": "Transaction 1 prepares a report about hotel rooms. First it reads the price of room 8, which is 90 euros, and counts 5 rooms under 100 euros. Transaction 2 sets the price of room 8 to 95 euros, inserts room 21 for 80 euros and commits. Transaction 3 sets the price of room 8 to 60 euros and has not ended. Now transaction 1 reads the price of room 8 again without any protection and repeats its count. Then transaction 3 aborts. Which values does transaction 1 see, and which anomalies occur? Say which of them would remain if transaction 1 could read only committed data. Write the two direct reads of the price x of room 8, all writes of x and the endings of transactions 2 and 3 as a schedule. Leave out the reads made by the two counts.",
       "checks": [
-        "The second price is 60. This is a dirty read, because transaction 3 has not committed. It is also an unrepeatable read, because the first read of the same row returned 90.",
+        "The second price is 60, which is a dirty read, because transaction 3 has not committed.",
         "The second count is 6, because room 21 is a phantom. Room 8 stays under 100 euros all the time.",
         "With only committed data the second price is 95. The dirty read disappears, but the unrepeatable read and the phantom remain.",
-        "The operations on x are $r_1(x)\\,w_2(x)\\,c_2\\,w_3(x)\\,r_1(x)\\,a_3$."
+        "Without the reads made by the two counts, the schedule is $r_1(x)\\,w_2(x)\\,c_2\\,w_3(x)\\,r_1(x)\\,a_3$."
       ]
     },
     {
@@ -2266,36 +2266,35 @@
       ]
     },
     {
-      "title": "Observing time at a telescope network",
-      "task": "A network of telescopes keeps all observing time in one table Log(telescope, site, night, astronomer, institute, hours). Every telescope stands at exactly one site. For each telescope and night there is at most one booking, with one astronomer and one number of hours. Every astronomer belongs to exactly one institute and may use several telescopes in the same night. There is also a limit rule. The bookings of one institute for one night may have at most 10 hours in total over all telescopes. You redesign the table, plan a report on it and then protect the limit rule when several people book at once.",
+      "title": "Booking nights at an observatory",
+      "task": "An observatory lends its telescopes to visiting observers. The office keeps one table Sheet(telescope, night, observer, minutes, dome, phone). Each telescope stands in exactly one dome. Each observer has exactly one phone number. For each telescope, night and observer there is at most one booking, and it has one number of minutes. An observer may book several telescopes in one night, and a telescope may serve several observers in one night. One more rule is called the limit rule. The bookings of one telescope in one night may add up to at most 480 minutes. The office wants a clean design, a fast check of the limit rule and safe bookings when several people book at once.",
       "targets": [
-        "fd-from-rules",
-        "closure",
+        "keys-forced",
         "bcnf-split",
-        "entities",
-        "selectivity-equality",
-        "index-nested-loop",
-        "join-choose",
-        "phantom-locks",
-        "strict-two-phase",
-        "dirty-read"
+        "map-relationship-attributes",
+        "rows-per-page",
+        "selectivity-combined",
+        "unclustered-range",
+        "covering-index",
+        "write-skew",
+        "first-committer"
       ],
       "parts": [
         {
-          "prompt": "Write the rules of the setting as functional dependencies where this is possible. Find the only candidate key of Log with a closure. Split Log into tables in Boyce-Codd normal form and mark the primary keys and foreign keys. Then explain why no key in your design enforces the limit rule.",
-          "solution": "The dependencies are $telescope\\to site$, $\\{telescope, night\\}\\to \\{astronomer, hours\\}$ and $astronomer\\to institute$. No rule supplies telescope or night, so every key contains both. Their closure adds site, astronomer, hours and then institute. So {telescope, night} is the only candidate key. The left sides telescope and astronomer are not superkeys, so both rules are split off. The tables are Telescope(telescope, site), Astronomer(astronomer, institute) and Booking(telescope, night, astronomer, hours). The primary keys are telescope, astronomer and {telescope, night}. In Booking, telescope and astronomer are foreign keys to the other two tables. Now every left side is a key. The limit rule concerns a sum over several rows. A key only forbids two rows with equal key values."
+          "prompt": "Write the rules about domes, phones and minutes as functional dependencies. Find all candidate keys of Sheet. Then split Sheet into tables in Boyce-Codd normal form and name all primary and foreign keys. Finally, say why these keys cannot enforce the limit rule.",
+          "solution": "The dependencies are $telescope\\to dome$, $observer\\to phone$ and $\\{telescope, night, observer\\}\\to minutes$. Telescope, night and observer are on no right side, so every key contains them. Their closure holds all six attributes. So $\\{telescope, night, observer\\}$ is the only candidate key. The left sides $telescope$ and $observer$ are not superkeys, so we split along both dependencies. This gives Telescope(telescope, dome) with key telescope, Observer(observer, phone) with key observer, and Booking(telescope, night, observer, minutes) with all three key attributes as primary key. In Booking, telescope and observer are foreign keys. Every left side is now a superkey in its table. The limit rule concerns a sum over several rows. A key only forbids repeated key values, so it cannot enforce this rule."
         },
         {
-          "prompt": "The new design has the tables Astronomer(astronomer, institute) and Booking(telescope, night, astronomer, hours). Astronomer has 2000 rows on 40 pages and 50 different institutes. Booking has 90000 rows on 900 pages. Assume that all institutes are equally frequent and that all astronomers have equally many bookings. A report joins the astronomers of the institute Orion with their bookings. Both plans first scan Astronomer and pass on only the Orion rows. Plan A then looks up each of these astronomers in an unclustered index on Booking.astronomer. One lookup reads 3 index pages and one data page for each matching booking. Plan B builds a hash table from the Orion rows, which fits in memory, and scans Booking once. Estimate the number of Orion astronomers and of joined rows. Calculate the page reads of both plans without output and choose one. Then find the largest number of selected astronomers for which plan A is cheaper.",
-          "solution": "The filter keeps $2000/50=40$ astronomers. Each astronomer has $90000/2000=45$ bookings. The join has about $40\\cdot 45=1800$ rows. One lookup costs $3+45=48$ page reads. Plan A costs $40+40\\cdot 48=1960$ page reads. Plan B costs $40+900=940$ page reads, because both tables are read once. So plan B is the better choice. For $k$ selected astronomers plan A costs $40+48k$, while plan B still costs 940. Plan A is cheaper if $48k<900$. For $k=18$ the lookups cost 864, which is below 900. For $k=19$ they cost 912, which is above 900. The largest number is therefore 18."
+          "prompt": "The design now contains the table Booking(telescope, night, observer, minutes). It has 200000 rows of 40 bytes. A page has 4096 bytes, and rows are not split. The table holds 20 different telescopes and 1000 different nights. Assume equal frequencies and independence. To check the limit rule, a query adds the minutes for one telescope and one night. A B+ tree on (night, telescope) has 3 node levels, and all matching entries stand in the first leaf that is reached. The rows are not stored in index order. No page is in memory at the start. Calculate the pages of Booking, the estimated number of matching rows, and the worst-case page reads for this estimate with a full scan and with the index. Then find the page reads if minutes is added as a third index column and the levels and the single leaf stay the same.",
+          "solution": "One page holds $\\lfloor 4096/40\\rfloor=102$ whole rows. The table needs $\\lceil 200000/102\\rceil=1961$ pages, because 1960 pages hold only 199920 rows. A full scan therefore reads 1961 pages. The two equalities keep the fractions $1/20$ and $1/1000$. Under independence we multiply them and get $1/20000$. The estimate is $200000/20000=10$ matching rows. The index search reads 3 nodes, and the last one is the leaf with all matching entries. In the worst case each of the 10 rows is on a different data page. This costs $3+10=13$ page reads. With minutes in the index, the leaf already holds every value that the query needs. No row is fetched, so only 3 page reads remain."
         },
         {
-          "prompt": "The limit is 10 hours for each institute and night. For night 12 the institute Orion has exactly one booking, telescope A with 6 hours. Transaction T1 wants to insert a booking of telescope B for night 12 with 3 hours. Transaction T2 wants to insert a booking of telescope C for night 12 with 3 hours. Both bookings are for Orion astronomers. Each transaction first adds up the Orion hours of night 12. It inserts its row only if the new total is at most 10, and otherwise it stops without a change. A colleague uses only row locks. Each transaction takes shared locks on the existing rows that it reads and an exclusive lock on its new row. It holds all locks until commit. The colleague says that this strict two-phase locking always protects the limit. Give an interleaving that refutes this. Name the anomaly that arises because a row lock cannot cover a row that does not exist yet. Compare the final total with both serial orders.",
-          "solution": "T1 reads the row of telescope A and finds 6 hours. T2 does the same, because shared locks are compatible. T1 calculates $6+3=9$ and inserts the row for B. T2 also calculates 9 and inserts the row for C. The exclusive locks are on two different new rows, so nobody waits. Both commit. The total is now $6+3+3=12$ hours, which breaks the limit of 10. In either serial order the first transaction reaches 9 hours. The second one sees 9, calculates 12 and stops. The total stays 9. The anomaly is a phantom. Each new row fits the condition that the other transaction has already read. A row that does not exist yet cannot be locked. The outcome is also a case of write skew, because both transactions read the same row and write different ones."
+          "prompt": "The database uses snapshot isolation. It refuses a commit only if a concurrent transaction has already committed a change to the same row, or if a key rule is broken. A programmer writes this booking method. Add the minutes of the telescope and night in the snapshot. If the sum with the new booking is at most 480, insert the new row and commit. The programmer claims that the limit rule is now always safe. Telescope K4 has two bookings in night 900, Cleo with 200 minutes and Dan with 150 minutes. T1 books 90 minutes for Ada, with its snapshot at time 10 and its commit at time 15. T2 books 70 minutes for Ben, with its snapshot at time 12 and its commit at time 16. Trace both transactions and test the claim. Explain why neither reason for a refusal applies. Compare with the serial order T1, T2.",
+          "solution": "Both snapshots show $200+150=350$ minutes. T1 calculates $350+90=440$ and inserts its row. T2 has its snapshot at time 12, before T1 commits at time 15, so it does not see the row for Ada. It calculates $350+70=420$ and inserts its row. T1 inserts the row for Ada and T2 the row for Ben. These are different rows with different primary keys, so no refusal applies and both commit. The stored total is $350+90+70=510$, which is above 480. The claim is false. This is write skew. In the serial order T1, T2 the second transaction would see 440. It would calculate $440+70=510$ and refuse the booking."
         },
         {
-          "prompt": "Now any number of transactions may run, and the limit is $L$ hours for each institute and night. At the start every total is at most $L$. A transaction either inserts one booking after checking that the new total is at most $L$, or it deletes one booking. Each transaction takes an exclusive lock on the whole table Booking before its first read and holds it until it has committed or completely undone its change. The table Astronomer does not change. Show that the limit holds after every transaction. Then a colleague releases the table lock directly after the change and before the commit. Use $L=10$ and the Orion bookings of one night with 6 and 3 hours to show that the limit can now fail, although two-phase locking is still obeyed.",
-          "solution": "The table lock lets only one transaction work at a time, so no new row can appear between its check and its change. Suppose all totals are at most $L$ before it starts. A checked insert keeps the total at most $L$. A deletion does not increase a total. An abort restores the old allowed state. So the limit holds after each transaction. For the early release, let telescope A be booked for 6 hours and telescope B for 3. T1 deletes the booking of B and unlocks. T2 reads the uncommitted total 6, inserts 4 hours for a third telescope C, reaches 10 and commits. Then T1 aborts and the booking of B returns. The total is $6+4+3=13$, which is above 10. So the lock must last until the end."
+          "prompt": "The office adds a table Load(telescope, night, total) with the primary key (telescope, night). A row exists for every telescope and night. At the start each total equals the sum of the stored bookings and is at most a limit $L$. A booking transaction reads the total $t$ in its snapshot. If $t+m\\le L$ holds for its $m$ minutes, it sets the total to $t+m$, inserts the booking and commits. Otherwise it stops without a change. Snapshot isolation refuses a commit if a concurrent transaction has already committed a change to the same row. Bookings are never changed or deleted. Now any number of transactions may run at once, and $L$ may be any positive number. State what stays true for every telescope and night, and prove it. Then name the conditions that the proof needs on all programs that write Booking or Load.",
+          "solution": "After every commit, each total equals the sum of its stored bookings and is at most $L$. This is true at the start. Take all transactions that book one telescope and night. They change the same Load row. If two were concurrent, the later commit would be refused. So they run one after another, and each snapshot shows the previous total $t$. If $t$ is the correct sum, then $t+m$ is the correct new sum, and the check gives $t+m\\le L$. Neither $L$ nor the number of transactions matters. The proof needs every program that inserts a booking to check and update the Load row in the same transaction. No program may change a total in any other way."
         }
       ]
     }

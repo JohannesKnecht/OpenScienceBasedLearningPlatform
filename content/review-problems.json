@@ -13600,11 +13600,11 @@
     "solution": "At least 120 includes 120 itself. The condition `120 > 120` is false, so this height is rejected. All larger heights pass, and all smaller heights are rejected correctly. The condition should be `height >= 120`."
   },
   "cs-databases:update-delete": {
-    "task": "In the table game, the row with id 5 has home = 4 and guest = 9. The two results were typed in the wrong order. Someone runs `UPDATE game SET home = guest, guest = home WHERE id = 5`. Enter the value of guest in this row afterwards.",
+    "task": "In the table game, the row with id 5 stores 4 in the column home and 9 in the column guest. Someone runs the single statement `UPDATE game SET home = guest, guest = home WHERE id = 5`. The database follows the SQL rule for changing several columns in one UPDATE. Enter the number that the column guest of this row stores after the statement.",
     "answers": [
       "4"
     ],
-    "solution": "Both new values are computed from the old row. The column home gets the old guest value 9, and guest gets the old home value 4. The values are exchanged correctly, so guest is 4."
+    "solution": "Both new values are computed from the old row, which has home 4 and guest 9. The column home gets the old guest value 9, and guest gets the old home value 4. The answer 9 would result if guest used the new value of home, but SET does not use new values. The two values are exchanged, so guest is 4."
   },
   "cs-databases:computed-columns": {
     "task": "A query should list workers who earn more than 90 euros. It reads `SELECT worker, hours * 15 AS pay FROM shift WHERE pay > 90` and fails in standard SQL. You replace the condition by `WHERE hours > n` with one whole number n. Enter the n that keeps exactly the intended rows.",
@@ -14259,7 +14259,7 @@
     "answers": [
       "4"
     ],
-    "solution": "The faulty method outputs (3, 3) twice. Then it compares the third left 3 with the right 8 and skips the 3. At last it outputs (8, 8). These are 3 rows. The correct result has $3\\cdot2+1\\cdot1=7$ rows. So $7-3=4$ rows are missing."
+    "solution": "The faulty version outputs (3, 3) twice. Then it compares the third left 3 with the right 8 and skips the 3. At last it outputs (8, 8). These are 3 rows. The correct result has $3\\cdot2+1\\cdot1=7$ rows. So $7-3=4$ rows are missing."
   },
   "cs-databases:sort-merge-cost": {
     "task": "A sort-merge join of 120 and 80 pages cost 1000 page transfers without output. The sort of the 80 pages took 2 passes. Enter how many passes the sort of the 120 pages took.",
@@ -14301,7 +14301,7 @@
     "answers": [
       "600"
     ],
-    "solution": "No member has an age above 70, so only the part from 60 to 70 can contain rows. Its length is 10 and the whole interval has length $70-20=50$. The estimate is $\\frac{10}{50}\\cdot 3000=600$."
+    "solution": "No member is older than 70, so only the part from 60 to 70 can contain rows. Its length is 10 and the whole interval has length $70-20=50$. The estimate is $\\frac{10}{50}\\cdot 3000=600$."
   },
   "cs-databases:selectivity-combined": {
     "task": "A table has 3600 flights. Exactly $\\frac{1}{12}$ of them have `month = 7`, and exactly $\\frac{1}{4}$ have `quarter = 3`. Month 7 always belongs to quarter 3. How many flights really satisfy `month = 7 AND quarter = 3`? Enter a whole number.",
