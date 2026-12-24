@@ -20,7 +20,7 @@ CARDS = 3
 UNIT = {"id", "title", "source", "lesson", "cards", "task", "answers", "solution", "tutorial"}
 NEW = UNIT | {"review", "concepts", "checks"}
 CHANGE = {"cards", "tutorial", "review", "concepts", "checks", "note", "opening"}
-DRAFT = {"course", "units", "revise", "challenges", "final", "goals"}
+DRAFT = {"course", "units", "revise", "challenges", "final", "goals", "sections"}
 CHECKS = "answer-checks.json"
 COMPACT = "compact-lessons.json"
 
@@ -174,9 +174,10 @@ def install(space, draft):
         unit = {k: deepcopy(row[k]) for k in ("id", "title", "source", "lesson", "cards", "task",
                                               "answers", "solution", "tutorial")}
         after = row.get("after")
-        if after is not None and after not in known:
+        if after and after not in known:
             raise ValueError(f"{course}: unknown position after {after}")
-        units.insert(units.index(known[after]) + 1 if after else len(units), unit)
+        # An empty string puts the lesson in front of the course.
+        units.insert(units.index(known[after]) + 1 if after else len(units) if after is None else 0, unit)
         known[row["id"]] = unit
         node = f"{course}:{row['id']}"
         reviews[node] = deepcopy(row["review"])
@@ -210,6 +211,8 @@ def install(space, draft):
             reviews[node] = deepcopy(row["review"])
         concept(node, row.get("concepts", []))
         verify(node, unit, row.get("checks", {}))
+    if "sections" in draft:
+        bank["sections"] = deepcopy(draft["sections"])
     if draft.get("challenges") or draft.get("final"):
         exams = space.exams(course)
         rows = exams.setdefault(course, [])

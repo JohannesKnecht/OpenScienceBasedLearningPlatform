@@ -128,7 +128,7 @@ def validate_tutorial(uid, unit):
 
 def course_cards(key, course):
     """Validate a taught sequence. The existing module remains its closing case."""
-    if (not isinstance(course, dict) or course.keys() != {"title", "outcome", "units"}
+    if (not isinstance(course, dict) or course.keys() - {"sections"} != {"title", "outcome", "units"}
             or not _text(course["title"]) or not _text(course["outcome"])
             or not isinstance(course["units"], list) or len(course["units"]) < 4):
         raise ValueError(f"{key}: expected a title, outcome and at least four units")
@@ -138,8 +138,22 @@ def course_cards(key, course):
         if unit["id"] in ids:
             raise ValueError(f"{key}: invalid or duplicate unit ID {unit['id']}")
         ids.add(unit["id"])
+    if "sections" in course:
+        validate_sections(key, course)
     if any(re.search(r"https?://|www\.", text, re.I) for text in (course["title"], course["outcome"])):
         raise ValueError(f"{key}: links belong in the source field only")
+
+
+def validate_sections(key, course):
+    """Named groups for a long course. Each starts at a lesson, the first one at the first lesson."""
+    order = [unit["id"] for unit in course["units"]]
+    rows = course["sections"]
+    if (not isinstance(rows, list) or not rows or any(not isinstance(r, dict) or set(r) != {"title", "from"}
+            or not _text(r["title"]) or r["from"] not in order for r in rows)):
+        raise ValueError(f"{key}: each section needs a title and its first lesson")
+    starts = [order.index(r["from"]) for r in rows]
+    if starts[0] or starts != sorted(set(starts)) or len({r["title"].casefold() for r in rows}) != len(rows):
+        raise ValueError(f"{key}: sections must cover the course in order without repetition")
 
 
 def validate_unit(key, unit, position=0):
