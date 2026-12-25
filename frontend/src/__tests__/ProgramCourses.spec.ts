@@ -1,13 +1,16 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { expect, it } from 'vitest'
 import ProgramCourses from '../components/ProgramCourses.vue'
 import { curriculum } from '../content'
+import { fillCurriculum, OUTLINES, splitCurriculum } from '../content/split'
+import { createContentLoader, type ContentLoader } from '../lib/contentLoader'
 import { createLearningWorkspace, learningWorkspacePlugin } from '../lib/workspace'
 
-async function openProgram() {
+async function openProgram(document = curriculum, content?: ContentLoader) {
   const workspace = createLearningWorkspace({
-    curriculum,
+    curriculum: document,
+    content,
     learning: { load: () => null, save: () => undefined },
   })
   const router = createRouter({
@@ -49,6 +52,32 @@ it('allows a later module to be previewed, added and removed independently of pr
   expect(toggle.attributes('aria-pressed')).toBe('false')
   expect(progress.progressState.selectedModules).toEqual([])
   expect(view.get('article').text()).toContain('Studied')
+  view.unmount()
+})
+
+it('lists the courses at once and finds a lesson as soon as the titles arrive', async () => {
+  const { index, chunks } = splitCurriculum(structuredClone(curriculum))
+  let arrive = () => {}
+  const titles = chunks.find((chunk) => chunk.owners.includes(OUTLINES))!
+  const content = createContentLoader([{ file: 'titles', owners: titles.owners }], async () => {
+    await new Promise<void>((resolve) => (arrive = resolve))
+    fillCurriculum(index, titles.part)
+  })
+  const { view } = await openProgram(index, content)
+  const course = curriculum.degreeModules!.find((item) => item.fieldId === 'field-ee')!
+  const lesson = course.units![course.units!.length - 1]!.title
+  expect(view.text()).toContain(course.title)
+  await view.get('input').setValue(lesson)
+  expect(view.find('article').exists()).toBe(false)
+  arrive()
+  await flushPromises()
+  expect(view.get('article').text()).toContain(course.title)
+  expect(
+    view
+      .findAll('article details')
+      .map((row) => row.text())
+      .join(),
+  ).toContain(lesson)
   view.unmount()
 })
 

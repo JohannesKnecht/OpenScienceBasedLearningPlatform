@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { curriculum, createCurriculumCatalog } from '..'
-import { fillCurriculum, splitCurriculum } from '../split'
+import { fillCurriculum, OUTLINES, splitCurriculum } from '../split'
 import { definitionCards, degreeCards } from '../../lib/flashcardEngine'
 
 describe('course index and texts', () => {
@@ -18,16 +18,26 @@ describe('course index and texts', () => {
     const small = createCurriculumCatalog(index, { validated: true })
     expect(small.lessonGraphNodes).toEqual(full.lessonGraphNodes)
     expect(early.map((card) => card.id)).toEqual(cards(curriculum).map((card) => card.id))
-    expect(index.degreeModules!.flatMap((row) => row.units?.map((unit) => unit.title))).toEqual(
-      curriculum.degreeModules!.flatMap((row) => row.units?.map((unit) => unit.title)),
-    )
+  })
+
+  it('keeps the titles of later lessons out of the index, which every visitor loads', () => {
+    const titles = (document: typeof curriculum) =>
+      document.degreeModules!.map((row) => row.units?.map((unit) => unit.title))
+    const all = titles(curriculum)
+    expect(titles(index)).toEqual(all.map((row) => row?.map((title, i) => (i ? undefined : title))))
+    const copy = structuredClone(index)
+    fillCurriculum(copy, chunks.find((chunk) => chunk.owners.includes(OUTLINES))!.part)
+    expect(titles(copy)).toEqual(all)
   })
 
   it('assigns every course to one file', () => {
     const owners = chunks.flatMap((chunk) => chunk.owners)
     expect(new Set(owners).size).toBe(owners.length)
     expect(new Set(owners)).toEqual(
-      new Set([...curriculum.courses, ...curriculum.degreeModules!].map((row) => row.id)),
+      new Set([
+        ...[...curriculum.courses, ...curriculum.degreeModules!].map((row) => row.id),
+        OUTLINES,
+      ]),
     )
   })
 

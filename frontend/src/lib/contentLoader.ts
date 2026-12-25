@@ -1,8 +1,8 @@
 import { shallowReactive } from 'vue'
 
 export interface ContentLoader {
-  /** For the loading message and the retry button. */
-  state: { waiting: boolean; failed: boolean }
+  /** For the loading message and the retry button. A view that shows a text early reads `loaded` to notice its arrival. */
+  state: { waiting: boolean; failed: boolean; loaded: number }
   /** Resolves once the texts of these courses are ready. It keeps waiting for a retry. */
   load(courses: string[]): Promise<void>
   /** Fetch likely next texts without a loading message. */
@@ -17,7 +17,7 @@ export function createContentLoader(
   files: readonly { file: string; owners: readonly string[] }[],
   read: (file: string, background: boolean) => Promise<void>,
 ): ContentLoader {
-  const state = shallowReactive({ waiting: false, failed: false })
+  const state = shallowReactive({ waiting: false, failed: false, loaded: 0 })
   const fileOf = new Map(files.flatMap((row) => row.owners.map((id) => [id, row.file] as const)))
   const ready = new Set<string>()
   const jobs = new Map<string, Promise<void>>()
@@ -28,7 +28,12 @@ export function createContentLoader(
     let job = jobs.get(file)
     if (!job) {
       job = read(file, background).then(
-        () => void ready.add(file),
+        () => {
+          ready.add(file)
+          state.loaded = ready.size
+          // The connection works again, so every request that failed before can go on.
+          if (state.failed) retry()
+        },
         (error) => {
           jobs.delete(file)
           throw error
@@ -41,6 +46,12 @@ export function createContentLoader(
   function missing(courses: string[]) {
     const wanted = new Set(courses.flatMap((id) => fileOf.get(id) ?? []))
     return [...wanted].filter((file) => !ready.has(file))
+  }
+  function retry() {
+    state.failed = false
+    const resume = blocked
+    blocked = []
+    for (const resolve of resume) resolve()
   }
 
   return {
@@ -66,11 +77,6 @@ export function createContentLoader(
     warm(courses) {
       for (const file of missing(courses)) start(file, true).catch(() => {})
     },
-    retry() {
-      state.failed = false
-      const resume = blocked
-      blocked = []
-      for (const resolve of resume) resolve()
-    },
+    retry,
   }
 }

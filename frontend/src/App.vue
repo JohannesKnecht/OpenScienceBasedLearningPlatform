@@ -174,10 +174,7 @@ const topbarTitle = computed(() => {
           </ol>
         </section>
         <p v-if="content?.state.failed" class="content-status" role="alert">
-          {{
-            content.failure ??
-            t('The texts of this course could not be loaded. Check your connection.')
-          }}
+          {{ content.failure ?? t('Some texts could not be loaded. Check your connection.') }}
           <button type="button" class="ui-button" @click="content.retry()">
             {{ t('Try again') }}
           </button>

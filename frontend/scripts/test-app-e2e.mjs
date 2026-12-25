@@ -418,7 +418,8 @@ if (!live) {
     // The Pages test can leave scripts of earlier releases next to the current one.
     const current = entry.find((name) => readFileSync('dist/index.html', 'utf8').includes(name))
     const size = gzipSync(readFileSync('dist/assets/' + current)).length
-    assert(size < 1_000_000, `The entry script has ${size} compressed bytes`)
+    // Fifty lessons in each of the 458 courses still fit, as long as their titles stay outside.
+    assert(size < 750_000, `The entry script has ${size} compressed bytes`)
   })
 
   test(`${engine.name()}: slow and interrupted loading of course texts`, async () => {
@@ -430,8 +431,30 @@ if (!live) {
       )
       await page.goto(url + '#/learn')
       await page.getByRole('link', { name: 'Start Learning Session' }).waitFor()
-      await page.goto(url + '#/courses/module/cs-algorithms')
+      // The list of courses appears as well. A search for a lesson asks for all titles.
+      const { degreeModules } = JSON.parse(readFileSync('src/content/curriculum.json', 'utf8'))
+      const course = degreeModules.find((row) => row.id === 'cs-algorithms')
+      await page.goto(url + '#/courses')
+      const card = page.locator('[data-program=cs-algorithms]')
+      const search = page.getByRole('searchbox', { name: 'Search courses and topics' })
+      await search.fill(course.title)
+      await card.waitFor()
       const alert = page.getByRole('alert').filter({ hasText: 'could not be loaded' })
+      await alert.waitFor()
+      await search.fill(course.units.at(-1).title)
+      await page.getByText('No courses match these filters.').waitFor()
+      blocked = false
+      await press(alert.getByRole('button', { name: 'Try again' }))
+      await card.waitFor()
+      await press(card.getByText('Course outline', { exact: true }))
+      const outline = await card.locator('ol li').allInnerTexts()
+      assert.deepEqual(
+        outline.map((row) => row.trim()),
+        course.units.map((unit) => unit.title.replace(/\s+/g, ' ')),
+      )
+      assert.equal(await alert.count(), 0)
+      blocked = true
+      await page.goto(url + '#/courses/module/cs-algorithms')
       await alert.waitFor()
       assert.equal(await page.locator('.chapter').count(), 0, 'Never show a course without texts')
       blocked = false
@@ -444,6 +467,17 @@ if (!live) {
       await page.locator('dialog .task').waitFor()
       assert((await page.locator('dialog .task').innerText()).length > 40)
       await press(page.getByRole('button', { name: 'Close challenge' }))
+      // The start page names the next lesson once the texts of its course are there.
+      await page.goto(url + '#/courses/module/cs-algorithms')
+      await press(page.getByRole('button', { name: 'Add to study plan', exact: true }))
+      await page.evaluate((solved) => {
+        const name = 'osblp.learning.progress.v1'
+        const progress = { ...JSON.parse(localStorage.getItem(name)), solvedUnits: [solved] }
+        localStorage.setItem(name, JSON.stringify(progress))
+      }, 'cs-algorithms:' + course.units[0].id)
+      await page.goto(url + '#/learn')
+      await page.reload()
+      await page.getByRole('heading', { name: course.units[1].title, exact: true }).waitFor()
     })
   })
 

@@ -1,5 +1,5 @@
 import { chunks, german, index } from 'virtual:osblp-content'
-import { fillCurriculum, fillRows, type ContentPart } from '../content/split'
+import { fillCurriculum, fillRows, OUTLINES, type ContentPart } from '../content/split'
 import { createContentLoader } from '../lib/contentLoader'
 import type { Flashcard } from '../lib/flashcardEngine'
 import { language } from '../lib/language'
@@ -20,9 +20,9 @@ export const releaseFiles = [...chunks, german.index, ...german.chunks].map((row
 /** Courses whose texts still appear in English. */
 export const untranslated = new Set(inGerman ? german.english : [])
 
-/** The files with the texts of these courses and their size in bytes. A file without owners serves all. */
+/** The files with the texts of these courses and with all titles, and their size in bytes. A file without owners serves all. */
 export function textsOf(courses: Iterable<string>) {
-  const wanted = new Set(courses)
+  const wanted = new Set([OUTLINES, ...courses])
   return allTexts.filter((row) => !row.owners.length || row.owners.some((id) => wanted.has(id)))
 }
 
