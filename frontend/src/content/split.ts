@@ -10,13 +10,17 @@ export interface ContentChunk {
   part: ContentPart
 }
 
+/** The file with the titles of all lessons in university courses. Only the list of courses needs them. */
+export const OUTLINES = 'outlines'
+
 // A phone at 5 Mbit/s should fetch the texts of a chosen course in well under a second.
 const targetSize = 250_000
 
 /**
  * Divide a validated curriculum into an index for planning, search and the graph
  * and chunks with the texts a learner reads. The index keeps the shape and every
- * ID, so a chunk can be filled into the same objects later.
+ * ID, so a chunk can be filled into the same objects later. The library grows by
+ * thousands of lessons, so the index holds only the first title of each course.
  */
 export function splitCurriculum<T extends CurriculumDocument>(document: T) {
   const parts = new Map<string, Lists>()
@@ -66,16 +70,16 @@ export function splitCurriculum<T extends CurriculumDocument>(document: T) {
     }),
     degreeModules: (document.degreeModules ?? []).map((row) => {
       part(row.id).degreeModules.push(row)
-      const { lesson: _lesson, task: _task, solution: _solution, ...rest } = row
+      const { lesson: _lesson, task: _task, solution: _solution, sections: _, ...rest } = row
       return {
         ...rest,
         cards: row.cards.map(() => []),
         ...(row.challenges ? { challenges: row.challenges.map(challenge) } : {}),
         ...(row.units
           ? {
-              units: row.units.map((unit) => ({
+              units: row.units.map((unit, i) => ({
                 id: unit.id,
-                title: unit.title,
+                ...(i ? {} : { title: unit.title }),
                 cards: unit.cards.map(() => []),
                 ...(unit.review ? { review: {} } : {}),
               })),
@@ -101,6 +105,11 @@ export function splitCurriculum<T extends CurriculumDocument>(document: T) {
         (chunk.part[key] as unknown[]) = [...(chunk.part[key] ?? []), ...lists[key]]
     }
   }
+  const outlines = (document.degreeModules ?? []).map(({ id, units = [] }) => ({
+    id,
+    units: units.map(({ title }) => ({ title })),
+  }))
+  chunks.push({ owners: [OUTLINES], part: { degreeModules: outlines } as unknown as ContentPart })
   return { index, chunks }
 }
 

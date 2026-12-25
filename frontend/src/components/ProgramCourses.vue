@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { OUTLINES } from '../content/split'
 import { t } from '../lib/language'
 import { termName } from '../lib/programCourse'
 import { useLearningWorkspace } from '../lib/workspace'
 import CourseList from './CourseList.vue'
 
 const props = defineProps<{ fieldId?: string }>()
-const { catalog } = useLearningWorkspace()
+const { catalog, content } = useLearningWorkspace()
+// The list appears at once. The titles of the lessons follow for the search and the outlines.
+onMounted(() => content?.warm([OUTLINES]))
 const query = ref('')
 const stage = ref('')
 const batchSize = 32
@@ -15,6 +18,7 @@ const field = computed(() => (props.fieldId ? catalog.getTrack(props.fieldId) : 
 const isMedicine = computed(() => props.fieldId === 'field-med')
 const isSchool = computed(() => props.fieldId === 'field-school')
 const courses = computed(() => {
+  void content?.state.loaded
   if (props.fieldId && !field.value) return []
   const shared = (field.value ? catalog.getTrackCourses(field.value.id) : catalog.allCourses).map(
     (course) => ({
@@ -84,6 +88,8 @@ function clearFilters() {
 watch(() => props.fieldId, clearFilters)
 watch(query, () => {
   limit.value = batchSize
+  // Without the titles a search finds too little, so tell the learner to wait or to try again.
+  if (query.value) void content?.load([OUTLINES])
 })
 </script>
 <template>

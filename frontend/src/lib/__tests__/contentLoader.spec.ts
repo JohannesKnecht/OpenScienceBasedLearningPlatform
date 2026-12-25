@@ -13,12 +13,15 @@ describe('content loader', () => {
     const loader = createContentLoader(files, read)
     await Promise.all([loader.load(['one']), loader.load(['two']), loader.load(['unknown'])])
     expect(read.mock.calls).toEqual([['a', false]])
-    expect(loader.state.waiting).toBe(false)
+    expect(loader.state).toEqual({ waiting: false, failed: false, loaded: 1 })
     loader.warm(['one', 'three'])
     expect(read.mock.calls).toEqual([
       ['a', false],
       ['b', true],
     ])
+    // A view that already shows the course list notices the file.
+    await flush()
+    expect(loader.state.loaded).toBe(2)
   })
 
   it('keeps a request waiting until a retry succeeds', async () => {
@@ -29,7 +32,7 @@ describe('content loader', () => {
     let done = false
     const request = loader.load(['one']).then(() => (done = true))
     await flush()
-    expect(loader.state).toEqual({ waiting: true, failed: true })
+    expect(loader.state).toEqual({ waiting: true, failed: true, loaded: 0 })
     loader.retry()
     await flush()
     expect(done).toBe(false)
@@ -37,7 +40,21 @@ describe('content loader', () => {
     online = true
     loader.retry()
     await request
-    expect(loader.state).toEqual({ waiting: false, failed: false })
+    expect(loader.state).toEqual({ waiting: false, failed: false, loaded: 1 })
+  })
+
+  it('resumes every failed request as soon as one file arrives', async () => {
+    let online = false
+    const loader = createContentLoader(files, async () => {
+      if (!online) throw Error('offline')
+    })
+    const first = loader.load(['one'])
+    await flush()
+    expect(loader.state.failed).toBe(true)
+    online = true
+    await loader.load(['three'])
+    await first
+    expect(loader.state).toEqual({ waiting: false, failed: false, loaded: 2 })
   })
 
   it('shows no error message for a file that it fetches ahead', async () => {
@@ -46,6 +63,6 @@ describe('content loader', () => {
     })
     loader.warm(['three'])
     await flush()
-    expect(loader.state).toEqual({ waiting: false, failed: false })
+    expect(loader.state).toEqual({ waiting: false, failed: false, loaded: 0 })
   })
 })

@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import CourseChallenges from './CourseChallenges.vue'
 import SubjectArt, { fieldArt } from './SubjectArt.vue'
+import { OUTLINES } from '../content/split'
 import { courseStatus } from '../lib/programCourse'
 import { computed, nextTick } from 'vue'
 import { useLearningWorkspace } from '../lib/workspace'
 import { t } from '../lib/language'
 
 const props = defineProps<{ courseIds?: string[] }>()
-const { catalog, progress } = useLearningWorkspace()
+const { catalog, content, progress } = useLearningWorkspace()
 const program = new Map((catalog.curriculum.degreeModules ?? []).map((item) => [item.id, item]))
 function describe(id: string) {
   const course = catalog.getCourse(id)
@@ -78,11 +79,12 @@ function describe(id: string) {
     })),
   }
 }
-const courses = computed(() =>
-  (props.courseIds ?? catalog.allCourses.map((course) => course.id))
+const courses = computed(() => {
+  void content?.state.loaded // Titles of lessons may arrive after the list.
+  return (props.courseIds ?? catalog.allCourses.map((course) => course.id))
     .map(describe)
-    .filter((course) => course !== undefined),
-)
+    .filter((course) => course !== undefined)
+})
 
 async function toggleGoal(event: MouseEvent, id: string, ids?: string[]) {
   const card = (event.currentTarget as HTMLButtonElement).closest('article')
@@ -148,7 +150,7 @@ async function toggleGoal(event: MouseEvent, id: string, ids?: string[]) {
           ><span>{{ dep.count === 1 ? t('1 lesson') : t('{n} lessons', { n: dep.count }) }} ↗</span>
         </RouterLink>
       </details>
-      <details v-if="course.entry || course.outline.length > 1">
+      <details v-if="course.entry || course.outline.length > 1" @toggle="content?.load([OUTLINES])">
         <summary>{{ t('Course outline') }}</summary>
         <p v-if="course.entry">{{ course.entry }}</p>
         <ol>

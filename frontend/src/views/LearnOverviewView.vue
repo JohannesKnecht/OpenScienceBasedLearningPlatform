@@ -31,7 +31,8 @@ onMounted(() => {
     clock.value = Date.now()
   }, 15000)
   const course = stepCourse(workspace, selectStudyStep(workspace, schedule.value, clock.value))
-  if (course) workspace.content?.warm([course])
+  const next = today.value.nextModule?.id
+  workspace.content?.warm([course, next].filter((id) => id !== undefined))
   unsubscribe = deck?.persistence.subscribe?.(() => {
     if (!saveFailed.value) schedule.value = deck.persistence.load()
   })
@@ -41,6 +42,12 @@ onUnmounted(() => {
   unsubscribe?.()
 })
 const today = computed(() => studyPlan(workspace, schedule.value, clock.value))
+const nextTitle = computed(() => {
+  void workspace.content?.state.loaded // The title of a lesson arrives with the texts of its course.
+  const course = today.value.nextModule
+  const next = course && courseStatus(course, progress.progressState).next
+  return next ? (next.title ?? t('Next lesson')) : course && (course.caseTitle ?? t('Case study'))
+})
 const planSelection = computed(() => {
   const unrestricted = !progress.hasExplicitSelection.value
   const programs = catalog.allTracks.filter((field) => field.tags.includes('first-semester'))
@@ -292,10 +299,7 @@ function reset() {
         <h2>
           {{
             (today.resumeRecall ? t('Keep your skills fresh') : undefined) ??
-            (today.nextModule &&
-              (courseStatus(today.nextModule, progress.progressState).next?.title ??
-                today.nextModule.caseTitle ??
-                t('Case study'))) ??
+            nextTitle ??
             today.nextLesson?.title ??
             (today.due.length || today.exercises.length || today.reviews.length || today.newCard
               ? t('Keep your skills fresh')
