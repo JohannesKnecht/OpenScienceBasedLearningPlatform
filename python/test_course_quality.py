@@ -5,7 +5,7 @@ import tempfile
 from types import SimpleNamespace
 import unittest
 
-from osblp.course_quality import audit_workspace, markdown, recall_flags
+from osblp.course_quality import audit_workspace, markdown, recall_flags, table_flags
 from osblp.curriculum import compile_workspace
 from osblp.course_review import load_courses
 from osblp.course_term_audit import audit_course_terms
@@ -30,6 +30,14 @@ class CourseQuality(unittest.TestCase):
 
     def write(self, name, data):
         (self.root / name).write_text(json.dumps(data), encoding="utf-8")
+
+    def test_a_sentence_on_a_line_of_a_table_is_found(self):
+        table = "| cup | saucer |\n| 1 | 2 |"
+        for text, wrong in ((f"Look here.\n{table}\nDone.", 0), (table, 0), (f"{table} Done.", 1), (f"Look here. {table}", 1),
+                            ("|a - L|.", 0), ("The value\n|x| is never negative.", 0), ("```\na | b | c\n```", 0),
+                            (f"{table}\n| `a | b` | 3 |", 0)):
+            with self.subTest(text):
+                self.assertEqual(wrong, len(list(table_flags([{"id": "cups", "tutorial": {"primer": text}}]))))
 
     def test_recall_separates_the_fact_from_the_example(self):
         definition = {"term": "Sensor", "question": "What does a sensor detect?",

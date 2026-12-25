@@ -116,6 +116,12 @@ def phrase(alias):
     return literal if alias.isupper() else f"(?i:{literal})"
 
 
+@lru_cache(200_000)
+def exact(alias):
+    """A term as a whole word. The library declares far more terms than the cache of the module re holds."""
+    return re.compile(r"(?<!\w)" + phrase(alias) + r"(?!\w)")
+
+
 class Phrases:
     """Find the terms of a course, the longest first. Only terms that start with the word at a place are tested there,
     because one long list of alternatives tests every term at every letter of the course."""
@@ -134,7 +140,8 @@ class Phrases:
                 yield match
 
 
-@lru_cache(100_000)
+# The whole library has more than 100 000 passages. A smaller store would forget each one before its next use.
+@lru_cache(1_000_000)
 def token_line(text):
     return mask(text, lambda value: value)
 
@@ -156,15 +163,17 @@ def stored_records(manifest):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
-def settled(records, blocks, by_node, by_name):
-    """The first explanations and the notes on other meanings that the checked term records hold."""
+def settled(records, blocks, by_node, by_name, paths):
+    """The first explanations that the checked term records hold, and the words that a row settles in its own lesson.
+
+    Such a row gives a note on another meaning or points to a sentence that the learner has read in an earlier lesson."""
     taught, noted = [], set()
     for node, row in (records or {}).items():
         course = blocks[by_node[node][0]].owner if by_node.get(node) else None
         for term in row["terms"]:
             labels = {by_name[course][n] for a in [term["term"], *term.get("aliases", [])]
                       if (n := normalize(a)) in by_name.get(course, ())}
-            if "note" in term:
+            if "note" in term or term.get("from") in paths.get(node, ()):
                 noted |= {(node, label) for label in labels}
             elif "quote" in term and "from" not in term:
                 places = [(i, blocks[i].text.index(term["quote"])) for i in by_node[node]
@@ -173,10 +182,11 @@ def settled(records, blocks, by_node, by_name):
     return taught, noted
 
 
-def audit_paths(doc, policy, *, records=None, nlp=None, require_coverage=False, parse_cache=None):
+def audit_paths(doc, policy, *, records=None, nlp=None, require_coverage=False, parse_cache=None, only=None):
     """Check declared definitions exactly. Discovery never asserts that prose teaches a skill.
 
     A term record can hold an earlier explanation or a note that a lesson uses the word in another sense.
+    `only` holds the courses to look at. One course takes a tenth of the time.
     """
     graph, blocks = path_blocks(doc)
     paths = {key: set(value) for key, value in prerequisite_closure(graph).items()}
@@ -205,6 +215,8 @@ def audit_paths(doc, policy, *, records=None, nlp=None, require_coverage=False, 
         owner = blocks[matches[0][0]].owner
         scope = spec.get("courses", [owner])
         introduced.add(owner)
+        if only and isinstance(scope, list) and not only & set(scope):
+            continue
         if (node, normalize(label)) in seen:
             raise ValueError(f"{node}: repeated concept {label}")
         seen.add((node, normalize(label)))
@@ -216,9 +228,9 @@ def audit_paths(doc, policy, *, records=None, nlp=None, require_coverage=False, 
         passage = token_line(blocks[index].text)
         if not any(offset <= match.start() and match.end() <= offset + len(quote)
                    for alias in [label, *spec.get("aliases", [])]
-                   for match in re.finditer(r"(?<!\w)" + phrase(alias) + r"(?!\w)", passage)):
+                   for match in exact(alias).finditer(passage)):
             raise ValueError(f"{node}: teaching evidence must name {label} or one of its aliases")
-        for course in scope:
+        for course in sorted(only & set(scope)) if only else scope:
             for alias in [label, *spec.get("aliases", [])]:
                 if not alias.strip() or aliases[course].get(alias, label) != label:
                     raise ValueError(f"{course}: invalid or ambiguous alias {alias}")
@@ -236,10 +248,10 @@ def audit_paths(doc, policy, *, records=None, nlp=None, require_coverage=False, 
         if clash := sorted({f"{a} ({label} and {by_name[course][normalize(a)]})" for a, label in names.items()
                             if by_name[course][normalize(a)] != label}):
             raise ValueError(f"{course}: one word stands for two terms: {'; '.join(clash)}")
-    taught, noted = settled(records, blocks, by_node, by_name)
+    taught, noted = settled(records, blocks, by_node, by_name, paths)
     for key, place in taught:
         sources[key].append(place)
-    texts = [token_line(block.text) for block in blocks]
+    texts = [token_line(block.text) if nlp or block.owner in patterns else "" for block in blocks]
     for i, block in enumerate(blocks):
         if block.owner not in patterns:
             continue

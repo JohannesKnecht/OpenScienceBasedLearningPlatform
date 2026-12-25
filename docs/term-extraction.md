@@ -58,7 +58,8 @@ Return JSON: {"<lesson id>": [{"term": "...", "quote": "..."}, {"term": "...", "
 You get the packet, the extracted rows and evidence from earlier lessons for each unsettled term. You did not write any of them. Settle every row that has an entry in the evidence file, in one of these ways:
 - quote: this lesson does explain it in time. Copy the exact sentence. Add aliases if the sentence uses another form.
 - quote and from: a listed earlier sentence really explains it in the meaning needed here. Copy the sentence and its lesson ID.
-- note: no explanation is needed. Give a specific short reason, for example that the phrase joins two explained terms or that a word has the everyday dictionary meaning that any adult reader of a newspaper knows and the lesson adds nothing special to it. Units, symbols, names of methods and words with a special meaning in the subject never qualify. Never write that the learner should know it.
-- gap: the learner would be stuck or could misread it. Propose one plain sentence that explains it.
-Remove a row whose issue says that it does not occur in the lesson. When in doubt choose gap. Return {"rows": {all lessons with all rows, gaps left out}, "gaps": [{"lesson": "...", "term": "...", "sentence": "..."}]}.
+- note: the reader needs no explanation here. Give a specific short reason. This is right for a word in its everyday sense, an everyday unit or sign, a combination whose parts are clear and another form of an explained word. Never write that the learner should know it.
+- gap: the word belongs to the subject, or the lesson gives a familiar word a special sense. The reader would be stuck or would misread it. Propose one plain sentence that explains it.
+A simple test decides most cases: a newspaper would print the word without explaining it, and the lesson means nothing else by it. Then choose note. Otherwise choose gap.
+Remove a row whose issue says that it does not occur in the lesson. Return {"rows": {all lessons with all rows, gaps left out}, "gaps": [{"lesson": "...", "term": "...", "sentence": "..."}]}.
 ```

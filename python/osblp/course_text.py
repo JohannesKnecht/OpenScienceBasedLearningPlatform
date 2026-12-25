@@ -12,16 +12,16 @@ def words(text):
     return len(CODE.sub("x", text).split())
 
 
-def texts(value):
+def texts(value, skip=("source", "checks", "id")):
     if isinstance(value, str):
         yield value
     elif isinstance(value, dict):
         for k, v in value.items():
-            if k not in ("source", "checks", "id"):
-                yield from texts(v)
+            if k not in skip:
+                yield from texts(v, skip)
     elif isinstance(value, (list, tuple)):
         for v in value:
-            yield from texts(v)
+            yield from texts(v, skip)
 
 
 def tidy(value):
@@ -38,6 +38,8 @@ def tidy(value):
 
 PROGRAM = re.compile(r"(?m)^```\w*\n([\s\S]*?)\n```[ ]*$")
 TABLE = re.compile(r"(?m)^\|.*\|[ ]*$\n?")
+# A phone shows x^2 or x_i with its raw signs unless the formula stands between $ signs.
+RAW = re.compile(r"(?:[\w)]\^[\w({-]|(?<!\w)[A-Za-z]_[A-Za-z0-9{](?![A-Za-z_])).{0,20}")
 
 
 def tables(text):
@@ -52,6 +54,15 @@ def tables(text):
         yield "write each table row on its own line that starts and ends with |"
 
 
+def glued(text):
+    """Lines of a table that also hold a sentence. The table then breaks on the screen."""
+    lines = CODE.sub("x", text).split("\n")
+    row = [bool(re.fullmatch(r"\|.*\|[ ]*", line)) for line in lines]
+    for i, line in enumerate(lines):
+        if not row[i] and (i and row[i - 1] and line.startswith("|") or row[i + 1:i + 2] == [True] and line.rstrip().endswith("|")):
+            yield line
+
+
 def programs(text):
     """A program of several lines stands between two lines of three backticks and fits a phone."""
     if "```" in PROGRAM.sub("", text):
@@ -64,11 +75,14 @@ def programs(text):
 
 def style(value):
     """Only prose. Code, formulas and accepted answers keep their characters."""
-    for text in texts(value):
+    for text in texts(value, ("source", "checks", "id", "answers")):
         yield from programs(text)
         prose = CODE.sub(" ", text)
-        if match := re.search(r".{0,25}(?:[;—]|(?<!\w)–|–(?!\w)|https?://).{0,25}", prose):
+        # The second search is slow, and most texts hold none of these characters.
+        if re.search(r"[;—–]|://", prose) and (match := re.search(r".{0,25}(?:[;—]|(?<!\w)–|–(?!\w)|https?://).{0,25}", prose)):
             yield f"remove the semicolon, dash or link in “{match[0].strip()}”"
+        if match := RAW.search(prose):
+            yield f"write this formula between $ signs: “{match[0].strip()}”"
         if text.count("$") % 2 and "\\$" not in text:
             yield f"unbalanced $ in “{text[:50]}”"
         if re.search(r"[\x00-\x09\x0b-\x1f]", text):

@@ -1,4 +1,5 @@
 """Compile optional study modules without changing the assessed lesson graph."""
+from functools import lru_cache
 import re
 from urllib.parse import urlsplit
 
@@ -95,9 +96,10 @@ def validate_review(uid, review):
         raise ValueError(f"{uid}: expected review task, short answers and solution")
 
 
+@lru_cache(1_000_000)
 def prompt_shape(text):
     # Number-only variants can look independent to an exact duplicate check.
-    return re.findall(r"[^\W\d_]+|#|[+−*/=]", re.sub(r"\d+(?:[.,]\d+)?", "#", text.casefold()))
+    return tuple(re.findall(r"[^\W\d_]+|#|[+−*/=]", re.sub(r"\d+(?:[.,]\d+)?", "#", text.casefold())))
 
 
 def validate_tutorial(uid, unit):

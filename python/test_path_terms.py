@@ -87,6 +87,8 @@ class PathTerms(unittest.TestCase):
         quote = {"term": "tries", "quote": "Compare TRIES."}
         self.assertEqual([], errors({"first:early": {"terms": [quote]}}))
         self.assertEqual(["first:early", "first:soon"], errors({"first:early": {"terms": [{**quote, "from": "first:meaning"}]}}))
+        # A pointer to an earlier lesson settles its own lesson.
+        self.assertEqual(["first:early"], errors({"first:soon": {"terms": [{**quote, "from": "first:early"}]}}))
         self.assertEqual(["first:early", "first:soon"], errors({"first:early": {"terms": [{**quote, "quote": "Old."}]}}))
 
     def test_one_word_for_two_terms_is_named(self):

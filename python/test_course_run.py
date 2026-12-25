@@ -5,9 +5,13 @@ import io
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import threading
+import time
+from types import SimpleNamespace
 from unittest import TestCase, mock
 
 from osblp import course_run, programs
+from osblp.course_text import style
 
 
 def lesson(key, **changes):
@@ -131,6 +135,7 @@ class RunTests(TestCase):
             "same question": lambda r: first(r)["cards"].__setitem__(0, ["What is a mug?", "A cup."]),
             "ask one question": lambda r: first(r)["cards"].__setitem__(0, ["Rows are what?  And why?", "Lines."]),
             "semicolon": lambda r: first(r).update(solution="Six rows; three cups."),
+            "write this formula between $ signs: “n^2 cups": lambda r: first(r).update(solution="The rows hold n^2 cups."),
             "no transfer task targets": lambda r: r["challenges"][0].update(targets=["first", "first"]),
             "units must be exactly": lambda r: r["units"].pop(),
             "repeats the form": lambda r: r["units"][1].update(task="A tray holds nine rows of three cups. How many cups are there?",
@@ -139,6 +144,14 @@ class RunTests(TestCase):
         for text, change in cases.items():
             with self.subTest(text):
                 self.assertIn(text, broken(change))
+
+    def test_only_a_bare_formula_in_prose_is_found(self):
+        for text in ("The area is x^2.", "Take 2^(n-1) cups.", "Add x_i to the sum.", "Then e^{-t} shrinks."):
+            self.assertEqual(1, len(list(style({"lesson": text}))), text)
+        for text in ("The area is $x^2$.", "Call `row_count` and `a^b`.", "The file cup_plan is empty.", "```\ny = x^2\n```", "Look ^ there."):
+            self.assertEqual([], list(style({"lesson": text})), text)
+        # A learner types an accepted answer without $ signs.
+        self.assertEqual([], list(style({"review": {"task": "Write the area.", "answers": ["x^2"]}})))
 
     def test_an_author_who_notes_only_facts_writes_no_introduction(self):
         facts, reply = self.run.check_module(MODULE, GLOSSARY, (10, 80), facts=True), deepcopy(REPLY)
@@ -217,15 +230,14 @@ class RunTests(TestCase):
     def test_a_failing_command_stops_after_three_tries_and_names_the_course(self):
         request = (self.root / "requests/x.md").resolve()
         request.write_text("Text.")
-        run = lambda root: type("Run", (), {"waiting": [request]})()
-        with mock.patch.object(course_run, "advance", run), redirect_stdout(io.StringIO()) as out:
+        with mock.patch.object(course_run, "look", lambda root: [request]), redirect_stdout(io.StringIO()) as out:
             stuck = course_run.work([self.root], "echo limit >&2; false", 2)
         self.assertIn("limit", stuck[self.root])
         self.assertIn(f"{self.root.name} needs a look", out.getvalue())
 
     def test_a_stop_file_pauses_one_course(self):
         (self.root / "stop").touch()
-        with mock.patch.object(course_run, "advance") as step, redirect_stdout(io.StringIO()) as out:
+        with mock.patch.object(course_run, "look") as step, redirect_stdout(io.StringIO()) as out:
             self.assertEqual({}, course_run.work([self.root], "false", 2))
         step.assert_not_called()
         self.assertIn("stopped", out.getvalue())
@@ -238,7 +250,7 @@ class RunTests(TestCase):
             """Each course has two requests, then a third one after them."""
             replies = {p.stem for p in (root / "replies").iterdir()}
             names = ["a", "b"] if not {"a", "b"} <= replies else ["c"]
-            return type("Run", (), {"waiting": [(root / f"requests/{n}.md").resolve() for n in names if n not in replies]})()
+            return [(root / f"requests/{n}.md").resolve() for n in names if n not in replies]
 
         def reply(command, path):
             order.append(f"{path.parent.parent.name} {path.stem}")
@@ -246,9 +258,40 @@ class RunTests(TestCase):
 
         for root in roots:
             (root / "replies").mkdir(parents=True)
-        with (mock.patch.object(course_run, "advance", step), mock.patch.object(course_run, "answer", reply), redirect_stdout(io.StringIO())):
+        with (mock.patch.object(course_run, "look", step), mock.patch.object(course_run, "answer", reply), redirect_stdout(io.StringIO())):
             self.assertEqual({}, course_run.work(roots, "", 1))
-        self.assertEqual([f"{c} {n}" for c in ("first", "second") for n in "abc"], order)
+        self.assertEqual(["first a", "first b"], order[:2])
+        # The second course may use the place while the first one is read again.
+        self.assertEqual([[f"{c} {n}" for n in "abc"] for c in ("first", "second")], [[x for x in order if x.startswith(c)] for c in ("first", "second")])
+
+    def test_a_request_that_was_answered_during_the_reading_is_not_sent_again(self):
+        (self.root / "replies").mkdir(exist_ok=True)
+        paths, asked, read = [(self.root / f"requests/{n}.md").resolve() for n in "ab"], [], threading.Event()
+
+        def step(root):
+            """The second reading starts after the reply to a and ends after the reply to b. It has seen only the first one."""
+            missing = [p for p in paths if not course_run.replied(p)]
+            if len(missing) == 1:
+                read.set()
+                while not course_run.replied(paths[1]):
+                    time.sleep(0.01)
+            return missing
+
+        def reply(command, path):
+            asked.append(path.stem)
+            if path.stem == "b":
+                read.wait(10)
+            (path.parent.parent / f"replies/{path.stem}.json").write_text("{}")
+        with (mock.patch.object(course_run, "look", step), mock.patch.object(course_run, "answer", reply), redirect_stdout(io.StringIO())):
+            self.assertEqual({}, course_run.work([self.root], "", 3))
+        self.assertEqual(["a", "b"], sorted(asked))
+
+    def test_another_process_reads_a_course(self):
+        with mock.patch.object(course_run, "advance", lambda root: SimpleNamespace(waiting=[Path("x.md")])), redirect_stdout(io.StringIO()) as out:
+            course_run.main(["next", str(self.root), "--json"])
+        self.assertEqual(["x.md"], json.loads(out.getvalue()))
+        with self.assertRaisesRegex(ValueError, "FileNotFoundError.*scope.json"):
+            course_run.look(self.root / "nowhere")
 
     def test_a_line_starts_the_next_course_when_another_is_ready(self):
         """Two places, four courses. One cannot start, one is a translation, and the list grows meanwhile."""
@@ -276,9 +319,9 @@ class RunTests(TestCase):
             ready = (root / "replies/x.json").exists()
             if ready and root.name == "one":
                 names.write_text(names.read_text() + "four\n")
-            return type("Run", (), {"waiting": [] if ready else [path]})()
+            return [] if ready else [path]
 
-        with (mock.patch.object(course_run, "begin", begin), mock.patch.object(course_run, "advance", step),
+        with (mock.patch.object(course_run, "begin", begin), mock.patch.object(course_run, "look", step),
               mock.patch("osblp.course_translate.begin", begin), redirect_stdout(io.StringIO()) as out):
             stuck = course_run.work([], "echo '{}'", 3, course_run.supply(names, folder, banks, 2))
         self.assertEqual({}, stuck)
@@ -448,6 +491,13 @@ class RunTests(TestCase):
             course_run.insert(draft, "a", {"term": word, "gap": f"The word {word} is new."})
         self.assertEqual("Look here.\nThe word socket.AF_INET is new.\nThe word socket.socket is new.\n" + program + "Done.",
                          draft["units"][0]["tutorial"]["primer"])
+
+    def test_a_missing_explanation_after_a_table_or_a_program_gets_its_own_line(self):
+        for end in ("| cup | saucer |\n| 1 | 2 |", "```\nprint(1)\n```\n"):
+            draft = {"units": [{"id": "a", "tutorial": {"primer": f"Look here.\n{end}"}}], "revise": {}}
+            # Only a card uses the word, so the sentence goes to the end of the introduction.
+            course_run.insert(draft, "a", {"term": "spoon", "gap": "A spoon stirs."})
+            self.assertEqual(f"Look here.\n{end.rstrip()}\nA spoon stirs.", draft["units"][0]["tutorial"]["primer"])
 
     def test_a_missing_explanation_goes_before_the_first_use(self):
         draft = {"units": [lesson("first")], "revise": {}}

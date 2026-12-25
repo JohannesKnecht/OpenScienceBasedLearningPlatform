@@ -169,18 +169,20 @@ def install(space, draft):
     compact = space.read(COMPACT)
     units = bank["units"]
     known = {u["id"]: u for u in units}
+    listed = {}
+    for spec in space.policy["concepts"]:
+        listed.setdefault((spec["introducedBy"], spec["term"]), spec)
 
     def concept(node, rows):
         for row in rows:
             # A new guided example may define a term before the published sentence that introduced it.
-            old = next((c for c in space.policy["concepts"]
-                        if c["term"] == row["term"] and c["introducedBy"] == node), None)
-            if old:
+            if old := listed.get((node, row["term"])):
                 old["evidence"] = row["evidence"]
                 continue
-            space.policy["concepts"].append({"term": row["term"], "aliases": row.get("aliases", []),
-                "introducedBy": node, "evidence": row["evidence"],
-                **({"courses": row["courses"]} if "courses" in row else {})})
+            new = {"term": row["term"], "aliases": row.get("aliases", []), "introducedBy": node, "evidence": row["evidence"],
+                   **({"courses": row["courses"]} if "courses" in row else {})}
+            space.policy["concepts"].append(new)
+            listed[node, row["term"]] = new
 
     def verify(node, unit, rules):
         pairs = {"practice": unit, "review": reviews.get(node)}
@@ -302,10 +304,17 @@ def findings(old, new, course, bank, policy):
     return {"lessons": len(new["units"]), "added": added, "errors": errors, "review": review, "terms": []}
 
 
-def inspect(before, after, courses, *, terms=None, hints=True):
+def neighbours(courses, records, policy, owner):
+    """These courses and all others that quote them or rely on a term that they introduce."""
+    return {*courses, *(owner[n] for n, row in records.items() if n in owner and any(owner.get(r.get("from")) in courses for r in row["terms"])),
+            *(c for spec in policy["concepts"] if owner.get(spec["introducedBy"]) in courses for c in spec.get("courses", []))}
+
+
+def inspect(before, after, courses, *, terms=None, hints=True, nearby=False):
     """Collect every finding for all drafts in one pass over the catalog.
 
-    ``terms`` holds the extracted rows for each new or changed lesson.
+    ``terms`` holds the extracted rows for each new or changed lesson. ``nearby`` leaves out the terms of courses that do not
+    use these, because a change cannot reach them. A trial needs this, since the whole library takes a minute.
     """
     try:
         catalog = after.compile()
@@ -335,13 +344,14 @@ def inspect(before, after, courses, *, terms=None, hints=True):
     open_lessons = term_records.pending(lessons, records, legacy)
     for node in open_lessons:
         report[owner[node] if owner[node] in report else courses[0]]["terms"].append(node)
+    only = neighbours(set(courses), records, after.policy, owner) if nearby else None
     # An open lesson is listed above. It must not hide the faults of the others.
-    for item in [x for x in term_records.audit(catalog, records, legacy)["issues"] if x["node"] not in open_lessons]:
+    for item in [x for x in term_records.audit(catalog, records, legacy, only=only)["issues"] if x["node"] not in open_lessons]:
         add(owner.get(item["node"], courses[0]), "errors", f"{item['node']} [{item['term']}] {item['issue']}")
     try:
         # One faulty row must not hide what the other new rows settle.
         settled = {**records, **{n: {"terms": r} for n, r in (terms or {}).items() if n in owner}}
-        gaps_found = audit_paths(catalog, after.policy, records=settled)["errors"]
+        gaps_found = audit_paths(catalog, after.policy, records=settled, only=only)["errors"]
     except ValueError as error:
         add(courses[0], "errors", f"terms: {error}")
         return report

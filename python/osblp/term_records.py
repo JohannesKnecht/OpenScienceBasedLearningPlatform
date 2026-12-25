@@ -40,7 +40,7 @@ class Lessons:
         """The lessons that contain a word. A term can only stand in a lesson that contains its first word."""
         out = defaultdict(set)
         for node, rows in self.blocks.items():
-            for word in {w.casefold() for b in rows for text in (b.text, token_line(b.text)) for w in START.findall(text)}:
+            for word in set().union(*(vocabulary(b.text) for b in rows)):
                 out[word].add(node)
         return out
 
@@ -81,15 +81,20 @@ class Lessons:
         return None
 
 
-@lru_cache(8192)
+@lru_cache(200_000)
 def pattern(*words):
     return re.compile(r"(?<!\w)(?:" + "|".join(phrase(w) for w in sorted(words, key=len, reverse=True))
                       + r")(?:s|es)?(?!\w)")
 
 
-@lru_cache(100_000)
+@lru_cache(1_000_000)
 def lowered(text):
     return text.lower()
+
+
+@lru_cache(1_000_000)
+def vocabulary(text):
+    return {w.casefold() for part in (text, token_line(text)) for w in START.findall(part)}
 
 
 def mentioned(words, low):
@@ -170,10 +175,13 @@ def check_rows(lessons, node, rows):
     return issues
 
 
-def audit(catalog, records, legacy, previous=None):
-    """Every lesson needs a current record. The list of unrecorded lessons can only shrink."""
+def audit(catalog, records, legacy, previous=None, only=None):
+    """Every lesson needs a current record. The list of unrecorded lessons can only shrink.
+
+    `only` holds the courses whose rows are checked again."""
     lessons = Lessons(catalog)
     issues = []
+    course = {n: rows[0].owner for n, rows in lessons.blocks.items()}
 
     def add(node, text, term=""):
         issues.append({"node": node, "term": term, "issue": text})
@@ -186,7 +194,7 @@ def audit(catalog, records, legacy, previous=None):
                 add(node, "is recorded and still listed as unrecorded")
             if records[node]["text"] != stamp:
                 add(node, "changed after its terms were extracted")
-            else:
+            elif only is None or course[node] in only:
                 issues.extend(check_rows(lessons, node, records[node]["terms"]))
         elif node not in legacy:
             add(node, "has no term record")
@@ -200,9 +208,8 @@ def audit(catalog, records, legacy, previous=None):
         return {w.casefold() for w in [row["term"], *row.get("aliases", [])]}
 
     listed = {n: {w for r in row["terms"] for w in forms(r)} for n, row in records.items()}
-    course = {n: rows[0].owner for n, rows in lessons.blocks.items()}
     for node, row in records.items():
-        if node not in lessons.stamps:
+        if node not in lessons.stamps or only is not None and course[node] not in only:
             continue
         early = {n for n in lessons.known[node] & records.keys() if course[n] == course[node]}
         for term in row["terms"]:
