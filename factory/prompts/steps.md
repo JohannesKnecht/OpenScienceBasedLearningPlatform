@@ -33,11 +33,12 @@ The learner answers about six small questions, each on a screen of its own. Afte
 - `shape`: how the learner gets there. Neighbouring steps have different shapes.
   - `discover`: two or three cases have something in common, and the learner finds it
   - `do`: a method on a small example, where the learner takes over one step after another
+  - `make`: the learner puts parts together until something works, such as a small program, a formula for a price or a setting of switches
   - `tell apart`: two things that people mix up
   - `repair`: something went wrong, and the learner finds the place and the reason
   - `what if`: one thing changes, and the learner says what follows
   - `connect`: two known things turn out to depend on each other
-- `case`: the concrete situation that carries the idea, at most ten words. It shows the idea by itself and needs no explanation of its own. Neighbouring steps may stay in one situation, since each new one costs strength. Never use the situation or the numbers of an old task, card or review, because they come later as a test.
+- `case`: the concrete situation that carries the idea, at most ten words. It comes from the life of an adult: a kitchen, a bill, a ride, a job, a phone. It shows the idea by itself and needs no explanation of its own. Neighbouring steps may stay in one situation, since each new one costs strength. Never use the situation or the numbers of an old task, card or review, because they come later as a test.
 
 ## Reply
 

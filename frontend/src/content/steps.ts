@@ -1,4 +1,4 @@
-import type { CourseUnit, CurriculumDocument, Lesson, SmallSteps } from './model'
+import type { CourseUnit, CurriculumDocument, Lesson, Question, SmallSteps } from './model'
 
 type Joint = Required<Pick<SmallSteps, 'can' | 'screens' | 'words' | 'reviews'>>
 /** A digest of the English lesson at the time of its last test. */
@@ -74,6 +74,8 @@ function small(step?: CourseUnit) {
 function bothAnswers<T extends object>(other: object, lesson: T): T {
   const merged = (a: unknown, b: unknown, key = ''): unknown => {
     if (key === 'answers') return [...new Set([...(a as string[]), ...((b as string[]) ?? [])])]
+    // The empty boxes of a table are lists of answers too.
+    if (key === 'fill') return withBoxes(a as Table, b as Table)
     if (Array.isArray(a)) return a.map((item, i) => merged(item, (b as unknown[])?.[i]))
     if (!a || typeof a !== 'object') return a
     const from = b as Record<string, unknown> | undefined
@@ -81,3 +83,13 @@ function bothAnswers<T extends object>(other: object, lesson: T): T {
   }
   return { ...lesson, ...(merged(other, lesson) as object) }
 }
+
+type Table = NonNullable<Question['fill']>
+const withBoxes = (german: Table, english: Table): Table => ({
+  ...german,
+  rows: german.rows.map((cells, y) =>
+    cells.map((cell, x) =>
+      Array.isArray(cell) ? [...new Set([...cell, ...(english.rows[y]?.[x] ?? [])])] : cell,
+    ),
+  ),
+})

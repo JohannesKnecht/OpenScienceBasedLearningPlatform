@@ -14,12 +14,12 @@ describe('translated curriculum', () => {
     const { document } = translated(publicCurriculum, {
       [at + 'lesson']: [hash(unit.lesson), 'Neuer Text.'],
       [at + 'cards/0/1']: [hash(unit.cards[0]![1]), 'Antwort.'],
-      [at + 'answers']: [hash(unit.answers.join('\n')), ['zwei']],
+      [at + 'answers']: [hash(unit.answers!.join('\n')), ['zwei']],
     })
     const row = document.degreeModules!.find((entry) => entry.id === course.id)!.units![0]!
     expect(row.lesson).toBe('Neuer Text.')
     expect(row.cards[0]).toEqual([unit.cards[0]![0], 'Antwort.'])
-    expect(row.answers).toEqual(['zwei', ...unit.answers])
+    expect(row.answers).toEqual(['zwei', ...unit.answers!])
     expect(unit.lesson).not.toBe('Neuer Text.')
   })
 

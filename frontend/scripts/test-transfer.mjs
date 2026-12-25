@@ -369,8 +369,8 @@ async function checkDailyGoal() {
     await page.waitForURL('**/#/courses/module/ee-two-port?session=active')
     await page.getByRole('button', { name: 'Try the problem' }).tap()
     assert.equal(await page.locator('.flashcard').count(), 0)
-    await page.getByLabel('Your answer', { exact: true }).fill('6')
-    await page.getByRole('button', { name: 'Check answer', exact: true }).tap()
+    await page.locator('.exercise').getByRole('textbox').fill('6')
+    await page.getByRole('button', { name: 'Check', exact: true }).tap()
     await page.getByRole('button', { name: 'Save & continue' }).tap()
     for (let i = 0; i < 2; i++) {
       await page.getByRole('button', { name: 'Reveal answer' }).tap()
@@ -432,8 +432,8 @@ async function checkModule() {
   assert.equal(await page.locator('.exercise').count(), 0)
   await attempt.tap()
   assert.equal(await page.locator('.explanation').count(), 0)
-  const input = page.getByLabel('Your answer', { exact: true })
-  const check = page.getByRole('button', { name: 'Check answer', exact: true })
+  const input = page.locator('.exercise').getByRole('textbox')
+  const check = page.getByRole('button', { name: 'Check', exact: true })
   await input.fill('6')
   await check.tap()
   await checkWidth(page)
@@ -466,7 +466,20 @@ async function checkModule() {
   )
   await input.fill('99')
   await check.tap()
-  await page.getByRole('heading', { name: 'Worked solution' }).waitFor()
+  // The first try decides about the next date. The learner then sees the way or repairs the answer.
+  await page.getByText('Not yet. Look at the question again and try once more.').waitFor()
+  assert.equal(await page.locator('.reasoning').count(), 0)
+  const schedule = () =>
+    page.evaluate(() =>
+      JSON.stringify(JSON.parse(localStorage.getItem('osblp.learning.progress.v1')).unitReviews),
+    )
+  const missed = await schedule()
+  assert.equal(JSON.parse(missed)['ee-two-port:node-balance'].streak, 0)
+  await page.getByRole('button', { name: 'Show me how' }).tap()
+  await page.getByRole('heading', { name: 'The way to the answer' }).waitFor()
+  // The later problem is another one than the problem of the lesson.
+  assert.equal(await input.inputValue(), '2.5')
+  assert.equal(await schedule(), missed, 'Help after the first try must not change the date again')
   await checkWidth(page)
   await page.getByRole('button', { name: 'Continue', exact: true }).tap()
   await page.getByRole('heading', { name: 'Session complete' }).waitFor()

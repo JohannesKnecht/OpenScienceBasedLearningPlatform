@@ -24,6 +24,32 @@ describe('figures of small lessons', () => {
     expect(draw(figure).width).toBeLessThanOrEqual(320)
   })
 
+  it('makes rows higher that a finger has to meet', () => {
+    const lines = { kind: 'lines' as const, lines: ['One', 'Two'] }
+    const bars = { kind: 'bars' as const, bars: [['One', 1], ['Two', 2]] as [string, number][] } // prettier-ignore
+    for (const figure of [lines, bars]) {
+      const [first, second] = draw(figure, { touch: true }).shapes.flatMap((shape) =>
+        shape.type === 'box' ? [shape.y] : [],
+      )
+      expect(second! - first!).toBeGreaterThanOrEqual(44)
+      expect(draw(figure).height).toBeLessThan(draw(figure, { touch: true }).height)
+    }
+  })
+
+  it('shows boxes that are off or on and hides what they give', () => {
+    const figure = {
+      kind: 'switches' as const,
+      boxes: [['door', 1], ['stairs', 1]] as [string, number][], // prettier-ignore
+      rule: 'a*b',
+      total: 'lamp',
+      levels: ['dark', 'bright'],
+    }
+    const texts = (set: object) =>
+      draw(figure, set).shapes.flatMap((shape) => (shape.type === 'text' ? [shape.text] : []))
+    expect(texts({ on: [true, false] })).toContain('lamp: ?')
+    expect(texts({ on: [true, true], result: 'bright' })).toContain('lamp: bright')
+  })
+
   it('reports labels that nobody could read', () => {
     const boxes = ['A very long label', 'another long label here', 'third label is long', 'fourth']
     expect(faults({ kind: 'cells', rows: [['', boxes]] }).join()).toContain('wider than its box')

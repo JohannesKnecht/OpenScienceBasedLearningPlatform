@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useId } from 'vue'
+import { computed, ref, useId } from 'vue'
 import type { CourseProblem } from '../content/model'
-import { acceptsAnswer, misspelled } from '../lib/answers'
 import { t } from '../lib/language'
+import { shuffled } from '../lib/screens'
+import LessonQuestion from './LessonQuestion.vue'
 import StudyText from './StudyText.vue'
 
 const props = defineProps<{
@@ -10,37 +11,31 @@ const props = defineProps<{
   active: boolean
   review?: boolean
   alternate?: boolean
-  /** What to say after a wrong answer in a review. */
+  /** What to say after a wrong answer if only one try counts. */
   miss?: string
 }>()
 const emit = defineEmits<{ solved: [assisted: boolean]; reviewed: [correct: boolean]; next: [] }>()
-const assisted = ref(false)
-const keyboard = computed(() => {
-  const values = props.unit.answers
-  if (values.every((a) => /^[0-9]+$/.test(a))) return 'numeric'
-  if (values.every((a) => /^[0-9]+[.,][0-9]+$/.test(a))) return 'decimal'
-  return 'text'
-})
+
 const id = useId()
-const input = ref<HTMLInputElement>()
-const value = ref('')
-const result = ref<'correct' | 'miss' | 'shown'>()
-const almost = ref(false)
-function check() {
-  if (result.value || !value.value.trim()) return
-  const correct = acceptsAnswer(props.unit, value.value)
-  // A slip in the spelling says nothing about the matter, so it costs nothing.
-  almost.value = !correct && misspelled(props.unit.answers, value.value)
-  if (almost.value) return
-  if (!correct) assisted.value = true
-  result.value = correct ? 'correct' : 'miss'
+const round = ref(0)
+const missed = ref(false)
+const result = ref<'alone' | 'helped' | 'stopped'>()
+const mix = computed(() => shuffled(props.unit.task, props.unit))
+
+/** The first try decides when a problem returns. After that the learner still repairs the answer. */
+function first(correct: boolean) {
+  if (missed.value) return
+  missed.value = !correct
   if (props.review) emit('reviewed', correct)
 }
-async function retry() {
-  value.value = ''
+function finish(alone: boolean) {
+  first(alone)
+  result.value = alone ? 'alone' : props.miss ? 'stopped' : 'helped'
+}
+function again() {
+  round.value++
+  missed.value = false
   result.value = undefined
-  await nextTick()
-  input.value?.focus()
 }
 </script>
 
@@ -49,60 +44,45 @@ async function retry() {
     <h3>
       {{ review ? t('Solve from memory') : alternate ? t('Review problem') : t('Try it yourself') }}
     </h3>
-    <p><StudyText :text="unit.task" /></p>
-    <form v-if="result !== 'shown'" @submit.prevent="check">
-      <label :for="id">{{ t('Your answer') }}</label>
-      <input
-        :id="id"
-        ref="input"
-        v-model="value"
-        maxlength="120"
-        type="text"
-        :inputmode="keyboard"
-        :readonly="!!result"
-        autocomplete="off"
-        autocapitalize="off"
-        spellcheck="false"
-        @input="((result = undefined), (almost = false))"
-      />
-      <button v-if="!result" class="ui-button primary" :disabled="!value.trim()">
-        {{ t('Check answer') }}
-      </button>
-    </form>
+    <p :id="id" class="task"><StudyText :text="unit.task" /></p>
+    <LessonQuestion
+      :key="round"
+      :question="unit"
+      :label="id"
+      :asked="unit.task"
+      :way="unit.solution"
+      :mix="mix"
+      :once="!!miss"
+      @miss="first(false)"
+      @done="finish"
+    />
     <div aria-live="polite">
-      <p v-if="almost" class="miss">{{ t('Almost. Look at the spelling.') }}</p>
-      <p v-if="result === 'miss'" class="miss">
-        {{
-          review
-            ? (miss ?? t('Not quite. This problem will return sooner.'))
-            : t('Not quite. Compare your reasoning and retry.')
-        }}
-      </p>
-      <div v-if="result" class="reasoning">
-        <h4>{{ result === 'correct' ? t('Correct') : t('Worked solution') }}</h4>
+      <p v-if="result === 'stopped'" class="miss">{{ miss }}</p>
+      <div v-else-if="result" class="reasoning">
+        <h4>{{ result === 'alone' ? t('Correct') : t('The way to the answer') }}</h4>
         <p><StudyText :text="unit.solution" /></p>
-        <p v-if="result !== 'correct'">
+        <p v-if="result === 'helped' && unit.answers">
           {{ t('Accepted answer') }} · <strong>{{ unit.answers[0] }}</strong>
         </p>
       </div>
+      <p v-if="result === 'helped' && active" class="later">
+        {{ t('This comes back soon with another case.') }}
+      </p>
     </div>
-    <button v-if="review && result" class="ui-button primary" type="button" @click="emit('next')">
-      {{ t('Continue') }}
-    </button>
-    <button
-      v-else-if="result === 'correct' && active"
-      type="button"
-      class="ui-button primary save"
-      @click="emit('solved', assisted)"
-    >
-      {{ t('Save & continue') }}
-    </button>
-    <button v-else-if="result" type="button" class="ui-button" @click="retry">
-      {{ t('Try again') }}
-    </button>
-    <button v-else-if="!active" class="ui-button" type="button" @click="result = 'shown'">
-      {{ t('Show worked solution') }}
-    </button>
+    <template v-if="result">
+      <button v-if="review" class="ui-button primary" type="button" @click="emit('next')">
+        {{ t('Continue') }}
+      </button>
+      <button
+        v-else-if="active"
+        type="button"
+        class="ui-button primary save"
+        @click="emit('solved', result !== 'alone')"
+      >
+        {{ t('Save & continue') }}
+      </button>
+      <button v-else type="button" class="ui-button" @click="again">{{ t('Try again') }}</button>
+    </template>
   </div>
 </template>
 
@@ -110,35 +90,11 @@ async function retry() {
 .exercise {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  gap: 14px;
   line-height: 1.65;
 }
 h3 {
   font-size: 17px;
-}
-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-label {
-  width: 100%;
-  font-size: 14px;
-  font-weight: 720;
-}
-input {
-  flex: 1 1 140px;
-  width: 100%;
-  min-width: 0;
-  border-radius: 12px;
-  padding: 10px 12px;
-  min-height: 46px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  color: inherit;
-  font: inherit;
-  font-size: 16px;
 }
 .reasoning {
   border-radius: 14px;
@@ -151,6 +107,11 @@ input {
 }
 .miss {
   color: #8d401c;
+}
+.later {
+  margin-top: 10px;
+  color: var(--color-text-soft);
+  font-size: 14px;
 }
 .ui-button {
   justify-self: start;

@@ -391,12 +391,14 @@ test(`${engine.name()}: switch to German, solve a lesson and switch back`, async
     await press(chapter.getByRole('button', { name: 'Aufgabe versuchen' }))
     const answer = chapter.getByRole('textbox')
     await answer.fill('falsch')
-    await press(chapter.getByRole('button', { name: 'Antwort prüfen' }))
-    await chapter.getByText(text(`units/${unit.id}/solution`), { exact: true }).waitFor()
-    await press(chapter.getByRole('button', { name: 'Erneut versuchen' }))
+    await press(chapter.getByRole('button', { name: 'Prüfen', exact: true }))
+    // A miss offers help and never blocks the way. The learner can repair the answer alone.
+    await chapter.getByText(/^Noch nicht\./).waitFor()
+    await chapter.getByRole('button', { name: 'Zeig mir, wie es geht' }).waitFor()
     // Capital letters, spaces and a full stop say nothing about the matter.
     await answer.fill(' ' + unit.answers[0].toLowerCase() + '. ')
-    await press(chapter.getByRole('button', { name: 'Antwort prüfen' }))
+    await press(chapter.getByRole('button', { name: 'Prüfen', exact: true }))
+    await chapter.getByText(text(`units/${unit.id}/solution`), { exact: true }).waitFor()
     await press(chapter.getByRole('button', { name: 'Speichern und weiter' }))
     const card = page.getByRole('region', { name: 'Aktuelle Karteikarte' })
     await card.getByText(text(`units/${unit.id}/cards/0/0`), { exact: true }).waitFor()

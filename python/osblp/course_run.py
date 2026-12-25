@@ -31,6 +31,7 @@ from urllib.parse import unquote, urlencode
 from urllib.request import Request, urlopen
 
 from . import answer_checks, term_records
+from .answer_checks import agrees
 from .audit import digest
 from .course_builder import identifier
 from .course_extend import CARDS, TEXT, Workspace, brief, correct, dump, install, similar
@@ -949,18 +950,6 @@ class Run(Mending):
         (self.root / "rows.json").write_text(dump(rows), encoding="utf-8")
         (self.root / "open.json").write_text(dump(self.open), encoding="utf-8")
         return draft
-
-
-def agrees(answer, accepted):
-    """A looser reading than the learner's form, because a reviewer adds units and formulas."""
-    def plain(text):
-        return re.sub(r"[\s$`'\"“”.{}\\]|(?<=\d),(?=\d{3})", "", str(text)).casefold()
-    given = answer_checks.number(str(answer).strip(" $"))
-    for other in accepted:
-        value = answer_checks.number(other)
-        if plain(answer) == plain(other) or given is not None and value is not None and abs(given - value) < 1e-9:
-            return True
-    return False
 
 
 @lru_cache(100_000)

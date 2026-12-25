@@ -94,7 +94,23 @@ The second part of the entry holds the screens for the lesson itself. Its title,
 
 The [factory](course-run.md#small-lessons) writes these banks. `checked` is a digest of everything that a learner sees. If somebody changes a text afterwards, the build stops until the lesson was tested again. The compiled curriculum holds only the titles and what each small lesson teaches. The app adds the screens in files of their own.
 
-The page `/play/course/lesson/step` fills the phone with one small lesson. A screen opens when the learner has solved the one before. The reply to a wrong choice says what was mixed up. After the last screen comes the problem without help, and only this problem counts as progress. A learner who knows a topic can solve the problem of its last lesson and skip the row. The open tab keeps the current screen, so nothing is lost when a phone drops the page.
+Each screen, `task` and review has one kind of question:
+
+| Field | What the learner does | Beside it |
+| --- | --- | --- |
+| `choices` | chooses an answer. The right one stands first, and the app mixes them | a reason for each choice |
+| `answers` | types a number, a sign or one word | |
+| `build` | puts tiles into a line, such as a formula or a program | `as`, `spare` tiles with a reply, other right orders in `also` |
+| `fill` | completes a table, one box after the other | `from` with tiles to choose from |
+| `tap` | taps one part of the figure, or with a list all parts that fit | `from` with the parts that can be tapped |
+| `switch` | turns the boxes of a figure on until the result fits | |
+| `place` | moves a mark on a line or in a plot | |
+| `order` | brings steps into their order | `spare` |
+| `pairs` | joins what belongs together | |
+
+`why` and `solution` show the way line by line. After a wrong answer the app shows their first line, after the second one also the next line and a button for the whole way. `replies` holds an answer to a typical mistake, which then comes first. A card has a question and an answer. If nobody could type the answer without a doubt about its form, two wrong answers follow, and the app lets the learner choose. So the learner judges nothing alone.
+
+The page `/play/course/lesson/step` fills the phone with one small lesson. A screen opens when the learner has solved the one before. After the last screen comes the problem without help, and only this problem counts as progress. The first try decides when it returns. After that the learner may still repair the answer or see the way. A learner who knows a topic can solve the problem of its last lesson and skip the row. The browser keeps the current screen for a week, so nobody has to finish a lesson in one go.
 
 `node frontend/scripts/check-figures.ts FILE...` draws each figure as the app does. It reports labels that cover each other, leave the picture or do not fit into their box. `npm run check` runs it over all banks.
 

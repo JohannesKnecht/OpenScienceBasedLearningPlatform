@@ -18,8 +18,12 @@ export type Shape =
       r: number
       tone: Tone
       name?: string
+      /** The place of a box or a square that the learner turns on and off. */
+      at?: number
+      /** What a screen reader says instead of the name. */
+      say?: string
     }
-  | { type: 'dot'; x: number; y: number; r: number; tone: Tone; name?: string }
+  | { type: 'dot'; x: number; y: number; r: number; tone: Tone; name?: string; say?: string }
   | {
       type: 'text'
       x: number
@@ -35,6 +39,20 @@ export interface Scene {
   width: number
   height: number
   shapes: Shape[]
+  /** Where the two ends of each axis lie, so that a tap becomes a value. */
+  axes?: [start: number, end: number][]
+}
+/** What the learner has set in a figure. */
+export interface Setting {
+  slider?: number
+  /** Boxes or squares that are on. */
+  on?: boolean[]
+  /** The result of the boxes, once the learner may see it. */
+  result?: string
+  /** Where the marker of the learner stands. */
+  marker?: number[]
+  /** A finger has to meet the rows, so they are higher. */
+  touch?: boolean
 }
 
 const WIDTH = 320
@@ -186,7 +204,7 @@ export function formula(source: string): (values: Values) => number {
   return result
 }
 
-function drawLine(figure: Extract<Figure, { kind: 'line' }>): Scene {
+function drawLine(figure: Extract<Figure, { kind: 'line' }>, marker?: number[]): Scene {
   const { from, to, unit = '', ranges = [], points = [], mark = [] } = figure
   const [left, right] = [22, WIDTH - 22]
   const x = (value: number) => left + ((value - from) / (to - from)) * (right - left)
@@ -256,18 +274,25 @@ function drawLine(figure: Extract<Figure, { kind: 'line' }>): Scene {
       }),
     )
   })
-  return { width: WIDTH, height: base + below + (unit ? 54 : 38), shapes }
+  if (marker) shapes.push({ type: 'dot', x: round(x(marker[0]!)), y: base, r: 9, tone: 'ink' })
+  return {
+    width: WIDTH,
+    height: base + below + (unit ? 54 : 38),
+    shapes,
+    axes: [[left, right]],
+  }
 }
 
-function drawBars(figure: Extract<Figure, { kind: 'bars' }>): Scene {
+function drawBars(figure: Extract<Figure, { kind: 'bars' }>, touch?: boolean): Scene {
   const { bars, unit = '', mark = [] } = figure
   const names = Math.min(112, Math.max(...bars.map(([name]) => textWidth(name, 13))) + 6)
   const values = bars.map(([, value]) => show(value) + (unit ? ' ' + unit : ''))
   const room = WIDTH - names - Math.max(...values.map((v) => textWidth(v, 13))) - 14
   const top = Math.max(...bars.map(([, value]) => Math.abs(value)), 1e-9)
   const shapes: Shape[] = []
+  const step = touch ? 44 : 36
   bars.forEach(([name, value], i) => {
-    const y = 6 + i * 36
+    const y = step / 2 - 12 + i * step
     const w = Math.max(3, (Math.abs(value) / top) * room)
     shapes.push(
       label(name, names - 2, y + 18, { anchor: 'end' }),
@@ -284,7 +309,7 @@ function drawBars(figure: Extract<Figure, { kind: 'bars' }>): Scene {
       label(values[i]!, names + w + 12, y + 18, { anchor: 'start', bold: true }),
     )
   })
-  return { width: WIDTH, height: bars.length * 36 + 6, shapes }
+  return { width: WIDTH, height: bars.length * step + 6, shapes }
 }
 
 function drawCells(figure: Extract<Figure, { kind: 'cells' }>): Scene {
@@ -360,15 +385,16 @@ function drawCells(figure: Extract<Figure, { kind: 'cells' }>): Scene {
   return { width: Math.min(WIDTH, round(width)), height: y, shapes }
 }
 
-function drawGrid(figure: Extract<Figure, { kind: 'grid' }>): Scene {
+function drawGrid(figure: Extract<Figure, { kind: 'grid' }>, on?: boolean[]): Scene {
   const { rows, columns, fill = [] } = figure
-  const size = Math.min(34, (WIDTH - 4) / columns)
+  // Squares to color are as large as the width allows, because a finger has to hit them.
+  const size = Math.min(on ? 44 : 34, (WIDTH - 4) / columns)
   const colors = fill.flatMap(([name, count], i) =>
     Array.from({ length: count }, () => [name, TONES[i % TONES.length]!] as const),
   )
   const shapes: Shape[] = []
   for (let i = 0; i < rows * columns; i++) {
-    const [name, tone] = colors[i] ?? [undefined, 'faint' as Tone]
+    const [name, tone] = colors[i] ?? [undefined, (on?.[i] ? 'c' : 'faint') as Tone]
     shapes.push({
       type: 'box',
       x: round(2 + (i % columns) * size + 1),
@@ -378,6 +404,7 @@ function drawGrid(figure: Extract<Figure, { kind: 'grid' }>): Scene {
       r: 4,
       tone,
       name,
+      at: i,
     })
   }
   let [x, y] = [2, rows * size + 20]
@@ -681,7 +708,7 @@ function drawWave(figure: Extract<Figure, { kind: 'wave' }>): Scene {
   return { width: WIDTH, height: bottom + (unit ? 38 : 22), shapes: [...shapes, ...texts] }
 }
 
-function drawPlot(figure: Extract<Figure, { kind: 'plot' }>, slider?: number): Scene {
+function drawPlot(figure: Extract<Figure, { kind: 'plot' }>, { slider, marker }: Setting): Scene {
   const { x: across, y: up, curves = [], points = [] } = figure
   const [xName, x0, x1] = across
   const [yName, y0, y1] = up
@@ -774,7 +801,23 @@ function drawPlot(figure: Extract<Figure, { kind: 'plot' }>, slider?: number): S
     )
     lx += w
   }
-  return { width: WIDTH, height: named.length ? ly + 8 : bottom + 36, shapes }
+  if (marker)
+    shapes.push({
+      type: 'dot',
+      x: round(x(marker[0]!)),
+      y: round(y(marker[1]!)),
+      r: 8,
+      tone: 'ink',
+    })
+  return {
+    width: WIDTH,
+    height: named.length ? ly + 8 : bottom + 36,
+    shapes,
+    axes: [
+      [left, right],
+      [bottom, top],
+    ],
+  }
 }
 
 type Point = [x: number, y: number]
@@ -908,7 +951,7 @@ function drawPlane(figure: Extract<Figure, { kind: 'draw' }>): Scene {
   return { width: WIDTH, height: round(height), shapes: [...shapes, ...texts] }
 }
 
-function drawLines(figure: Extract<Figure, { kind: 'lines' }>): Scene {
+function drawLines(figure: Extract<Figure, { kind: 'lines' }>, touch?: boolean): Scene {
   const { lines, mark = [] } = figure
   const shapes: Shape[] = []
   let y = 2
@@ -924,28 +967,90 @@ function drawLines(figure: Extract<Figure, { kind: 'lines' }>): Scene {
       if (longer && textWidth(longer, 13) <= WIDTH - x - 8) parts[last] = longer
       else parts.push(word)
     }
-    const h = 14 + parts.length * 17
+    const edge = touch ? 12 : 7
+    const h = 2 * edge + parts.length * 17
     const tone = mark.includes(name) ? 'mark' : 'faint'
     shapes.push(
-      { type: 'box', x: 2, y, w: WIDTH - 4, h, r: 7, tone, name },
-      label(name, 14, y + 20, { size: 11, tone: 'soft' }),
-      ...parts.map((part, k) => label(part, x, y + 20 + k * 17, { anchor: 'start' })),
+      { type: 'box', x: 2, y, w: WIDTH - 4, h, r: 7, tone, name, say: text.trim() },
+      label(name, 14, y + edge + 13, { size: 11, tone: 'soft' }),
+      ...parts.map((part, k) => label(part, x, y + edge + 13 + k * 17, { anchor: 'start' })),
     )
     y += h + 4
   })
   return { width: WIDTH, height: y, shapes }
 }
 
-export function draw(figure: Figure, slider?: number): Scene {
+/** Boxes that are off or on, each with a knob, and the result below them. */
+function drawSwitches(
+  figure: Extract<Figure, { kind: 'switches' }>,
+  { on, result = '?' }: Setting,
+): Scene {
+  const { boxes, total = '', mark = [] } = figure
+  const widest = Math.max(52, ...boxes.map(([name]) => textWidth(name, 13) + 16))
+  const most = Math.max(1, Math.min(4, Math.floor(WIDTH / (widest + 6))))
+  const across = Math.ceil(boxes.length / Math.ceil(boxes.length / most))
+  const w = Math.min(96, WIDTH / across - 6)
+  const shapes: Shape[] = []
+  boxes.forEach(([name], i) => {
+    const row = Math.floor(i / across)
+    const count = Math.min(across, boxes.length - row * across)
+    const x = (WIDTH - count * (w + 6)) / 2 + (i % across) * (w + 6) + 3
+    const y = 2 + row * 66
+    const active = on?.[i] ?? mark.includes(name)
+    const middle = x + w / 2
+    shapes.push(
+      {
+        type: 'box',
+        x: round(x),
+        y,
+        w: round(w),
+        h: 60,
+        r: 10,
+        tone: active ? 'c' : 'faint',
+        name,
+        at: i,
+      },
+      label(name, middle, y + 22, { bold: true }),
+      {
+        type: 'box',
+        x: round(middle - 17),
+        y: y + 33,
+        w: 34,
+        h: 18,
+        r: 9,
+        tone: active ? 'mark' : 'none',
+      },
+      {
+        type: 'dot',
+        x: round(middle + (active ? 8 : -8)),
+        y: y + 42,
+        r: 7,
+        tone: active ? 'ink' : 'd',
+      },
+    )
+  })
+  const bottom = Math.ceil(boxes.length / across) * 66 + 24
+  shapes.push(
+    label((total ? total + ': ' : '= ') + result, WIDTH / 2, bottom, { size: 15, bold: true }),
+  )
+  return { width: WIDTH, height: bottom + 8, shapes }
+}
+
+/** The names of the parts that somebody can tap. */
+export const partsOf = (figure: Figure) => [
+  ...new Set(draw(figure).shapes.flatMap((shape) => ('name' in shape && shape.name) || [])),
+]
+
+export function draw(figure: Figure, set: Setting = {}): Scene {
   switch (figure.kind) {
     case 'line':
-      return drawLine(figure)
+      return drawLine(figure, set.marker)
     case 'bars':
-      return drawBars(figure)
+      return drawBars(figure, set.touch)
     case 'cells':
       return drawCells(figure)
     case 'grid':
-      return drawGrid(figure)
+      return drawGrid(figure, set.on)
     case 'graph':
       return drawGraph(figure)
     case 'time':
@@ -953,10 +1058,12 @@ export function draw(figure: Figure, slider?: number): Scene {
     case 'wave':
       return drawWave(figure)
     case 'plot':
-      return drawPlot(figure, slider)
+      return drawPlot(figure, set)
     case 'draw':
       return drawPlane(figure)
     case 'lines':
-      return drawLines(figure)
+      return drawLines(figure, set.touch)
+    case 'switches':
+      return drawSwitches(figure, set)
   }
 }

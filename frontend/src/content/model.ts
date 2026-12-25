@@ -148,9 +148,8 @@ export interface Review {
   initialIntervalDays: number
 }
 
-export interface CourseProblem {
+export interface CourseProblem extends Question {
   task: string
-  answers: string[]
   solution: string
 }
 
@@ -218,19 +217,54 @@ export type Figure = { mark?: string[] } & (
       angles?: [from: string, vertex: string, to: string, label: string][]
     }
   | { kind: 'lines'; lines: string[] }
+  | {
+      /** Boxes that are off or on. The result is the sum of the values that are on or a formula in a, b, c and d. */
+      kind: 'switches'
+      boxes: [name: string, value: number][]
+      rule?: string
+      total?: string
+      /** Names for the results 0, 1 and so on. */
+      levels?: string[]
+      unit?: string
+    }
 )
 
-/** One small step of a lesson. The learner acts, then `why` or the text beside a choice gives the reason. */
-export interface Screen {
-  text?: string
+/**
+ * What the learner does. Exactly one kind stands in a question: `choices`, `answers`, `order`, `pairs`, `tap`, `build`,
+ * `fill`, `place` or `switch`. `python/osblp/questions.py` holds the rules, and `lib/questions.ts` judges a try.
+ */
+export interface Question {
   figure?: Figure
-  ask?: string
   /** The right choice stands first. The view mixes them. */
   choices?: [choice: string, feedback: string][]
   answers?: string[]
   order?: string[]
   pairs?: [left: string, right: string][]
-  tap?: string
+  /** One part of the figure, or all parts that fit. */
+  tap?: string | string[]
+  /** Tiles in their right order. `also` holds the other right orders, and `as` says what they form. */
+  build?: string[]
+  also?: string[][]
+  as?: 'math' | 'code' | 'lines'
+  /** A list is an empty box with its right answers. */
+  fill?: { head?: string[]; rows: (string | string[])[][] }
+  /** The place of a marker on a line or in a plot, its steps and how far off still counts. */
+  place?: { at: number | number[]; snap: number | number[]; near?: number | number[] }
+  /** The result that the boxes of the figure have to reach, or the number of squares to color. */
+  switch?: number
+  /** Items or tiles that do not belong, each with a reply for whoever takes it. */
+  spare?: [item: string, reply: string][]
+  /** Tiles for the empty boxes, or the parts of the figure that can be tapped. */
+  from?: string[]
+  /** What to say to a typical mistake. Only a program reads the calculation behind a wrong number. */
+  replies?: [mistake: string, reply: string, calculation?: string][]
+}
+
+/** One small step of a lesson. The learner acts, then `why` or the text beside a choice gives the reason. */
+export interface Screen extends Question {
+  text?: string
+  ask?: string
+  /** The way to the answer, line by line. The first line is also the help after a miss. */
   why?: string
 }
 
@@ -260,8 +294,11 @@ export interface CourseUnit extends CourseProblem, SmallSteps {
   title: string
   source?: string
   lesson: string
-  cards: [question: string, answer: string][]
+  cards: Card[]
 }
+
+/** The app checks a card with two wrong answers or with an answer that can be typed. Learners rate the other cards. */
+export type Card = [question: string, answer: string, wrong?: string[]]
 
 export interface DegreeModule {
   units?: CourseUnit[]

@@ -1,4 +1,5 @@
-import type { CourseUnit, Screen } from '../content/model'
+import type { CourseUnit, Question, Screen } from '../content/model'
+import { itemsOf } from './questions'
 
 /** A number from a text, the same on every device and at every visit. */
 function seed(text: string) {
@@ -8,11 +9,11 @@ function seed(text: string) {
 }
 
 /**
- * The order in which the choices, the items to sort or the right halves of the pairs appear. The source lists the right
- * choice first and sorted items in their order, so the shown order must hide that. It stays the same at every visit.
+ * The order in which the choices, the items to sort, the tiles or the right halves of the pairs appear. The source lists the
+ * right choice first and sorted items in their order, so the shown order must hide that. It stays the same at every visit.
  */
-export function shuffled(key: string, screen: Screen): number[] {
-  const count = (screen.choices ?? screen.order ?? screen.pairs)?.length ?? 0
+export function shuffled(key: string, question: Question): number[] {
+  const count = (question.choices ?? question.pairs ?? itemsOf(question)).length
   const order = Array.from({ length: count }, (_, i) => i)
   let state = seed(key)
   for (let i = count - 1; i > 0; i--) {
@@ -22,7 +23,7 @@ export function shuffled(key: string, screen: Screen): number[] {
   }
   // Items to sort must not already stand in the right order.
   const sorted = order.every((value, i) => value === i)
-  return sorted && count > 1 && !screen.choices ? [...order.slice(1), order[0]!] : order
+  return sorted && count > 1 && !question.choices ? [...order.slice(1), order[0]!] : order
 }
 
 export type TextPart = { text: string; word?: string }

@@ -1,6 +1,4 @@
 /** Compare what the learner typed with the accepted answers. Only the matter counts, not the way to write it. */
-import type { CourseProblem } from '../content/model'
-
 const NUMBERS = [
   'zero one two three four five six seven eight nine ten eleven twelve',
   'null eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf',
@@ -49,7 +47,11 @@ function bare(question: string, input: string) {
   return number && unit && named(question, unit) ? number : undefined
 }
 
-export function acceptsAnswer({ answers, task }: CourseProblem, input: string) {
+/** `task` holds the words of the question. A reply may repeat a name or a unit from it. */
+export function acceptsAnswer(
+  { answers = [], task = '' }: { answers?: string[]; task?: string },
+  input: string,
+) {
   if (!input.trim()) return false
   const accepted = answers.map(normal)
   if (accepted.includes(normal(input))) return true

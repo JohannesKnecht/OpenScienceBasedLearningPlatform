@@ -4,6 +4,7 @@ Every rule here protects the picture: a name has to fit, a value has to lie insi
 should tap has to exist once.
 """
 from collections import Counter
+from itertools import product
 import math
 import re
 
@@ -19,9 +20,10 @@ KEYS = {
     "plot": {"x", "y", "curves", "points", "slider"},
     "draw": {"points", "lines", "arrows", "circles", "angles"},
     "lines": {"lines"},
+    "switches": {"boxes", "rule", "total", "levels", "unit"},
 }
 NEEDS = {"line": {"from", "to"}, "bars": {"bars"}, "cells": {"rows"}, "grid": {"rows", "columns"}, "graph": {"edges"},
-         "time": {"to", "rows"}, "wave": {"to", "rows"}, "plot": {"x", "y"}, "draw": {"points"}, "lines": {"lines"}}
+         "time": {"to", "rows"}, "wave": {"to", "rows"}, "plot": {"x", "y"}, "draw": {"points"}, "lines": {"lines"}, "switches": {"boxes"}}
 FUNCTIONS = {"sqrt": math.sqrt, "sin": math.sin, "cos": math.cos, "tan": math.tan, "exp": math.exp, "ln": math.log, "abs": abs}
 
 
@@ -93,13 +95,19 @@ def formula(source):
     return result
 
 
+def switched(figure, on):
+    """The result of a figure with switches. Without a rule it is the sum of the parts that are on."""
+    values = {chr(97 + i): value if state else 0 for i, ((_, value), state) in enumerate(zip(figure["boxes"], on))}
+    return formula(figure["rule"])(values) if "rule" in figure else sum(values.values())
+
+
 def names(figure):
     """The parts that the learner can tap and how often each name stands in the picture."""
     kind, get = figure["kind"], lambda key: figure.get(key) or []
     if kind == "line":
         return Counter(r[-1] for r in [*get("ranges"), *get("points")])
-    if kind == "bars":
-        return Counter(r[0] for r in get("bars"))
+    if kind in ("bars", "switches"):
+        return Counter(r[0] for r in get("bars" if kind == "bars" else "boxes"))
     if kind == "cells":
         return Counter(c for r in get("rows") for c in [r[0], *r[1]] if c)
     if kind == "grid":
@@ -246,6 +254,23 @@ def _shape(kind, figure):
         yield from _plot(figure, short, span)
     elif kind == "draw":
         yield from _plane(figure, short, count)
+    elif kind == "switches":
+        boxes, levels = figure["boxes"], figure.get("levels")
+        yield from count(boxes, 2, 8, "switches")
+        for name, value in boxes:
+            yield from short(name)
+            _number(value)
+        yield from short(figure.get("total", ""), limit=28, empty=True)
+        yield from short(*(levels or []))
+        if "rule" in figure and len(boxes) > 4:
+            yield "figure switches: a rule can use four switches, a to d"
+        try:
+            results = {switched(figure, state) for state in product((0, 1), repeat=min(len(boxes), 8))}
+        except KeyError as error:
+            yield f"figure switches: the rule uses {error}. The switches are called a to {chr(96 + len(boxes))}"
+            return
+        if levels and any(r not in range(len(levels)) for r in results):
+            yield f"figure switches: `levels` names the results 0 to {len(levels) - 1}. The switches give other ones"
     else:
         yield from count(figure["lines"], 1, 12, "lines")
         yield from short(*figure["lines"], limit=LINE)

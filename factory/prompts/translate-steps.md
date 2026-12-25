@@ -4,7 +4,9 @@ An app leads people from zero to the level of a university degree, in small less
 
 ## What you get
 
-`Lessons` shows each lesson as the learner meets it. A text that you translate begins with its number, as in `12| Two pizzas have the same size.` Spellings that the learner may type are a list, as in `{"33": ["3", "three"]}`. Everything without a number stays as it is and shows you what the screen is about. The first of the `choices` is the right one, and the text next to a choice is the reply to it. `tap` is the part of the figure that the learner has to touch. A name in a figure has the same number wherever it stands.
+`Lessons` shows each lesson as the learner meets it. A text that you translate begins with its number, as in `12| Two pizzas have the same size.` Spellings that the learner may type are a list, as in `{"33": ["3", "three"]}`. Everything without a number stays as it is and shows you what the screen is about. The first of the `choices` is the right one, and the text next to a choice is the reply to it. `tap` holds the parts of the figure that the learner has to touch. A name in a figure has the same number wherever it stands.
+
+The learner puts the tiles of `build` into their order, and a `spare` tile comes with the reply to whoever takes it. In `fill` a list is an empty box with its right answers, and `from` holds the tiles for the boxes. `replies` pairs a wrong answer with what the app says to it. After a miss the learner first sees only the first line of `why` or `solution`, as a help. A card has a question, the right answer and sometimes two wrong ones.
 
 ## How it reads
 
@@ -14,7 +16,8 @@ An app leads people from zero to the level of a university degree, in small less
 - An explanation never uses the word that it explains. If two English words become the same German one, say one of them in another way. "To run a program means to carry out its instructions" becomes "Ein Programm ausführen heißt: Die Maschine tut nacheinander, was die Anweisungen sagen."
 - A choice completes its question. Look at the question again and let gender, case and form of the choice fit it.
 - A reply to a choice speaks about the matter. It never says "falsch" or "richtig", and it neither praises nor blames.
-- No text gets much longer than the original. A name in a figure has at most 14 characters, the name of a row at most 24. With more than five boxes in a row each box has at most 6. Look for a shorter word instead of cutting one off.
+- Every line of `why` and `solution` stays a line of its own, and their number does not change.
+- No text gets much longer than the original. A tile of a formula has at most 10 characters, and all columns of a table together have about 30. A name in a figure has at most 14 characters, the name of a row at most 24. With more than five boxes in a row each box has at most 6. Look for a shorter word instead of cutting one off.
 - First names, places and units stay. Everyday instructions for a machine become German verbs, all in the same form, for example SOAP, RINSE, DRY become EINSEIFEN, SPÜLEN, TROCKNEN. Lines of a real programming language and code in backticks stay exactly as they are.
 - Formulas in `$...$` stay. Translate only words inside `\text{...}`.
 - The comma is the decimal sign, in formulas as `2{,}5`. So separate the numbers of a list, an interval or a point inside a formula with semicolons, as in `$[-3;5]$`. In a sentence whole numbers keep their commas, as in: Münzen zu 1, 2 und 5 Euro. Digits stay digits, and number words stay words.
@@ -29,8 +32,8 @@ An app leads people from zero to the level of a university degree, in small less
 ## Titles, cards and explained words
 
 - A title is short, makes curious and uses normal German capitalisation.
-- `can` begins with a verb in the infinitive or says in a few words what the learner can do, for example: Brüche mit gleichem Wert erkennen.
-- A card stays one question with one short answer. It stands alone, so it names the thing it asks for.
+- `can` completes the sentence "Du kannst …" and ends with its verb, for example: "einen kleinen Haufen zählen" or "Brüche mit gleichem Wert erkennen". It begins with a small letter unless its first word is a noun.
+- A card stays one question with one short answer. It stands alone, so it names the thing it asks for. Its wrong answers fit the grammar of the question as well as the right one and are about as long.
 - `words` holds words that the app explains when the learner touches them. The first text of a pair is the word, the second its meaning. Give the word exactly in the form in which your German lesson uses it first, because the app looks for it there.
 
 ## Reply

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LearningProgress } from '../../lib/learningEngine'
 import { dividedCurriculum } from '../../lib/__tests__/smallFixture'
 import { definitionCards, degreeCards } from '../../lib/flashcardEngine'
+import { keepPlace, place } from '../../lib/place'
 import { createLearningApp } from '../../workspaceApp'
 
 const { document: curriculum, add } = dividedCurriculum()
@@ -51,7 +52,7 @@ async function open(path: string, state: Partial<LearningProgress> | null = null
 }
 
 beforeEach(() => {
-  sessionStorage.clear()
+  localStorage.clear()
   window.scrollTo = () => {}
 })
 
@@ -120,6 +121,15 @@ describe('a small lesson', () => {
     again.wrapper.unmount()
   })
 
+  it('keeps the place in a lesson for a week', () => {
+    const day = 86_400_000
+    keepPlace('course:lesson', 3, 0)
+    expect(place('course:lesson', 6 * day)).toBe(3)
+    expect(place('course:other', 6 * day)).toBe(0)
+    // After that the learner has forgotten too much to go on in the middle.
+    expect(place('course:lesson', 8 * day)).toBe(0)
+  })
+
   it('lets a learner who knows the topic prove it with the last problem', async () => {
     const { wrapper, router, workspace, press, type } = await open(
       '/play/cs-structures/contract/alpha',
@@ -134,7 +144,7 @@ describe('a small lesson', () => {
     expect(workspace.progress.progressState.solvedUnits ?? []).toEqual([])
 
     await press('I know this topic already')
-    await type(unit.answers[0]!)
+    await type(unit.answers![0]!)
     await press('Continue')
     expect(wrapper.text()).toContain('3 of 3 lessons')
     expect(workspace.progress.isUnitSolved('cs-structures:contract/beta')).toBe(true)
@@ -196,7 +206,7 @@ describe('a small lesson', () => {
     await before.press('Save & continue')
     const solved = saved()
     before.wrapper.unmount()
-    sessionStorage.clear()
+    localStorage.clear()
 
     const { router, workspace, press, type, steps, wrapper } = await open(path, unsolved)
     expect(router.currentRoute.value.fullPath).toBe(path)

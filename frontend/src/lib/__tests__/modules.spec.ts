@@ -84,7 +84,7 @@ describe('university modules', () => {
 
   it('accepts equivalent phone input and preserves exact long integers', () => {
     const accepts = (input: string, answer: string, task = '') =>
-      acceptsAnswer({ task, answers: [answer], solution: '' }, input)
+      acceptsAnswer({ task, answers: [answer] }, input)
     expect(accepts(' −0,50 ', '-0.5')).toBe(true)
     expect(accepts('.4', '0.40')).toBe(true)
     expect(accepts('1/2', '0.5')).toBe(false)

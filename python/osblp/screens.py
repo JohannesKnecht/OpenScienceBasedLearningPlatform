@@ -1,39 +1,37 @@
 """Check lessons that consist of small screens. On each screen the learner acts once and then reads why.
 
 These rules cost nothing, so they run before any model looks at a lesson. They keep a screen short, make sure that a
-question can be answered and hold every card to one small fact.
+question can be answered and hold every card to one small fact. The kinds of questions stand in questions.py.
 """
 from collections import Counter
 import json
 import re
 
-from . import figures
+from . import questions
+from .answer_checks import agrees, number
 from .audit import digest
 from .course_text import style, tables, words
 from .programs import recall_flags
+from .questions import KINDS, VERDICT, kind_of
 
-KINDS = ("choices", "answers", "order", "pairs", "tap")
-SCREEN = {"text", "figure", "ask", "why", *KINDS}
+SCREEN = {"text", "ask", "why", *questions.FIELDS}
 PROBLEM = {"task", "answers", "solution"}
-COUNT, NEW, OLD = 3, 3, 2  # Cards of a new lesson, its reviews and the reviews of a published lesson.
+ASKED = {"task", "solution", *questions.FIELDS}  # What a problem can hold if it asks for more than a typed answer.
+COUNT, NEW, OLD = 3, 3, 4  # Cards of a new lesson, its reviews and the larger problems of the published lesson at the end of a row.
+NEWER = {"build", "fill", "place", "switch"}  # Ways to act that need a moment of getting used to.
 # An answer on a card is rated by the learner. Half of all yes-or-no answers would be right by chance.
 CLOSED = re.compile(r"(?:is|are|was|were|does|do|did|can|could|has|have|had|will|would|should|must|may)\b(?!.*\bor\b)", re.I)
 VAGUE = re.compile(r"\b(?:here|(?:in|of|for|from) (?:this|the) (?:example|case|model|picture|figure|lesson|screen|setting|convention))\b", re.I)
-# Feedback speaks about the matter. It neither judges the learner nor the answer.
-VERDICT = re.compile(r"(?:wrong|incorrect|correct|right|no|yes|well done|good job|great|excellent|perfect|sorry|oops|unfortunately)\b(?=[.,!:]|$)"
-                     r"|.*\b(?:that|this|it) is (?:wrong|incorrect)\b", re.I)
 
 
 def screen(row):
     """What is wrong with one screen."""
     if extra := set(row) - SCREEN:
         yield f"unknown {sorted(extra)}"
-    kinds = [k for k in KINDS if k in row]
-    if len(kinds) != 1 or not row.get("ask", "").strip():
+    kind, text = kind_of(row), row.get("text", "")
+    if not kind or not row.get("ask", "").strip():
         yield f"each screen needs `ask` and exactly one of {', '.join(KINDS)}"
         return
-    kind = kinds[0]
-    text = row.get("text", "")
     if not text.strip() and "figure" not in row:
         yield "show a text or a figure before the question"
     size = words("\n".join(line for line in text.split("\n") if not line.startswith("|")))
@@ -41,47 +39,36 @@ def screen(row):
         yield f"the text has {size} words. Use at most 40"
     if words(row["ask"]) > 30:
         yield f"the question has {words(row['ask'])} words. Use at most 25"
-    if kind != "choices" and not row.get("why", "").strip():
-        yield "give the reason in `why`"
-    if kind == "choices":
-        options = row["choices"]
-        if not 2 <= len(options) <= 4 or len({c[0].strip().casefold() for c in options}) != len(options):
-            yield "give two to four different choices"
-        for choice, feedback in options:
-            if not choice.strip() or not feedback.strip():
-                yield "each choice needs a text and a feedback"
-            if words(feedback) > 32:
-                yield f"the feedback on “{choice}” has {words(feedback)} words. Use at most 25"
-            if match := VERDICT.match(feedback):
-                yield f"the feedback on “{choice}” judges with “{match[0]}”. Say what was mixed up instead"
-    elif kind == "answers":
-        yield from answers(row["answers"])
-    elif kind == "order":
-        if not 3 <= len(row["order"]) <= 6 or len(set(row["order"])) != len(row["order"]):
-            yield "sort three to five different items"
-    elif kind == "pairs":
-        if not 2 <= len(row["pairs"]) <= 5 or any(len({p[side].strip() for p in row["pairs"]}) != len(row["pairs"]) for side in (0, 1)):
-            yield "match two to four pairs without a repeated half"
-    if "figure" in row:
-        found = figures.faults(row["figure"])
-        yield from found
-        if kind == "tap" and not found:
-            parts = figures.names(row["figure"])
-            if parts[row["tap"]] != 1:
-                yield f"“{row['tap']}” has to stand once in the figure. It holds {sorted(parts)}"
-            if len(parts) < 2:
-                yield "with one part in the figure there is nothing to decide"
-            if row["tap"] in row["figure"].get("mark", []):
-                yield "the mark in the figure gives the answer away"
-    elif kind == "tap":
-        yield "`tap` needs a figure"
+    if kind != "choices":
+        yield from way("why", row.get("why", ""), 4)
+    yield from questions.faults(row, agrees, (text, row["ask"]))
 
 
-def answers(rows):
-    if not rows or not all(isinstance(a, str) and a.strip() for a in rows):
-        yield "give at least one answer as a text"
-    elif long := next((a for a in rows if len(a) > 40 or "$" in a), None):
-        yield f"nobody types “{long}” on a phone. Ask for a number or one word"
+def way(name, text, most):
+    """The way to the answer. Somebody who missed the question sees its first line, so it has to help without giving the answer."""
+    lines = [line for line in text.split("\n") if line.strip()]
+    if not 2 <= len(lines) <= most + 2:
+        yield f"`{name}` has {len(lines)} lines. Use two to {most} short ones. The first says what to look at or to do first"
+    if long := next((line for line in lines if words(line) > 25), None):
+        yield f"a line of `{name}` has {words(long)} words. Use at most 20: {long[:50]}"
+
+
+def notes(row):
+    """What a program finds suspicious. The number in a first line can also mean something else, so a reader decides."""
+    for name, step, _ in places(row):
+        kind = kind_of(step)
+        text = step.get("why", step.get("solution", ""))
+        answers = step["answers"] if kind == "answers" else questions.several(step["tap"]) if kind == "tap" else []
+        first = text.strip().split("\n")[0].replace("$", " ").casefold()
+        for answer in answers:
+            if re.search(rf"(?<![\w.,-]){re.escape(str(answer).casefold())}(?![\w-]|[.,]\d)", first):
+                yield f"{spot(name)}: a learner who missed it sees the first line of the reason as help, and it holds the answer “{answer}”"
+                break
+
+
+def spot(where):
+    """A question is named by the number of its screen or by its kind, such as `task`."""
+    return f"screen {where}" if str(where).isdigit() else str(where)
 
 
 def asked(row):
@@ -90,16 +77,18 @@ def asked(row):
 
 
 def problem(row, name):
-    if set(row) != PROBLEM or not all(str(row[k]).strip() for k in PROBLEM):
-        yield f"{name}: give task, answers and solution"
+    """A problem asks for a typed answer or for an action. Its solution takes the place of a hint."""
+    if set(row) - ASKED or not kind_of(row) or not all(isinstance(row.get(k), str) and row[k].strip() for k in ("task", "solution")):
+        yield f"{name}: give task, solution and exactly one of {', '.join(KINDS)}"
         return
-    yield from (f"{name}: {x}" for x in answers(row["answers"]))
+    yield from (f"{name}: {x}" for x in [*way("solution", row["solution"], 5), *questions.faults(row, agrees, (row["task"],))])
     if words(row["task"]) > 80:
         yield f"{name}: the task has {words(row['task'])} words. Use at most 60"
 
 
-def cards(rows, name="card"):
-    shown = [{"id": f"{name} {i}", "kind": "theorem", "front": q, "back": a} for i, (q, a) in enumerate(rows, 1)]
+def cards(rows, old=False):
+    """A card asks for one fact. The app checks the answer, so it is typed or it stands between wrong ones."""
+    shown = [{"id": f"card {i}", "kind": "theorem", "front": row[0], "back": row[1]} for i, row in enumerate(rows, 1)]
     for flag in recall_flags([], shown):
         yield f"{flag['card']}: {flag['check']}"
     for card in shown:
@@ -112,6 +101,20 @@ def cards(rows, name="card"):
             yield f"{card['id']}: a yes-or-no question can be guessed. Ask for the thing itself"
         if match := VAGUE.search(front):
             yield f"{card['id']}: “{match[0]}” means nothing on a card. Name the thing"
+    for i, (_, answer, *more) in enumerate([] if old else rows, 1):
+        wrong = more[0] if more else []
+        if not wrong and not typed(answer):
+            yield f"card {i}: nobody types “{answer}” on a phone. Give two wrong answers as a third entry"
+        elif wrong and (len(wrong) != 2 or len({x.strip().casefold() for x in [answer, *wrong]}) != 3 or max(map(words, wrong)) > 14):
+            yield f"card {i}: give two different wrong answers of at most 12 words"
+        elif wrong and len(answer) > max(20, 1.6 * max(map(len, wrong))):
+            yield f"card {i}: the right answer is much longer than the wrong ones, so its length gives it away"
+
+
+def typed(answer, most=14):
+    """Whether a learner can type an answer without a doubt about its form: a number, a sign or one word. German words are longer."""
+    plain = answer.strip().strip("$").rstrip(".").strip()
+    return number(plain) is not None or re.fullmatch(rf"[^\W\d_]{{2,{most}}}|[^\s\\]{{1,2}}", plain) is not None
 
 
 def lesson(row, old=False):
@@ -119,14 +122,20 @@ def lesson(row, old=False):
     found = []
     steps = row["screens"]
     if not 4 <= len(steps) <= 8:
-        found.append(f"{len(steps)} screens. Use five to seven")
+        found.append(f"{len(steps)} screens. Use four to seven")
     for i, step in enumerate(steps, 1):
         try:
             found += [f"screen {i}: {x}" for x in screen(step)]
         except (TypeError, ValueError, KeyError, IndexError, AttributeError) as error:
             found.append(f"screen {i}: its data has another form ({type(error).__name__}: {error})")
-    if len({k for s in steps for k in KINDS if k in s}) < 2:
+    kinds = [k for s in steps for k in KINDS if k in s]
+    if len(set(kinds)) < 2:
         found.append("use at least two kinds of questions")
+    if new := sorted({k for s, k in zip(steps, kinds) if k in NEWER or isinstance(s.get("tap"), list)}):
+        if len(new) > 1:
+            found.append(f"{', '.join(f'`{k}`' for k in new)} are too many kinds of action for one lesson. Keep one of them")
+    if kinds.count("choices") > 3:
+        found.append(f"{kinds.count('choices')} screens with `choices`. Let the learner make or find something on at least one of them")
     if not 4 <= words(row["lesson"]) <= 42:
         found.append(f"`lesson` has {words(row['lesson'])} words. Keep the idea in at most 35")
     if not 2 <= words(row["can"]) <= 15:
@@ -148,25 +157,40 @@ def lesson(row, old=False):
         found.append(f"{len(reviews)} reviews. Give {OLD if old else NEW}")
     for i, review in enumerate(reviews, 1):
         found += problem(review, f"review {i}")
+    if sum("choices" in r for r in reviews) > 1:
+        found.append("only one review can have `choices`")
     if old:
         # Learners know these cards and problems. Only what nobody can answer on a phone gets clearer words.
-        found += [f"task: {x}" for x in answers(row["answers"])] if "task" in row else []
-        found += [f"{name}: {x}" for name, task in asked(row) if "other choices" not in task for x in answers(task["answers"])]
-        found += cards(row.get("cards", []))
+        found += [f"{name}: {x}" for name, task in [*([("task", row)] if "task" in row else []), *asked(row)] if "other choices" not in task
+                  for x in questions.faults({"answers": task["answers"]}, agrees)]
+        found += cards(row.get("cards", []), old)
     else:
         if not 1 <= words(row["title"]) <= 9:
             found.append("the title needs at most 7 words")
-        found += problem({k: row.get(k, "") for k in PROBLEM}, "task")
+        found += problem(main(row), "task")
+        if "choices" in row:
+            found.append("task: one guess in three would be right. Let the learner do it, or let several parts be tapped")
         if len(row["cards"]) != COUNT:
             found.append(f"{len(row['cards'])} cards. Give {COUNT}")
         found += cards(row["cards"])
     tasks = Counter(" ".join(t.casefold().split()) for t in [row.get("task", ""), *(r.get("task", "") for r in [*reviews, *(r for _, r in asked(row))])] if t)
     found += [f"the same problem stands twice: {t[:50]}" for t, n in tasks.items() if n > 1]
-    prose = {k: v for k, v in row.items() if k != "teaches"}
-    for step in prose["screens"]:
+    for step in steps:
         found += tables(step.get("text", ""))
-    found += style({**prose, "screens": [{k: v for k, v in s.items() if k != "figure"} for s in steps]})
-    return found
+    return [*found, *style(prose({k: v for k, v in row.items() if k != "teaches"}))]
+
+
+def main(row):
+    """The problem at the end of a lesson."""
+    return {k: row[k] for k in ASKED if k in row}
+
+
+def prose(value):
+    """The sentences of a lesson. Figures, tables and tiles may hold code, where other rules count."""
+    if not isinstance(value, dict):
+        return [prose(x) for x in value] if isinstance(value, list) else value
+    out = {k: prose(v) for k, v in value.items() if k not in ("figure", "build", "also", "as", "fill", "from", "place", "switch")}
+    return {**out, **{k: [x[1] for x in out[k]] for k in ("spare", "replies") if k in out}}
 
 
 def mixed(count, key):
@@ -175,53 +199,47 @@ def mixed(count, key):
     return [*order[1:], order[0]] if order == list(range(count)) and count > 1 else order
 
 
+def places(row):
+    """Every question of a lesson with its name and the order in which somebody without the key sees its parts."""
+    rows = [(str(i), step) for i, step in enumerate(row["screens"], 1)]
+    rows += [("task", main(row))] if "task" in row else []
+    rows += [(f"review {i}", r) for i, r in enumerate(row["reviews"], 1)]
+    for i, (question, answer, *wrong) in enumerate([] if row.get("old") else row.get("cards", []), 1):
+        rows.append((f"card {i}", {"task": question, **({"choices": [[x, ""] for x in [answer, *wrong[0]]]} if wrong else {"answers": [answer]})}))
+    for name, step in rows:
+        yield name, step, mixed(questions.parts(step), [row["id"], int(name) if name.isdigit() else name])
+    for name, task in asked(row):
+        if "other choices" in task:
+            task = {"task": task["task"], "choices": [[x, ""] for x in [*task["answers"], *task["other choices"]]]}
+        yield name, task, mixed(questions.parts(task), [row["id"], name])
+
+
 def blind(row):
     """A lesson as somebody sees it who has no key. The letters of the choices are mixed."""
-    shown = []
-    for i, step in enumerate(row["screens"], 1):
-        view = {"screen": i, **{k: step[k] for k in ("text", "figure", "ask") if k in step}}
-        for kind in ("choices", "order"):
-            if kind in step:
-                view[kind] = {chr(97 + n): step[kind][k][0] if kind == "choices" else step[kind][k]
-                              for n, k in enumerate(mixed(len(step[kind]), [row["id"], i]))}
-        if "pairs" in step:
-            view["left"] = [p[0] for p in step["pairs"]]
-            view["right"] = {chr(97 + n): step["pairs"][k][1] for n, k in enumerate(mixed(len(step["pairs"]), [row["id"], i]))}
-        if "tap" in step:
-            view["tap"] = sorted(figures.names(step["figure"]))
-        shown.append(view)
-    problems = {**({"task": row["task"]} if "task" in row else {}), **{f"review {i}": r["task"] for i, r in enumerate(row["reviews"], 1)}}
-    for name, task in asked(row):
-        options = [*task["answers"], *task.get("other choices", [])]
-        problems[name] = {"task": task["task"], "choices": {chr(97 + n): options[k] for n, k in enumerate(mixed(len(options), [row["id"], name]))}} \
-            if "other choices" in task else task["task"]
+    shown, problems = [], {}
+    for name, step, order in places(row):
+        view = questions.view(step, order)
+        if name.isdigit():
+            shown.append({"screen": int(name), **{k: step[k] for k in ("text", "ask") if k in step}, **view})
+        else:
+            problems[name] = {"task": step["task"], **view} if view else step["task"]
     return {"id": row["id"], "title": row["title"], "screens": shown, **problems}
 
 
 def key(row):
     """The right replies to `blind` in the same letters."""
-    out = {}
-    for i, step in enumerate(row["screens"], 1):
-        order = mixed(len(next((step[k] for k in ("choices", "order", "pairs") if k in step), [])), [row["id"], i])
-        place = {k: chr(97 + n) for n, k in enumerate(order)}
-        if "choices" in step:
-            out[str(i)] = [place[0]]
-        elif "order" in step or "pairs" in step:
-            out[str(i)] = ["".join(place[k] for k in range(len(order)))]
-        else:
-            out[str(i)] = step.get("answers") or [step["tap"]]
-    if "task" in row:
-        out["task"] = row["answers"]
-    out |= {f"review {i}": r["answers"] for i, r in enumerate(row["reviews"], 1)}
-    for name, task in asked(row):
-        out[name] = [chr(97 + mixed(1 + len(task["other choices"]), [row["id"], name]).index(0))] if "other choices" in task else task["answers"]
-    return out
+    return {name: questions.key(step, order) for name, step, order in places(row)}
 
 
-def differences(row, replies, agrees):
+def differences(row, replies, agrees=agrees):
     """Questions where somebody without the key came to another answer."""
-    for place, accepted in key(row).items():
-        given = str(replies.get(place, "")).strip()
-        plain = re.sub(r"[\s,]", "", given).casefold()
-        if not (agrees(given, accepted) or plain in {re.sub(r"[\s,]", "", a).casefold() for a in accepted}):
-            yield {"where": place, "key": accepted[0], "given": given}
+    for name, step, order in places(row):
+        given = replies.get(name, "")
+        if not questions.right(kind_of(step), step, given, order, agrees):
+            yield {"where": name, "key": questions.key(step, order)[0], "given": given if isinstance(given, list) else str(given).strip()}
+
+
+def complete(row):
+    """The lesson with all right orders of the tiles that a program can find."""
+    done = lambda rows: [questions.complete(x) for x in rows]
+    return {**questions.complete(row), "screens": done(row["screens"]), "reviews": done(row["reviews"])}

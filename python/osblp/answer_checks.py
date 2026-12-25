@@ -278,6 +278,18 @@ def number(text):
     return Fraction(top) / Fraction(bottom or 1)
 
 
+def agrees(answer, accepted):
+    """A looser reading than the learner's form, because a reviewer adds units and formulas."""
+    def plain(text):
+        return re.sub(r"[\s$`'\"“”.{}\\]|(?<=\d),(?=\d{3})", "", str(text)).casefold()
+    given = number(str(answer).strip(" $"))
+    for other in accepted:
+        value = number(other)
+        if plain(answer) == plain(other) or given is not None and value is not None and abs(given - value) < 1e-9:
+            return True
+    return False
+
+
 def _names():
     small = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
              "seventeen eighteen nineteen").split()
