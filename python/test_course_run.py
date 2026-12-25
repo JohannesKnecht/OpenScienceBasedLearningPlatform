@@ -401,6 +401,14 @@ class RunTests(TestCase):
         course_run.insert(draft, "a", {"term": "saucer", "gap": "A saucer is a small plate."})
         self.assertEqual("Look here.\nA saucer is a small plate.\n" + table + "Done.", draft["units"][0]["tutorial"]["primer"])
 
+    def test_a_missing_explanation_leaves_a_program_whole(self):
+        program = "```\nimport socket\ns = socket.socket(\n    socket.AF_INET)\n```\n"
+        draft = {"units": [{"id": "a", "tutorial": {"primer": "Look here.\n" + program + "Done."}}], "revise": {}}
+        for word in ("socket.AF_INET", "socket.socket"):
+            course_run.insert(draft, "a", {"term": word, "gap": f"The word {word} is new."})
+        self.assertEqual("Look here.\nThe word socket.AF_INET is new.\nThe word socket.socket is new.\n" + program + "Done.",
+                         draft["units"][0]["tutorial"]["primer"])
+
     def test_a_missing_explanation_goes_before_the_first_use(self):
         draft = {"units": [lesson("first")], "revise": {}}
         course_run.insert(draft, "first", {"term": "stand", "aliases": ["stand behind"], "gap": "To stand is to be upright."})

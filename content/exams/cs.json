@@ -5603,5 +5603,1192 @@
         }
       ]
     }
+  ],
+  "cs-networks": [
+    {
+      "title": "A recorded search in a library",
+      "targets": [
+        "hosts-links-routers",
+        "protocol-rules",
+        "client-and-server",
+        "header-and-payload"
+      ],
+      "task": "A library has a tablet T, a book computer S, a printer P and two routers R1 and R2. Cables join T and R1, R1 and R2, R2 and S, and R2 and P. The protocol says that T sends FIND with a shelf mark. S answers FOUND or NONE. Only after FOUND may T send RESERVE, and S answers DONE. Each packet has a 1-byte type field, a 2-byte length field that counts the payload bytes, and a payload in ASCII. In the length field the first byte counts groups of 256 and the second byte counts ones. The types are 1 for FIND, 2 for FOUND, 3 for NONE, 4 for RESERVE and 5 for DONE. A record in hexadecimal shows three packets in this order. T sends 01 00 02 41 37. T sends 04 00 02 41 37. S sends 02 00 01 33. In ASCII, 41 is the letter A, 33 is the digit 3 and 37 is the digit 7. Name the devices that the first packet passes between T and S. Say which device is the client and which is the server, and which must run first. Read the type and the payload of all three packets. Then name the first message that breaks the protocol and explain why.",
+      "checks": [
+        "The first packet passes R1 and then R2, while the printer P is not on the way.",
+        "T is the client because it sends the first request, and S is the server, which must already be running.",
+        "The packets are FIND with payload A7, RESERVE with payload A7 and FOUND with payload 3, and each payload starts after three header bytes.",
+        "The second message, RESERVE, breaks the protocol because T sent it before S had answered FOUND."
+      ]
+    },
+    {
+      "title": "How much of the traffic is headers?",
+      "targets": [
+        "split-into-packets",
+        "header-and-payload",
+        "decimal-tenths",
+        "multiply-two-decimals",
+        "share-as-percent"
+      ],
+      "task": "A camera sends photos of 1900 bytes each. Every packet has a 20-byte header and carries at most 400 bytes of the photo as payload. Find the number of packets for one photo and the payload size of the last packet. Then find how many bytes are sent in total for one photo, headers included. Give the share of the headers in this total as a decimal and as a percentage. On one link, 6 tenths of all bytes belong to such photo packets. Write this share as a decimal and compute which share of all bytes on the link is photo headers. Give the result as a decimal and as a percentage, and test it for a total of 10000 bytes on the link.",
+      "checks": [
+        "One photo needs 5 packets, because four full packets carry 1600 bytes and the last one carries the remaining 300 bytes.",
+        "The headers take 5 times 20 bytes, which is 100 bytes, so 2000 bytes are sent in total.",
+        "The share of the headers is 100 out of 2000 bytes, which is 0.05 or 5 percent.",
+        "On the link the share is 0.6 times 0.05, which is 0.03 or 3 percent. For a total of 10000 bytes, 6000 bytes belong to photo packets, which is 3 photos, so 300 bytes are header bytes."
+      ]
+    },
+    {
+      "title": "Follow an order through a shop network",
+      "targets": [
+        "four-jobs",
+        "type-field-unwrapping",
+        "switch-or-router",
+        "layers-in-devices",
+        "local-and-end-addresses"
+      ],
+      "task": "A till T in a shop sends an order to a server V in another network. The path is T, box X, box Y, V. Box X joins the devices of the shop's local network. Box Y joins the shop's network to the network of the server. First name the kind of each box and the highest layer that it must handle. Then give the link destination and the network destination of the frame that leaves T and of the frame that leaves Y. Finally describe how the server unwraps the frame. Name the header fields that choose the next reader, and state the job of each of the four layers in this delivery.",
+      "checks": [
+        "Box X is a switch that handles only the link layer, and box Y is a router that handles the link layer and the network layer.",
+        "The frame leaving T has link destination Y and network destination V, because the switch X is not a next hop.",
+        "The frame leaving Y has link destination V and network destination V.",
+        "At the server the link header names the network protocol, the network header names the transport protocol, and the transport layer then brings the order to the right program, whose application protocol gives it meaning.",
+        "The link layer carries each frame across one link, and the network layer chooses the way from T to V and moves the packet along it."
+      ]
+    },
+    {
+      "title": "Choose the packet size for a report",
+      "targets": [
+        "layers",
+        "room-inside-a-frame",
+        "small-payload-cost"
+      ],
+      "task": "A clinic sends a report of 4380 bytes of application data over one link. The network header and the transport header take 20 bytes each. The link header and trailer together take 18 bytes per frame, and there is no padding. Plan A uses the full maximum transmission unit of 1500 bytes. Plan B limits each network packet to 540 bytes. For each plan find the largest data chunk, the number of chunks, the total transmitted bytes and the efficiency in percent. Round each efficiency to a whole percent. Full chunks are used first. Then explain which plan uses the link better and name one reason that could still speak for the other plan.",
+      "checks": [
+        "Plan A allows $1500-40=1460$ bytes per chunk, needs 3 chunks and transmits $4380+3\\times58=4554$ bytes.",
+        "Plan B allows $540-40=500$ bytes per chunk, needs 9 chunks and transmits $4380+9\\times58=4902$ bytes.",
+        "The efficiency is about 96 percent for plan A and about 89 percent for plan B, so plan A uses the link better.",
+        "A reason for plan B is that a damaged small packet costs less to send again, or that urgent data need not wait for a full large packet."
+      ]
+    },
+    {
+      "title": "A photo and a warning from a weather station",
+      "targets": [
+        "data-prefixes",
+        "read-a-data-rate",
+        "bits-against-bytes",
+        "small-times",
+        "latency",
+        "which-delay-dominates"
+      ],
+      "task": "A weather station is joined to a data centre by a single link of $1200$ km. The link rate is $0.02$ gigabits per second, and the signal speed is $200{,}000$ km per second. The station sends a photo of $0.5$ megabytes. At another time it sends a warning of $50$ bytes. Ignore all other delays. First write the link rate in megabits per second and say how many megabits the link accepts in $3$ seconds. Then find for the photo and for the warning when the last bit arrives, in ms. Finally, decide for each of them whether doubling the link rate or halving the distance would save more time, and give reasons.",
+      "checks": [
+        "The link rate is $20$ megabits per second, so the link accepts $60$ megabits in $3$ seconds.",
+        "The photo has $4$ megabits and needs $200$ ms to transmit and $6$ ms to propagate, so its last bit arrives after $206$ ms.",
+        "The warning has $400$ bits and needs $20$ microseconds or $0.02$ ms to transmit, so its last bit arrives after $6.02$ ms.",
+        "Doubling the rate saves $100$ ms for the photo and is the better choice there, while halving the distance saves $3$ ms for the warning and is the better choice there."
+      ]
+    },
+    {
+      "title": "Explore an unknown link",
+      "targets": [
+        "rate-from-a-measurement",
+        "bits-on-the-link",
+        "latency"
+      ],
+      "task": "You are given a link whose rate and length are unknown. While it is idle, a $2500$-byte packet arrives completely after $9$ ms and a $7500$-byte packet after $13$ ms. The signal speed is $200{,}000$ km per second. Find the link rate, the propagation time and the length of the link. Then predict when a $5000$-byte packet would arrive completely. Finally, find how many bits are on the link when a sender never pauses, and say whether a single $5000$-byte packet can fill the link.",
+      "checks": [
+        "The extra $40{,}000$ bits take $4$ ms, so the link rate is $10$ megabits per second.",
+        "The small packet needs $2$ ms to transmit, so the propagation time is $7$ ms and the link is $1400$ km long.",
+        "The $5000$-byte packet has $40{,}000$ bits and arrives completely after $4 + 7 = 11$ ms.",
+        "Without a pause $70{,}000$ bits are on the link, so a single packet with $40{,}000$ bits cannot fill it."
+      ]
+    },
+    {
+      "title": "Two packets through a slower exit",
+      "targets": [
+        "space-time-diagram",
+        "store-and-forward",
+        "packets-in-a-pipeline",
+        "slow-second-link",
+        "total-path-delay"
+      ],
+      "task": "Host A sends two packets of 1000 bytes each to host B without a break, starting at time 0. They pass one store-and-forward router R. The link from A to R has a rate of 8 megabits per second and a propagation time of 3 milliseconds. The link from R to B has a rate of 4 megabits per second and a propagation time of 5 milliseconds. R needs 0.5 milliseconds to process each packet and can do this while it sends another packet. Draw a time diagram with lines for A, R and B. Find when each packet arrives completely at B. Split the delay of the second packet into its four parts, counted from the start of its own transmission at A. Finally, say how far apart the two packets would arrive if the second link also had 8 megabits per second.",
+      "checks": [
+        "The transmission times are 1 ms on the first link and 2 ms on the second, and the first packet arrives completely at $1 + 3 + 0.5 + 2 + 5 = 11.5$ ms.",
+        "The second packet reaches R completely at 5 ms, is ready at 5.5 ms, waits until 6.5 ms and arrives completely at B at 13.5 ms.",
+        "The delay of the second packet is 3 ms transmission, 8 ms propagation, 0.5 ms processing and 1 ms queueing, which gives 12.5 ms.",
+        "With two equal links there is no queueing, and the packets arrive only one transmission time of 1 ms apart."
+      ]
+    },
+    {
+      "title": "Will a faster school link help?",
+      "targets": [
+        "round-trip-time",
+        "bottleneck-rate",
+        "shared-bottleneck"
+      ],
+      "task": "Twelve pupils download long videos from the same server at the same time. The server's link has 1 gigabit per second and the school's link has 240 megabits per second. All twelve downloads share both links equally. Each pupil also has an access link of 25 megabits per second. Before a download starts, a tiny request needs 12 milliseconds to the server, the server works for 8 milliseconds and the tiny reply needs 17 milliseconds. Find the rate of each download and its bottleneck. The school then doubles the rate of its link. Find the new rate and the new bottleneck. Also give the round-trip time and the wait of a client for the tiny reply. Explain whether the faster link will halve this round-trip time if there are no queues.",
+      "checks": [
+        "Before the change each share of the school link is $240 / 12 = 20$ megabits per second, which is below 25 and below the server share of about 83, so the school link is the bottleneck.",
+        "After the change the school share is 40 megabits per second, so the access link limits each download to 25 megabits per second and the rate does not double.",
+        "The round-trip time is $12 + 17 = 29$ ms, and the client waits $29 + 8 = 37$ ms.",
+        "The round-trip time will hardly change, because tiny messages have very short transmission times and a higher link rate does not shorten propagation."
+      ]
+    },
+    {
+      "title": "Choose a signal for a greenhouse sensor",
+      "targets": [
+        "levels-per-symbol",
+        "noise-limits-levels",
+        "bits-with-a-clock"
+      ],
+      "task": "A sensor in a greenhouse sends data over a long wire. The wire allows voltages from 0 to 9 volts. Noise shifts a signal by up to 1.4 volts, and the receiver picks the nearest level. Plan A sends 2000 symbols per second with 2, 4 or 8 evenly spaced levels that include both ends. Plan B uses Manchester coding with two levels at 0 and 9 volts and 2000 bit slots per second. First find the largest safe number of levels for plan A and its bit rate. Then give the bit rate of plan B. The sensor often sends long runs of equal bits, and the two clocks differ slightly. Recommend a plan and explain what you gain and what you give up.",
+      "checks": [
+        "With 4 levels the gap is 3 volts and half of it is 1.5 volts, which is more than 1.4, while 8 levels leave a gap of only about 1.29 volts and are not safe.",
+        "Plan A with 4 levels carries 2 bits per symbol, so its bit rate is 4000 bits per second.",
+        "Plan B carries one bit per slot, so its bit rate is 2000 bits per second, and its two levels at 0 and 9 volts tolerate the noise easily.",
+        "Plan B fits long runs of equal bits because every slot has a change that corrects the receiver clock, and the price is half the bit rate of plan A."
+      ]
+    },
+    {
+      "title": "Follow a short text through one frame",
+      "targets": [
+        "text-to-bytes",
+        "two-bytes-to-number",
+        "length-field-boundary",
+        "bit-stuffing",
+        "bit-unstuffing"
+      ],
+      "task": "A program sends the text `\"¿?\"` in one frame. In UTF-8 the character ¿ becomes the bytes C2 BF, and ? becomes the byte 3F. The frame content is a length field of two bytes in big-endian order, followed by the encoded text. The length field counts only the bytes of the text. Write the five content bytes in hexadecimal and then as 40 bits. The link puts these bits between two flags 01111110 and adds a 0 after every five 1s in a row. Find how many bits stand between the flags. Then describe step by step how the receiver gets the text back. Finally explain what goes wrong if the sender writes the number of characters into the length field.",
+      "checks": [
+        "The text has 2 characters but 3 bytes, so the content is 00 03 C2 BF 3F.",
+        "The bits are 00000000 00000011 11000010 10111111 00111111, and a 0 is added after the fifth 1 of the run of six 1s in each of the last two bytes, which gives 42 bits between the flags.",
+        "The receiver finds the flags, removes the two stuffed bits, reads the length 3 with `int.from_bytes`, takes three bytes and calls `decode` with UTF-8.",
+        "With the length 2 the receiver takes only C2 BF and gets the text ¿, while the byte 3F is left over and would be read as part of the next length field in a plain byte stream."
+      ]
+    },
+    {
+      "title": "Protect a small memory block",
+      "targets": [
+        "framing",
+        "parity-grid",
+        "grid-blind-spot"
+      ],
+      "task": "A memory block holds the data rows $100$, $011$ and $110$. First add a parity bit to each row and then a parity row, so that every complete row and column has an even number of ones. Next, let the bit in row 2 and column 3 flip. Name the failing checks and explain the repair. Then build an error that contains a flip in row 1 and column 1 and that the grid misses. Finally, suppose the block had only one parity bit for all data bits together. Say what that single bit would report if exactly two data bits of one row flipped, and compare this with the grid.",
+      "checks": [
+        "The complete grid has the rows $1001$, $0110$, $1100$ and $0011$.",
+        "After the single flip only row 2 and column 3 fail, and flipping the bit at their crossing repairs the grid.",
+        "The hidden error has an even number of flips in every row and column, for example the four crossings of rows 1 and 2 with columns 1 and 2.",
+        "The single parity bit misses two flips, while the grid notices them because two column checks fail."
+      ]
+    },
+    {
+      "title": "Test the limits of a sensor message",
+      "targets": [
+        "framing",
+        "wraparound-sum",
+        "make-a-checksum",
+        "verify-a-checksum",
+        "checksum-blind-spots"
+      ],
+      "task": "A sensor sends the 8-bit words B5, 62 and 1F in hexadecimal with an 8-bit internet-style checksum. Compute the wraparound sum and the checksum. Then verify a received message in which 62 has become 60 while everything else is unchanged. Next, change exactly two data words so that the receiver detects no error, and show this with a sum. Finally, a colleague wants to add one even parity bit over all data bits in order to notice swapped words. Decide whether this helps and give the reason.",
+      "checks": [
+        "The wraparound sum is 37 and the checksum is C8, both in hexadecimal.",
+        "With 60 instead of 62 the total is FD and not FF, so an error is detected.",
+        "In a balanced error one word grows by the amount by which the other shrinks, for example B6, 61 and 1F, and the total with C8 is still FF.",
+        "The parity bit does not help, because a swap leaves the total number of ones unchanged."
+      ]
+    },
+    {
+      "title": "A tiny remote control with a CRC",
+      "targets": [
+        "hamming-distance",
+        "detection-guarantee",
+        "correction-guarantee",
+        "xor-division",
+        "make-a-crc",
+        "verify-a-crc"
+      ],
+      "task": "A remote control knows four commands with the data bits 00, 01, 10 and 11. Each command is sent with a CRC that uses the generator 1011. First compute the four words that are sent. Treat these words as a code and find its minimum distance. State how many flips the code always detects and how many it always repairs. The receiver then gets 10010. Show by division that this word is damaged and repair it with nearest-word decoding. Say under which assumption the repair is right.",
+      "checks": [
+        "The four sent words are 00000, 01011, 10110 and 11101.",
+        "The minimum distance is 3, so the code always detects up to 2 flips and always repairs 1 flip.",
+        "Dividing 10010 by 1011 leaves the remainder 100, so the word is damaged.",
+        "The nearest code word is 10110 at distance 1, and this repair is right if at most one bit was flipped."
+      ]
+    },
+    {
+      "title": "Answer an overconfident claim",
+      "targets": [
+        "verify-a-crc",
+        "crc-blind-spot",
+        "choose-a-check"
+      ],
+      "task": "A colleague says that a frame with a zero CRC remainder is always intact. The link uses the generator 1011, and the word 1100010 was sent. Build an error pattern with exactly three flips that this CRC misses. Give the received word and show its remainder. Say whether a single parity bit would have noticed the same error. Then choose between parity, a checksum over 8-bit words and this CRC for a link that has bursts of up to three neighbouring bits and sometimes swaps two words. State what your choice guarantees and what it does not guarantee.",
+      "checks": [
+        "The error pattern has exactly three 1s and is divisible by 1011. A shifted copy of 1011 is one way, for example 0010110, which turns 1100010 into 1110100.",
+        "Dividing the received word by 1011 leaves 000, so the CRC accepts a damaged frame.",
+        "A parity bit would notice this error because three flips are an odd number, but it would miss bursts of two flips.",
+        "The CRC is the best choice because it catches every such burst and can notice a swap, although it does not catch every swap or every longer burst."
+      ]
+    },
+    {
+      "title": "Plan the attempts for a poor radio path",
+      "targets": [
+        "chance-as-long-run-share",
+        "chance-of-the-opposite",
+        "independent-chances",
+        "survive-many-steps",
+        "divide-by-a-decimal",
+        "average-attempts"
+      ],
+      "task": "A packet crosses link 1 and then link 2. In a long test link 1 lost 150 of 400 packets. On link 2 the packet travels as 2 blocks, and each block is damaged with chance 0.2. All these events are independent. A packet is delivered only if it crosses link 1 and both blocks stay intact on link 2. Otherwise the sender repeats the whole packet from the start until it is delivered. Find the chance that at least one block is damaged on link 2, the chance that one attempt delivers the packet, the average number of attempts per packet and the expected number of attempts for 2000 packets. Then name one condition that must hold for your result to be trustworthy.",
+      "checks": [
+        "Link 1 has the estimated loss chance $150 / 400 = 0.375$, so it delivers a packet with chance $0.625$.",
+        "Both blocks stay intact with chance $0.8^2 = 0.64$, so at least one is damaged with chance $0.36$.",
+        "One attempt succeeds with chance $0.625 \\times 0.64 = 0.4$, so a packet needs $1 / 0.4 = 2.5$ attempts on average and 2000 packets need about 5000.",
+        "A suitable condition is that losses are independent, that the chances stay the same for every attempt or that later conditions match those of the test."
+      ]
+    },
+    {
+      "title": "Choose which route to speed up",
+      "targets": [
+        "chance-of-the-opposite",
+        "add-separate-cases",
+        "mean-of-unequal-cases"
+      ],
+      "task": "Each request takes exactly one of three routes. Route A has chance 0.6 and takes 10 milliseconds. Route B has chance 0.25 and takes 40 milliseconds. All other requests take route C, which needs 200 milliseconds. Find the chance that a request takes route A or route B and the mean time of a request. You can either halve the time of route A or halve the time of route C. Decide which change lowers the mean more and explain why the rarest route can matter most.",
+      "checks": [
+        "Routes A and B exclude each other, so the chance of one or the other is $0.6 + 0.25 = 0.85$, and route C has chance $1 - 0.85 = 0.15$.",
+        "The mean time is $0.6 \\times 10 + 0.25 \\times 40 + 0.15 \\times 200 = 6 + 10 + 30 = 46$ milliseconds.",
+        "Halving route A saves $0.6 \\times 5 = 3$ milliseconds of the mean, while halving route C saves $0.15 \\times 100 = 15$ milliseconds and gives a mean of 31.",
+        "The explanation should say that share times value counts, so a rare route with a very long time can add the largest product."
+      ]
+    },
+    {
+      "title": "Choose a method for a quiet and a busy channel",
+      "targets": [
+        "fixed-slots",
+        "polling-cost",
+        "one-random-sender",
+        "best-sending-chance"
+      ],
+      "task": "Four water pumps report over one shared radio channel. Every frame takes 4 ms. Compare three methods. Method 1 is time division with four slots of 4 ms. Method 2 is polling, where each of the four questions costs 1 ms. Method 3 is random access in slots of 4 ms, where a pump with data sends with chance 0.25. First compute the useful share of the channel for each method in a quiet time, when only one pump always has data. Then compute it for a busy time, when all four pumps always have data and send one frame per turn. With the settings given above, recommend a method for each situation. Finally say how the sending chance in Method 3 should change in the quiet time, and why.",
+      "checks": [
+        "In the quiet time the useful shares are 25 percent with time division, $4/(4+4) = 50$ percent with polling and 25 percent with random access.",
+        "In the busy time the useful shares are 100 percent with time division, $16/(4+16) = 80$ percent with polling and $4 \\cdot 0.25 \\cdot 0.75^3 \\approx 0.42$, or about 42 percent, with random access.",
+        "Among the given settings polling is best in the quiet time, and time division is best in the busy time.",
+        "With a single active pump nobody else can collide with it, so its sending chance should rise to 1, which would make every slot useful."
+      ]
+    },
+    {
+      "title": "Repair a crowded radio log",
+      "targets": [
+        "overlap-means-collision",
+        "unslotted-danger-time"
+      ],
+      "task": "Stations on a shared channel may start at any time. All frames last 3 ms, and travel times are ignored. A log shows frames A, B, C and D with starts at 5, 9, 11 and 16 ms. First decide which frames are damaged. Then give the danger period of frame D. Next find the earliest start at or after 8 ms at which a fifth frame of 3 ms would meet none of the four frames. Finally suppose that slots begin at 0, 3, 6, 9 ms and so on, and that each of the four stations waits for the next slot start unless it is ready exactly at one. Decide whether any of the four frames collide now, and explain whether slots prevent every collision.",
+      "checks": [
+        "The frames occupy 5 to 8, 9 to 12, 11 to 14 and 16 to 19 ms, so B and C are damaged while A and D stay intact.",
+        "The danger period of D lies between 13 and 19 ms, which is two frame times long.",
+        "The free gaps from 8 to 9 ms and from 14 to 16 ms are shorter than 3 ms, so the earliest safe start is 19 ms.",
+        "With slots the frames start at 6, 9, 12 and 18 ms and none collide, but two stations that become ready between the same two slot starts would still collide."
+      ]
+    },
+    {
+      "title": "Check a factory cable",
+      "targets": [
+        "carrier-sensing",
+        "shortest-safe-frame",
+        "random-backoff"
+      ],
+      "task": "A factory uses one shared cable with a link rate of 20 megabits per second, which is 20 bits in each microsecond. The two farthest stations, A and B, are 15 microseconds apart. All stations listen before they send and watch for collisions while they send. A starts a frame of 60 bytes at time 0. B wants to send at time 10 microseconds. First explain what B hears and whether a collision happens. Then decide whether A notices it while sending. Next find the shortest safe frame for this cable in bytes. Finally, suppose that A and B have just had their third collision in a row and each picks one of $2^3$ slots at random. Find the chance that they pick the same slot.",
+      "checks": [
+        "The first bit of A reaches B at time 15, so B hears silence at time 10, sends and causes a collision.",
+        "The frame of A has 480 bits and ends at time 24, but the signal of B reaches A only at time 25, so A misses the collision.",
+        "The round trip takes 30 microseconds, so the shortest safe frame has 600 bits, which is 75 bytes.",
+        "There are 8 slots, so the chance of equal picks is $8 \\cdot 1/64 = 1/8 = 0.125$."
+      ]
+    },
+    {
+      "title": "Plan a radio link for field sensors",
+      "targets": [
+        "hidden-station",
+        "reserve-the-air",
+        "wireless-overhead",
+        "best-frame-size"
+      ],
+      "task": "Sensors A and C both reach base station B by radio but cannot hear each other. A sends frames of 1 or 4 data blocks, each with one extra header block. Every block has 1000 bits, and the signalling rate is 10 megabits per second, which is 10 bits in each microsecond. Each frame also needs 200 microseconds of fixed time. This covers the waiting, the request, the clearance and the acknowledgement. The last 50 of these microseconds come after the frame, for the acknowledgement. The data frame starts right after the clearance. The clearance must keep C silent until the acknowledgement has ended. Each block is damaged independently with chance 0.1, and one damaged block spoils the frame. Explain why listening alone does not protect the frames of A. Find how long the clearance for a frame of 4 data blocks must silence C. Then compute the mean useful data rate for both frame sizes and choose one.",
+      "checks": [
+        "C cannot hear A, so C may send while A is sending, and the two signals collide at B.",
+        "A frame of 4 data blocks has 5 blocks and takes 500 microseconds, so the clearance must name at least $500 + 50 = 550$ microseconds.",
+        "The short frame needs 400 microseconds and delivers $0.81 \\cdot 1000 = 810$ bits on average, which is about 2.03 megabits per second.",
+        "The long frame needs 700 microseconds and delivers $0.59049 \\cdot 4000 = 2361.96$ bits on average, about 3.37 megabits per second, so it is the better choice."
+      ]
+    },
+    {
+      "title": "A laptop changes its desk",
+      "targets": [
+        "hardware-addresses",
+        "switch-learning",
+        "switch-table-aging",
+        "virtual-local-networks"
+      ],
+      "task": "An office switch has ports 1 to 6. Ports 1 to 3 belong to group 10 and ports 4 to 6 to group 20. The switch table is empty. An entry expires 300 seconds after the last frame from its address. Entries change only through learning and aging. At time 0, laptop A on port 1 sends a broadcast. At time 10, printer B on port 3 sends a frame to A. At time 50, A is moved to port 2 and stays silent. B sends to A again at time 200 and at time 400. Write down the destination address of the first frame. Then give the output ports for each of the four frames and say whether A receives the frames from B. Finally give the switch table right after time 400.",
+      "checks": [
+        "The first frame has the destination FF:FF:FF:FF:FF:FF and leaves through ports 2 and 3 only, because group 20 is separate.",
+        "The frame at time 10 leaves through port 1 and reaches A, since the switch learned A from the broadcast.",
+        "The frame at time 200 still goes to port 1 and misses A, because the entry for A is valid until time 300.",
+        "The frame at time 400 is flooded through ports 1 and 2 and reaches A, and afterwards the table contains only B on port 3."
+      ]
+    },
+    {
+      "title": "One small broadcast in a ring of switches",
+      "targets": [
+        "hardware-addresses",
+        "ethernet-frame-size",
+        "broadcast-loop",
+        "spanning-tree"
+      ],
+      "task": "Four switches with the numbers 1 to 4 are joined by five equal links: 1-2, 1-4, 2-3, 2-4 and 3-4. A host on switch 3 sends one Ethernet broadcast with a payload of 28 bytes. An Ethernet frame adds 18 bytes around a payload field of at least 46 bytes. First give the destination address and the size of the frame. Then explain what happens if all five links are in use. Next build the spanning tree with switch 1 as root switch, where ties go to the lower neighbour number, and name the blocked links. Finally compute how many frame bytes cross the links between switches in total for this one broadcast when the tree is in use.",
+      "checks": [
+        "The destination is FF:FF:FF:FF:FF:FF, and the payload is padded to 46 bytes, so the frame has 64 bytes.",
+        "With all links in use the copies circle without end, because the links contain loops and the frame has no hop limit.",
+        "The tree keeps 1-2, 1-4 and 2-3, so the links 2-4 and 3-4 are blocked.",
+        "The broadcast crosses each of the three kept links once, which makes 3 times 64 or 192 bytes."
+      ]
+    },
+    {
+      "title": "Rebuild a lost address plan",
+      "targets": [
+        "dotted-decimal",
+        "prefix-and-host-part",
+        "masks-from-prefix-length",
+        "block-start",
+        "block-end-and-size",
+        "assignable-addresses"
+      ],
+      "task": "The address plan of a small library is lost. One computer still shows its address as the bits 11000000 10101000 00010110 01011001 and its mask as 255.255.255.240. The subnet is an ordinary one. Write the address in dotted decimal with its prefix length. Find the number of bits in the host part, the first and the last address of the subnet and the number of hosts it can serve. A colleague wants to give the address 192.168.22.95 to a new printer. Decide whether this is allowed and give the reason.",
+      "checks": [
+        "The address is 192.168.22.89/28, because the bytes are 192, 168, 22 and 89 and the mask has $24 + 4 = 28$ ones.",
+        "The host part has 4 bits, so 89 or 01011001 becomes 01010000, and the subnet starts at 192.168.22.80.",
+        "The subnet has $2^4 = 16$ addresses, ends at 192.168.22.95 and can serve $16 - 2 = 14$ hosts.",
+        "The printer cannot use 192.168.22.95, because all host bits are one there and this is the broadcast address of the subnet."
+      ]
+    },
+    {
+      "title": "Neighbour or table row",
+      "targets": [
+        "masks-from-prefix-length",
+        "same-subnet-test",
+        "prefix-match-test"
+      ],
+      "task": "A ticket machine has the address 10.44.13.20 and the mask 255.255.252.0. It wants to reach a server at 10.44.15.9 and another server at 10.44.16.9. Decide for each server whether it lies in the subnet of the machine. A router nearby has the two table rows 10.44.16.0/20 and 10.44.0.0/19. Decide for each server which of these rows match its address. Explain why a server can match the same row as the machine without lying in the subnet of the machine.",
+      "checks": [
+        "The mask has $16 + 6 = 22$ ones, and the subnet of the machine starts at 10.44.12.0 and ends at 10.44.15.255.",
+        "The server 10.44.15.9 has the same block start and lies in the subnet, while 10.44.16.9 has the start 10.44.16.0 and lies outside.",
+        "The /20 row covers the third numbers 16 to 31 and matches only 10.44.16.9, while the /19 row covers 0 to 31 and matches both servers.",
+        "The machine and 10.44.16.9 agree in the 19 bits that the shorter row compares, but they differ within the 22 bits that define the subnet."
+      ]
+    },
+    {
+      "title": "From the office PC to the scanner",
+      "targets": [
+        "host-first-hop",
+        "address-resolution",
+        "packet-across-two-subnets",
+        "between-virtual-networks"
+      ],
+      "task": "One switch serves two virtual networks. Group 10 uses 10.8.10.0/24 and group 30 uses 10.8.30.0/24. Router R is connected by a trunk link and has the address ending in .1 in each group. PC 10.8.10.25 sends one packet to the scanner 10.8.30.40. Neither the PC nor the router has stored any hardware address. First explain which device the PC chooses as its next device. Then list all frames in order, including the questions and replies of address resolution. For each frame give the group and the owners of the source and destination hardware addresses. For the two frames that carry the packet, add the network addresses. Finally explain what changes if the scanner moves to group 10 and gets the address 10.8.10.40.",
+      "checks": [
+        "The PC chooses the router address 10.8.10.1, because 10.8.30.40 lies outside its subnet 10.8.10.0/24.",
+        "In group 10 there are three frames, a broadcast question from the PC about 10.8.10.1, a reply from R to the PC and the packet from the PC to R.",
+        "In group 30 there are three frames, a broadcast question from R about 10.8.30.40, a reply from the scanner to R and the packet from R to the scanner, and both packet frames carry the network addresses 10.8.10.25 and 10.8.30.40.",
+        "After the move the PC asks directly for 10.8.10.40 and delivers the packet without the router, so only three frames in group 10 remain."
+      ]
+    },
+    {
+      "title": "A packet that keeps coming back",
+      "targets": [
+        "forwarding",
+        "real-table-lookup",
+        "hop-limit",
+        "trace-a-route"
+      ],
+      "task": "An office uses two routers, R1 and R2. Router R1 has the rows 0.0.0.0/0 to a router outside the office and 10.50.0.0/16 to R2. Router R2 has the rows 0.0.0.0/0 to R1 and 10.50.16.0/20 to its own local network. A row may also tell the router to discard matching packets instead of naming a link. A host behind R1 sends a packet to 10.50.20.9 and another to 10.50.40.9. Both start with a hop limit of 8 and reach R1 first. Find the deciding row for each packet at both routers. Trace the hop limit of the packet that is not delivered and name the router that discards it. Then describe what route tracing to 10.50.40.9 would show if both routers send error messages. Finally suggest one additional row for R2 that ends the loop for every address in 10.50.0.0/16 outside 10.50.16.0/20. The row must not change what R2 does with addresses outside 10.50.0.0/16. Explain why it does not disturb packets for 10.50.20.9.",
+      "checks": [
+        "R1 uses its /16 row for both packets, and R2 uses its /20 row for 10.50.20.9, because the third byte 20 lies between 16 and 31.",
+        "The third byte 40 lies in the block that starts at 32, so for 10.50.40.9 only the default matches at R2 and the packet goes back to R1.",
+        "The counter falls to 7 at R1, 6 at R2 and so on until R2 reaches 0 at the eighth router visit and discards the packet, and route tracing would show R1 and R2 in turn without ever reaching the target.",
+        "A discarding row at R2 for 10.50.0.0/16 ends the loop for all these addresses, packets for 10.50.20.9 still follow the longer /20 row, and the default row still serves addresses outside 10.50.0.0/16."
+      ]
+    },
+    {
+      "title": "Plan a campus and keep its table short",
+      "targets": [
+        "equal-subnets",
+        "prefix-for-a-host-count",
+        "subnets-of-different-size",
+        "combine-blocks",
+        "summary-with-exception"
+      ],
+      "task": "A campus owns 10.40.8.0/22. First split it into four equal subnets, one for each of the buildings 1 to 4 in increasing order. Then divide the subnet of building 1 into smaller subnets for 90, 40 and 12 hosts. Each of them also needs one router address and the two reserved addresses. Give the start and prefix length of each. All buildings lie behind router X at first. Later the whole subnet of building 4 moves behind router Y. Write the shortest forwarding table after the move. Finally explain whether the subnets of buildings 2 and 3 alone could be written as one prefix.",
+      "checks": [
+        "The buildings get 10.40.8.0/24, 10.40.9.0/24, 10.40.10.0/24 and 10.40.11.0/24, because two moved bits give four subnets.",
+        "Building 1 needs 93, 43 and 15 addresses, so with the largest first its subnets are 10.40.8.0/25, 10.40.8.128/26 and 10.40.8.192/28.",
+        "The shortest table has the row 10.40.8.0/22 to X and the row 10.40.11.0/24 to Y, and the longer prefix wins for building 4.",
+        "Buildings 2 and 3 cannot be combined alone, because 9 is 1001 and 10 is 1010 in binary, so more than the last prefix bit differs."
+      ]
+    },
+    {
+      "title": "Set up the guest network of a hostel",
+      "targets": [
+        "prefix-for-a-host-count",
+        "address-leases",
+        "ask-without-an-address",
+        "private-addresses"
+      ],
+      "task": "A hostel wants one internal subnet for up to 100 guest devices, one router and one lease server. The owner proposes a block that starts at 172.32.5.0. Decide whether this block is private and suggest a better start if it is not. Choose the longest sufficient prefix. Then count how many addresses the lease server can lend if it may lend every address that is not reserved or used by the router or by itself. One evening 130 devices arrive at once in the empty network. State how many must wait. Finally describe the four messages that one device exchanges with the lease server, with the sender of each, and say how the address of a guest who leaves silently becomes free.",
+      "checks": [
+        "The proposed start is not private, because 172.16.0.0/12 ends with the second number 31, so for example 172.31.5.0 is a better start.",
+        "The subnet needs $100 + 1 + 1 + 2 = 104$ addresses, so it gets 128 addresses and the prefix length 25.",
+        "The server can lend $128 - 2 - 2 = 124$ addresses, so $130 - 124 = 6$ devices must wait.",
+        "The device broadcasts a search, the server offers, the device requests and the server confirms, and a silent guest's address becomes free when the lease ends without being renewed."
+      ]
+    },
+    {
+      "title": "From header bytes to a missing piece",
+      "targets": [
+        "read-an-ipv4-header",
+        "fragment-count",
+        "fragment-offsets",
+        "reassemble-fragments"
+      ],
+      "task": "A router receives an IPv4 packet with this 20-byte header, with the checksum shown as zeros: `45 00 06 40 00 19 00 00 28 11 00 00 AC 10 08 02 C0 00 02 21`. The next link accepts only 600 bytes, and the router splits the packet. Every fragment has a 20-byte header and carries as much data as the rules allow. First read the total length, the source address and the destination address. Then list the data length, the total size, the offset and the more-fragments mark of each fragment. Finally, the destination host receives only the first and the last fragment. Explain how it notices that data are missing, and state how many bytes are missing and where they belong.",
+      "checks": [
+        "The total length is 1600 bytes, the source is 172.16.8.2 and the destination is 192.0.2.33.",
+        "The 1580 data bytes are split into 576, 576 and 428 bytes, because the room of 580 bytes is rounded down to a multiple of eight.",
+        "The fragments have total sizes of 596, 596 and 448 bytes and offsets of 0, 72 and 144, and only the last one has the mark cleared.",
+        "The first piece ends at 576 and the last one starts at 1152, so 576 bytes are missing, which are the data bytes numbered 576 to 1151 when counting starts at 0."
+      ]
+    },
+    {
+      "title": "Connect two IPv6 sites through an older network",
+      "targets": [
+        "discover-the-path-limit",
+        "write-an-ipv6-address",
+        "expand-an-ipv6-address",
+        "tunnel-ipv6"
+      ],
+      "task": "A museum and its archive use IPv6. The sender in the museum has the address `2001:0db8:0004:0000:0000:0000:0000:00a0`. The receiver in the archive is noted as `2001:db8:9::1:0:b`. The first link in the museum accepts 1500 bytes. Then a tunnel crosses an IPv4 network that accepts 1440 bytes, with an outer header of 20 bytes. The last link in the archive accepts 1300 bytes. Write the sender address in its shortest usual form and expand the receiver address to eight groups. List the packet sizes that the sender tries when each refusing router reports the largest packet it can pass on. State how large the final packet is inside the IPv4 network, and say which header the routers there read.",
+      "checks": [
+        "The short sender address is 2001:db8:4::a0, and the full receiver address is 2001:db8:9:0:0:1:0:b, because two groups were missing.",
+        "The tunnel accepts inner packets of 1420 bytes, which is 1440 minus the 20 bytes of the outer header.",
+        "The sender tries 1500, 1420 and 1300 bytes, because the entry router reports 1420 and the exit router reports 1300.",
+        "The final packet has 1320 bytes inside the IPv4 network, and the routers there read only the outer header with the addresses of the tunnel ends."
+      ]
+    },
+    {
+      "title": "Build the tables of an island network",
+      "targets": [
+        "path-cost",
+        "routing",
+        "whole-table-update",
+        "rounds-until-stable"
+      ],
+      "task": "Four islands have the routers A, B, C and D. The links cost 1 from A to B, 2 from B to C, 1 from C to D and 7 from A to D. Every router first knows only its direct links, and all routers exchange their lists at the same time. First compare the cheapest path from A to D with the path that has the fewest links. Then write A's distance table at the start and after each round, and say in how many rounds any table changes. After that the cost of the link from A to B rises to 5. The last lists that A received are B's list with A 1, C 2 and D 3, and D's list with A 4, B 3 and C 1. Find A's new distances and next hops for B, C and D, and explain why A must not simply keep its old distances through B.",
+      "checks": [
+        "The direct path from A to D has one link and costs 7, while A, B, C, D has three links and costs only 4.",
+        "A starts with B 1 and D 7, has B 1, C 3 and D 7 after round 1, and has B 1, C 3 and D 4 after round 2, so tables change in two rounds and a third round changes nothing.",
+        "After the change A stores B 5 through B, C 7 through B and D 7 through its direct link, because the sums for D are 8 through B and 7 directly.",
+        "The old distances through B are stale because they contain the old local cost 1, so A must accept larger values although 3 and 4 look better."
+      ]
+    },
+    {
+      "title": "Defend a small network against false distances",
+      "targets": [
+        "counting-to-infinity",
+        "do-not-report-back",
+        "largest-allowed-distance"
+      ],
+      "task": "Routers X and Y in an office are joined by a link of cost 2. Y reaches the server network Z over a link of cost 1, and X reaches Z through Y with distance 3. The link from Y to Z fails, and no other path to Z exists. The maximum distance is 12. First assume that no poisoned reports are used and that X reports its old distance 3 first. List the stored values in turn until a router treats Z as unreachable. Then repeat the failure with poisoned reports and count the reports after the failure. Next a third router W is linked to both X and Y. Explain why the maximum distance is still needed. Finally find the largest number of links that a usable path can have when every link costs 2.",
+      "checks": [
+        "Without poisoned reports the values are Y 5, X 7, Y 9, X 11 and Y 13, and the fifth value is at least 12, so Y then treats Z as unreachable.",
+        "With poisoned reports Y never hears the value 3 from X, so one report from Y to X is enough.",
+        "With W the three routers can form a routing loop, because each router warns only its own next hop and still gives the false distance to the other neighbor.",
+        "The largest usable distance is 11, so a path with links of cost 2 can have at most 5 links and cost 10."
+      ]
+    },
+    {
+      "title": "From five reports to a forwarding table",
+      "targets": [
+        "draw-the-map",
+        "settle-the-nearest",
+        "improve-through-a-router",
+        "full-shortest-paths",
+        "table-from-the-tree"
+      ],
+      "task": "Five routers in a hospital send these link reports. A: B 2, C 5. B: A 2, C 4, D 6. C: A 5, B 4, D 2. D: B 6, C 2, E 1. E: D 1, A 3. A link is usable only when both ends report it. Draw the network map and name the link that you leave out. Run Dijkstra's method from A and note the settled router, the tentative distances and the path predecessors in each round. Explain why the first distance after A is final. Then write the forwarding table of A.",
+      "checks": [
+        "The map has six usable links, and the link between E and A is left out because A does not report it.",
+        "B is settled first at distance 2, because every detour starts with the link to C and already costs 5.",
+        "The routers are settled in the order A 0, B 2, C 5, D 7 and E 8, with the path predecessors B from A, C from A, D from C and E from D.",
+        "The next hop is B for destination B and C for the destinations C, D and E."
+      ]
+    },
+    {
+      "title": "A broken link during a live lesson",
+      "targets": [
+        "flood-with-numbers",
+        "after-a-link-failure",
+        "copies-at-branches",
+        "table-from-the-tree"
+      ],
+      "task": "Routers A, B, C, D and E form a ring in this order. Every link has cost 1, and all routers use full maps. A sends a live lesson to a group. The routers C, D and E are themselves the receivers, so only links of the ring count. Count the link crossings of one packet with multicast and with separate packets. Then the link between A and E fails. B holds report 14 from A. It now receives report 15 directly from A and later an old copy of report 14 from C. Say what B does with each report. Draw the new shortest-path tree of A, write its new next hops and count the crossings again. Finally name one advantage and one cost of full maps in this case.",
+      "checks": [
+        "Before the failure multicast needs 4 crossings, and separate packets need 2 + 2 + 1 = 5.",
+        "B stores report 15 and passes it on to C only, and it ignores the old report 14 because its number is lower.",
+        "After the failure the tree is the line A, B, C, D, E, so B is the next hop for every destination, multicast needs 4 crossings and separate packets need 2 + 3 + 4 = 9.",
+        "An advantage is that each router can calculate at once from its own map, and a cost is that every router must store all reports and take part in the flood."
+      ]
+    },
+    {
+      "title": "One prefix, four offers",
+      "targets": [
+        "autonomous-systems",
+        "paths-without-loops",
+        "preference-before-length",
+        "who-hears-a-route",
+        "nearest-exit"
+      ],
+      "task": "Organization 30 has the customers 41 and 43, the partner 55 and the provider 70. Its local preference is 300 for customer routes, 200 for partner routes and 100 for provider routes. The higher value wins. For one prefix of organization 10 it receives these AS paths: 41-62-88-10 from customer 41 at both border routers East and West, 43-30-41-62-88-10 from customer 43, 55-10 from partner 55 and 70-10 from provider 70. Customer 43 has sent the route from organization 30 back to it by mistake. Inside organization 30, router K has path cost 6 to East and 4 to West. Say which route organization 30 chooses and why the others lose. Name the exit that K uses. Then write the AS path that organization 30 announces, list the neighbors that should hear it, and name one fact from this text that it keeps inside.",
+      "checks": [
+        "The path 43-30-41-62-88-10 is rejected because it contains 30, and 41-62-88-10 wins with preference 300 although 55-10 and 70-10 are shorter.",
+        "Router K uses West, because both exits offer the same outside path and the internal cost 4 is smaller than 6.",
+        "The announced path is 30-41-62-88-10, and it goes to 43, 55 and 70, because a customer route is offered to all other neighbors.",
+        "The internal costs 6 and 4 stay inside, and so do the local preferences, because neighbors only need the reachable prefix and its path."
+      ]
+    },
+    {
+      "title": "How far does the mistake travel?",
+      "targets": [
+        "wrong-announcement",
+        "who-hears-a-route",
+        "preference-before-length",
+        "paths-without-loops"
+      ],
+      "task": "Organization 10 owns 198.51.100.0/22 and is a customer of organization 30. Organizations 30 and 20 are partners. Organization 66 is a customer of organization 20 and announces 198.51.102.0/24 by mistake. Nobody checks who owns the addresses, and everyone follows the usual rule for announcements. Organization 30 gives customer routes the local preference 300 and partner routes 200. Explain why organization 20 passes the false route on to organization 30, and why the loop test in organization 30 does not stop it. Decide where organization 30 sends packets for 198.51.101.7 and for 198.51.102.7. Finally, find out whether organization 10 hears the false route from organization 30, and suggest announcements with which it can win its traffic back.",
+      "checks": [
+        "Organization 20 learned the route from its customer 66, so it announces it to all other neighbors, and the path 20-66 does not contain 30.",
+        "Packets for 198.51.101.7 go to organization 10, because the false block covers only addresses that start with 198.51.102.",
+        "Packets for 198.51.102.7 go to organization 20 and on to 66, because the /24 is longer than the /22 and preference compares only routes to the same prefix.",
+        "Organization 10 hears the false route as 30-20-66, because partner routes go to customers, and it can announce 198.51.102.0/25 and 198.51.102.128/25, which win wherever they are accepted."
+      ]
+    },
+    {
+      "title": "Loss on a link that is not full",
+      "targets": [
+        "time-in-a-queue",
+        "buffers",
+        "offered-load"
+      ],
+      "task": "A school sends camera pictures over a link of 8 megabits per second. Every 20 milliseconds a burst of 15 packets arrives at the same moment. Each packet has 1000 bytes. The buffer holds 10 packets, and the packet being sent takes up one of these places until it has left. The buffer is empty before each burst, and tail drop applies. Find the link load, the number of drops per burst and the waiting time of the last admitted packet. Then compare two changes. Change A doubles the link rate. Change B raises the capacity to 15 packets. State for each change what happens to the drops and to the longest wait, and explain why loss occurs although the link is not full.",
+      "checks": [
+        "The burst holds 120000 bits, the link can send 160000 bits in 20 milliseconds, and so the link load is 0.75.",
+        "Ten packets are admitted and 5 are dropped per burst, and the last admitted packet waits 9 milliseconds behind 9 packets of 1 millisecond each.",
+        "Change A still drops 5 packets because the whole burst arrives at once, but the longest wait falls to 4.5 milliseconds, while change B drops none and raises the longest wait to 14 milliseconds.",
+        "The explanation says that the load is an average over time, while drops depend on the free places at the moment of the burst."
+      ]
+    },
+    {
+      "title": "From a busy router to the end of the path",
+      "targets": [
+        "delay-near-full-load",
+        "count-rate-and-time",
+        "useful-output-and-loss",
+        "loss-over-several-links"
+      ],
+      "task": "In steady operation 800 packets per second arrive at router A at random times. Router A drops nothing and needs 1 millisecond on average to send a packet. Use the model $T = s/(1-u)$ to find the mean time in router A. Then find the mean number of packets inside it. After router A the packets cross a radio link that loses 10 percent of them. They then reach router B. In one minute 43200 packets come to the queue of router B and 41040 leave it, while its length is the same at both ends. Find the loss share of router B, the delivery chance after router A and the useful output per second. The losses are independent. Finally decide whether removing the loss on the radio link or in router B would help more, if the other loss share stays the same.",
+      "checks": [
+        "Router A can send 1000 packets per second, so its load is 0.8, the mean time is 5 milliseconds and the mean number inside is $800 \\cdot 0.005 = 4$ packets.",
+        "Router B loses 2160 of 43200 packets, which is a loss share of 5 percent.",
+        "The delivery chance is $0.9 \\cdot 0.95 = 0.855$, and the useful output is 684 packets per second, which both $800 \\cdot 0.855$ and $41040 / 60$ confirm.",
+        "Removing the radio loss helps more, because the delivery chance rises to 0.95 instead of 0.9."
+      ]
+    },
+    {
+      "title": "Three ways to divide a clinic link",
+      "targets": [
+        "turns-by-bytes",
+        "weighted-shares",
+        "fair-share-with-small-demands"
+      ],
+      "task": "Three flows share a clinic link of 24 megabits per second. Images use 1500-byte packets, patient readings use 300-byte packets and the backup uses 1200-byte packets. First assume that all three always have packets waiting. Find the three rates with one packet per turn. Then find the rates when turns are counted in bytes and the weights are 3 for images, 1 for readings and 2 for the backup. Now assume equal weights and demands of 15 for images, 2 for readings and 20 for the backup, all in megabits per second. Find the fair allocation. Finally, explain why one packet per turn is a poor rule for the readings.",
+      "checks": [
+        "With one packet per turn a round carries 3000 bytes, so images get 12, readings 2.4 and the backup 9.6 megabits per second.",
+        "The weights add up to 6, so images get 12, readings 4 and the backup 8 megabits per second.",
+        "In the fair allocation the equal part is first 8, so the readings get their full 2, and images and backup share the remaining 22 with 11 megabits per second each.",
+        "One packet per turn makes the rate depend on packet size, so the flow with the smallest packets gets the smallest share although nobody decided this."
+      ]
+    },
+    {
+      "title": "Protect an alarm from a camera burst",
+      "targets": [
+        "urgent-first",
+        "token-bucket",
+        "warn-before-full"
+      ],
+      "task": "A camera sends a burst of 12 packets at time 0. A token bucket checks them first. It holds at most 8 tokens, starts full and has a refill rate of 4 tokens per second. Each packet uses one token, and packets without a token are discarded. The packets that pass enter the empty queue of a router one after another at time 0, before any of them leaves. The router marks an arriving packet if the queue then holds more than 6 packets, counting the new packet and the one being sent. The link needs 2 milliseconds per packet and starts sending at time 0. An urgent alarm packet arrives at 5 milliseconds without passing the bucket. Find how many camera packets pass and how many of them are marked. Find the start time of the alarm without and with priority when a running transmission is not interrupted. Also find how long the bucket needs to be full again if no more camera packets come.",
+      "checks": [
+        "The full bucket lets 8 camera packets pass, and the other 4 are discarded.",
+        "The seventh and the eighth camera packet make the queue longer than 6, so 2 camera packets are marked and still delivered.",
+        "Without priority the alarm waits for all 8 camera packets and starts at 16 milliseconds, while with priority it waits only for the third packet and starts at 6 milliseconds.",
+        "The empty bucket needs 8 tokens at 4 tokens per second, so it is full again after 2 seconds."
+      ]
+    },
+    {
+      "title": "From raw bytes to the right program",
+      "targets": [
+        "port-numbers",
+        "udp-datagram",
+        "udp-delivery",
+        "message-or-stream"
+      ],
+      "task": "A greenhouse sensor at 10.0.0.31 sends a datagram to the host 10.0.0.5. The complete UDP header is D4 31 1F 40 00 14 3B 7E in hexadecimal. On 10.0.0.5 a display program listens on UDP port 8000 and a storage program listens on UDP port 8001. The sensor sends a new reading every second, and the display needs only the newest one. Read both ports and find the payload size. Name the program that gets the datagram. Give the source and destination, each with address and port, of an answer to the sensor. Then explain why UDP suits the display, and describe a change in the purpose of the data that would make TCP the better choice.",
+      "checks": [
+        "The source port is 54321, the destination port is 8000, and the length of 20 bytes leaves a payload of 12 bytes.",
+        "The display program gets the datagram, because the destination address and port alone choose the UDP socket.",
+        "The answer goes from 10.0.0.5 port 8000 to 10.0.0.31 port 54321, so the source and destination values are swapped.",
+        "UDP fits because the next reading soon replaces a lost one, while TCP would fit if every reading had to be kept without gaps."
+      ]
+    },
+    {
+      "title": "One public address for two laptops and a server",
+      "targets": [
+        "connection-four-tuple",
+        "address-translation",
+        "reach-an-inside-server"
+      ],
+      "task": "A home router has the public address 198.51.100.25. The laptops 192.168.0.11 and 192.168.0.12 both open a TCP connection from source port 50000 to the web server 203.0.113.80 port 443. The router chooses the outside port 61001 for the first laptop and 61002 for the second. At home, a photo server at 192.168.0.20 listens on port 8080, and friends should reach it at outside port 9090. Write the two rows for the laptops and the two four-tuples that the web server sees. Say which value keeps them apart. Then write the fixed row for the photo server and give the destination of a friend's request before and after the router. Explain why the laptops need no fixed row.",
+      "checks": [
+        "The rows link 192.168.0.11 port 50000 with 198.51.100.25 port 61001, and 192.168.0.12 port 50000 with 198.51.100.25 port 61002.",
+        "The web server sees 198.51.100.25 port 61001 and 198.51.100.25 port 61002, each going to 203.0.113.80 port 443, so only the source port differs.",
+        "The fixed row links 198.51.100.25 port 9090 with 192.168.0.20 port 8080, and these are the destinations of the request before and after the router.",
+        "The laptops send first and so create their own rows, while the photo server waits for a first request from outside."
+      ]
+    },
+    {
+      "title": "A garden sensor that never reports twice",
+      "targets": [
+        "acknowledge-each-packet",
+        "retransmit-after-timeout",
+        "one-bit-numbers",
+        "damaged-as-lost",
+        "too-short-timeout"
+      ],
+      "task": "A garden sensor sends the three readings A, B and C to a computer in the house. It has one unconfirmed packet at a time. A round trip takes 40 milliseconds and sending takes no time. The timer can be set to 30 or to 60 milliseconds. Choose a setting and explain why the other one is worse. Then write the rules for the sender and for the receiver, including packet numbers, damaged messages and repeats. Test your rules on this case. The first packet with A arrives damaged, and the receiver stays silent. Later the first acknowledgement of B is lost. Nothing else goes wrong. Trace all messages with their numbers and times. State when C is confirmed and how many data packets and acknowledgements were sent.",
+      "checks": [
+        "The timer is set to 60 milliseconds, because 30 is shorter than the round trip and would cause a needless copy even in exchanges without any fault.",
+        "The receiver delivers only intact packets with the expected number, discards damaged ones and acknowledges intact repeats without delivering them again.",
+        "A has number 0 and is confirmed at 100 milliseconds, B has number 1 and is confirmed at 200, and C has number 0 and is confirmed at 240.",
+        "The trace contains five data packets and four acknowledgements, and each reading is delivered exactly once."
+      ]
+    },
+    {
+      "title": "Improve the link to a mountain hut",
+      "targets": [
+        "stop-and-wait-rate",
+        "stop-and-wait-with-loss",
+        "repair-or-resend"
+      ],
+      "task": "A mountain hut sends packets of 2000 bytes at 16 megabits per second with stop-and-wait. The round-trip propagation takes 39 milliseconds and acknowledgements are tiny. An attempt fails with chance 0.2, independent of the others, and the timer ends exactly when an acknowledgement would arrive. First find the utilization and the data rate as if nothing were lost. Then find the mean time per delivered packet and the data rate with losses. Next, suppose that repair bits add 50 percent to every packet and correct all errors, while the hut still waits for each acknowledgement. Find the new rate of the original data and decide whether the repair bits are worth it. Finally, decide the same question for a desk cable with the same link rate, almost no propagation time and a failure chance of 0.01.",
+      "checks": [
+        "Without losses the transmission takes 1 millisecond and the cycle 40 milliseconds, so the utilization is 2.5 percent and the rate is 400 kilobits per second.",
+        "With losses a delivery takes $40 / 0.8 = 50$ milliseconds on average, so the rate falls to 320 kilobits per second.",
+        "With repair bits every cycle takes $1.5 + 39 = 40.5$ milliseconds, so the rate is about 395 kilobits per second and the repair bits are worth it.",
+        "On the desk cable resending needs about 1.01 milliseconds per packet and repair needs 1.5, so resending is the better choice there."
+      ]
+    },
+    {
+      "title": "A lost segment in a byte window",
+      "targets": [
+        "number-the-bytes",
+        "ack",
+        "sliding-window"
+      ],
+      "task": "A sender has $1000$ bytes to send. The first byte has number $5000$, and every segment carries $200$ data bytes. The send window is $600$ bytes. The second segment is lost once, and the receiver buffers later data and answers every arrival with a cumulative acknowledgment. First, give the first and last byte number of all five segments. Second, state the acknowledgment numbers that the first and the third segment cause. Third, decide which further segments may be sent before the second one is repeated. Fourth, give the acknowledgment number after the repeated segment arrives, and say what the sender may do then.",
+      "checks": [
+        "The segments cover bytes $5000$ to $5199$, $5200$ to $5399$, $5400$ to $5599$, $5600$ to $5799$ and $5800$ to $5999$.",
+        "The first segment causes the number $5200$, and the third causes $5200$ again because the second segment is missing.",
+        "After the first acknowledgment the window covers bytes $5200$ to $5799$, so the fourth segment may be sent and the fifth must wait.",
+        "The repeated segment closes the gap, the number jumps to $5800$, and the window moves so that the fifth segment may be sent."
+      ]
+    },
+    {
+      "title": "Choose the repair method for a mountain sensor",
+      "targets": [
+        "go-back-n",
+        "selective-repeat",
+        "wrapped-numbers",
+        "choose-a-repeat-method"
+      ],
+      "task": "A sensor on a mountain sends packets $0$ to $7$ over a radio link with a window of $4$. The sequence number field has $3$ bits. The receiver can store four packets, and every transmission uses up part of a small battery. Packet $3$ is lost once, and all earlier acknowledgements arrive. The sender sends all that its window allows before the timer for packet $3$ ends. List all transmissions for go-back-N and for selective repeat. Then check if the window is safe for selective repeat and if a window of $5$ would be safe too. Finally recommend one method and give your reason.",
+      "checks": [
+        "Go-back-N sends $0, 1, 2, 3, 4, 5, 6, 3, 4, 5, 6, 7$, which are $12$ transmissions.",
+        "Selective repeat sends $0, 1, 2, 3, 4, 5, 6, 3, 7$, which are $9$ transmissions.",
+        "Three bits give $8$ numbers, so a window of $4$ is safe, but a window of $5$ would need $10$ numbers and is not safe.",
+        "Selective repeat is the better choice here, because the receiver has enough memory and three saved transmissions spare the battery."
+      ]
+    },
+    {
+      "title": "The scanner that keeps talking",
+      "targets": [
+        "read-a-tcp-header",
+        "read-tcp-flags",
+        "three-way-handshake",
+        "trace-a-short-connection",
+        "close-both-directions"
+      ],
+      "task": "A book scanner in a library opens a TCP connection to a catalogue server. The scanner's starting number is 5000 and the server's is 200. After the handshake the scanner sends 60 data bytes. The server answers with 10 data bytes, and the scanner confirms them with a pure acknowledgement. Now the server closes its direction first, and the scanner confirms this. The scanner then sends 25 more data bytes, which the server confirms with a pure acknowledgement. Finally the scanner closes its direction with a separate FIN, and the server confirms it. Nothing is lost. List all twelve segments with sender, flags, sequence number, acknowledgement number and number of data bytes. Mark the time during which the connection is half-closed. Then explain why the scanner may still send after the server's FIN.",
+      "checks": [
+        "The handshake is SYN with 5000, then SYN and ACK with 200 and acknowledgement number 5001, then ACK with 5001 and acknowledgement number 201.",
+        "The scanner's 60 bytes start at 5001, the server's 10 bytes start at 201 and confirm 5061, and the pure acknowledgement has sequence number 5061 and acknowledgement number 211.",
+        "The server's FIN has sequence number 211 and is confirmed by 212, then the scanner's 25 bytes start at 5061 and are confirmed by 5086.",
+        "The scanner's FIN has sequence number 5086 and is confirmed by 5087, and the connection was half-closed between the two FIN segments because the server's FIN ended only the server's direction."
+      ]
+    },
+    {
+      "title": "Three attempts and one strange request",
+      "targets": [
+        "why-three-segments",
+        "refused-or-silent",
+        "connection-time-cost"
+      ],
+      "task": "An app must fetch a tiny status message. The round-trip time to the main server is 50 milliseconds, and transmission and processing times can be ignored. The app first tries port 8000 of the main server. The server replies with a reset without any delay of its own. As soon as the reset arrives, the app tries port 9000 of the same server. This connection opens, and the app sends its tiny request and gets the reply. An earlier attempt to reach a backup server got no answer for a minute. First, find the time from the first SYN to the main server until the reply arrives. Second, say what the reset and the silence show about each server. Third, the main server also received an opening request from another client, answered it with starting number 640 and got an RST back. Explain what probably happened, and which segment would have proved that the client wanted the connection.",
+      "checks": [
+        "The refused attempt costs 50 ms, the successful opening costs 50 ms and the request with its reply costs 50 ms, which makes 150 ms in total.",
+        "The reset shows that the main server can be reached and that probably no program listens on port 8000.",
+        "The silence of the backup server leaves several causes open, such as a host that is off, a broken path or a device that discards requests.",
+        "The strange request was probably an old delayed SYN, and only an ACK with acknowledgement number 641 would have proved that the client wanted the connection now."
+      ]
+    },
+    {
+      "title": "A bakery that answers over an unreliable network",
+      "targets": [
+        "send-one-datagram",
+        "wait-for-a-datagram",
+        "udp-echo",
+        "udp-timeout-retry"
+      ],
+      "task": "A bakery server uses UDP port 9300 on the address 127.0.0.1. It waits in a loop and returns every datagram in capital letters to its sender. A client sends the text `bread`, waits at most 2 seconds for each answer and makes at most 4 attempts. It prints the answer, or `closed` if none came. Write both programs. Then trace this case. All questions arrive, but the first two answers are lost, and other delays are negligible. State how many questions the server receives, when the client has its answer and what it prints. Finally state what the client prints, and after how many seconds, if all answers are lost.",
+      "checks": [
+        "The server calls `bind` once before the loop, and inside the loop it passes the pair from `recvfrom` unchanged to `sendto`.",
+        "The client encodes the text, calls `settimeout(2)` and repeats both `sendto` and `recvfrom` inside a loop over `range(4)` that handles `TimeoutError`.",
+        "With two lost answers the server receives 3 questions, and the client prints `BREAD` after about 4 seconds.",
+        "If all answers are lost, the client prints `closed` after about 8 seconds, because it waits 4 times for 2 seconds."
+      ]
+    },
+    {
+      "title": "A guest book with one silent visitor",
+      "targets": [
+        "tcp-client-and-server",
+        "stream-has-no-messages",
+        "read-exactly-n-bytes",
+        "serve-several-clients"
+      ],
+      "task": "A guest book server uses TCP port 9400. Each message is a 2-byte length, most significant byte first, followed by a name. The server returns each name in capital letters in the same format and keeps the connection open for more names. Visitor A connects, sends only the first byte of a length field and then stays silent. Visitor B connects afterwards and sends the names `Mia` and `Noah` as two messages. Write the server. List all byte values or letters that visitor B sends and count them. Explain what happens if all bytes of visitor B are already available when the server first reads. Explain why visitor A does not delay visitor B, and what your server does when visitor A closes the connection.",
+      "checks": [
+        "The server calls `bind` and `listen` once, and its loop calls `accept` and starts one thread for each new socket.",
+        "Visitor B sends 0, 3, M, i, a, 0, 4, N, o, a, h, which makes 11 bytes.",
+        "The reading loop asks only for missing bytes, so it takes 2, 3, 2 and 4 bytes in turn and separates both names even if all 11 bytes are available.",
+        "The thread of visitor A waits alone for the second length byte. When visitor A closes, `recv` returns an empty result, and this thread notices it, stops reading and closes the connection, either by returning a special value or by raising an error that it handles, while the other threads continue."
+      ]
+    },
+    {
+      "title": "A slow archive and a lost message",
+      "targets": [
+        "free-receive-space",
+        "usable-window",
+        "closed-window",
+        "window-scale"
+      ],
+      "task": "An archive server receives camera pictures over TCP. Its receive buffer holds 400000 bytes, and it named a window shift of 3 at the opening. Bytes up to 900000 have arrived in order, and the application has read up to 660000. (a) Find the receive window and the value in the window field. (b) This window reaches the camera with acknowledgement number 900001. The camera has already sent up to byte 1000000. Find how much more it may send. (c) The camera sends all of this and everything arrives, but the application reads nothing more. Find the window that the server announces now. (d) Later the application reads 80000 bytes, and the message about the new space is lost. Explain why both sides could wait forever, what the camera must do, and which acknowledgement number and field value the answer carries. Assume that whatever the camera sends in (d) adds no new data to the buffer.",
+      "checks": [
+        "For (a), 240000 bytes are unread, so the window is 160000 bytes and the field holds $160000/8=20000$.",
+        "For (b), 100000 bytes are in flight, so the camera may send 60000 more bytes, up to byte 1060000.",
+        "For (c), the unread bytes are $1060000-660000=400000$, which fill the buffer, so the window is 0.",
+        "For (d), the camera waits for space and the server waits for data, so the camera must send window probes. As the task assumes that they add no data, the answer carries acknowledgement number 1060001 and field value 10000, which stands for 80000 bytes."
+      ]
+    },
+    {
+      "title": "Tune the window of a long transfer",
+      "targets": [
+        "window",
+        "window-or-link-limit",
+        "too-large-window",
+        "react-before-loss"
+      ],
+      "task": "A film studio sends large files over a path that it has for itself. The bottleneck runs at 40 megabits per second, and the round trip is 60 ms when all queues are empty. Ignore headers, and assume that the router has enough buffer space. (a) Find the window that just keeps the path busy. (b) The studio first uses a window of 150000 bytes. Find the throughput and name the limit. (c) Then it uses 400000 bytes. Find the bytes in the queue, the new round trip and the throughput. (d) Show how the sender could find this queue from its own measurements alone. Recommend a window and defend it.",
+      "checks": [
+        "For (a), the link carries 5000000 bytes per second, and in 0.06 seconds that makes 300000 bytes.",
+        "For (b), $150000/0.06=2500000$ bytes per second, which is 20 megabits per second, so the window is the limit.",
+        "For (c), 100000 bytes wait and add 20 ms, so the round trip is 80 ms while the throughput stays at 40 megabits per second.",
+        "For (d), the sender computes $400000\\times(80-60)/80=100000$ bytes. A window near 300000 bytes gives the full rate without a standing queue, and a larger one only adds delay."
+      ]
+    },
+    {
+      "title": "Keep the timer of a remote weather station honest",
+      "targets": [
+        "smooth-the-round-trip",
+        "timer-with-margin",
+        "ambiguous-sample",
+        "double-the-timer"
+      ],
+      "task": "A weather station has a smoothed round trip of 160 milliseconds. Its mean deviation is 10 milliseconds and stays fixed in this task. First, a segment that was sent only once gives a sample of 240 milliseconds. Compute the new estimate with the weights seven eighths and one eighth, and then the timer with four deviations. Next, the station sends a new segment at 0 milliseconds with this timer. The timer doubles after every timeout. Two timeouts happen, and one acknowledgement arrives at 700 milliseconds. Give the times at which the second and the third copy are sent. List all possible round-trip times for this acknowledgement. Decide which estimate the station keeps, and give your reason.",
+      "checks": [
+        "The new estimate is 140 plus 30, which is 170 milliseconds, and the timer is 170 plus 40, which is 210 milliseconds.",
+        "The second copy is sent at 210 milliseconds, and the third is sent 420 milliseconds later at 630 milliseconds.",
+        "The acknowledgement could mean a round trip of 700, 490 or 70 milliseconds, depending on the copy that it answers.",
+        "The station discards this sample and keeps 170 milliseconds, because it cannot tell which copy was answered."
+      ]
+    },
+    {
+      "title": "Sort out one late segment and two lost ones",
+      "targets": [
+        "three-duplicate-acks",
+        "reordered-not-lost",
+        "report-received-blocks"
+      ],
+      "task": "A museum sends a picture in eight segments of 1000 bytes. They start at bytes 1, 1001, 2001 and so on up to 7001. The receiver gets the segments in this order of start numbers: 1, 3001, 1001, 4001, 6001, 7001. The segments 2001 and 5001 are lost. The receiver acknowledges every arrival at once and also reports selective blocks. List the six cumulative acknowledgements and mark the duplicates. Explain why the late segment 1001 causes no repeat. Say when fast retransmit starts. Then give the selective blocks after the last arrival and all bytes that must be repeated.",
+      "checks": [
+        "The cumulative acknowledgements are 1001, 1001, 2001, 2001, 2001 and 2001, where the second, fourth, fifth and sixth are duplicates.",
+        "The late segment 1001 causes only one duplicate, which is below the threshold of three.",
+        "Fast retransmit starts when the third duplicate of 2001 reaches the sender, and segment 7001 caused this duplicate.",
+        "The selective blocks are 3001 to 5000 and 6001 to 8000, so bytes 2001 to 3000 and 5001 to 6000 must be repeated."
+      ]
+    },
+    {
+      "title": "Rescue an overloaded clinic link",
+      "targets": [
+        "congestion-collapse",
+        "congestion",
+        "slow-start",
+        "switch-at-threshold",
+        "timeout-reaction"
+      ],
+      "task": "The link of a clinic can pass 300 packets per second. In each second 300 new packets and 100 useless copies arrive, and the router treats all packets alike. First find the useful output of the link. Then follow one sender that has a timeout at a congestion window of 24 segments. From the timeout on, its receiver permits only 10 segments. Write the next six congestion windows, beginning with the window right after the timeout, and cap the doubling at the threshold. Write the limit on outstanding data for each of these six rounds as well. Finally explain in two or three sentences how the reaction of many such senders helps the link to deliver more new data.",
+      "checks": [
+        "New packets make up 300 of 400 arrivals, so the useful output is 225 new packets per second and 75 copies per second also pass.",
+        "The threshold becomes 12, and the congestion windows are 1, 2, 4, 8, 12 and 13.",
+        "The limits on outstanding data are 1, 2, 4, 8, 10 and 10, because the receiver permits only 10 segments in the last two rounds.",
+        "The explanation should say that smaller windows bring fewer arrivals, so queues shrink, fewer needless repeats are sent and new packets get a larger share of the link."
+      ]
+    },
+    {
+      "title": "One loss in a short reply",
+      "targets": [
+        "slow-start",
+        "timeout-reaction",
+        "fast-recovery-reaction",
+        "read-a-window-graph",
+        "short-transfer-time"
+      ],
+      "task": "A server sends a reply of 60 segments on an open connection. The window starts at 4 segments and doubles every round. The round trip is 40 milliseconds, and transmission times are ignored. Measure each time from the moment the client sends its request until the last segment of the reply arrives at the client. First find this time when no loss occurs. Now assume that one segment of round 3 is lost, so 61 segments must be sent in total. In case A the sender notices the loss through three duplicate acknowledgements, and in case B through a timeout. The new window applies from round 4 in both cases. Ignore the waiting time of the timer and temporary increases during repair. Write the numbers of a window graph for each case until all 61 segments are sent. Then compare the three times and say how a reader of the two graphs could tell the cases apart.",
+      "checks": [
+        "Without loss the windows 4, 8, 16 and 32 cover exactly 60 segments, so the last one arrives after 4 rounds or 160 milliseconds.",
+        "In case A the windows are 4, 8, 16, 8, 9, 10 and 11, which allow 66 segments, so 7 rounds or 280 milliseconds are needed.",
+        "In case B the windows are 4, 8, 16, 1, 2, 4, 8, 9 and 10, which allow 62 segments, so 9 rounds or 360 milliseconds are needed even without the waiting time of the timer.",
+        "The drop from 16 to 8 followed by steps of one shows duplicate acknowledgements, while the drop from 16 to 1 followed by doubling up to the threshold 8 shows a timeout."
+      ]
+    },
+    {
+      "title": "Read a window log and plan a higher window",
+      "targets": [
+        "sawtooth-average",
+        "loss-rate-of-a-sawtooth",
+        "square-roots",
+        "double-the-sawtooth"
+      ],
+      "task": "A museum sends scans to an archive. The log shows a window that climbs by one per round from 15 to 29 segments, falls back to 15 and repeats this. One segment is lost per cycle and the round trip is 50 milliseconds. Estimate the mean window, the throughput in segments per second and the loss share. The archive wants a window that is twice as high. Estimate the loss share this needs, and explain with a square root why half the loss share is not enough.",
+      "checks": [
+        "The mean window is $(15 + 29)/2 = 22$ segments, and the throughput is $22 / 0.05 = 440$ segments per second.",
+        "One cycle has 15 rounds and sends $15 \\cdot 22 = 330$ segments, so the loss share is $1/330$, or about 0.3 percent.",
+        "A window twice as high sends about four times as many segments per loss, so the loss share must fall to about $1/1320$, or roughly 0.08 percent.",
+        "Half the loss share raises the window only by the square root of 2, which lies between 1 and 2 and is about 1.4."
+      ]
+    },
+    {
+      "title": "Improve the radio link of an island",
+      "targets": [
+        "loss-throughput-rule",
+        "loss-share-for-a-target",
+        "loss-without-congestion",
+        "fairness-and-round-trips"
+      ],
+      "task": "An island sends one long transfer over a radio link that can carry 20 megabits of useful data per second. Each segment carries 1000 data bytes, the round-trip time is 0.1 seconds and noise causes a loss share of 0.0025 while the queue is empty. The target rate is 1220000 bytes per second. Estimate the present rate and the largest loss share that allows the target. Then choose between a link that is twice as fast and one independent repeat of each lost packet on the radio link, and give a reason. After your change a second loss-driven transfer joins and fills the link together with the first. It has the same segment size and loss share but a round trip of 0.3 seconds. Decide whether the first transfer still reaches its target.",
+      "checks": [
+        "The root of 0.0025 is 0.05, so the present rate is $1220 / (0.1 \\cdot 0.05) = 244000$ bytes per second.",
+        "The target needs $\\sqrt{p} = 1220 / (0.1 \\cdot 1220000) = 0.01$, so the loss share may be at most 0.0001.",
+        "The faster link leaves the noise losses and the estimate unchanged, while one repeat lowers the loss share to $0.0025 \\cdot 0.0025 = 0.00000625$, which is below 0.0001.",
+        "The rates have a ratio of 3, so the first transfer gets 15 of 20 megabits per second, or 1875000 bytes per second, and still reaches its target."
+      ]
+    },
+    {
+      "title": "Deliver a mail to the choir",
+      "targets": [
+        "name-hierarchy",
+        "follow-referrals",
+        "partly-filled-cache",
+        "record-types",
+        "lookup-delay"
+      ],
+      "task": "A sending server wants to deliver a mail for `choir.city.example` over IPv4. The server that accepts mail for this name is `post.city.example`. One authoritative server holds all names that end in `city.example`. The resolver holds a valid referral for `example` and nothing else. All lifetimes are longer than one hour, and an MX answer never includes an address. The round-trip times are 4 ms from the sending server to the resolver, 20 ms from the resolver to the server for `example`, and 30 ms from the resolver to the server for `city.example`. First say which name levels the owner of `city.example` chose in the two host names. Then list the queries of the sending server with their record types. For each query, list the outside servers that the resolver asks and what they answer. Finally compute the total lookup time.",
+      "checks": [
+        "The owner of `city.example` chose the levels choir and post, because both stand to the left of the owned ending.",
+        "The sending server first asks for the MX record of `choir.city.example` and then for the A record of `post.city.example`.",
+        "For the first query the resolver skips the root server, gets a referral from the server for `example` and the MX record from the server for `city.example`, which takes 4 + 20 + 30 = 54 ms.",
+        "For the second query the resolver already knows the server for `city.example`, so the query takes 4 + 30 = 34 ms and the total is 88 ms."
+      ]
+    },
+    {
+      "title": "Move the bakery behind an alias",
+      "targets": [
+        "names",
+        "follow-an-alias",
+        "plan-an-address-change"
+      ],
+      "task": "`order.bakery.example` is an alias for `web3.host.example`. The alias record has a lifetime of 3600 seconds. The A record of `web3.host.example` has a lifetime of 7200 seconds. On Sunday at 20:00 the host `web3.host.example` gets a new address and keeps its name. During the move the A record shall have a lifetime of 120 seconds. All resolvers respect the lifetimes. First decide which of the two records must change. Then give the latest time to lower the lifetime and the earliest time to switch off the old address. Finally look at a resolver that stored both records on Sunday at 15:00. A client asks it for the address of `order.bakery.example` at 16:30. Say which record is asked again and why.",
+      "checks": [
+        "Only the A record changes, because the alias record names the host and the name of the host stays the same.",
+        "The lifetime must be lowered by 18:00, since a copy fetched just before that time can live for 7200 seconds, which is two hours.",
+        "The old address must work until 20:02, because a copy fetched just before 20:00 lives for another 120 seconds.",
+        "At 16:30 only the alias record is asked again, since it expired at 16:00 while the A record is valid until 17:00."
+      ]
+    },
+    {
+      "title": "Ask a swimming pool for a free lane",
+      "targets": [
+        "parts-of-a-url",
+        "write-a-request",
+        "read-a-response",
+        "end-of-a-body"
+      ],
+      "task": "A phone opens a URL with the scheme `http`. After the two slashes the URL continues with `pool.example:8080/lanes/2?day=friday`. First name the host, the port, the path and the query. Then write the full HTTP/1.1 request that asks for a copy of this item. The response has status 200 and uses chunked transfer. After its headers come the length `6` with the piece `Lane 2`, the length `b` with the piece ` is closed.` that begins with a space, and the length `0`. Rebuild the body, find the Content-Length that would describe it, and explain whether status 200 fits a closed lane.",
+      "checks": [
+        "The host is `pool.example`, the port is 8080, the path is `/lanes/2` and the query is `day=friday`.",
+        "The request has the line `GET /lanes/2?day=friday HTTP/1.1`, the header `Host: pool.example:8080` and an empty line at the end.",
+        "The body is `Lane 2 is closed.` and a matching header would be `Content-Length: 17`, because the hexadecimal length `b` means 11 and 6 plus 11 is 17.",
+        "Status 200 fits, because it says that the request succeeded and says nothing about whether the lane is open."
+      ]
+    },
+    {
+      "title": "Rescue a cinema booking after lost replies",
+      "targets": [
+        "read-a-response",
+        "method-and-repeat",
+        "cookies-as-memory"
+      ],
+      "task": "A cinema has sent the header `Set-Cookie: visitor=19` to a browser. The browser then sends `PUT /basket/seat` with `F7`, and the reply is lost. Decide whether the browser may simply repeat this request before it sends anything else. Later it sends `POST /orders`, and this reply is lost too. Decide whether it may simply repeat the POST. Write the cookie header that both requests carry and say where the basket is stored. Then plan a safe way to find out whether the order exists, and say what a reply with status 503 to your question would tell you.",
+      "checks": [
+        "Both requests carry `Cookie: visitor=19`, and the basket is stored on the server in the record for visitor 19.",
+        "Before anything else is sent, the PUT may be repeated because it stores the same seat again, while a repeated POST could create a second order.",
+        "A safe plan first reads the orders with a GET, for example `GET /orders`, together with the same cookie, and sends the POST again only if no order is listed.",
+        "Status 503 begins with 5 and reports a fault at the server, so it leaves open whether the order exists, and the GET may be repeated later."
+      ]
+    },
+    {
+      "title": "Three plans for a photo page",
+      "targets": [
+        "one-connection-per-object",
+        "reuse-a-connection",
+        "parallel-connections",
+        "include-transfer-time"
+      ],
+      "task": "A photo page has one text file and 6 photos. Each of these 7 objects has 50 kilobytes. The round trip is 40 milliseconds and the bottleneck carries 8 megabits per second. Windows are large enough, and headers and the name lookup are ignored. Compute the loading time for three plans. Plan A opens a new connection for each object, one after another. Plan B uses one persistent connection with one request at a time. Plan C opens 6 connections at the same moment at the start, fetches the text over one of them and then requests all 6 photos at once. Then explain which part of the time no plan can reduce.",
+      "checks": [
+        "One object has 400,000 bits and needs 50 milliseconds at the bottleneck, so plan A takes $7 \\times (40 + 40 + 50) = 910$ milliseconds.",
+        "Plan B takes $40 + 7 \\times (40 + 50) = 670$ milliseconds, because six openings disappear.",
+        "Plan C takes 40 milliseconds for opening, 90 for the text and $40 + 6 \\times 50 = 340$ for the photos, which makes 470 milliseconds.",
+        "All plans contain $7 \\times 50 = 350$ milliseconds of transmission time, because the connections share one bottleneck and only round trips can be saved."
+      ]
+    },
+    {
+      "title": "Speed up a learning platform",
+      "targets": [
+        "interleaved-streams",
+        "loss-blocks-streams",
+        "fresh-or-ask-again",
+        "value-of-a-shared-cache"
+      ],
+      "task": "A school improves its learning platform. Answer four questions. First, a long reply of 40 blocks and two short replies of 2 blocks each share one connection, and the long one was requested first. After how many blocks does each short reply finish in order of request, and after how many when the blocks are interleaved with the long reply first in each turn? Second, the very first block of the long reply is lost while the replies are interleaved. Each block travels in its own packet. Which replies wait with TCP and which with QUIC? Third, a page copy stored at 09:00 is fresh for 1,200 seconds. What does the browser do at 09:15 and at 09:30? Fourth, a shared cache answers 70 percent of requests in 10 milliseconds, and the others take 90 milliseconds. Find the mean time and the load left on an outside link that carried 40 megabits per second, for equal object sizes.",
+      "checks": [
+        "In order of request the short replies finish after 42 and 44 blocks, and with interleaving they finish after 5 and 6 blocks.",
+        "With TCP all three replies wait for the lost block, while with QUIC only the long reply waits because each stream has its own order.",
+        "The copy is fresh until 09:20, so the browser uses it without a question at 09:15 and revalidates it at 09:30.",
+        "The mean time is $0.7 \\times 10 + 0.3 \\times 90 = 34$ milliseconds, and the outside link still carries $0.3 \\times 40 = 12$ megabits per second."
+      ]
+    },
+    {
+      "title": "Plan a live talk and its recording",
+      "targets": [
+        "playout-buffer",
+        "buffered-video",
+        "adaptive-quality"
+      ],
+      "task": "A club sends a live talk and later offers a recording. In a test, five sound packets of the live talk have delays of 45, 70, 52, 130 and 66 milliseconds. At most one of five packets may come too late, and a packet that arrives exactly on time is played. The recording is offered in qualities that need 2, 4 and 8 megabits per second. A viewer has 18 seconds stored and receives a steady 5 megabits per second. First choose the smallest fixed playback delay for the live sound. Then find after how many seconds the recording stalls if the player stays at the highest quality. Finally choose the quality by the simple throughput rule and say how the store changes in each second.",
+      "checks": [
+        "The playback delay is 70 milliseconds, because only the packet with 130 milliseconds is then too late.",
+        "At 8 megabits per second the store loses $1 - 5/8 = 0.375$ seconds in each second, so the video stalls after $18 / 0.375 = 48$ seconds.",
+        "The throughput rule gives the quality with 4 megabits per second, because 8 is above the measured 5.",
+        "At this quality $5/4 = 1.25$ seconds of video arrive in each second, so the store grows by 0.25 seconds per second until the player pauses its requests or the whole video has arrived."
+      ]
+    },
+    {
+      "title": "Bring a course file to one hundred students",
+      "targets": [
+        "one-server-many-copies",
+        "users-share-pieces",
+        "nearby-copy",
+        "mail-in-steps"
+      ],
+      "task": "A university gives a file of 4 gigabits to 100 students. Its server uploads 200 megabits per second. Each student can receive 25 megabits per second and upload 3 megabits per second. Find the shortest time with the server alone and the shortest time when the students also share pieces. Name the limit that decides in each case. One student abroad can instead use two content servers. Server A has a round-trip time of 40 milliseconds and a loss share of 0.01. Server B has 80 milliseconds and 0.0004. Decide which one suits this long download if only loss limits the rate. The start of the course is announced by mail while all student laptops are switched off. Explain where the mails wait and who starts the last transfer.",
+      "checks": [
+        "The server alone needs $100 \\cdot 4000 / 200 = 2000$ seconds, which is more than the 160 seconds of a single receiver, so the server decides.",
+        "With sharing, the total upload rate is $200 + 100 \\cdot 3 = 500$ megabits per second, so all copies need 800 seconds, and this limit is larger than 20 and 160 seconds.",
+        "Server B is better, because its product $80 \\cdot 0.02 = 1.6$ is smaller than $40 \\cdot 0.1 = 4$, which makes it 2.5 times as fast.",
+        "The mails wait on the mail servers of the students, and each laptop starts the last transfer itself when it is switched on and fetches the mail."
+      ]
+    },
+    {
+      "title": "Protect the commands of a greenhouse",
+      "targets": [
+        "name-the-threat",
+        "shared-key-xor",
+        "fingerprint-with-a-hash",
+        "keyed-check",
+        "stop-replays"
+      ],
+      "task": "A farmer sends the command 10010011 to a distant greenhouse. It is encrypted by XOR with the shared key 01010101. An attacker on the path can read, change and record packets. First compute the encrypted command. Then the attacker flips its last bit. Which command does the greenhouse decrypt, and which goal is broken? A friend suggests sending a plain cryptographic hash of the encrypted command beside it. Explain why this does not stop the attacker and name a better tool. Then explain which attack is still possible with this better tool and what must be added. Finally, say what the attacker learns if tomorrow's command is encrypted with the same XOR key.",
+      "checks": [
+        "The encrypted command is 11000110, and after the flip the greenhouse receives 11000111 and decrypts it to 10010010, so integrity is broken although the attacker does not know the key.",
+        "The attacker can compute a new plain hash for the changed packet, while a message authentication code needs a shared key that the attacker does not have.",
+        "A recorded packet with a valid code can still be replayed, so each message needs a nonce that is covered by the code and accepted only once.",
+        "With a reused XOR key, the XOR of the two encrypted commands equals the XOR of the two original commands."
+      ]
+    },
+    {
+      "title": "Two doors, one key and a stranger between them",
+      "targets": [
+        "powers-with-remainder",
+        "agree-on-a-key",
+        "someone-in-the-middle",
+        "keyed-check"
+      ],
+      "task": "Two door controllers make a key agreement with the public divisor 19 and the public base 2. The north door has the secret 5 and the south door has the secret 7. Compute both public values and the key that they should share. Take the remainder after every multiplication. Now an attacker with the secret 8 replaces both public values with an own one. Compute the attacker's public value and the key that each door really holds. The doors then add a message authentication code to every message and use their agreed key for it. Decide whether this reveals the attacker, and suggest one step that would.",
+      "checks": [
+        "The public values are 13 for the north door and 14 for the south door, and without an attacker both doors compute the key 10.",
+        "The attacker's public value is 9, so the north door holds the key 16, the south door holds the key 4 and the attacker holds both.",
+        "The authentication codes do not reveal the attacker, because the attacker can check each code with one key and make a new valid code with the other.",
+        "A step that helps must tie a public value to its real sender, for example when a technician compares the sent and received values at both doors."
+      ]
+    },
+    {
+      "title": "Repair and explain a pharmacy's secure site",
+      "targets": [
+        "secret-with-a-public-key",
+        "sign-with-a-private-key",
+        "certificate-chain",
+        "secure-handshake",
+        "cost-of-security"
+      ],
+      "task": "On day 210 a browser opens pharmacy.example. The server's certificate names pharmacy.example and is valid from day 150 to day 240. Its issuer's certificate is valid from day 1 to day 200 and is signed by a trusted root. All signatures fit. First decide whether the browser accepts the chain and what must be repaired. Assume the repair is done. An attacker now answers in place of the pharmacy with his own key share and a copy of the server's certificate. Say at which step of the TLS start he fails and which key he lacks. Next, a customer opens one real connection with a round-trip time of 50 milliseconds and sends three requests one after another. Compare the total round-trip time for separate TCP and TLS starts with that for a combined start. Finally, a doctor wants to send the pharmacy a secret file by mail and also prove that it comes from her. Say which key she uses for each purpose. Assume that both sides know each other's genuine public keys.",
+      "checks": [
+        "The browser rejects the chain because the issuer's certificate ended on day 200, so the chain needs a currently valid issuer certificate.",
+        "The attacker passes the certificate check but fails at the signature over the exchange, because he lacks the pharmacy's private key.",
+        "Separate starts need 2 + 3 = 5 round trips or 250 milliseconds, and a combined start needs 1 + 3 = 4 round trips or 200 milliseconds.",
+        "The doctor encrypts with the pharmacy's public key and signs with her own private key."
+      ]
+    },
+    {
+      "title": "Guard a small office and judge what leaks",
+      "targets": [
+        "what-stays-visible",
+        "first-matching-rule",
+        "remember-open-connections"
+      ],
+      "task": "An office uses the block 198.51.100.0/24 without address translation. Guests get addresses from 198.51.100.128/25. A stateful filter checks connections opened from inside with these rules from the top: deny everything from 198.51.100.128/25, allow TCP to port 443, deny all. Incoming segments pass only as replies to open connections. The hosts 198.51.100.20 and 198.51.100.140 each try to open an HTTPS connection from port 50500 to 203.0.113.9 port 443. Decide which attempt passes and which rule decides. Then judge two incoming segments from 203.0.113.9 port 443, one to 198.51.100.20 port 50500 and one to 198.51.100.140 port 50500. Say what changes for the guest when the first two rules are swapped. Finally, the manager wants a filter rule on this device that blocks only one page path on the HTTPS site 203.0.113.9. Explain whether the filter can do this without decrypting the traffic, and name two things that it can still see.",
+      "checks": [
+        "The host with address ending in 20 passes by the second rule, and the guest with address ending in 140 is denied by the first rule.",
+        "The segment to the address ending in 20 passes because it fits a stored connection, and the other one is denied because no such row exists.",
+        "After the swap the guest's attempt matches the rule for port 443 first, so it passes and its replies pass too.",
+        "The filter cannot single out one path because the path is encrypted, but it still sees for example the addresses, the ports, the sizes and the times."
+      ]
+    },
+    {
+      "title": "The hotel page that never opens",
+      "targets": [
+        "read-a-packet-record",
+        "first-visit-from-power-on",
+        "narrow-down-a-fault",
+        "design-a-small-network"
+      ],
+      "task": "A hotel has a guest subnet 10.8.0.0/24 with the router address 10.8.0.1 and a service subnet 10.8.1.0/24 with the router address 10.8.1.1. The resolver is 10.8.1.53 and the booking server is 10.8.1.80. A guest laptop joins the network and tries to open the booking page on port 443. The packet record at the laptop shows:\n\n1. a completed lease that names 10.8.0.1 as router and 10.8.1.53 as resolver\n2. a broadcast question for the hardware address of 10.8.0.1, and its answer\n3. a UDP packet to 10.8.1.53 port 53, and an answer that names 10.8.1.80\n4. a SYN to 10.8.1.80 port 443 at 0 s, again at 1 s and again at 3 s, with no answer\n\nA probe to 10.8.1.80 is answered. The router remembers open connections, allows their replies and applies the first matching rule to all other traffic:\n1. Allow guests to 10.8.1.53 port 53.\n2. Allow probes from guests to 10.8.1.0/24.\n3. Deny guests to 10.8.1.0/24.\n4. Allow guests to 10.8.1.80 port 443.\n5. Allow guests to the outside.\n\nName the step of the visit behind each part of the record. State which parts the successful tests clear. Find the fault, repair the plan with one change and trace the new SYN from the laptop to the server.",
+      "checks": [
+        "The record shows the lease, address resolution for the router, the name lookup and then three copies of the SYN. The page visit stops at the opening of the connection.",
+        "The lookup and the answered probe clear the laptop, the local network, the router, the resolver and the host 10.8.1.80. What is left is the way in which traffic to port 443 is treated, and silence instead of a reset fits a filter that discards.",
+        "Rule 3 matches the SYN before rule 4 is reached. Moving rule 4 in front of rule 3 repairs the plan, and rule 3 still denies all other guest traffic to the service subnet, apart from name questions and probes.",
+        "In the new trace the first frame goes to the hardware address of 10.8.0.1. The router allows the SYN, finds the hardware address of 10.8.1.80 and delivers directly, while both network addresses stay the same."
+      ]
+    },
+    {
+      "title": "One upgrade for a film archive",
+      "targets": [
+        "time-budget-of-a-page",
+        "name-the-limit",
+        "throughput-from-end-to-end",
+        "which-change-helps"
+      ],
+      "task": "A film archive has money for one upgrade. The path to its users has link rates of 200, 40 and 500 megabits per second. Every 1000-byte packet holds 50 header bytes and 950 data bytes. The round-trip time is 100 ms and the window is 250000 data bytes. The loss rule allows 30 megabits of useful data per second.\n\nUsers do two things. They open a start page of 9500 data bytes, which fits into the start window. This needs a lookup of 40 ms, a new connection and one request. They also download films of 100 megabytes.\n\nThe possible upgrades are:\nA. raise the 40-megabit link to 80 megabits per second\nB. double the window\nC. use a nearby copy with a round trip of 10 ms and the same links, loss share, window and lookup time\n\nWrite the time budget of the start page. Estimate the useful rate and the time of a film download, and name the limiting factor. For the download, ignore the lookup, the opening and the growth of the window. Then compute what each upgrade saves for both uses and recommend one.",
+      "checks": [
+        "The useful link rate is 38 megabits per second. The start page takes 40 ms for the lookup, 100 ms for the opening, 100 ms for the request and 2 ms for transmission, which makes 242 ms.",
+        "The useful limits for the film are 38 for the link, 20 for the window and 30 for loss, in megabits per second. The window decides, and 800 megabits take 40 seconds.",
+        "Upgrade A saves about 1 ms for the page and nothing for the film. Upgrade B saves nothing for the page, and the film then runs at the loss limit of 30 and saves about 13 seconds.",
+        "Upgrade C saves 180 ms for the page. It raises the window limit to 200 and the loss limit to 300, so the link decides with 38 and the film takes about 21 seconds, which saves about 19 seconds. C is the best choice for both uses."
+      ]
+    },
+    {
+      "title": "Night images from the observatory",
+      "task": "A camera host C on a mountain sends night images to an archive host S at a university. C has the address 10.20.6.200 with the prefix length /26 and the default router 10.20.6.193. S has the address 10.20.6.52. Several routers lie between them, and no address translation is used. One image file has 96 megabytes, which is $96{,}000{,}000$ data bytes. C uses one long TCP connection. Every network packet has 1000 bytes. It holds a 20-byte network header, a 20-byte transport header and 960 data bytes. The slowest link of the path carries 50 megabits per second, counted in network packets. Link headers are ignored in all rates. The round trip takes 80 milliseconds when all queues are empty. The window is $240{,}000$ data bytes. A noisy radio link causes a steady loss share of $p = 0.0001$. The loss rule for useful data in bits per second is $T = \\frac{1.22 \\cdot 8M}{R\\sqrt{p}}$. Here $M$ is the number of data bytes per packet and $R$ is the round trip in seconds. The connection has the path for itself.",
+      "targets": [
+        "same-subnet-test",
+        "host-first-hop",
+        "packet-across-two-subnets",
+        "split-into-packets",
+        "window",
+        "too-large-window",
+        "loss-throughput-rule",
+        "name-the-limit",
+        "throughput-from-end-to-end"
+      ],
+      "parts": [
+        {
+          "prompt": "Model the start of the delivery. Decide with the prefix whether S lies in the subnet of C, and name the first device that gets the frame. Give the owners of the source and destination link addresses and the two network addresses in this frame. Say which of these four addresses change on the next link. Then find how many packets carry the file if nothing is repeated.",
+          "solution": "A /26 prefix leaves 6 host bits, so blocks have 64 addresses. The last byte 200 lies in the block from 192 to 255. The last byte 52 lies in the block from 0 to 63. The block starts differ, so S is outside the subnet of C. C sends the frame to its default router 10.20.6.193. The link source is C and the link destination is this router. The network source is 10.20.6.200 and the network destination is 10.20.6.52. On the next link both link addresses are new. Both network addresses stay, because they name the end hosts. The file needs $96{,}000{,}000 / 960 = 100{,}000$ packets."
+        },
+        {
+          "prompt": "Derive the steady useful rate of the transfer. Turn the link rate, the window and the loss share into three useful data rates in megabits per second. Use a round trip of 80 milliseconds. Name the factor that limits the transfer. Then estimate the time for the file of 96 megabytes. Ignore the opening and the growth of the window.",
+          "solution": "The data share of a packet is $960/1000 = 0.96$. The link allows $50 \\cdot 0.96 = 48$ megabits of data per second. The window allows $240{,}000 \\cdot 8 / 0.08 = 24{,}000{,}000$ bits per second, which is 24 megabits per second. For the loss rule, $\\sqrt{0.0001} = 0.01$. It gives $1.22 \\cdot 7680 / (0.08 \\cdot 0.01) = 11{,}712{,}000$ bits per second, which is 11.712 megabits per second. The smallest value decides, so loss limits the transfer. The file has $96 \\cdot 8 = 768$ megabits. The time is $768 / 11.712$, which is about 65.6 seconds."
+        },
+        {
+          "prompt": "The radio link is repaired, and no packets are lost any more. An engineer raises the window to $600{,}000$ data bytes. She divides the window by the old round trip of 80 milliseconds to predict the rate. The link allows 48 megabits of useful data per second. The router before the slowest link has enough buffer space. Compute her prediction and show why it is wrong. Find the data bytes that wait in the queue, the new round trip and the real rate. State up to which window her method works.",
+          "solution": "She predicts $600{,}000 \\cdot 8 / 0.08 = 60{,}000{,}000$ bits per second. That is 60 megabits per second, but the link allows only 48. The empty path holds $48{,}000{,}000 \\cdot 0.08 / 8 = 480{,}000$ data bytes per round trip. The other $120{,}000$ data bytes wait in the queue. They leave at 48 megabits per second, so they add $960{,}000 / 48{,}000{,}000 = 0.02$ seconds. The new round trip is 100 milliseconds. The real rate is $600{,}000 \\cdot 8 / 0.1 = 48{,}000{,}000$ bits per second. Her method fails because the round trip grows with the queue. It works up to a window of $480{,}000$ data bytes."
+        },
+        {
+          "prompt": "Return to the window of $240{,}000$ data bytes and the loss share of $0.0001$. At a round trip of 80 milliseconds the window allows 24 megabits per second, the loss rule allows 11.712 and the link allows 48, all as useful data. Now the archive may move, so the round trip $R$ with empty queues can take any positive value. Everything else stays the same. Show that the window never becomes the limiting factor. Then find the values of $R$ for which the link limits the rate, and state a general rule for the rate.",
+          "solution": "Both the window limit and the loss limit divide a fixed number by $R$. With $R$ in seconds, the window allows $24 \\cdot 0.08 / R = 1.92 / R$ megabits per second. Loss allows $11.712 \\cdot 0.08 / R = 0.93696 / R$. Since $0.93696$ is smaller than $1.92$, the loss limit is below the window limit for every $R$. So the window never decides. The link limit of 48 does not depend on $R$. Both limits are equal at $R = 0.93696 / 48 = 0.01952$ seconds. Below about 19.5 milliseconds the link decides. Above it loss decides. The rate is always the smaller of $48$ and $0.93696 / R$ megabits per second."
+        }
+      ]
+    }
   ]
 }

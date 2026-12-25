@@ -897,6 +897,8 @@ class Run(Mending):
         rows = self.terms(modules, draft, glossary)
         self.concepts(draft, rows)
         self.anchors(draft, rows)
+        from .course_join import join  # It builds on this module.
+        join(self, draft, rows)
         draft, rows = self.last(modules, [len(d["challenges"]) for d in drafts], draft, rows)
         (self.root / "draft.json").write_text(dump(draft), encoding="utf-8")
         (self.root / "rows.json").write_text(dump(rows), encoding="utf-8")
@@ -962,7 +964,7 @@ def teaches(item):
 
 
 def insert(draft, key, row):
-    """Explain a missing term right before the primer first needs it. A table and its line breaks stay whole."""
+    """Explain a missing term right before the primer first needs it. A table and a program stay whole."""
     unit = next((u for u in draft["units"] if u["id"] == key), None) or draft["revise"].setdefault(key, {})
     box, field = (unit[k], "primer") if (k := next((k for k in ("text", "tutorial") if k in unit), "")) else (unit, "opening")
     text = box.get(field) or ""
@@ -974,7 +976,8 @@ def insert(draft, key, row):
     at = max(starts, default=0)
     while text[at:at + 1] == "|" and at and text[(before := text.rfind("\n", 0, at - 1) + 1)] == "|":
         at = before
-    box[field] = text[:at] + row["gap"] + ("\n" if text[at:at + 1] == "|" else " ") + text[at:]
+    at = next((m.start() for m in re.finditer(r"```.*?```", text, re.S) if m.start() <= use < m.end()), at)
+    box[field] = text[:at] + row["gap"] + ("\n" if text.startswith(("|", "```"), at) else " ") + text[at:]
 
 
 def begin(root, workspace, course, size=None):
@@ -1035,6 +1038,9 @@ def advance(root):
     if "language" in run.scope:
         from .course_translate import Translation  # It builds on this module.
         run = Translation(root)
+    if "join" in run.scope:
+        from .course_join import Joining
+        run = Joining(root)
     try:
         run.advance()
     except Pending:
@@ -1172,14 +1178,14 @@ def snapshot(workspace, folder):
 def supply(names, folder, workspace, count):
     """Return a function that names the next runs, so that `count` courses are under way.
 
-    Each line of the file `names` holds a course and, if wanted, its size or the word `de` for a translation. The file is
-    read again each time, so it can change at any moment. A course with a finished draft is skipped."""
+    Each line of the file `names` holds a course and, if wanted, its size, the word `de` for a translation or `join` for
+    better introductions. The file is read again each time, so it can change at any moment. A finished draft is skipped."""
     def more(left, seen):
         found = []
         for row in names.read_text(encoding="utf-8").splitlines():
             course, *extra = row.split("#")[0].split() or [None]
-            german = extra == ["de"]
-            root = folder / (f"{course}-de" if german else str(course))
+            kind = extra[0] if extra in (["de"], ["join"]) else ""
+            root = folder / (f"{course}-{kind}" if kind else str(course))
             if not course or root in seen or (root / "draft.json").exists():
                 continue
             if len(left) + len(found) >= count:
@@ -1187,9 +1193,12 @@ def supply(names, folder, workspace, count):
             if not (root / "scope.json").exists():
                 banks = snapshot(workspace, folder)
                 try:
-                    if german:
+                    if kind == "de":
                         from .course_translate import begin as translate
                         translate(root, banks.parents[1], course)
+                    elif kind == "join":
+                        from .course_join import start
+                        start(root, banks, course)
                     else:
                         begin(root, banks, course, int(extra[0]) if extra else None)
                 except (OSError, KeyError, TypeError, ValueError, StopIteration) as error:

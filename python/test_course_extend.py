@@ -103,6 +103,11 @@ class ExtensionTests(TestCase):
         report = extend.findings(old, {"id": "count", "units": [moved, added]}, "count", {}, {"concepts": []})
         self.assertTrue(any("changed position" in e for e in report["errors"]))
         self.assertTrue(any(e.startswith("two/review: recalculate") for e in report["errors"]))
+        # The example is out of sight when the review comes.
+        self.assertFalse(any("delayed problem" in e for e in report["errors"]))
+        added["review"]["task"] = "Use the rule from the lesson for ten cups in two rows. How many are in each?"
+        report = extend.findings(old, {"id": "count", "units": [unit("one"), added]}, "count", {}, {"concepts": []})
+        self.assertIn("two: state the assumptions in the delayed problem itself", report["errors"])
         clearer = {**unit("one"), "cards": [["A clearer question?", back] for _, back in unit("one")["cards"]]}
         self.assertFalse(any("changed position" in e for e in extend.findings(old, {"id": "count", "units": [clearer]}, "count", {}, {"concepts": []})["errors"]))
 
