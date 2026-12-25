@@ -108,7 +108,8 @@ class ScreenTests(TestCase):
         for change, reason in cases:
             found = self.faults({**row, **change})
             self.assertTrue(any(reason in x for x in found), (reason, found))
-        self.assertEqual([], [x for x in self.faults({**row, "cards": [*row["cards"][:2], ["Does a cup or a tray hold tea?", "A cup."]]}) if "yes-or-no" in x])
+        for card in (["Does a cup or a tray hold tea?", "A cup."], ["Why does soap stay on the car?", "No line told the machine to rinse."]):
+            self.assertEqual([], [x for x in self.faults({**row, "cards": [*row["cards"][:2], card]}) if "yes-or-no" in x])
 
     def test_a_solver_gets_no_key_and_mixed_choices(self):
         row = small("sum")

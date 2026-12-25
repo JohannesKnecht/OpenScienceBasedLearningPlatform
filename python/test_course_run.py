@@ -636,13 +636,13 @@ class Mended(TestCase):
     def test_a_stray_word_between_two_parts_costs_no_new_reply(self):
         whole = {"choices": [["Ten packs", "Each pack is one ten."], ["One pack", "That is a tenth."]]}
         text = json.dumps(whole)
-        for broken in (text.replace('ten."]', 'ten.".replace]'), text.replace("]]}", "],]}")):
+        for broken in (text.replace('ten."]', 'ten.".replace]'), text.replace("]]}", "],]}"), text.replace("]]}", "], ] , }")):
             self.assertRaises(ValueError, json.loads, broken)
             self.assertEqual(json.loads(course_run.mended(broken)), whole)
         self.assertEqual(json.loads(course_run.mended('{"a": "$\\sqrt{2}$"}')), {"a": "$\\sqrt{2}$"})
 
     def test_a_text_with_another_fault_stays_as_it_is(self):
-        for text in ('{"a": "one "two" three"}', '{"a": 1', "no reply"):
+        for text in ('{"a": "one "two" three"}', '{"a": 1', "no reply", '{"a": "x,]" "b": 1}'):
             self.assertEqual(course_run.mended(text), text)
 
 

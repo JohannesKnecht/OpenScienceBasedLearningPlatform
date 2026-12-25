@@ -108,7 +108,7 @@ def cards(rows, name="card"):
             yield f"{card['id']}: the question has {words(front)} words. Use at most 18"
         if words(back) > 14:
             yield f"{card['id']}: the answer has {words(back)} words. Use at most 12"
-        if CLOSED.match(front) or re.match(r"(?:yes|no)\b", back, re.I):
+        if CLOSED.match(front) or re.match(r"(?:yes|no)(?:[.,:!]|$)", back, re.I):
             yield f"{card['id']}: a yes-or-no question can be guessed. Ask for the thing itself"
         if match := VAGUE.search(front):
             yield f"{card['id']}: “{match[0]}” means nothing on a card. Name the thing"

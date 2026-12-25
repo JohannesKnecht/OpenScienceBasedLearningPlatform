@@ -1224,8 +1224,9 @@ def mended(text):
             at = error.pos
             if stray := error.msg.startswith("Expecting ',' delimiter") and re.compile(r'[^\s,:"\[\]{}]+').match(text, at):
                 text = text[:at] + text[stray.end():]
-            elif "trailing comma" in error.msg:
-                text = text[:at] + text[at + 1:]
+            # The message and the place of this fault differ between the versions of Python.
+            elif (comma := re.compile(r",\s*[\]}]").match(text, max(0, text.rfind(",", 0, at + 1)))) and comma.end() > at:
+                text = text[:comma.start()] + text[comma.start() + 1:]
             elif error.msg.startswith("Invalid \\escape"):
                 text = text[:at] + "\\" + text[at:]
             else:
