@@ -15,12 +15,12 @@ Translate the texts for a beginner of about 17 years who speaks German. Learning
 - Use German quotation marks „…“, real umlauts and ß. No semicolons and no dashes between parts of a sentence.
 - First names, places and units may stay. Never use "man" in every sentence. Prefer active verbs.
 
-The same key in a reply belongs to the same text in the original. Neighbouring keys belong to one lesson, so its introduction, example, task and cards use the same words.
+Each entry of "Texts" has a number, its place in the course and the English text. Neighbouring numbers belong to one lesson, so its introduction, example, task and cards use the same words. The place tells you what a text is. For example `units/y/cards/0/0` is the question of a card and `units/y/cards/0/1` its answer.
 
 ## Reply
 
 ```json
-{"units/y/title": "...", "units/y/answers": ["...", "..."]}
+{"1": "...", "2": ["...", "..."]}
 ```
 
-Give every key of "Texts" once. A text stays a string and a list stays a list.
+Give the German text for every number of "Texts" once. Check that each text stands at its own number. A text stays a string and a list stays a list. Leave out the place.

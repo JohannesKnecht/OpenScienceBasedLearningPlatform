@@ -78,8 +78,15 @@ class TranslationTests(TestCase):
                   "units/rows/cards/0/0": "Was ist eine Reihe?", "units/rows/cards/0/1": "Eine Linie aus Tassen.", "units/rows/task": "Gib ja oder nein ein.",
                   "units/rows/answers": ["ja"], "units/rows/solution": "Ja.", "units/rows/review/task": "Wie viele?",
                   "units/rows/review/answers": ["drei"], "units/rows/review/solution": "Es sind 3."}
-        self.answer(german)
-        self.answer({"faults": [{"at": "units/rows/task", "problem": "x", "better": "Gib „ja“ oder „nein“ ein."}]})
+        places = [path.removeprefix("degreeModules/cups/") for path, _, _ in tr.owned(DOCUMENT, "cups")]
+        number = {place: str(n) for n, place in enumerate(places, 1)}
+        self.answer({number[place]: text for place, text in german.items() if place != "units/rows/task"})
+        self.assertEqual(["part-000"], [path.stem[:8] for path in course_run.advance(self.root).waiting])  # one text was missing
+        for path in course_run.advance(self.root).waiting:
+            self.assertIn(f"unknown or missing text: {number['units/rows/task']}", path.read_text())
+        self.answer({number[place]: text for place, text in german.items()})
+        # A reply names a text by its number, also if it gives the number without quotation marks.
+        self.answer({"faults": [{"at": int(number["units/rows/task"]), "problem": "x", "better": "Gib „ja“ oder „nein“ ein."}]})
         self.assertEqual([], course_run.advance(self.root).waiting)
         tr.apply(self.root, self.repo)
         saved = json.loads((self.repo / "content/de/cups.json").read_text())
