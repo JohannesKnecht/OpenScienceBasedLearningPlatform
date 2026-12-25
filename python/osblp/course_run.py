@@ -313,7 +313,7 @@ class Run(Mending):
                     unit = {k: v for k, v in correct(old[key], row.get("corrections", [])).items()
                             if k in ("lesson", "task", "answers", "solution")}
                     if "tutorial" in row and "primer" not in row["tutorial"]:
-                        raise ValueError(f"{key}: the guided example needs a primer")
+                        raise ValueError(f"{key}: `tutorial` needs a `primer`, an easy introduction, next to its steps")
                     errors += problems(key, unit, row.get("tutorial"), review, row.get("checks", {}), old[key]["review"])
                 except ValueError as error:
                     errors.append(str(error))

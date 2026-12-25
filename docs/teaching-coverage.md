@@ -8,7 +8,7 @@ A structural inventory and review suggestions. A clean row does not establish ac
 
 | Lessons in a course | Under 10 | 10–24 | 25–49 | 50–99 | 100–149 | 150–199 | 200+ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Courses | 329 | 98 | 15 | 6 | 2 | 2 | 6 |
+| Courses | 329 | 97 | 15 | 6 | 2 | 2 | 7 |
 
 A lesson counts in the last column when it has a recorded introduction, a guided example, a separate review and an explicit application target. The target still requires a reader to verify the reasoning.
 
@@ -22,14 +22,14 @@ A lesson counts in the last column when it has a recorded introduction, a guided
 | economics | 32 | 28 | 149 | 184 | 5 | 4–23 | 30 |
 | ee | 31 | 25 | 137 | 732 | 5 | 4–261 | 609 |
 | materials | 31 | 29 | 174 | 148 | 4 | 4–22 | 10 |
-| math | 33 | 21 | 84 | 433 | 6 | 6–134 | 271 |
+| math | 33 | 21 | 84 | 678 | 6 | 6–255 | 516 |
 | me | 31 | 23 | 138 | 207 | 4 | 4–32 | 96 |
 | med | 37 | 32 | 192 | 253 | 4 | 4–75 | 108 |
 | physics | 31 | 29 | 157 | 219 | 5 | 4–62 | 81 |
 | psychology | 32 | 25 | 136 | 200 | 5 | 4–25 | 64 |
 | school | 13 | 0 | 0 | 179 | 14 | 12–16 | 12 |
 | shared courses | 27 | 10 | 34 | 493 | 14 | 6–59 | 258 |
-| All | 458 | 329 | 1775 | 5748 | 5 | 4–271 | 3425 |
+| All | 458 | 329 | 1775 | 5993 | 5 | 4–271 | 3670 |
 
 The final three columns count review suggestions. Inspect the specific evidence and proposed repair in the JSON report. A compact course may omit topics entirely. Compare its independent learning goals before assessing readiness.
 
@@ -290,7 +290,7 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Defect Chemistry and Statistical Thermodynamics | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Statistical Fracture and Strength Distributions | 4 | 0 | 0 | 4 | 12 | 0 | 0 | 0 |
 | Probability Models and Limit Laws | 10 | 10 | 10 | 10 | 34 | 0 | 0 | 0 |
-| Calculus II: Differentiation, Integration and Series | 10 | 10 | 10 | 10 | 38 | 0 | 0 | 1 |
+| Calculus II: Differentiation, Integration and Series | 255 | 255 | 255 | 255 | 776 | 0 | 0 | 126 |
 | Combinatorics and Graph Theory | 10 | 10 | 10 | 10 | 34 | 0 | 0 | 0 |
 | Operator Theory and Spectral Decomposition | 6 | 0 | 0 | 0 | 16 | 1 | 0 | 0 |
 | Complex Analysis and Contour Methods | 6 | 0 | 0 | 0 | 16 | 0 | 0 | 1 |
