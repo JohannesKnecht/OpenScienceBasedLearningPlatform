@@ -11,6 +11,7 @@ from pathlib import Path
 
 from . import answer_checks, course_audit, course_inventory, term_records
 from .audit import digest
+from .course_quality import delayed_practice_flags
 from .curriculum import compile_workspace
 from .path_terms import audit_paths, path_blocks
 from .graph import prerequisite_closure
@@ -296,6 +297,8 @@ def findings(old, new, course, bank, policy):
                   for key in added for kind in ("practice", "review") if f"{course}:{key}/{kind}" not in bank)
     errors.extend(f"{b} repeats the form of {a}" for a, b in similar(new)
                   if {a.split("/")[0], b.split("/")[0]} & set(added))
+    fresh = {key: current[key]["review"] for key in added if current[key].get("review")}
+    errors.extend(f"{flag['unit']}: {flag['check']}" for flag in delayed_practice_flags([current[k] for k in fresh], fresh))
     return {"lessons": len(new["units"]), "added": added, "errors": errors, "review": review, "terms": []}
 
 

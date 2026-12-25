@@ -53,7 +53,7 @@ An accepted reply stays accepted if a rule changes later. Its mark lies in `acce
 | Final | One run writes the closing problem and a separate one checks it. | Four parts, known lessons |
 | Terms | A separate run lists the terms. Rules point to the glossary. Another run settles the rest and closes gaps. Each term is explained once, where the course first needs it. | The rules for [term records](term-extraction.md) |
 | Names | One run names the step of each lesson that has no new term yet. | A new name, an explaining sentence, no earlier use |
-| Join | The author gives each explanation that stands alone at the end of an introduction its place in the example or in the text. | Every sentence of a term, number, formula and program is still there. No word comes before its explanation |
+| Join | The author gives each explanation that stands alone at the end of an introduction its place in the example or in the text. A [study](studies/joined-explanations/README.md) shows why. | Every sentence of a term, number, formula and program is still there. No word comes before its explanation |
 | Trial | The draft is installed on a copy. The author of a module removes what this shows, such as a word that only a later lesson explains. | Everything that `course_extend check` tests |
 
 `python -m osblp.course_run links DIR` checks that the source article of each new lesson exists. Models recall such titles from memory.
