@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import type { WorkedExample } from '../content/model'
+import { t } from '../lib/language'
 import StudyText from './StudyText.vue'
 
 const props = defineProps<{ example: WorkedExample }>()
@@ -44,10 +45,10 @@ async function advance() {
 <template>
   <div v-if="frame" class="trace">
     <div class="step-count">
-      Step {{ index + 1 }} of {{ frames.length }}
-      <progress aria-label="Worked example step" :value="index + 1" :max="frames.length" />
+      {{ t('Step {n} of {total}', { n: index + 1, total: frames.length }) }}
+      <progress :aria-label="t('Worked example step')" :value="index + 1" :max="frames.length" />
     </div>
-    <ol aria-label="Instructions">
+    <ol :aria-label="t('Instructions')">
       <li
         v-for="(line, i) in visibleFrames"
         :key="i"
@@ -62,7 +63,7 @@ async function advance() {
     </ol>
     <div aria-live="polite">
       <p ref="question" tabindex="-1" class="question">
-        <StudyText :text="frame.label" /> after step {{ index + 1 }}?
+        <StudyText :text="frame.label" /> {{ t('after step {n}?', { n: index + 1 }) }}
       </p>
       <div class="choices">
         <button
@@ -82,16 +83,16 @@ async function advance() {
       </div>
       <template v-if="selected">
         <p>
-          <strong v-if="selected === frame.result">Correct.</strong>
-          <strong v-else>The result is <StudyText :text="frame.result" />.</strong>
+          <strong v-if="selected === frame.result">{{ t('Correct.') }}</strong>
+          <strong v-else>{{ t('The result is') }} <StudyText :text="frame.result" />.</strong>
           <StudyText :text="' ' + explanation" />
         </p>
         <button type="button" class="ui-button" @click="advance">
-          {{ index + 1 === frames.length ? 'Try again' : 'Next step →' }}
+          {{ index + 1 === frames.length ? t('Try again') : t('Next step →') }}
         </button>
       </template>
       <details v-else :key="example.id">
-        <summary @click="helped = true">Show this step</summary>
+        <summary @click="helped = true">{{ t('Show this step') }}</summary>
         <StudyText v-if="helped" :text="explanation" />
       </details>
     </div>

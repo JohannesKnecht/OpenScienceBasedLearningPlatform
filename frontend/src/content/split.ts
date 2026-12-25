@@ -115,11 +115,15 @@ function item(row: { id: string; skillId: string; type: string }) {
 /** Copy texts into existing objects, so cards, steps and views keep their references. */
 export function fillCurriculum(document: CurriculumDocument, part: ContentPart) {
   for (const key of ['courses', 'lessons', 'assessments', 'degreeModules'] as const) {
-    const rows = new Map((part[key] ?? []).map((row) => [row.id, row]))
-    for (const row of document[key] ?? []) {
-      const source = rows.get(row.id)
-      if (source) fill(row, source)
-    }
+    fillRows(document[key] ?? [], part[key] ?? [])
+  }
+}
+
+export function fillRows(rows: { id: string }[], part: { id: string }[]) {
+  const sources = new Map(part.map((row) => [row.id, row]))
+  for (const row of rows) {
+    const source = sources.get(row.id)
+    if (source) fill(row, source)
   }
 }
 

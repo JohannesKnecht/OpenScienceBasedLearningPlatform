@@ -1,5 +1,6 @@
 import { scheduleRetrieval, type FlashcardSchedule } from './flashcardEngine'
 import { computed, reactive, toRaw } from 'vue'
+import { t } from './language'
 import {
   activityWindow,
   countActivity,
@@ -449,8 +450,11 @@ export function createLearningProgress(
     if (dueReviewAssessments.value.length > 0) {
       return {
         type: 'review' as const,
-        title: 'Review is due',
-        description: `${dueReviewAssessments.value.length} skill review${dueReviewAssessments.value.length === 1 ? '' : 's'} are ready.`,
+        title: t('Review is due'),
+        description:
+          dueReviewAssessments.value.length === 1
+            ? t('1 skill review are ready.')
+            : t('{n} skill reviews are ready.', { n: dueReviewAssessments.value.length }),
         route: '/learn',
       }
     }
@@ -458,9 +462,10 @@ export function createLearningProgress(
     if (targetLessonIds.value.length === 0) {
       return {
         type: 'target' as const,
-        title: 'Choose target lessons',
-        description:
+        title: t('Choose target lessons'),
+        description: t(
           'Pick one or more lesson nodes from the graph so the system can build a path toward them.',
+        ),
         route: '/graph',
       }
     }
@@ -468,8 +473,8 @@ export function createLearningProgress(
     if (!progressState.diagnosticCompleted && !progressState.diagnosticSkipped && entryAssessment) {
       return {
         type: 'diagnostic' as const,
-        title: 'Run the entry diagnostic',
-        description: 'Place the learner before working toward the selected target nodes.',
+        title: t('Run the entry diagnostic'),
+        description: t('Place the learner before working toward the selected target nodes.'),
         route: '/diagnostic',
       }
     }
@@ -491,9 +496,10 @@ export function createLearningProgress(
     if (targetPathLessons.value.length > 0) {
       return {
         type: 'complete' as const,
-        title: 'Target path completed',
-        description:
+        title: t('Target path completed'),
+        description: t(
           'All lessons required for the selected target nodes are mastered. Pick another target to continue.',
+        ),
         route: '/graph',
       }
     }
@@ -514,9 +520,10 @@ export function createLearningProgress(
 
     return {
       type: 'complete' as const,
-      title: 'All available lessons completed',
-      description:
+      title: t('All available lessons completed'),
+      description: t(
         'Keep reviews clear to retain the mastered skills, or add more lesson nodes to the curriculum.',
+      ),
       route: '/learn',
     }
   })

@@ -3,33 +3,35 @@ import { ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import MethodArt from '../components/MethodArt.vue'
 import MethodCardDemo from '../components/MethodCardDemo.vue'
+import { t } from '../lib/language'
 import { useLearningWorkspace } from '../lib/workspace'
 
 const { catalog } = useLearningWorkspace()
 const hasBackup = useRouter().hasRoute('backup')
 const sections = [
-  'Principles',
-  'Daily plan',
-  'Flashcards',
-  'Learning path',
-  'Mastery',
-  'Interleaving',
-  'Transfer',
-  'FAQ',
+  t('Principles'),
+  t('Daily plan'),
+  t('Flashcards'),
+  t('Learning path'),
+  t('Mastery'),
+  t('Interleaving'),
+  t('Transfer'),
+  t('FAQ'),
 ]
 const choices = [
   {
     label: 'Less',
-    reason: 'Exactly. The discount applies to a larger amount than the increase did.',
+    reason: t('Exactly. The discount applies to a larger amount than the increase did.'),
   },
   {
     label: 'The same',
-    reason: 'The two changes use different bases. The second 20% is a larger amount.',
+    reason: t('The two changes use different bases. The second 20% is a larger amount.'),
   },
   {
     label: 'More',
-    reason:
+    reason: t(
       'Which change acts on the larger amount? The discount comes second, when the price is higher.',
+    ),
   },
 ]
 const answer = ref<(typeof choices)[number]>()
@@ -45,18 +47,21 @@ function jump(id: string) {
   <article ref="guide" class="method">
     <header id="method-top" tabindex="-1">
       <div>
-        <p class="eyebrow">The learning method</p>
-        <h1 class="page-title">How this learning app works</h1>
+        <p class="eyebrow">{{ t('The learning method') }}</p>
+        <h1 class="page-title">{{ t('How this learning app works') }}</h1>
         <p>
-          Why recall an answer before revealing it? Why come back days later? The design starts with
-          what research tells us about learning. Try the principles on one problem.
+          {{
+            t(
+              'Why recall an answer before revealing it? Why come back days later? The design starts with what research tells us about learning. Try the principles on one problem.',
+            )
+          }}
         </p>
       </div>
       <MethodArt class="illustration" />
     </header>
     <div class="guide-body">
-      <nav aria-label="In this guide">
-        <p class="eyebrow">In this guide</p>
+      <nav :aria-label="t('In this guide')">
+        <p class="eyebrow">{{ t('In this guide') }}</p>
         <button
           v-for="(label, i) of sections"
           :key="label"
@@ -69,61 +74,85 @@ function jump(id: string) {
       </nav>
       <div class="chapters">
         <section class="principles" aria-labelledby="part-0">
-          <p class="eyebrow">01 · Learning principles</p>
-          <h2 id="part-0" tabindex="-1">What helps an idea stick?</h2>
+          <p class="eyebrow">{{ t('01 · Learning principles') }}</p>
+          <h2 id="part-0" tabindex="-1">{{ t('What helps an idea stick?') }}</h2>
           <dl>
             <div>
-              <dt>Retrieval practice</dt>
+              <dt>{{ t('Retrieval practice') }}</dt>
               <dd>
-                Try to produce an answer from memory. That’s why a flashcard shows the question
-                first and asks about one fact at a time.
+                {{
+                  t(
+                    'Try to produce an answer from memory. That’s why a flashcard shows the question first and asks about one fact at a time.',
+                  )
+                }}
               </dd>
             </div>
             <div>
-              <dt>Spaced repetition</dt>
+              <dt>{{ t('Spaced repetition') }}</dt>
               <dd>
-                Recall takes fresh effort after a gap. Each card gets its own schedule. A
-                calculation can come back sooner than its definition.
+                {{
+                  t(
+                    'Recall takes fresh effort after a gap. Each card gets its own schedule. A calculation can come back sooner than its definition.',
+                  )
+                }}
               </dd>
             </div>
             <div>
-              <dt>Cognitive load</dt>
+              <dt>{{ t('Cognitive load') }}</dt>
               <dd>
-                Working memory can hold only so much at once. Predict one step of a guided example
-                and check the reason before tackling the next.
+                {{
+                  t(
+                    'Working memory can hold only so much at once. Predict one step of a guided example and check the reason before tackling the next.',
+                  )
+                }}
               </dd>
             </div>
             <div>
-              <dt>Prior knowledge</dt>
+              <dt>{{ t('Prior knowledge') }}</dt>
               <dd>
-                New ideas build on earlier ones. Follow the knowledge graph back to the skill you
-                need, even if it belongs to another course.
+                {{
+                  t(
+                    'New ideas build on earlier ones. Follow the knowledge graph back to the skill you need, even if it belongs to another course.',
+                  )
+                }}
               </dd>
             </div>
             <div>
-              <dt>Mastery learning</dt>
+              <dt>{{ t('Mastery learning') }}</dt>
               <dd>
-                Use feedback to fix a mistake before moving on. Passing a skill check takes
-                independent practice. Rating a card can’t do it.
+                {{
+                  t(
+                    'Use feedback to fix a mistake before moving on. Passing a skill check takes independent practice. Rating a card can’t do it.',
+                  )
+                }}
               </dd>
             </div>
             <div>
-              <dt>Interleaving</dt>
+              <dt>{{ t('Interleaving') }}</dt>
               <dd>
-                Mix related problems to practise choosing a method. In a challenge, decide for
-                yourself which of several skills fits.
+                {{
+                  t(
+                    'Mix related problems to practise choosing a method. In a challenge, decide for yourself which of several skills fits.',
+                  )
+                }}
               </dd>
             </div>
           </dl>
           <p>
-            The real test is <strong>transfer</strong>. Can you use what you learned in a different
-            setting? Start with a price below. Later, try the same idea on a photograph.
+            {{ t('The real test is') }} <strong>{{ t('transfer') }}</strong
+            >{{
+              t(
+                '. Can you use what you learned in a different setting? Start with a price below. Later, try the same idea on a photograph.',
+              )
+            }}
           </p>
         </section>
 
-        <section class="prediction panel" aria-label="Percentage experiment">
-          <p class="eyebrow">Make a prediction</p>
-          <h2>A price goes up 20%, then down 20%. What do you pay compared with the start?</h2>
+        <section class="prediction panel" :aria-label="t('Percentage experiment')">
+          <p class="eyebrow">{{ t('Make a prediction') }}</p>
+          <h2>
+            {{ t('A price goes up 20%, then down 20%. What do you pay compared with the start?') }}
+          </h2>
           <div class="options">
             <button
               v-for="choice in choices"
@@ -133,326 +162,466 @@ function jump(id: string) {
               :aria-pressed="answer?.label === choice.label"
               @click="answer = choice"
             >
-              {{ choice.label }}
+              {{ t(choice.label) }}
             </button>
           </div>
           <div aria-live="polite">
             <template v-if="answer">
               <p>{{ answer.reason }}</p>
-              <div class="price" aria-label="Start at 100, add 20, subtract 24, finish at 96">
+              <div class="price" :aria-label="t('Start at 100, add 20, subtract 24, finish at 96')">
                 <strong>100</strong><span>+20 →</span><strong>120</strong><span>−24 →</span
                 ><strong>96</strong>
               </div>
               <p>
-                You pay <strong>4% less</strong>. If you knew what 20% meant but expected the two
-                changes to cancel, you’ve found a useful gap between remembering and applying.
+                {{ t('You pay') }} <strong>{{ t('4% less') }}</strong
+                >{{
+                  t(
+                    '. If you knew what 20% meant but expected the two changes to cancel, you’ve found a useful gap between remembering and applying.',
+                  )
+                }}
               </p>
             </template>
-            <p v-else class="muted">Try it here. Your answer won’t count towards progress.</p>
+            <p v-else class="muted">
+              {{ t('Try it here. Your answer won’t count towards progress.') }}
+            </p>
           </div>
         </section>
 
         <section>
-          <p class="eyebrow">02 · Daily plan</p>
-          <h2 id="part-1" tabindex="-1">What happens when you press Start?</h2>
+          <p class="eyebrow">{{ t('02 · Daily plan') }}</p>
+          <h2 id="part-1" tabindex="-1">{{ t('What happens when you press Start?') }}</h2>
           <p>
-            The app checks what’s due again after each step. If a difficult card comes back while
-            you study, it can move ahead of the next lesson.
+            {{
+              t(
+                'The app checks what’s due again after each step. If a difficult card comes back while you study, it can move ahead of the next lesson.',
+              )
+            }}
           </p>
           <ol class="plan">
             <li>
-              <strong>New lesson.</strong> Learn the idea, follow the worked example, then put the
-              example away to solve a different problem. Start with one new lesson a day or adjust
-              your goal in <RouterLink to="/learn">Learn</RouterLink>.
+              <strong>{{ t('New lesson.') }}</strong>
+              {{
+                t(
+                  'Learn the idea, follow the worked example, then put the example away to solve a different problem. Start with one new lesson a day or adjust your goal in',
+                )
+              }}
+              <RouterLink to="/learn">{{ t('Learn') }}</RouterLink
+              >.
             </li>
             <li>
-              <strong>Due flashcards.</strong> Retrieve each answer from memory, oldest due first.
-              Scheduled reviews stay with you even when you change courses.
+              <strong>{{ t('Due flashcards.') }}</strong>
+              {{
+                t(
+                  'Retrieve each answer from memory, oldest due first. Scheduled reviews stay with you even when you change courses.',
+                )
+              }}
             </li>
             <li>
-              <strong>Due skills and problems.</strong> Solve problems from earlier lessons without
-              the example in view. After an error, study the solution. A missed course problem comes
-              back sooner than one you solved without help.
+              <strong>{{ t('Due skills and problems.') }}</strong>
+              {{
+                t(
+                  'Solve problems from earlier lessons without the example in view. After an error, study the solution. A missed course problem comes back sooner than one you solved without help.',
+                )
+              }}
             </li>
             <li>
-              <strong>New flashcards.</strong> Recall the facts taught in the completed lesson. Each
-              fact gets its own review schedule. The lesson cannot be reopened during recall.
+              <strong>{{ t('New flashcards.') }}</strong>
+              {{
+                t(
+                  'Recall the facts taught in the completed lesson. Each fact gets its own review schedule. The lesson cannot be reopened during recall.',
+                )
+              }}
             </li>
           </ol>
           <p>
-            The progress bar shows the remaining steps. If you stop, your unfinished recall round or
-            lesson waits for you. The daily count resets at local midnight. You can choose reviews
-            only, or read as much as you like in
-            <RouterLink to="/courses">Courses</RouterLink> outside the session. Previewing lessons,
-            cards and solutions leaves the schedule alone.
+            {{
+              t(
+                'The progress bar shows the remaining steps. If you stop, your unfinished recall round or lesson waits for you. The daily count resets at local midnight. You can choose reviews only, or read as much as you like in',
+              )
+            }}
+            <RouterLink to="/courses">{{ t('Courses') }}</RouterLink>
+            {{
+              t(
+                'outside the session. Previewing lessons, cards and solutions leaves the schedule alone.',
+              )
+            }}
           </p>
         </section>
 
         <section>
-          <p class="eyebrow">03 · Flashcards</p>
-          <h2 id="part-2" tabindex="-1">Can you remember it before you see it?</h2>
+          <p class="eyebrow">{{ t('03 · Flashcards') }}</p>
+          <h2 id="part-2" tabindex="-1">{{ t('Can you remember it before you see it?') }}</h2>
           <p>
-            An answer can look obvious as soon as it appears. <strong>Retrieval practice</strong>
-            means producing it while it’s hidden. Say it aloud or write it down. A short question
-            about one fact makes it easier to tell exactly what you recalled.
+            {{ t('An answer can look obvious as soon as it appears.') }}
+            <strong>{{ t('Retrieval practice') }}</strong>
+            {{
+              t(
+                'means producing it while it’s hidden. Say it aloud or write it down. A short question about one fact makes it easier to tell exactly what you recalled.',
+              )
+            }}
           </p>
           <MethodCardDemo />
           <p>
-            Choose <strong>Again</strong> if you missed the key idea, even if the answer now looks
-            familiar. <strong>Hard</strong> means you recalled it correctly with effort.
-            <strong>Good</strong> is a normal successful recall. <strong>Easy</strong> means the
-            answer came immediately and confidently.
+            {{ t('Choose') }} <strong>{{ t('Again') }}</strong>
+            {{ t('if you missed the key idea, even if the answer now looks familiar.') }}
+            <strong>{{ t('Hard') }}</strong> {{ t('means you recalled it correctly with effort.') }}
+            <strong>{{ t('Good') }}</strong> {{ t('is a normal successful recall.') }}
+            <strong>{{ t('Easy') }}</strong>
+            {{ t('means the answer came immediately and confidently.') }}
           </p>
-          <h3>Why wait between attempts?</h3>
+          <h3>{{ t('Why wait between attempts?') }}</h3>
           <p>
-            Repeating a fact immediately can leave the answer in working memory. A gap asks you to
-            reconstruct it later. This is <strong>spaced repetition</strong>. A card you struggle
-            with can return in minutes. One you keep recalling can wait much longer.
+            {{
+              t(
+                'Repeating a fact immediately can leave the answer in working memory. A gap asks you to reconstruct it later. This is',
+              )
+            }}
+            <strong>{{ t('spaced repetition') }}</strong
+            >{{
+              t(
+                '. A card you struggle with can return in minutes. One you keep recalling can wait much longer.',
+              )
+            }}
           </p>
           <details>
-            <summary>How FSRS decides when to ask again</summary>
+            <summary>{{ t('How FSRS decides when to ask again') }}</summary>
             <p>
-              The Free Spaced Repetition Scheduler (FSRS) uses each card’s rating history and
-              elapsed time to estimate its difficulty and memory stability. Stability describes how
-              long a memory is expected to last. The estimated chance of recall drops as time
-              passes.
+              {{
+                t(
+                  'The Free Spaced Repetition Scheduler (FSRS) uses each card’s rating history and elapsed time to estimate its difficulty and memory stability. Stability describes how long a memory is expected to last. The estimated chance of recall drops as time passes.',
+                )
+              }}
             </p>
             <p>
-              New cards can start with short learning steps. Later reviews can move to intervals of
-              days or longer. The four previews run the same calculation with different ratings and
-              show rounded times. Two cards rated Good today can have different dates because their
-              histories differ. These estimates rely on honest ratings.
+              {{
+                t(
+                  'New cards can start with short learning steps. Later reviews can move to intervals of days or longer. The four previews run the same calculation with different ratings and show rounded times. Two cards rated Good today can have different dates because their histories differ. These estimates rely on honest ratings.',
+                )
+              }}
             </p>
           </details>
         </section>
 
         <section>
-          <p class="eyebrow">04 · Learning path</p>
-          <h2 id="part-3" tabindex="-1">What needs to make sense first?</h2>
+          <p class="eyebrow">{{ t('04 · Learning path') }}</p>
+          <h2 id="part-3" tabindex="-1">{{ t('What needs to make sense first?') }}</h2>
           <p>
-            Imagine learning percentage change while also trying to remember how to divide and
-            convert decimals. Holding every step in mind at once increases
-            <strong>cognitive load</strong>. The knowledge graph breaks the problem into skills and
-            records which ones build on others.
+            {{
+              t(
+                'Imagine learning percentage change while also trying to remember how to divide and convert decimals. Holding every step in mind at once increases',
+              )
+            }}
+            <strong>{{ t('cognitive load') }}</strong
+            >{{
+              t(
+                '. The knowledge graph breaks the problem into skills and records which ones build on others.',
+              )
+            }}
           </p>
           <figure>
             <div class="path">
-              <div><span>Ratios</span><span>Decimals</span></div>
+              <div>
+                <span>{{ t('Ratios') }}</span
+                ><span>{{ t('Decimals') }}</span>
+              </div>
               <svg viewBox="0 0 200 25" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M50 0v5q0 7 8 7h84q8 0 8-7V0m-50 12v13" />
               </svg>
-              <strong>Percentage change</strong>
+              <strong>{{ t('Percentage change') }}</strong>
             </div>
             <figcaption>
-              Both branches feed the same lesson. Once a shared skill is mastered, another course
-              can build on it too.
+              {{
+                t(
+                  'Both branches feed the same lesson. Once a shared skill is mastered, another course can build on it too.',
+                )
+              }}
             </figcaption>
           </figure>
           <p>
-            In a lesson, a worked example shows how to start. Try predicting the next step before
-            opening a hint. In the price example, ask “20% of which amount?” before calculating.
-            Feedback can then correct the precise decision that went wrong.
+            {{
+              t(
+                'In a lesson, a worked example shows how to start. Try predicting the next step before opening a hint. In the price example, ask “20% of which amount?” before calculating. Feedback can then correct the precise decision that went wrong.',
+              )
+            }}
           </p>
           <details>
-            <summary>How missing prerequisites are checked</summary>
+            <summary>{{ t('How missing prerequisites are checked') }}</summary>
             <p>
-              Course authors link terms to lessons and draw prerequisite connections. A language
-              check looks for those terms in explanations, questions and feedback. It walks back
-              through the graph to see whether a learner on this path would already have met them.
-              An optional pass also checks related word forms.
+              {{
+                t(
+                  'Course authors link terms to lessons and draw prerequisite connections. A language check looks for those terms in explanations, questions and feedback. It walks back through the graph to see whether a learner on this path would already have met them. An optional pass also checks related word forms.',
+                )
+              }}
             </p>
             <p>
-              A flag is a request for review. A formula can still require an unmentioned technique.
-              Authors decide whether to add a prerequisite or explain the idea on the spot.
+              {{
+                t(
+                  'A flag is a request for review. A formula can still require an unmentioned technique. Authors decide whether to add a prerequisite or explain the idea on the spot.',
+                )
+              }}
             </p>
           </details>
           <RouterLink
             v-if="catalog.getLesson('school-percent')"
             to="/graph?course=school-math&lesson=school-percent"
-            >Explore percentages in the graph →</RouterLink
+            >{{ t('Explore percentages in the graph →') }}</RouterLink
           >
         </section>
 
         <section>
-          <p class="eyebrow">05 · Mastery learning</p>
-          <h2 id="part-4" tabindex="-1">What counts as knowing a skill?</h2>
+          <p class="eyebrow">{{ t('05 · Mastery learning') }}</p>
+          <h2 id="part-4" tabindex="-1">{{ t('What counts as knowing a skill?') }}</h2>
           <p>
-            A card rating only changes that card’s review date. For a lesson, practice opens when
-            its direct prerequisites are mastered. Getting
-            <strong>two different practice questions right in a row</strong> earns Mastered. A
-            mistake restarts that run. You can keep practising after reading the explanation.
+            {{
+              t(
+                'A card rating only changes that card’s review date. For a lesson, practice opens when its direct prerequisites are mastered. Getting',
+              )
+            }}
+            <strong>{{ t('two different practice questions right in a row') }}</strong>
+            {{
+              t(
+                'earns Mastered. A mistake restarts that run. You can keep practising after reading the explanation.',
+              )
+            }}
           </p>
-          <h3>One skill, two schedules</h3>
+          <h3>{{ t('One skill, two schedules') }}</h3>
           <p>
-            You might remember the definition of a percentage base perfectly and still pick 100
-            instead of 120 when calculating the discount. That’s why a skill has its own check,
-            separate from FSRS.
+            {{
+              t(
+                'You might remember the definition of a percentage base perfectly and still pick 100 instead of 120 when calculating the discount. That’s why a skill has its own check, separate from FSRS.',
+              )
+            }}
           </p>
           <ol class="timeline">
-            <li><strong>Day 0</strong><span>Pass practice</span></li>
-            <li><strong>Day 2</strong><span>Recall the method</span></li>
-            <li><strong>Day 6</strong><span>Write an answer</span></li>
-            <li><strong>Day 12</strong><span>Check again</span></li>
+            <li>
+              <strong>{{ t('Day 0') }}</strong
+              ><span>{{ t('Pass practice') }}</span>
+            </li>
+            <li>
+              <strong>{{ t('Day 2') }}</strong
+              ><span>{{ t('Recall the method') }}</span>
+            </li>
+            <li>
+              <strong>{{ t('Day 6') }}</strong
+              ><span>{{ t('Write an answer') }}</span>
+            </li>
+            <li>
+              <strong>{{ t('Day 12') }}</strong
+              ><span>{{ t('Check again') }}</span>
+            </li>
           </ol>
           <p>
-            This example assumes every review succeeds on time. The first gap is two calendar days.
-            Each successful review adds two days to the next gap, measured from the day you
-            answered. When a written application is available, reviews alternate between a prompt
-            and a typed answer without choices.
+            {{
+              t(
+                'This example assumes every review succeeds on time. The first gap is two calendar days. Each successful review adds two days to the next gap, measured from the day you answered. When a written application is available, reviews alternate between a prompt and a typed answer without choices.',
+              )
+            }}
           </p>
           <details>
-            <summary>What happens after a mistake?</summary>
+            <summary>{{ t('What happens after a mistake?') }}</summary>
             <p>
-              A missed skill review brings the skill back to Learning. It stays due. You can retry
-              now or return later. A successful retry restores mastery. Other skills you already
-              mastered keep their records.
+              {{
+                t(
+                  'A missed skill review brings the skill back to Learning. It stays due. You can retry now or return later. A successful retry restores mastery. Other skills you already mastered keep their records.',
+                )
+              }}
             </p>
             <p>
-              Two correct answers are a practical threshold for moving on. Guessing can still work.
-              The delayed check and the independent challenge give you more opportunities to find
-              out where your understanding breaks down.
+              {{
+                t(
+                  'Two correct answers are a practical threshold for moving on. Guessing can still work. The delayed check and the independent challenge give you more opportunities to find out where your understanding breaks down.',
+                )
+              }}
             </p>
           </details>
         </section>
 
         <section>
-          <p class="eyebrow">06 · Interleaving</p>
-          <h2 id="part-5" tabindex="-1">How do you choose the right method?</h2>
+          <p class="eyebrow">{{ t('06 · Interleaving') }}</p>
+          <h2 id="part-5" tabindex="-1">{{ t('How do you choose the right method?') }}</h2>
           <p>
-            Ten discount questions in a row tell you which operation to repeat. Now compare a
-            discount with an election result that moves from 40% to 50%. Did support grow by 10% or
-            25%?
+            {{
+              t(
+                'Ten discount questions in a row tell you which operation to repeat. Now compare a discount with an election result that moves from 40% to 50%. Did support grow by 10% or 25%?',
+              )
+            }}
           </p>
           <details>
-            <summary>Check the difference</summary>
+            <summary>{{ t('Check the difference') }}</summary>
             <p>
-              Support rose by <strong>10 percentage points</strong>. Relative to the original 40%,
-              the increase was 10 divided by 40, or <strong>25%</strong>. Choosing the right base
-              matters in both examples.
+              {{ t('Support rose by') }} <strong>{{ t('10 percentage points') }}</strong
+              >{{ t('. Relative to the original 40%, the increase was 10 divided by 40, or') }}
+              <strong>{{ t('25%') }}</strong
+              >{{ t('. Choosing the right base matters in both examples.') }}
             </p>
           </details>
           <p>
-            Mixing related problems can help you notice which cues distinguish them. Here you can
-            also mix whole courses. Add several to your plan and the next ready course gets a turn
-            after you pass a lesson. A shared course keeps its progress wherever it appears in a
-            study program.
+            {{
+              t(
+                'Mixing related problems can help you notice which cues distinguish them. Here you can also mix whole courses. Add several to your plan and the next ready course gets a turn after you pass a lesson. A shared course keeps its progress wherever it appears in a study program.',
+              )
+            }}
           </p>
           <p>
-            Each new lesson starts with its own cards. Due cards from every subject take priority.
-            The rotation keeps several subjects moving. To practise choosing between similar
-            methods, try a mixed course challenge without looking at the lesson title.
+            {{
+              t(
+                'Each new lesson starts with its own cards. Due cards from every subject take priority. The rotation keeps several subjects moving. To practise choosing between similar methods, try a mixed course challenge without looking at the lesson title.',
+              )
+            }}
           </p>
         </section>
 
         <section>
-          <p class="eyebrow">07 · Transfer</p>
-          <h2 id="part-6" tabindex="-1">Can you use the idea somewhere new?</h2>
+          <p class="eyebrow">{{ t('07 · Transfer') }}</p>
+          <h2 id="part-6" tabindex="-1">{{ t('Can you use the idea somewhere new?') }}</h2>
           <p>
-            A photograph is reduced to 80% of its original width. The editor now treats the smaller
-            image as 100%. By what percentage must you increase its width to restore the original?
-            Write down your reasoning first.
+            {{
+              t(
+                'A photograph is reduced to 80% of its original width. The editor now treats the smaller image as 100%. By what percentage must you increase its width to restore the original? Write down your reasoning first.',
+              )
+            }}
           </p>
           <details>
-            <summary>Show the worked solution</summary>
+            <summary>{{ t('Show the worked solution') }}</summary>
             <p>
-              Imagine a width of 100 pixels. You now have 80 and need 20 more. The increase is 20
-              out of 80, or <strong>25%</strong>. Check it by adding a quarter of 80 to 80. A 20%
-              increase would only get you to 96 pixels.
+              {{
+                t(
+                  'Imagine a width of 100 pixels. You now have 80 and need 20 more. The increase is 20 out of 80, or',
+                )
+              }}
+              <strong>{{ t('25%') }}</strong
+              >{{
+                t(
+                  '. Check it by adding a quarter of 80 to 80. A 20% increase would only get you to 96 pixels.',
+                )
+              }}
             </p>
             <p>
-              The price and the photograph share the same hidden question. Which quantity counts as
-              the whole at each step? Recognising that structure in a new setting is transfer.
+              {{
+                t(
+                  'The price and the photograph share the same hidden question. Which quantity counts as the whole at each step? Recognising that structure in a new setting is transfer.',
+                )
+              }}
             </p>
           </details>
           <p>
-            Course challenges ask you to build a model, justify a step or test a limit. Compare your
-            reasoning with each worked solution. These are self-checks. The app can match typed
-            answers against a key, but it can’t judge the reasoning behind them. Marking a case
-            study as complete records your own assessment separately from lesson mastery.
+            {{
+              t(
+                'Course challenges ask you to build a model, justify a step or test a limit. Compare your reasoning with each worked solution. These are self-checks. The app can match typed answers against a key, but it can’t judge the reasoning behind them. Marking a case study as complete records your own assessment separately from lesson mastery.',
+              )
+            }}
           </p>
           <details>
-            <summary>How to read your progress</summary>
+            <summary>{{ t('How to read your progress') }}</summary>
             <p>
-              The activity chart counts work, including retries. In Learn, Recall and application
-              shows a stricter picture. It uses first attempts and attempts after a gap of at least
-              24 hours on the same item. Delayed reviews and written applications also require a day
-              since the last assessment of that skill.
+              {{
+                t(
+                  'The activity chart counts work, including retries. In Learn, Recall and application shows a stricter picture. It uses first attempts and attempts after a gap of at least 24 hours on the same item. Delayed reviews and written applications also require a day since the last assessment of that skill.',
+                )
+              }}
             </p>
             <p>
-              Self-rated flashcards and predictions made with a hint are excluded. The summary uses
-              up to 2,000 recent responses. A low score on written applications alongside strong
-              practice is a reason to try explaining your next answer without choices.
+              {{
+                t(
+                  'Self-rated flashcards and predictions made with a hint are excluded. The summary uses up to 2,000 recent responses. A low score on written applications alongside strong practice is a reason to try explaining your next answer without choices.',
+                )
+              }}
             </p>
           </details>
           <details v-if="hasBackup">
-            <summary>Where your progress lives</summary>
+            <summary>{{ t('Where your progress lives') }}</summary>
             <p>
-              The public app saves progress and card schedules in this browser. Before changing
-              devices or clearing site data, open <RouterLink to="/backup">Backup</RouterLink>. Save
-              a file or use a transfer link or QR code for a small backup. Restoring replaces
-              progress on the receiving device. Keep your file and link private.
+              {{
+                t(
+                  'The public app saves progress and card schedules in this browser. Before changing devices or clearing site data, open',
+                )
+              }}
+              <RouterLink to="/backup">{{ t('Backup') }}</RouterLink
+              >{{
+                t(
+                  '. Save a file or use a transfer link or QR code for a small backup. Restoring replaces progress on the receiving device. Keep your file and link private.',
+                )
+              }}
             </p>
           </details>
         </section>
         <section aria-labelledby="part-7">
-          <p class="eyebrow">08 · FAQ</p>
-          <h2 id="part-7" tabindex="-1">What makes this approach different?</h2>
+          <p class="eyebrow">{{ t('08 · FAQ') }}</p>
+          <h2 id="part-7" tabindex="-1">{{ t('What makes this approach different?') }}</h2>
           <p>
-            Retrieval practice tests a fact. Transfer tests where to use it. Imagine getting the
-            flashcard right and the photograph wrong. You remember what “percentage base” means. You
-            still need practice spotting which width is the base.
-            <strong>Those two answers should lead to different next steps.</strong>
+            {{
+              t(
+                'Retrieval practice tests a fact. Transfer tests where to use it. Imagine getting the flashcard right and the photograph wrong. You remember what “percentage base” means. You still need practice spotting which width is the base.',
+              )
+            }}
+            <strong>{{ t('Those two answers should lead to different next steps.') }}</strong>
           </p>
           <p>
-            Spaced repetition lets the card wait longer. Mastery checks keep the calculation in
-            practice. If dividing 20 by 80 is the obstacle, the knowledge graph can take you back to
-            division. A worked example reduces the load while you learn the step. Then mix discounts
-            and price increases to practise choosing the base yourself.
+            {{
+              t(
+                'Spaced repetition lets the card wait longer. Mastery checks keep the calculation in practice. If dividing 20 by 80 is the obstacle, the knowledge graph can take you back to division. A worked example reduces the load while you learn the step. Then mix discounts and price increases to practise choosing the base yourself.',
+              )
+            }}
           </p>
           <details>
-            <summary>Which parts have scientific support?</summary>
+            <summary>{{ t('Which parts have scientific support?') }}</summary>
             <p>
-              Research on retrieval practice finds that trying to recall an answer can improve later
-              memory. Spreading attempts over time helps too. Worked examples can help beginners by
-              showing where each step comes from. Mixing similar problems can help you tell methods
-              apart, though the benefit varies with the material.
+              {{
+                t(
+                  'Research on retrieval practice finds that trying to recall an answer can improve later memory. Spreading attempts over time helps too. Worked examples can help beginners by showing where each step comes from. Mixing similar problems can help you tell methods apart, though the benefit varies with the material.',
+                )
+              }}
             </p>
             <p>
-              These studies investigate individual techniques. The full sequence in this app,
-              including the number of correct answers required to move on, still needs testing with
-              learners.
+              {{
+                t(
+                  'These studies investigate individual techniques. The full sequence in this app, including the number of correct answers required to move on, still needs testing with learners.',
+                )
+              }}
             </p>
           </details>
           <details>
-            <summary>How can I tell whether I’m learning?</summary>
+            <summary>{{ t('How can I tell whether I’m learning?') }}</summary>
             <p>
-              Try a new problem a few days later with the example closed. Before calculating,
-              explain why you chose that method. If you can compute 25% but can’t explain why you
-              divided by 80, practise identifying the base in a different setting.
+              {{
+                t(
+                  'Try a new problem a few days later with the example closed. Before calculating, explain why you chose that method. If you can compute 25% but can’t explain why you divided by 80, practise identifying the base in a different setting.',
+                )
+              }}
             </p>
             <p>
-              In Learn, compare your first attempts and later answers. A long streak shows regular
-              practice. Your ability to solve a new problem after a delay tells you something more.
+              {{
+                t(
+                  'In Learn, compare your first attempts and later answers. A long streak shows regular practice. Your ability to solve a new problem after a delay tells you something more.',
+                )
+              }}
             </p>
           </details>
           <details>
-            <summary>How are gaps in a course found?</summary>
+            <summary>{{ t('How are gaps in a course found?') }}</summary>
             <p>
-              Authors can start with a problem a learner should eventually solve, then trace each
-              required skill back to its first explanation. Checks look for missing steps, terms
-              used too early and definitions without a direct recall question. A separate reviewer
-              can try the problem without seeing the answer key.
+              {{
+                t(
+                  'Authors can start with a problem a learner should eventually solve, then trace each required skill back to its first explanation. Checks look for missing steps, terms used too early and definitions without a direct recall question. A separate reviewer can try the problem without seeing the answer key.',
+                )
+              }}
             </p>
             <p>
-              Courses vary in depth. AI-generated material can contain errors, and a passing score
-              here cannot guarantee exam readiness. Compare unfamiliar problems from your own course
-              with what you can solve unaided.
+              {{
+                t(
+                  'Courses vary in depth. AI-generated material can contain errors, and a passing score here cannot guarantee exam readiness. Compare unfamiliar problems from your own course with what you can solve unaided.',
+                )
+              }}
             </p>
           </details>
         </section>
         <footer>
-          <RouterLink class="ui-button primary" to="/learn">Open today’s plan</RouterLink>
-          <button type="button" class="ui-button" @click="jump('method-top')">Back to top ↑</button>
+          <RouterLink class="ui-button primary" to="/learn">{{
+            t('Open today’s plan')
+          }}</RouterLink>
+          <button type="button" class="ui-button" @click="jump('method-top')">
+            {{ t('Back to top ↑') }}
+          </button>
         </footer>
       </div>
     </div>

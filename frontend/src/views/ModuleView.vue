@@ -5,6 +5,7 @@ import CourseChallenges from '../components/CourseChallenges.vue'
 import CourseTabs from '../components/CourseTabs.vue'
 import UnitReader from '../components/UnitReader.vue'
 import { courseStatus, termName } from '../lib/programCourse'
+import { t } from '../lib/language'
 import MaterialFlashcards from '../components/MaterialFlashcards.vue'
 import StudyText from '../components/StudyText.vue'
 import SubjectArt, { fieldArt } from '../components/SubjectArt.vue'
@@ -27,14 +28,14 @@ const selected = computed(
 const status = computed(() => unit.value && courseStatus(unit.value, progress.progressState))
 const studied = computed(() => status.value?.caseStudied)
 const tabs = computed(() => [
-  { id: 'lessons', label: 'Lessons', count: unit.value?.units?.length },
+  { id: 'lessons', label: t('Lessons'), count: unit.value?.units?.length },
   {
     id: 'exercises',
-    label: 'Exercises',
+    label: t('Exercises'),
     count: unit.value?.units?.reduce((n, u) => n + (u.review ? 2 : 1), 0),
   },
-  { id: 'flashcards', label: 'Flashcards', count: cards.value.length },
-  { id: 'challenges', label: 'Challenges', count: 1 + (unit.value?.challenges?.length ?? 0) },
+  { id: 'flashcards', label: t('Flashcards'), count: cards.value.length },
+  { id: 'challenges', label: t('Challenges'), count: 1 + (unit.value?.challenges?.length ?? 0) },
 ])
 const view = computed(() => {
   if (!unit.value?.units) return 'challenges'
@@ -135,15 +136,20 @@ async function finish() {
   <article v-if="unit" :key="route.fullPath" class="module-page">
     <RouterLink class="back" :to="{ name: 'courses', query: { field: unit.fieldId } }">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6" /></svg>
-      Back to {{ field?.title ?? 'courses' }}
+      {{ field ? t('Back to {title}', { title: field.title }) : t('Back to courses') }}
     </RouterLink>
     <header class="banner" :data-field="unit.fieldId">
       <div class="meta">
         <span class="eyebrow">{{ termName(unit.fieldId, unit.semester) }}</span>
-        <span v-if="unit.units" class="studied"
-          >{{ status?.solved }} / {{ unit.units.length }} solved</span
+        <span v-if="unit.units" class="studied">{{
+          t('{solved} / {total} solved', {
+            solved: status?.solved ?? 0,
+            total: unit.units.length,
+          })
+        }}</span>
+        <span v-if="status?.done" class="studied"
+          ><span aria-hidden="true">✓</span> {{ t('Studied') }}</span
         >
-        <span v-if="status?.done" class="studied"><span aria-hidden="true">✓</span> Studied</span>
       </div>
       <h1 class="page-title">{{ unit.title }}</h1>
       <p v-if="unit.outcome && !inSession" class="goal">{{ unit.outcome }}</p>
@@ -158,13 +164,16 @@ async function finish() {
         <svg viewBox="0 0 20 20" aria-hidden="true">
           <path :d="selected ? 'M3 10h14' : 'M3 10h14M10 3v14'" />
         </svg>
-        {{ selected ? 'Remove from study plan' : 'Add to study plan' }}
+        {{ selected ? t('Remove from study plan') : t('Add to study plan') }}
       </button>
     </header>
 
     <p v-if="!inSession && unit.units" class="hint muted">
-      Browse freely. Opening lessons, answers and cards here leaves your study plan and review dates
-      unchanged.
+      {{
+        t(
+          'Browse freely. Opening lessons, answers and cards here leaves your study plan and review dates unchanged.',
+        )
+      }}
     </p>
     <CourseTabs v-if="unit.units && !inSession" class="views" :tabs="tabs" :current="view" />
     <CourseChallenges
@@ -185,17 +194,17 @@ async function finish() {
       />
 
       <details v-if="prerequisites.length" class="panel preparation" :open="showPrerequisites">
-        <summary>Prerequisites ({{ prerequisites.length }})</summary>
+        <summary>{{ t('Prerequisites ({n})', { n: prerequisites.length }) }}</summary>
         <button
           v-if="!inSession && !pathAdded"
           class="ui-button plan"
           type="button"
           @click="progress.addCoursePath(unit.id)"
         >
-          Add course with all prerequisites
+          {{ t('Add course with all prerequisites') }}
         </button>
         <p v-else-if="!inSession" class="muted" role="status">
-          Full path added to your study plan.
+          {{ t('Full path added to your study plan.') }}
         </p>
         <RouterLink v-for="item in prerequisites" :key="item.id" class="resource" :to="item.to">
           {{ item.title }} <span aria-hidden="true">→</span>
@@ -203,29 +212,29 @@ async function finish() {
       </details>
 
       <div v-if="view === 'challenges'" class="reading">
-        <p v-if="!inSession && unit.units" class="eyebrow">Case study</p>
+        <p v-if="!inSession && unit.units" class="eyebrow">{{ t('Case study') }}</p>
         <section class="panel lesson" aria-labelledby="lesson-title">
           <h2 id="lesson-title">
             <span class="step" aria-hidden="true">1</span>
-            {{ unit.caseTitle ?? 'Lesson & example' }}
+            {{ unit.caseTitle ?? t('Lesson & example') }}
           </h2>
           <p><StudyText :text="unit.lesson" /></p>
           <details class="personal">
-            <summary>Make your own example</summary>
+            <summary>{{ t('Make your own example') }}</summary>
             <label>
-              Change one detail in the example. Which part of the reasoning still works?
-              <textarea rows="3" placeholder="Optional notes for this visit" />
+              {{ t('Change one detail in the example. Which part of the reasoning still works?') }}
+              <textarea rows="3" :placeholder="t('Optional notes for this visit')" />
             </label>
           </details>
         </section>
 
         <section class="panel challenge" aria-labelledby="challenge-title">
           <h2 id="challenge-title">
-            <span class="step" aria-hidden="true">2</span> Try it yourself
+            <span class="step" aria-hidden="true">2</span> {{ t('Try it yourself') }}
           </h2>
           <p><StudyText :text="unit.task" /></p>
           <form v-if="!revealed || prediction.trim()" @submit.prevent="reveal">
-            <label for="prediction">Your prediction</label>
+            <label for="prediction">{{ t('Your prediction') }}</label>
             <textarea
               id="prediction"
               ref="answer"
@@ -233,17 +242,19 @@ async function finish() {
               rows="3"
               :required="inSession"
               :readonly="revealed"
-              :placeholder="inSession ? 'What do you expect, and why?' : 'Optional in preview'"
+              :placeholder="
+                inSession ? t('What do you expect, and why?') : t('Optional in preview')
+              "
             />
             <button v-if="!revealed" type="submit" class="ui-button primary" :disabled="!canReveal">
-              Show worked solution
+              {{ t('Show worked solution') }}
             </button>
           </form>
           <div v-if="revealed" ref="solution" tabindex="-1" class="comparison">
-            <h3>Worked solution</h3>
+            <h3>{{ t('Worked solution') }}</h3>
             <p><StudyText :text="unit.solution" /></p>
             <p class="muted">
-              Compare the steps with your reasoning. Which assumption mattered most?
+              {{ t('Compare the steps with your reasoning. Which assumption mattered most?') }}
             </p>
             <div class="actions">
               <button
@@ -253,10 +264,10 @@ async function finish() {
                 :disabled="continuing"
                 @click="finish"
               >
-                {{ inSession ? 'Mark as studied & continue' : 'Mark as studied' }}
+                {{ inSession ? t('Mark as studied & continue') : t('Mark as studied') }}
               </button>
               <button class="ui-button" type="button" @click="revise">
-                {{ prediction.trim() ? 'Revise prediction' : 'Try a prediction' }}
+                {{ prediction.trim() ? t('Revise prediction') : t('Try a prediction') }}
               </button>
             </div>
           </div>
@@ -269,9 +280,11 @@ async function finish() {
           tabindex="-1"
           aria-labelledby="study-status"
         >
-          <h2 id="study-status">Self-check complete</h2>
-          <p class="muted">You marked the worked case as studied after reviewing the solution.</p>
-          <h3 v-if="nextModules.length">Continue exploring</h3>
+          <h2 id="study-status">{{ t('Self-check complete') }}</h2>
+          <p class="muted">
+            {{ t('You marked the worked case as studied after reviewing the solution.') }}
+          </p>
+          <h3 v-if="nextModules.length">{{ t('Continue exploring') }}</h3>
           <RouterLink
             v-for="item in nextModules"
             :key="item.id"
@@ -281,7 +294,7 @@ async function finish() {
             {{ item.title }} <span aria-hidden="true">→</span>
           </RouterLink>
           <RouterLink class="resource" :to="{ name: 'learn' }"
-            >Today’s plan <span aria-hidden="true">→</span></RouterLink
+            >{{ t('Today’s plan') }} <span aria-hidden="true">→</span></RouterLink
           >
         </section>
       </div>
@@ -295,25 +308,25 @@ async function finish() {
         <p class="schedule" aria-live="polite">
           {{
             selected
-              ? 'Learn schedules the cards for each day’s lesson with FSRS.'
-              : 'Add this topic to your study plan for spaced reviews in Learn.'
+              ? t('Learn schedules the cards for each day’s lesson with FSRS.')
+              : t('Add this topic to your study plan for spaced reviews in Learn.')
           }}
         </p>
       </MaterialFlashcards>
       <aside v-if="unit.units && view !== 'challenges' && !inSession" class="panel recall next">
-        <h2>Study plan</h2>
+        <h2>{{ t('Study plan') }}</h2>
         <p>
           {{
             selected
-              ? 'Learn includes these lessons and flashcards in your daily rotation.'
-              : 'Add this course to study the lessons in order and schedule spaced reviews.'
+              ? t('Learn includes these lessons and flashcards in your daily rotation.')
+              : t('Add this course to study the lessons in order and schedule spaced reviews.')
           }}
         </p>
         <RouterLink
           v-if="selected"
           class="ui-button primary"
           :to="{ name: 'learn', query: { session: 'active' } }"
-          >Start learning</RouterLink
+          >{{ t('Start learning') }}</RouterLink
         >
         <RouterLink
           v-for="item in nextModules"
@@ -327,8 +340,8 @@ async function finish() {
     </div>
   </article>
   <section v-else class="module-page">
-    <h1 class="page-title">Module unavailable</h1>
-    <RouterLink to="/courses">Browse courses</RouterLink>
+    <h1 class="page-title">{{ t('Module unavailable') }}</h1>
+    <RouterLink to="/courses">{{ t('Browse courses') }}</RouterLink>
   </section>
 </template>
 

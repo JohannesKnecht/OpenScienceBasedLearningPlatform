@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
 import type { CourseTutorial } from '../content/model'
+import { t } from '../lib/language'
 import StudyText from './StudyText.vue'
 
 const props = defineProps<{ example: CourseTutorial; guided: boolean }>()
@@ -11,9 +12,9 @@ const complete = computed(() => shown.value === props.example.steps.length)
 
 <template>
   <section class="walkthrough" :aria-labelledby="id">
-    <h3 class="eyebrow" :id="id">Worked example</h3>
+    <h3 class="eyebrow" :id="id">{{ t('Worked example') }}</h3>
     <p class="question"><StudyText :text="example.prompt" /></p>
-    <p class="muted hint" v-if="shown === 0">Think of a first step before you look.</p>
+    <p class="muted hint" v-if="shown === 0">{{ t('Think of a first step before you look.') }}</p>
     <div aria-live="polite" aria-relevant="additions">
       <ol v-if="shown">
         <li v-for="([action, reason], index) in example.steps.slice(0, shown)" :key="index">
@@ -25,13 +26,13 @@ const complete = computed(() => shown.value === props.example.steps.length)
         </li>
       </ol>
       <div v-if="complete" class="check">
-        <h4>Check the result</h4>
+        <h4>{{ t('Check the result') }}</h4>
         <p><StudyText :text="example.check" /></p>
       </div>
     </div>
     <div class="controls">
       <button v-if="!complete" type="button" class="ui-button secondary" @click="shown++">
-        {{ shown === 0 ? 'Show first step' : 'Next step' }}
+        {{ shown === 0 ? t('Show first step') : t('Next step') }}
         <span>{{ shown + 1 }} / {{ example.steps.length }}</span>
       </button>
       <button
@@ -40,10 +41,10 @@ const complete = computed(() => shown.value === props.example.steps.length)
         class="subtle"
         @click="shown = example.steps.length"
       >
-        Show all steps
+        {{ t('Show all steps') }}
       </button>
       <button v-if="complete" type="button" class="subtle" @click="shown = 0">
-        Hide steps &amp; try it
+        {{ t('Hide steps & try it') }}
       </button>
     </div>
   </section>

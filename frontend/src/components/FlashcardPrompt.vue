@@ -2,15 +2,22 @@
 import StudyText from './StudyText.vue'
 import { nextTick, ref } from 'vue'
 import type { CardKind, CardRating, Flashcard } from '../lib/flashcardEngine'
+import { t } from '../lib/language'
 
 defineProps<{ card: Flashcard; intervals: Record<CardRating, string> }>()
 const emit = defineEmits<{ rated: [rating: CardRating] }>()
 const labels: Record<CardKind, string> = {
-  translation: 'Translation',
-  definition: 'Definition',
-  theorem: 'Rule or theorem',
+  translation: t('Translation'),
+  definition: t('Definition'),
+  theorem: t('Rule or theorem'),
 }
 const ratings = ['again', 'hard', 'good', 'easy'] as const
+const ratingLabels: Record<CardRating, string> = {
+  again: t('Again'),
+  hard: t('Hard'),
+  good: t('Good'),
+  easy: t('Easy'),
+}
 const revealed = ref(false)
 const answer = ref<HTMLElement>()
 const rated = ref(false)
@@ -28,17 +35,17 @@ async function reveal() {
 </script>
 
 <template>
-  <section class="panel study-card flashcard" aria-label="Current flashcard">
+  <section class="panel study-card flashcard" :aria-label="t('Current flashcard')">
     <div>
       <p class="eyebrow">{{ labels[card.kind] }}</p>
       <h2 class="card-prompt"><StudyText :text="card.front" /></h2>
     </div>
     <button v-if="!revealed" type="button" class="ui-button primary reveal-button" @click="reveal">
-      Reveal answer
+      {{ t('Reveal answer') }}
     </button>
     <template v-else>
       <div class="card-back">
-        <h3 ref="answer" tabindex="-1">Answer</h3>
+        <h3 ref="answer" tabindex="-1">{{ t('Answer') }}</h3>
         <p><StudyText :text="card.back" /></p>
       </div>
       <div class="rating-buttons">
@@ -51,7 +58,7 @@ async function reveal() {
           @click="rate(rating)"
           :disabled="rated"
         >
-          <strong>{{ rating[0]!.toUpperCase() + rating.slice(1) }}</strong>
+          <strong>{{ ratingLabels[rating] }}</strong>
           <span>{{ intervals[rating] }}</span>
         </button>
       </div>

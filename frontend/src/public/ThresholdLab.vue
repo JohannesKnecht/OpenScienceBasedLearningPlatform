@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { t } from '../lib/language'
 import { evaluateThreshold, recordings } from './threshold'
 
 const threshold = ref(6)
@@ -14,35 +15,52 @@ const results = computed(() =>
 const current = computed(() => results.value[threshold.value]!)
 const minimum = computed(() => Math.min(...results.value.map((result) => result.cost)))
 const percent = (rate: number | null) =>
-  rate === null ? 'Undefined' : Math.round(100 * rate) + '%'
-const count = (n: number, noun: string) =>
-  n + ' ' + noun + (n === 1 ? '' : noun === 'miss' ? 'es' : 's')
+  rate === null ? t('Undefined') : t('{n}%', { n: Math.round(100 * rate) })
+const counts = {
+  hit: (n: number) => (n === 1 ? t('1 hit') : t('{n} hits', { n })),
+  miss: (n: number) => (n === 1 ? t('1 miss') : t('{n} misses', { n })),
+  call: (n: number) => (n === 1 ? t('1 call') : t('{n} calls', { n })),
+  'false alarm': (n: number) => (n === 1 ? t('1 false alarm') : t('{n} false alarms', { n })),
+  'other clip': (n: number) => (n === 1 ? t('1 other clip') : t('{n} other clips', { n })),
+  'flagged clip': (n: number) => (n === 1 ? t('1 flagged clip') : t('{n} flagged clips', { n })),
+}
+const count = (n: number, noun: keyof typeof counts) => counts[noun](n)
 
 watch(threshold, (_, old) => {
   previous.value = old
 })
 const change = computed(() => {
   if (previous.value === undefined)
-    return 'Predict first. How many more clips will you flag if you slide to 5?'
+    return t('Predict first. How many more clips will you flag if you slide to 5?')
   const before = results.value[previous.value]!
   const calls = Math.abs(current.value.hits - before.hits)
   const others = Math.abs(current.value.falseAlarms - before.falseAlarms)
-  const verb = threshold.value < previous.value ? 'Added' : 'Removed'
-  return `${previous.value} → ${threshold.value} · ${verb} ${count(calls, 'hit')} and ${count(others, 'false alarm')}.`
+  const values = {
+    from: previous.value,
+    to: threshold.value,
+    hits: count(calls, 'hit'),
+    alarms: count(others, 'false alarm'),
+  }
+  return threshold.value < previous.value
+    ? t('{from} → {to} · Added {hits} and {alarms}.', values)
+    : t('{from} → {to} · Removed {hits} and {alarms}.', values)
 })
 const description = recordings
-  .map(
-    ({ score, calls, others }) =>
-      `Score ${score} has ${count(calls, 'call')} and ${count(others, 'other clip')}.`,
+  .map(({ score, calls, others }) =>
+    t('Score {score} has {calls} and {others}.', {
+      score,
+      calls: count(calls, 'call'),
+      others: count(others, 'other clip'),
+    }),
   )
   .join(' ')
 </script>
 
 <template>
   <article class="lab">
-    <RouterLink :to="{ name: 'course', params: { courseId: 'machine-learning' } }"
-      >← Machine Learning</RouterLink
-    >
+    <RouterLink :to="{ name: 'course', params: { courseId: 'machine-learning' } }">{{
+      t('← Machine Learning')
+    }}</RouterLink>
     <header>
       <svg class="owl" viewBox="0 0 124 102" aria-hidden="true">
         <circle cx="61" cy="51" r="48" fill="#e1efe6" />
@@ -69,29 +87,37 @@ const description = recordings
         </g>
         <path d="M53 51h10l-5 8z" fill="#e49a39" />
       </svg>
-      <p class="eyebrow">Machine Learning · Lab</p>
-      <h1 class="page-title">Find the owl calls</h1>
+      <p class="eyebrow">{{ t('Machine Learning · Lab') }}</p>
+      <h1 class="page-title">{{ t('Find the owl calls') }}</h1>
       <p>
-        A model scores 24 fictional forest clips from 0 to 10. Higher scores suggest an owl. A
-        listener confirmed calls in just 4 clips. Which clips would you flag for review?
+        {{
+          t(
+            'A model scores 24 fictional forest clips from 0 to 10. Higher scores suggest an owl. A listener confirmed calls in just 4 clips. Which clips would you flag for review?',
+          )
+        }}
       </p>
     </header>
     <section class="panel">
       <h2>
         <label for="cutoff"
-          >Decision threshold <b aria-hidden="true">{{ threshold }}</b></label
+          >{{ t('Decision threshold') }} <b aria-hidden="true">{{ threshold }}</b></label
         >
       </h2>
       <p id="rule">
-        Flag every clip scoring <strong>{{ threshold }} or higher</strong>. Tied clips move
-        together.
+        {{ t('Flag every clip scoring') }}
+        <strong>{{ t('{threshold} or higher', { threshold }) }}</strong
+        >. {{ t('Tied clips move together.') }}
       </p>
       <div class="legend">
-        <span><i class="call"></i>Owl call</span>
-        <span><i class="other"></i>Other</span>
-        <span><i class="flag"></i>Flagged</span>
+        <span><i class="call"></i>{{ t('Owl call') }}</span>
+        <span><i class="other"></i>{{ t('Other') }}</span>
+        <span><i class="flag"></i>{{ t('Flagged') }}</span>
       </div>
-      <svg class="chart" role="img" :aria-label="'Clips by score. ' + description">
+      <svg
+        class="chart"
+        role="img"
+        :aria-label="t('Clips by score. {description}', { description })"
+      >
         <rect :x="x(threshold - 0.5)" y="0" width="100%" height="130" fill="#ddf3e7" />
         <line
           :x1="x(threshold - 0.5)"
@@ -153,36 +179,38 @@ const description = recordings
       <div class="outcomes">
         <table>
           <caption>
-            Confusion matrix
+            {{
+              t('Confusion matrix')
+            }}
           </caption>
           <thead>
             <tr>
-              <th scope="col">Actual</th>
-              <th scope="col">Flagged</th>
-              <th scope="col">Skipped</th>
+              <th scope="col">{{ t('Actual') }}</th>
+              <th scope="col">{{ t('Flagged') }}</th>
+              <th scope="col">{{ t('Skipped') }}</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <th scope="row">Owl call</th>
+              <th scope="row">{{ t('Owl call') }}</th>
               <td>
                 <b>{{ current.hits }}</b
-                >Hits
+                >{{ t('Hits') }}
               </td>
               <td class="error">
                 <b>{{ current.misses }}</b
-                >Misses
+                >{{ t('Misses') }}
               </td>
             </tr>
             <tr>
-              <th scope="row">Other</th>
+              <th scope="row">{{ t('Other') }}</th>
               <td class="error">
                 <b>{{ current.falseAlarms }}</b
-                >False alarms
+                >{{ t('False alarms') }}
               </td>
               <td>
                 <b>{{ current.correctSkips }}</b
-                >Correct skips
+                >{{ t('Correct skips') }}
               </td>
             </tr>
           </tbody>
@@ -190,7 +218,7 @@ const description = recordings
         <div class="metrics" aria-live="polite" aria-atomic="true">
           <div>
             <h3>
-              Precision <strong>{{ percent(current.precision) }}</strong>
+              {{ t('Precision') }} <strong>{{ percent(current.precision) }}</strong>
             </h3>
             <meter
               v-if="current.precision !== null"
@@ -198,39 +226,60 @@ const description = recordings
               aria-hidden="true"
             ></meter>
             <p v-if="current.flagged">
-              {{ current.hits }} of {{ count(current.flagged, 'flagged clip') }}
-              {{ current.hits === 1 ? 'contains' : 'contain' }} calls.
+              {{
+                current.hits === 1
+                  ? t('{hits} of {clips} contains calls.', {
+                      hits: current.hits,
+                      clips: count(current.flagged, 'flagged clip'),
+                    })
+                  : t('{hits} of {clips} contain calls.', {
+                      hits: current.hits,
+                      clips: count(current.flagged, 'flagged clip'),
+                    })
+              }}
             </p>
-            <p v-else>No clips flagged. We can’t divide by zero.</p>
+            <p v-else>{{ t('No clips flagged. We can’t divide by zero.') }}</p>
           </div>
           <div>
             <h3>
-              Recall <strong>{{ percent(current.recall) }}</strong>
+              {{ t('Recall') }} <strong>{{ percent(current.recall) }}</strong>
             </h3>
             <meter :value="current.recall ?? 0" aria-hidden="true"></meter>
             <p>
-              {{ current.hits }} of {{ current.actual }} owl calls
-              {{ current.hits === 1 ? 'was' : 'were' }} flagged.
+              {{
+                current.hits === 1
+                  ? t('{hits} of {actual} owl calls was flagged.', {
+                      hits: current.hits,
+                      actual: current.actual,
+                    })
+                  : t('{hits} of {actual} owl calls were flagged.', {
+                      hits: current.hits,
+                      actual: current.actual,
+                    })
+              }}
             </p>
           </div>
         </div>
       </div>
     </section>
     <section class="panel challenge">
-      <h2>Find the lowest cost</h2>
+      <h2>{{ t('Find the lowest cost') }}</h2>
       <p>
-        A false alarm wastes a review. A miss loses a call. Assign each mistake a cost in points.
-        Correct decisions cost zero.
+        {{
+          t(
+            'A false alarm wastes a review. A miss loses a call. Assign each mistake a cost in points. Correct decisions cost zero.',
+          )
+        }}
       </p>
       <div class="costs">
         <label
-          >Per false alarm
+          >{{ t('Per false alarm') }}
           <select v-model.number="alarmCost">
             <option v-for="n in 8" :key="n" :value="n">{{ n }}</option>
           </select>
         </label>
         <label
-          >Per miss
+          >{{ t('Per miss') }}
           <select v-model.number="missCost">
             <option v-for="n in 8" :key="n" :value="n">{{ n }}</option>
           </select>
@@ -240,17 +289,17 @@ const description = recordings
         <button
           type="button"
           class="ui-button"
-          aria-label="Lower threshold"
+          :aria-label="t('Lower threshold')"
           :disabled="threshold === 0"
           @click="threshold--"
         >
           −
         </button>
-        <strong>Threshold {{ threshold }}</strong>
+        <strong>{{ t('Threshold {threshold}', { threshold }) }}</strong>
         <button
           type="button"
           class="ui-button"
-          aria-label="Raise threshold"
+          :aria-label="t('Raise threshold')"
           :disabled="threshold === 10"
           @click="threshold++"
         >
@@ -262,16 +311,21 @@ const description = recordings
           {{ count(current.falseAlarms, 'false alarm') }} × {{ alarmCost }} +
           {{ count(current.misses, 'miss') }} × {{ missCost }}
         </p>
-        <strong>{{ current.cost }} points</strong>
+        <strong>{{ t('{cost} points', { cost: current.cost }) }}</strong>
         <p v-if="current.cost === minimum">
-          Lowest cost for these clips! Change one cost. Would you move the threshold?
+          {{ t('Lowest cost for these clips! Change one cost. Would you move the threshold?') }}
         </p>
-        <p v-else>Try to reach {{ minimum }} points by changing the threshold.</p>
+        <p v-else>
+          {{ t('Try to reach {minimum} points by changing the threshold.', { minimum }) }}
+        </p>
       </div>
     </section>
     <p class="muted">
-      These clips helped you choose a threshold. Test it on fresh clips to estimate future costs.
-      This lab awards no lesson credit.
+      {{
+        t(
+          'These clips helped you choose a threshold. Test it on fresh clips to estimate future costs. This lab awards no lesson credit.',
+        )
+      }}
     </p>
   </article>
 </template>

@@ -11,6 +11,7 @@ import CourseTabs from '../components/CourseTabs.vue'
 import CourseFilter from '../components/CourseFilter.vue'
 import { useLearningWorkspace } from '../lib/workspace'
 import { courseContents } from '../lib/courseContents'
+import { t } from '../lib/language'
 
 const workspace = useLearningWorkspace()
 const { catalog } = workspace
@@ -19,18 +20,18 @@ const course = computed(() => catalog.getCourse(String(route.params.courseId)))
 const rows = computed(() => (course.value ? courseContents(workspace, course.value.id) : []))
 const views = computed(() =>
   [
-    { id: 'lessons', label: 'Lessons', count: rows.value.length },
+    { id: 'lessons', label: t('Lessons'), count: rows.value.length },
     {
       id: 'exercises',
-      label: 'Exercises',
+      label: t('Exercises'),
       count: rows.value.reduce((n, r) => n + r.questions.length, 0),
     },
     {
       id: 'flashcards',
-      label: 'Flashcards',
+      label: t('Flashcards'),
       count: rows.value.reduce((n, r) => n + r.cards.length, 0),
     },
-    { id: 'challenges', label: 'Challenges', count: course.value?.challenges?.length ?? 0 },
+    { id: 'challenges', label: t('Challenges'), count: course.value?.challenges?.length ?? 0 },
   ].filter((v) => v.count),
 )
 const mode = computed(() => views.value.find((v) => v.id === route.query.view)?.id ?? 'lessons')
@@ -85,38 +86,43 @@ const field = computed(() => catalog.allTracks.find((track) => track.id === rout
 <template>
   <div v-if="course" class="reader">
     <div class="top">
-      <RouterLink :to="{ name: 'courses', query: { field } }">← Courses</RouterLink>
-      <RouterLink :to="{ name: 'graph', query: { course: course.id } }">Course graph ↗</RouterLink>
+      <RouterLink :to="{ name: 'courses', query: { field } }">{{ t('← Courses') }}</RouterLink>
+      <RouterLink :to="{ name: 'graph', query: { course: course.id } }">{{
+        t('Course graph ↗')
+      }}</RouterLink>
     </div>
     <header>
       <div>
-        <p class="eyebrow">Course library</p>
+        <p class="eyebrow">{{ t('Course library') }}</p>
         <h1 class="page-title">{{ course.title }}</h1>
         <p>{{ course.description }}</p>
       </div>
       <SubjectArt :subject="course.id" />
     </header>
     <p class="hint">
-      Browse freely. Opening lessons, answers and cards here leaves your study plan and review dates
-      unchanged.
+      {{
+        t(
+          'Browse freely. Opening lessons, answers and cards here leaves your study plan and review dates unchanged.',
+        )
+      }}
     </p>
     <CourseTabs :tabs="views" :current="mode" />
-    <section v-if="mode === 'challenges'" class="challenges" aria-label="Course challenges">
+    <section v-if="mode === 'challenges'" class="challenges" :aria-label="t('Course challenges')">
       <article v-for="challenge in course.challenges" :key="challenge.title" class="panel">
-        <p class="eyebrow">{{ challenge.parts?.length ? 'Final problem' : 'Challenge' }}</p>
+        <p class="eyebrow">{{ challenge.parts?.length ? t('Final problem') : t('Challenge') }}</p>
         <h2><StudyText :text="challenge.title" /></h2>
         <p><StudyText :text="challenge.task" /></p>
         <details v-if="challenge.checks.length" class="reveal">
-          <summary>Show worked solution</summary>
+          <summary>{{ t('Show worked solution') }}</summary>
           <ol>
             <li v-for="(check, i) in challenge.checks" :key="i"><StudyText :text="check" /></li>
           </ol>
         </details>
         <div v-for="(part, i) in challenge.parts" :key="i" class="part">
-          <h3 class="eyebrow">Part {{ i + 1 }}</h3>
+          <h3 class="eyebrow">{{ t('Part {n}', { n: i + 1 }) }}</h3>
           <p><StudyText :text="part.prompt" /></p>
           <details class="reveal">
-            <summary>Show solution</summary>
+            <summary>{{ t('Show solution') }}</summary>
             <p><StudyText :text="part.solution" /></p>
           </details>
         </div>
@@ -138,7 +144,7 @@ const field = computed(() => catalog.allTracks.find((track) => track.id === rout
               .getElementById('topic-' + selected.lesson.id)
               ?.scrollIntoView()
           "
-          >Go to {{ selected.lesson.title }} ↓</a
+          >{{ t('Go to {title} ↓', { title: selected.lesson.title }) }}</a
         >
       </div>
       <section v-for="group in groups" :key="group.id" class="group">
@@ -151,7 +157,7 @@ const field = computed(() => catalog.allTracks.find((track) => track.id === rout
           :expanded="opened.has(lesson.id)"
           :badge="
             mode === 'lessons'
-              ? lesson.estimatedMinutes + ' min'
+              ? t('{n} min', { n: lesson.estimatedMinutes })
               : mode === 'exercises'
                 ? questions.length
                 : cards.length
@@ -168,12 +174,12 @@ const field = computed(() => catalog.allTracks.find((track) => track.id === rout
       v-if="$router.hasRoute('workshop-' + course.id)"
       class="ui-button"
       :to="{ name: 'workshop-' + course.id }"
-      >Open lab</RouterLink
+      >{{ t('Open lab') }}</RouterLink
     >
   </div>
   <div v-else class="reader">
-    <h1>Course unavailable</h1>
-    <RouterLink to="/courses">Browse courses</RouterLink>
+    <h1>{{ t('Course unavailable') }}</h1>
+    <RouterLink to="/courses">{{ t('Browse courses') }}</RouterLink>
   </div>
 </template>
 

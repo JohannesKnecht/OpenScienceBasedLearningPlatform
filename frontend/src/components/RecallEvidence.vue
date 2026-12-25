@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useLearningProgress } from '../lib/workspace'
+import { t } from '../lib/language'
 const { progressState } = useLearningProgress()
 const evidence = computed(() => progressState.evidence ?? [])
 const stages = {
-  guided: 'Guided predictions',
-  practice: 'Practice',
-  review: 'Delayed checks',
-  application: 'Written application',
+  guided: t('Guided predictions'),
+  practice: t('Practice'),
+  review: t('Delayed checks'),
+  application: t('Written application'),
 }
 const rows = computed(() =>
   Object.entries(stages).map(([kind, label]) => {
@@ -22,19 +23,25 @@ const rows = computed(() =>
 </script>
 <template>
   <details v-if="evidence.length" class="panel evidence">
-    <summary>Recall and application</summary>
+    <summary>{{ t('Recall and application') }}</summary>
     <p>
-      Correct on the first attempt per item after a gap of at least 24 hours, or on first exposure.
-      Delayed checks and written applications also require a day since the previous skill
-      assessment.
+      {{
+        t(
+          'Correct on the first attempt per item after a gap of at least 24 hours, or on first exposure. Delayed checks and written applications also require a day since the previous skill assessment.',
+        )
+      }}
     </p>
     <div v-for="row in rows" :key="row.label">
       <span>{{ row.label }}</span
       ><strong>{{ row.count ? row.correct + ' / ' + row.count : '—' }}</strong>
     </div>
     <p>
-      Guided predictions with an opened hint and self-rated cards are excluded. Based on the latest
-      {{ evidence.length }} responses, up to 2,000.
+      {{
+        t(
+          'Guided predictions with an opened hint and self-rated cards are excluded. Based on the latest {n} responses, up to 2,000.',
+          { n: evidence.length },
+        )
+      }}
     </p>
   </details>
 </template>

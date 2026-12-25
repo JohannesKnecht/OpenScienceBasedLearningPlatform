@@ -10,6 +10,8 @@ export interface LearningWorkspaceOptions {
   curriculum: CurriculumDocument
   /** Set this if `curriculum` is a checked index whose texts arrive later. */
   content?: ContentLoader
+  /** Courses whose texts are not yet available in the chosen language. */
+  untranslated?: ReadonlySet<string>
   learning: LearningPersistence
   flashcards?: {
     cards: readonly Flashcard[]
@@ -43,6 +45,7 @@ export function createLearningWorkspace(options: LearningWorkspaceOptions) {
   return {
     catalog,
     content: options.content,
+    untranslated: options.untranslated,
     session: createSessionRun(),
     progress: createLearningProgress(catalog, options.learning),
     deck: options.flashcards,

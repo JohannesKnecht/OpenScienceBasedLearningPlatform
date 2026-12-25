@@ -4,6 +4,7 @@ import SubjectArt, { fieldArt } from './SubjectArt.vue'
 import { courseStatus } from '../lib/programCourse'
 import { computed, nextTick } from 'vue'
 import { useLearningWorkspace } from '../lib/workspace'
+import { t } from '../lib/language'
 
 const props = defineProps<{ courseIds?: string[] }>()
 const { catalog, progress } = useLearningWorkspace()
@@ -93,7 +94,7 @@ async function toggleGoal(event: MouseEvent, id: string, ids?: string[]) {
 </script>
 
 <template>
-  <section class="courses" aria-label="Available courses">
+  <section class="courses" :aria-label="t('Available courses')">
     <article
       v-for="course in courses"
       :key="course.id"
@@ -119,28 +120,36 @@ async function toggleGoal(event: MouseEvent, id: string, ids?: string[]) {
       >
         <SubjectArt :subject="course.subject" />
         <div class="eyebrow">
-          {{ course.length }} {{ course.length === 1 ? 'lesson' : 'lessons' }}
+          {{ course.length === 1 ? t('1 lesson') : t('{n} lessons', { n: course.length }) }}
           <span v-if="course.dependencies.length"
-            >· {{ course.dependencies.length }}
-            {{ course.dependencies.length === 1 ? 'prerequisite' : 'prerequisites' }}</span
+            >·
+            {{
+              course.dependencies.length === 1
+                ? t('1 prerequisite')
+                : t('{n} prerequisites', { n: course.dependencies.length })
+            }}</span
           >
         </div>
         <h2 :id="'course-' + course.id">{{ course.title }}</h2>
-        <span class="browse">Browse contents <span aria-hidden="true">→</span></span>
+        <span class="browse">{{ t('Browse contents') }} <span aria-hidden="true">→</span></span>
       </RouterLink>
       <p>{{ course.description }}</p>
       <details v-if="course.dependencies.length" class="shared">
         <summary>
-          Prerequisites · {{ course.dependencies.length }}
-          {{ course.dependencies.length === 1 ? 'course' : 'courses' }}
+          {{ t('Prerequisites') }} ·
+          {{
+            course.dependencies.length === 1
+              ? t('1 course')
+              : t('{n} courses', { n: course.dependencies.length })
+          }}
         </summary>
         <RouterLink v-for="dep in course.dependencies" :key="dep.id" :to="dep.to">
           <span>{{ dep.title }}</span
-          ><span>{{ dep.count }} {{ dep.count === 1 ? 'lesson' : 'lessons' }} ↗</span>
+          ><span>{{ dep.count === 1 ? t('1 lesson') : t('{n} lessons', { n: dep.count }) }} ↗</span>
         </RouterLink>
       </details>
       <details v-if="course.entry || course.outline.length > 1">
-        <summary>Course outline</summary>
+        <summary>{{ t('Course outline') }}</summary>
         <p v-if="course.entry">{{ course.entry }}</p>
         <ol>
           <li v-for="unit in course.outline" :key="unit.id">
@@ -149,7 +158,7 @@ async function toggleGoal(event: MouseEvent, id: string, ids?: string[]) {
         </ol>
       </details>
       <div class="progress">
-        <span v-if="course.total && course.done === course.total">✓ Studied</span>
+        <span v-if="course.total && course.done === course.total">{{ t('✓ Studied') }}</span>
         <progress :value="course.done" :max="course.total" :aria-label="course.title" />{{
           course.done
         }}
@@ -159,20 +168,24 @@ async function toggleGoal(event: MouseEvent, id: string, ids?: string[]) {
         <button
           class="ui-button toggle"
           :aria-pressed="course.active"
-          :aria-label="(course.active ? 'Remove course, ' : 'Add course, ') + course.title"
+          :aria-label="
+            course.active
+              ? t('Remove course, {title}', { title: course.title })
+              : t('Add course, {title}', { title: course.title })
+          "
           @click="toggleGoal($event, course.id, course.ids)"
         >
-          {{ course.active ? '✓ Added' : 'Add course' }}
+          {{ course.active ? t('✓ Added') : t('Add course') }}
         </button>
         <RouterLink
           :to="{ name: 'graph', query: { field: course.fieldId, course: course.id } }"
-          :aria-label="'Graph for ' + course.title"
-          >Graph</RouterLink
+          :aria-label="t('Graph for {title}', { title: course.title })"
+          >{{ t('Graph') }}</RouterLink
         >
         <RouterLink
           v-if="$router.hasRoute('workshop-' + course.id)"
           :to="{ name: 'workshop-' + course.id }"
-          >Open lab</RouterLink
+          >{{ t('Open lab') }}</RouterLink
         >
       </div>
       <RouterLink
@@ -180,7 +193,7 @@ async function toggleGoal(event: MouseEvent, id: string, ids?: string[]) {
         class="ui-button primary start"
         :to="{ name: 'learn', query: { session: 'active' } }"
       >
-        Start learning
+        {{ t('Start learning') }}
         <svg
           width="20"
           height="20"

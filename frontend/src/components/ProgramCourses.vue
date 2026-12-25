@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { t } from '../lib/language'
 import { termName } from '../lib/programCourse'
 import { useLearningWorkspace } from '../lib/workspace'
 import CourseList from './CourseList.vue'
@@ -86,47 +87,49 @@ watch(query, () => {
 })
 </script>
 <template>
-  <section v-if="courses.length" :key="fieldId" class="program" aria-label="Course catalog">
+  <section v-if="courses.length" :key="fieldId" class="program" :aria-label="t('Course catalog')">
     <div class="guide">
       <p class="muted">
         {{
           field
-            ? 'Follow the suggested order or choose any courses you like.'
-            : 'Search all courses or choose a study program above.'
+            ? t('Follow the suggested order or choose any courses you like.')
+            : t('Search all courses or choose a study program above.')
         }}
         <RouterLink
           v-if="fieldId === 'field-math'"
           :to="{ name: 'courses', query: { field: 'field-school' } }"
-          >Explore school courses →</RouterLink
+          >{{ t('Explore school courses →') }}</RouterLink
         >
-        <template v-if="isMedicine"> Conceptual study only.</template>
+        <template v-if="isMedicine">{{ ' ' + t('Conceptual study only.') }}</template>
       </p>
       <RouterLink
         v-if="field && catalog.curriculum.degreeModules?.some((m) => m.fieldId === fieldId)"
         class="module-map"
         :to="{ name: 'graph', query: { field: fieldId } }"
-        >View connections →</RouterLink
+        >{{ t('View connections →') }}</RouterLink
       >
     </div>
     <div class="filters">
       <input
         v-model="query"
         type="search"
-        aria-label="Search courses and topics"
-        placeholder="Search courses and topics"
+        :aria-label="t('Search courses and topics')"
+        :placeholder="t('Search courses and topics')"
       />
-      <select v-if="field && stages.length > 1" v-model="stage" aria-label="Study stage">
-        <option value="">All stages</option>
-        <option v-for="name in stages" :key="name" :value="name">{{ name }}</option>
+      <select v-if="field && stages.length > 1" v-model="stage" :aria-label="t('Study stage')">
+        <option value="">{{ t('All stages') }}</option>
+        <option v-for="name in stages" :key="name" :value="name">{{ t(name) }}</option>
       </select>
     </div>
     <div v-if="!matches.length" class="empty">
-      <span role="status">No courses match these filters.</span>
-      <button type="button" class="ui-button" @click="clearFilters">Clear filters</button>
+      <span role="status">{{ t('No courses match these filters.') }}</span>
+      <button type="button" class="ui-button" @click="clearFilters">
+        {{ t('Clear filters') }}
+      </button>
     </div>
     <template v-else-if="field">
       <section v-for="[name, terms] in sections" :key="name">
-        <h3 v-if="name">{{ name }}</h3>
+        <h3 v-if="name">{{ t(name) }}</h3>
         <div v-for="[semester, ids] in terms" :key="semester" class="term">
           <h4 v-if="semester >= 0" class="eyebrow">{{ termName(field.id, semester) }}</h4>
           <CourseList :course-ids="ids" />
@@ -135,7 +138,7 @@ watch(query, () => {
     </template>
     <template v-else>
       <p class="count muted" role="status">
-        {{ matches.length }} {{ matches.length === 1 ? 'course' : 'courses' }}
+        {{ matches.length === 1 ? t('1 course') : t('{n} courses', { n: matches.length }) }}
       </p>
       <CourseList :course-ids="matches.slice(0, limit).map((c) => c.id)" />
       <button
@@ -144,7 +147,7 @@ watch(query, () => {
         type="button"
         @click="limit += batchSize"
       >
-        Show more courses
+        {{ t('Show more courses') }}
       </button>
     </template>
   </section>

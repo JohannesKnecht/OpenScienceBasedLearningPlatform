@@ -1,19 +1,25 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { t } from '../lib/language'
 const lit = ref(false)
 </script>
 <template>
   <div class="demo">
     <p>
-      A computer is a machine that follows instructions. A program tells it what to do. Try this
-      tiny computer with one lamp.
+      {{
+        t(
+          'A computer is a machine that follows instructions. A program tells it what to do. Try this tiny computer with one lamp.',
+        )
+      }}
     </p>
     <div class="machine">
-      <button class="ui-button primary" @click="lit = !lit">Run {{ lit ? 'OFF' : 'ON' }} →</button>
-      <output><span :class="{ lit }"></span>{{ lit ? 'Lit' : 'Dark' }}</output>
+      <button class="ui-button primary" @click="lit = !lit">
+        {{ lit ? t('Run OFF →') : t('Run ON →') }}
+      </button>
+      <output><span :class="{ lit }"></span>{{ lit ? t('Lit') : t('Dark') }}</output>
     </div>
-    <p v-if="lit">ON is the instruction. Light is the result. Run OFF next.</p>
-    <p v-else>Run ON to light the lamp. Watch what changes.</p>
+    <p v-if="lit">{{ t('ON is the instruction. Light is the result. Run OFF next.') }}</p>
+    <p v-else>{{ t('Run ON to light the lamp. Watch what changes.') }}</p>
   </div>
 </template>
 <style scoped>

@@ -2,6 +2,8 @@
 import { computed } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 
+import { t } from './lib/language'
+import LanguageToggle from './components/LanguageToggle.vue'
 import { useLearningWorkspace } from './lib/workspace'
 
 const {
@@ -13,6 +15,7 @@ const {
   progressDescription,
   session,
   content,
+  untranslated,
 } = useLearningWorkspace()
 const route = useRoute()
 const showSession = computed(
@@ -22,34 +25,39 @@ const showSession = computed(
     route.name !== 'method' &&
     !(route.name === 'learn' && route.query.session !== 'active'),
 )
+const english = computed(() => {
+  const { id, courseId } = route.params
+  const course = route.name === 'module' ? id : route.name === 'course' ? courseId : ''
+  return typeof course === 'string' && !!untranslated?.has(course)
+})
 const phases = [
-  { id: 'lesson', title: 'Lesson' },
-  { id: 'review', title: 'Reviews' },
-  { id: 'newCards', title: 'New cards' },
+  { id: 'lesson', title: t('Lesson') },
+  { id: 'review', title: t('Reviews') },
+  { id: 'newCards', title: t('New cards') },
 ] as const
 const activePage = computed(() => (route.meta.workshop ? 'courses' : String(route.name)))
 const destinations = [
   {
     to: '/learn',
-    title: 'Learn',
+    title: t('Learn'),
     icon: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
     names: ['learn', 'lesson', 'lesson-legacy', 'practice', 'practice-legacy'],
   },
   {
     to: '/courses',
-    title: 'Courses',
+    title: t('Courses'),
     icon: 'M3 4h5v16H3zM8 4h5v16H8zM14 5l4-1 4 15-4 1zM4 8h3m2 8h3',
     names: ['courses', 'module', 'course'],
   },
   {
     to: '/graph',
-    title: 'Graph',
+    title: t('Graph'),
     icon: 'M9 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M2 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M16 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M10 7l-4 8m8-8 4 8M8 18h8',
     names: ['graph'],
   },
   {
     to: '/method',
-    title: 'How it works',
+    title: t('How it works'),
     icon: 'M9 17v-1c0-2-4-3-4-7a7 7 0 0 1 14 0c0 4-4 5-4 7v1H9ZM9 21h6m-3-4v-6L9.5 8.5M12 11l2.5-2.5',
     names: ['method'],
   },
@@ -57,17 +65,17 @@ const destinations = [
 if (useRouter().hasRoute('backup')) {
   destinations.push({
     to: '/backup',
-    title: 'Backup',
+    title: t('Backup'),
     icon: 'M12 3v12m-5-5 5 5 5-5M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6',
     names: ['backup'],
   })
 }
 const topbarTitle = computed(() => {
-  if (activePage.value === 'graph') return 'Knowledge graph'
-  if (activePage.value === 'method') return 'How it works'
-  if (activePage.value === 'backup') return 'Your progress'
-  if (['courses', 'course', 'module'].includes(activePage.value)) return 'Course library'
-  return 'Learning workspace'
+  if (activePage.value === 'graph') return t('Knowledge graph')
+  if (activePage.value === 'method') return t('How it works')
+  if (activePage.value === 'backup') return t('Your progress')
+  if (['courses', 'course', 'module'].includes(activePage.value)) return t('Course library')
+  return t('Learning workspace')
 })
 </script>
 
@@ -82,14 +90,18 @@ const topbarTitle = computed(() => {
           ?.querySelector<HTMLElement>('main')
           ?.focus()
       "
-      >Skip to content</a
+      >{{ t('Skip to content') }}</a
     >
     <aside class="workspace-sidebar">
-      <RouterLink class="workspace-brand" to="/learn" :aria-label="`${projectName} home`">
+      <RouterLink
+        class="workspace-brand"
+        to="/learn"
+        :aria-label="t('{name} home', { name: projectName })"
+      >
         <img class="brand-mark" src="./assets/osblp.svg" alt="" /><span>{{ projectName }}</span>
       </RouterLink>
-      <p class="eyebrow sidebar-label">Workspace</p>
-      <nav class="workspace-nav" aria-label="Primary navigation">
+      <p class="eyebrow sidebar-label">{{ t('Workspace') }}</p>
+      <nav class="workspace-nav" :aria-label="t('Primary navigation')">
         <RouterLink
           v-for="item in destinations"
           :key="item.to"
@@ -114,7 +126,7 @@ const topbarTitle = computed(() => {
       <footer class="sidebar-footer">
         <strong>{{ projectName }}</strong>
         <span v-if="progressDescription">{{ progressDescription }}</span>
-        <a v-if="projectUrl" :href="projectUrl">View project on GitHub ↗</a>
+        <a v-if="projectUrl" :href="projectUrl">{{ t('View project on GitHub ↗') }}</a>
       </footer>
     </aside>
     <div class="workspace-body" :class="{ 'map-workspace': route.name === 'graph' }">
@@ -127,17 +139,27 @@ const topbarTitle = computed(() => {
         <span v-else-if="progressLabel" class="local-pill"
           ><i aria-hidden="true"></i> {{ progressLabel }}</span
         >
+        <LanguageToggle />
       </header>
       <main id="workspace-content" class="workspace-content" tabindex="-1">
-        <section v-if="showSession" class="session-progress" aria-label="Learning session progress">
+        <section
+          v-if="showSession"
+          class="session-progress"
+          :aria-label="t('Learning session progress')"
+        >
           <div class="session-progress-meta">
             <strong>{{ session.state.label }}</strong>
-            <span>{{ session.completedSteps }} / {{ session.totalSteps }} steps</span>
+            <span>{{
+              t('{done} / {total} steps', {
+                done: session.completedSteps,
+                total: session.totalSteps,
+              })
+            }}</span>
           </div>
           <progress
             :value="session.completedSteps"
             :max="Math.max(1, session.totalSteps)"
-            aria-label="Session steps completed"
+            :aria-label="t('Session steps completed')"
           />
           <ol class="session-phases">
             <li
@@ -147,19 +169,24 @@ const topbarTitle = computed(() => {
               :class="{ active: session.state.phase === phase.id }"
             >
               <strong>{{ phase.title }}</strong>
-              <span>{{ session.state.remaining[phase.id] }} left</span>
+              <span>{{ t('{n} left', { n: session.state.remaining[phase.id] }) }}</span>
             </li>
           </ol>
         </section>
         <p v-if="content?.state.failed" class="content-status" role="alert">
           {{
             content.failure ??
-            'The texts of this course could not be loaded. Check your connection.'
+            t('The texts of this course could not be loaded. Check your connection.')
           }}
-          <button type="button" class="ui-button" @click="content.retry()">Try again</button>
+          <button type="button" class="ui-button" @click="content.retry()">
+            {{ t('Try again') }}
+          </button>
         </p>
         <p v-else-if="content?.state.waiting" class="content-status" role="status">
-          Loading texts…
+          {{ t('Loading texts…') }}
+        </p>
+        <p v-if="english" class="content-status" role="note">
+          {{ t('This course is not translated yet. Its texts are in English.') }}
         </p>
         <RouterView />
       </main>

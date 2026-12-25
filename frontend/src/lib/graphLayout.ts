@@ -1,4 +1,5 @@
 import type { LessonGraphEdge, LessonGraphNode } from '../content/catalog'
+import { t } from './language'
 
 export type GraphMode = 'Map' | 'Connections' | 'Path'
 type GraphSource = {
@@ -17,29 +18,29 @@ type Lane = { id: string; title: string; courses: string[] }
 const subjects: Lane[] = [
   {
     id: 'cs',
-    title: 'Computer Science',
+    title: t('Computer Science'),
     courses: ['computer-science', 'machine-learning', 'artificial-intelligence'],
   },
-  { id: 'school', title: 'School · K–12', courses: ['school-math', 'school-society'] },
+  { id: 'school', title: t('School · K–12'), courses: ['school-math', 'school-society'] },
   {
     id: 'math',
-    title: 'Mathematics',
+    title: t('Mathematics'),
     courses: ['school-geometry', 'calculus', 'engineering-math', 'linear-algebra', 'discrete'],
   },
   {
     id: 'physics',
-    title: 'Physics',
+    title: t('Physics'),
     courses: ['school-measurement', 'school-physics', 'physics-1', 'physics-2', 'measurement'],
   },
-  { id: 'ee', title: 'Electrical Engineering', courses: ['electrical-engineering'] },
-  { id: 'civil', title: 'Civil Engineering', courses: ['civil-engineering'] },
-  { id: 'materials', title: 'Materials Science', courses: ['materials-science'] },
-  { id: 'chem', title: 'Chemistry', courses: ['school-matter', 'chemistry'] },
-  { id: 'bio', title: 'Biology', courses: ['school-life', 'biology'] },
-  { id: 'med', title: 'Medicine', courses: ['anatomy', 'medicine'] },
-  { id: 'psychology', title: 'Psychology', courses: ['psychology'] },
-  { id: 'data', title: 'Statistics and Data Science', courses: ['data-science'] },
-  { id: 'economics', title: 'Economics', courses: ['economics'] },
+  { id: 'ee', title: t('Electrical Engineering'), courses: ['electrical-engineering'] },
+  { id: 'civil', title: t('Civil Engineering'), courses: ['civil-engineering'] },
+  { id: 'materials', title: t('Materials Science'), courses: ['materials-science'] },
+  { id: 'chem', title: t('Chemistry'), courses: ['school-matter', 'chemistry'] },
+  { id: 'bio', title: t('Biology'), courses: ['school-life', 'biology'] },
+  { id: 'med', title: t('Medicine'), courses: ['anatomy', 'medicine'] },
+  { id: 'psychology', title: t('Psychology'), courses: ['psychology'] },
+  { id: 'data', title: t('Statistics and Data Science'), courses: ['data-science'] },
+  { id: 'economics', title: t('Economics'), courses: ['economics'] },
 ]
 function lanesFor(groups: Section[]) {
   const active = new Set(groups.map((g) => g.course))
@@ -67,12 +68,12 @@ function sections(source: GraphSource, mode: GraphMode): Section[] {
     if (!selected) return []
     return [
       {
-        title: 'Direct prerequisites',
+        title: t('Direct prerequisites'),
         nodes: nodes.filter((n) => selected.prerequisiteLessonIds.includes(n.lessonId)),
       },
       { nodes: [selected] },
       {
-        title: 'Used directly by',
+        title: t('Used directly by'),
         nodes: nodes.filter((n) => n.prerequisiteLessonIds.includes(selected.lessonId)),
       },
     ].filter((section) => section.nodes.length)
@@ -99,7 +100,7 @@ function sections(source: GraphSource, mode: GraphMode): Section[] {
     return from !== undefined && to !== undefined && from > to
   })
   return backwards && mode === 'Path'
-    ? [{ title: path ? 'Prerequisite path' : 'All lessons', nodes: visible }]
+    ? [{ title: path ? t('Prerequisite path') : t('All lessons'), nodes: visible }]
     : [...groups.values()]
 }
 

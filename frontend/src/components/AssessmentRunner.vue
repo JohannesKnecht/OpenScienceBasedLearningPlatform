@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import StudyText from './StudyText.vue'
 import type { Assessment, AssessmentItem, AssessmentRunResult } from '../content/model'
+import { t } from '../lib/language'
 
 const props = defineProps<{
   assessment: Assessment
@@ -96,7 +97,7 @@ function submitAssessment(): void {
       class="assessment-runner__item"
     >
       <legend class="assessment-runner__legend">
-        {{ assessment.items.length > 1 ? `Question ${index + 1}` : 'Quick check' }}
+        {{ assessment.items.length > 1 ? t('Question {n}', { n: index + 1 }) : t('Quick check') }}
       </legend>
       <p class="assessment-runner__question"><StudyText :text="item.prompt" /></p>
 
@@ -114,7 +115,7 @@ function submitAssessment(): void {
       </div>
 
       <div v-else-if="item.type === 'order'" class="assessment-runner__text-block">
-        <p>Format: {{ item.options.join(' | ') }}</p>
+        <p>{{ t('Format: {format}', { format: item.options.join(' | ') }) }}</p>
         <input v-model="answers[item.id]" type="text" :placeholder="item.options.join(' | ')" />
       </div>
 
@@ -128,7 +129,7 @@ function submitAssessment(): void {
         class="assessment-runner__feedback"
         :class="feedback[item.id] ? 'is-correct' : 'is-wrong'"
       >
-        <strong>{{ feedback[item.id] ? 'Correct!' : 'Not quite' }}</strong>
+        <strong>{{ feedback[item.id] ? t('Correct!') : t('Not quite') }}</strong>
         <p><StudyText :text="item.explanation" /></p>
       </div>
     </fieldset>
@@ -140,10 +141,10 @@ function submitAssessment(): void {
         :disabled="!hasAnswer || (singleAttempt && submitted)"
         @click="submitAssessment"
       >
-        {{ submitLabel ?? 'Submit assessment' }}
+        {{ submitLabel ?? t('Submit assessment') }}
       </button>
       <p v-if="submitted && !hideScore" class="assessment-runner__score">
-        {{ successLabel ?? 'Current score' }}: {{ correctCount }}/{{ assessment.items.length }}
+        {{ successLabel ?? t('Current score') }}: {{ correctCount }}/{{ assessment.items.length }}
       </p>
     </footer>
   </section>

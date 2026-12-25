@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
+import { t } from '../lib/language'
 defineProps<{
   tabs: { id: string; label: string; count?: number }[]
   current: string
@@ -7,7 +8,7 @@ defineProps<{
 const route = useRoute()
 </script>
 <template>
-  <nav class="tabs" aria-label="Course contents">
+  <nav class="tabs" :aria-label="t('Course contents')">
     <RouterLink
       v-for="tab in tabs"
       :key="tab.id"

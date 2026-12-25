@@ -1,3 +1,4 @@
+import { t } from './lib/language'
 import { createApp } from 'vue'
 import { createWebHashHistory, type RouterHistory } from 'vue-router'
 import App from './App.vue'
@@ -78,7 +79,7 @@ export function createLearningApp(
         }
       }
       workspace.session.select(
-        String(to.name).startsWith('practice') ? 'Practice' : 'Lesson',
+        String(to.name).startsWith('practice') ? t('Practice') : t('Lesson'),
         lessonId,
       )
     }

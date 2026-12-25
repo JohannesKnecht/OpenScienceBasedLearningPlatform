@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { graphLayout } from '../lib/graphLayout'
+import { t } from '../lib/language'
 
 const props = defineProps<{
   viewport: HTMLElement
@@ -130,7 +131,7 @@ function keyboard(e: KeyboardEvent) {
     <button
       v-if="canStep"
       type="button"
-      aria-label="Previous discipline"
+      :aria-label="t('Previous discipline')"
       :disabled="frame.x <= 0"
       @click="step(-1)"
     >
@@ -141,12 +142,12 @@ function keyboard(e: KeyboardEvent) {
     <div
       class="strip"
       role="slider"
-      aria-label="Scroll through the lesson map"
+      :aria-label="t('Scroll through the lesson map')"
       tabindex="0"
       :aria-orientation="frame.width < 1 ? 'horizontal' : 'vertical'"
       :aria-valuenow="frame.width < 1 ? progress.x : progress.y"
       :aria-valuetext="
-        [headingAt(centre), progress.x + '% across', progress.y + '% down']
+        [headingAt(centre), t('{x}% across', { x: progress.x }), t('{y}% down', { y: progress.y })]
           .filter(Boolean)
           .join(', ')
       "
@@ -201,7 +202,7 @@ function keyboard(e: KeyboardEvent) {
     <button
       v-if="canStep"
       type="button"
-      aria-label="Next discipline"
+      :aria-label="t('Next discipline')"
       :disabled="frame.x + frame.width >= 1"
       @click="step(1)"
     >

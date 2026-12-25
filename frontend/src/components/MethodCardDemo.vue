@@ -2,18 +2,19 @@
 import { computed, nextTick, ref } from 'vue'
 import {
   rateFlashcard,
-  ratingLabels,
   type CardRating,
   type Flashcard,
   type FlashcardSchedule,
 } from '../lib/flashcardEngine'
+import { t } from '../lib/language'
+import { ratingLabels } from '../lib/ratingLabels'
 import FlashcardPrompt from './FlashcardPrompt.vue'
 
 const sample: Flashcard = {
   id: 'method-example',
   kind: 'definition',
-  front: 'What is the base of a percentage change?',
-  back: 'The value just before the change.',
+  front: t('What is the base of a percentage change?'),
+  back: t('The value just before the change.'),
   prerequisites: [],
 }
 
@@ -40,24 +41,34 @@ function reset() {
 <template>
   <div class="demo">
     <div class="caption">
-      <strong>Try the scheduler</strong>
-      <button v-if="last" type="button" class="ui-button" @click="reset">Reset demo</button>
+      <strong>{{ t('Try the scheduler') }}</strong>
+      <button v-if="last" type="button" class="ui-button" @click="reset">
+        {{ t('Reset demo') }}
+      </button>
     </div>
-    <p v-if="!last">Think of your answer first. Nothing here changes your study plan.</p>
+    <p v-if="!last">{{ t('Think of your answer first. Nothing here changes your study plan.') }}</p>
     <div v-else ref="result" tabindex="-1" class="outcome">
-      <ol aria-label="Simulated review intervals">
+      <ol :aria-label="t('Simulated review intervals')">
         <li v-for="(step, index) in history" :key="index">
-          <strong>{{ step.rating }}</strong> +{{ step.interval }}
+          <strong>{{ t(step.rating) }}</strong> +{{ step.interval }}
         </li>
       </ol>
       <p>
-        Next review in <strong>{{ last.interval }}</strong
+        {{ t('Next review in') }} <strong>{{ last.interval }}</strong
         >.
         <template v-if="history.length < 4">
-          Time has moved forward in the demo. Rate the same card again and compare the intervals.
+          {{
+            t(
+              'Time has moved forward in the demo. Rate the same card again and compare the intervals.',
+            )
+          }}
         </template>
         <template v-else>
-          That was four ratings. Reset and try a different sequence to see how the history matters.
+          {{
+            t(
+              'That was four ratings. Reset and try a different sequence to see how the history matters.',
+            )
+          }}
         </template>
       </p>
     </div>

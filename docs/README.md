@@ -26,6 +26,7 @@ Open the URL Vite prints. The Vue and TypeScript app runs entirely in the browse
 | [Flashcards](../frontend/src/lib/flashcardEngine.ts) and [skills](../frontend/src/lib/learningEngine.ts) | FSRS ratings and a separate assessment-based review schedule |
 | [Workspace manifest](../content/workspace.json) | Public course order, lesson banks, flashcards, written applications and challenges |
 | [Compiler](../scripts/build-curriculum.py) | Builds the [generated browser curriculum](../frontend/src/content/curriculum.json) from source |
+| [German texts](../content/de/) | One [translation file](translation.md) per course and the German words for technical terms |
 | [Python package](../python/) | Prerequisite analysis, course checks, research tools and Anki rendering |
 | [Examples](../examples/) | [Study log](../examples/task-log/), [campus transit](../examples/transit/), [engineering](../examples/engineering/) and [external workspace](../examples/school/) |
 
@@ -114,6 +115,10 @@ The entry script holds the app and an index of the curriculum: titles, terms, pr
 The public build writes `offline.html` with the app, the index, fonts and license notices. **Backup → Download offline app** adds the texts of the learner's courses or of all courses and saves one self-contained file. Progress stays separate. Local file storage depends on the browser, so export a JSON backup before closing the file. The website can also transfer state via a link or QR code.
 
 Only the public Pages app saves anything for offline use. `src/public/texts.ts` first stores the text files of the courses in the study plan, of started courses and of the next step. The name of a text file changes with its content, so a deployment downloads only what changed. Then the app registers the service worker at its own project path. The worker checks `offline.html` against a build digest before replacing the previous cache. It uses the network first for the app homepage and falls back to the saved file on connection failure. Neither cache holds progress, user URLs or API responses. The reusable workspace package does not register a worker. The Pages tests disconnect the server, simulate an interrupted update, open the standalone file and restore a backup.
+
+### German texts
+
+The switch at the top right changes the language of the whole app. [German texts](translation.md) explains how a course gets translated, where its texts are and what happens after a change of the English source. The build writes the German titles and course texts as separate files next to the English ones, so nobody loads a language they do not use. `src/lib/language.ts` holds the choice and the function `t` for words of the interface.
 
 ### Updating GitHub Pages
 

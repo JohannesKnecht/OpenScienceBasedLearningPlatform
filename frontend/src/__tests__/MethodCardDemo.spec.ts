@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { expect, it, vi } from 'vitest'
 import MethodCardDemo from '../components/MethodCardDemo.vue'
-import { ratingLabels } from '../lib/flashcardEngine'
+import { ratingLabels } from '../lib/ratingLabels'
 
 it('advances four simulated reviews, then resets without writing to learning storage', async () => {
   const write = vi.spyOn(Storage.prototype, 'setItem')

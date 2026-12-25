@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useId } from 'vue'
 import type { AssessmentItem } from '../content/model'
+import { t } from '../lib/language'
 import StudyText from './StudyText.vue'
 
 defineProps<{ questions: Array<{ label: string; item: AssessmentItem }> }>()
@@ -17,17 +18,17 @@ const id = useId()
       <h3 :id="`${id}-${index}`" class="eyebrow">{{ label }}</h3>
       <p class="prompt"><StudyText :text="item.prompt" /></p>
 
-      <ol v-if="item.type === 'multiple-choice'" type="A" aria-label="Choices">
+      <ol v-if="item.type === 'multiple-choice'" type="A" :aria-label="t('Choices')">
         <li v-for="option in item.options" :key="option"><StudyText :text="option" /></li>
       </ol>
-      <ul v-else-if="item.type === 'order'" aria-label="Items to arrange">
+      <ul v-else-if="item.type === 'order'" :aria-label="t('Items to arrange')">
         <li v-for="option in item.options" :key="option"><StudyText :text="option" /></li>
       </ul>
 
       <details>
         <summary :aria-describedby="`${id}-${index}`">
-          <span class="show">Show answer</span>
-          <span class="hide">Hide answer</span>
+          <span class="show">{{ t('Show answer') }}</span>
+          <span class="hide">{{ t('Hide answer') }}</span>
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
             <path
               d="m3 6 5 5 5-5"
@@ -41,13 +42,13 @@ const id = useId()
         </summary>
         <div class="answer">
           <template v-if="item.type === 'order'">
-            <strong>Correct order</strong>
+            <strong>{{ t('Correct order') }}</strong>
             <ol>
               <li v-for="(step, i) in item.correctOrder" :key="i"><StudyText :text="step" /></li>
             </ol>
           </template>
           <template v-else-if="item.type === 'text' && item.acceptedAnswers.length > 1">
-            <strong>Accepted answers</strong>
+            <strong>{{ t('Accepted answers') }}</strong>
             <ul>
               <li v-for="answer in item.acceptedAnswers" :key="answer">
                 <StudyText :text="answer" />

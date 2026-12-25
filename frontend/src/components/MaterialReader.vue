@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import type { Lesson } from '../content/model'
 import type { Flashcard } from '../lib/flashcardEngine'
+import { t } from '../lib/language'
 import MaterialFlashcards from './MaterialFlashcards.vue'
 import StudyText from './StudyText.vue'
 
@@ -35,7 +36,7 @@ const examples = computed(() =>
         <path d="M11 13 22 2m-5 5V3m0 4h4" />
       </svg>
       <div>
-        <h3 class="eyebrow">Learning objective</h3>
+        <h3 class="eyebrow">{{ t('Learning objective') }}</h3>
         <p><StudyText :text="lesson.objective" /></p>
       </div>
     </div>
@@ -46,7 +47,7 @@ const examples = computed(() =>
     <MaterialFlashcards :cards="cards" />
 
     <section v-if="lesson.definitions.length">
-      <h3>Key terms</h3>
+      <h3>{{ t('Key terms') }}</h3>
       <dl class="terms">
         <div v-for="definition in lesson.definitions" :key="definition.term">
           <dt><StudyText :text="definition.term" /></dt>
@@ -59,14 +60,14 @@ const examples = computed(() =>
       <h3><StudyText :text="section.title" /></h3>
       <p v-for="(line, i) in section.body" :key="i"><StudyText :text="line" /></p>
       <div v-if="section.checkpoint" class="checkpoint">
-        <strong>Checkpoint</strong>
+        <strong>{{ t('Checkpoint') }}</strong>
         <p><StudyText :text="section.checkpoint" /></p>
       </div>
     </section>
 
     <section v-for="(example, index) in examples" :key="example.id">
       <h3>
-        Worked example<span v-if="examples.length > 1"> {{ index + 1 }}</span>
+        {{ t('Worked example') }}<span v-if="examples.length > 1"> {{ index + 1 }}</span>
       </h3>
       <p class="prompt"><StudyText :text="example.prompt" /></p>
       <ol class="steps">
@@ -78,11 +79,11 @@ const examples = computed(() =>
               <p class="label"><StudyText :text="step.trace.label" /></p>
               <dl class="outcomes">
                 <div>
-                  <dt>Expected result</dt>
+                  <dt>{{ t('Expected result') }}</dt>
                   <dd><StudyText :text="step.trace.result" /></dd>
                 </div>
                 <div>
-                  <dt>Alternative</dt>
+                  <dt>{{ t('Alternative') }}</dt>
                   <dd><StudyText :text="step.trace.alternative" /></dd>
                 </div>
               </dl>
