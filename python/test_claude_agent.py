@@ -14,8 +14,10 @@ import claude_agent as agent
 
 CLAUDE = """#!{python}
 import json, sys
-print(json.dumps({{"result": json.dumps({{"argv": sys.argv[1:], "text": sys.stdin.read()}}), "total_cost_usd": 0.5,
-                  "usage": {{"input_tokens": 3, "output_tokens": 7}}}}))
+print("a line that is no JSON")
+print(json.dumps({{"type": "rate_limit_event", "rate_limit_info": {{"unifiedWindows": {{"five_hour": {{"utilization": 0.4, "resetsAt": 9}}}}}}}}))
+print(json.dumps({{"type": "result", "result": json.dumps({{"argv": sys.argv[1:], "text": sys.stdin.read()}}), "total_cost_usd": 0.5,
+                  "usage": {{"input_tokens": 3, "output_tokens": 7, "output_tokens_details": {{"thinking_tokens": 4}}}}}}))
 """
 
 
@@ -46,7 +48,8 @@ class ClaudeAgentTest(unittest.TestCase):
         self.assertEqual("medium", self.ask("sorting-solve-0123456789", **models))
         rows = [json.loads(line) for line in (self.runs / "one/usage.jsonl").read_text().splitlines()]
         self.assertEqual(["write", "write", "plan", "solve"], [r["stage"] for r in rows])
-        self.assertEqual({(3, 7, 0.5, False)}, {(r["input"], r["output"], r["cost"], r["error"]) for r in rows})
+        self.assertEqual({(3, 7, 4, 0.5, False)}, {(r["input"], r["output"], r["thinking"], r["cost"], r["error"]) for r in rows})
+        self.assertEqual({"five_hour": {"utilization": 0.4, "resetsAt": 9}}, json.loads((self.runs / "limits.json").read_text()))
 
     def test_all_runs_share_one_pace(self):
         def spend(run, cost, minutes):
@@ -61,6 +64,26 @@ class ClaudeAgentTest(unittest.TestCase):
         for pace, waits in (("30", True), ("40", False), ("fast", False)):
             (self.runs / "pace").write_text(pace)
             self.assertEqual(waits, agent.ahead(self.runs), pace)
+        # After a quiet time a pace of 0 once let every waiting call through.
+        (self.runs / "pace").write_text("0")
+        for run in ("one", "two"):
+            (self.runs / run / "usage.jsonl").unlink()
+        self.assertTrue(agent.ahead(self.runs))
+
+    def test_the_runs_spread_the_usage_limit_of_the_account(self):
+        def waits(hours, five_hours, seven_days=0.0):
+            report = {"five_hour": {"utilization": five_hours, "resetsAt": time.time() + hours * 3600},
+                      "seven_day": {"utilization": seven_days, "resetsAt": time.time() + 86400}}
+            (self.runs / "limits.json").write_text(json.dumps(report))
+            return agent.ahead(self.runs)
+
+        (self.runs / "pace").write_text("limits\n")
+        self.assertFalse(agent.ahead(self.runs))  # the first request brings the first report
+        self.assertEqual([False, True], [waits(5, 0.05), waits(5, 0.2)])
+        self.assertEqual([False, True], [waits(2.5, 0.5), waits(2.5, 0.6)])
+        self.assertEqual([False, True], [waits(0.1, 0.9), waits(0.1, 0.96)])
+        self.assertFalse(waits(-0.1, 1.0))  # a new window has begun
+        self.assertTrue(waits(-0.1, 1.0, 0.95))
 
 
 if __name__ == "__main__":

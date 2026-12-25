@@ -233,8 +233,9 @@ def audit_paths(doc, policy, *, records=None, nlp=None, require_coverage=False, 
     matches, gaps, passed, other = defaultdict(set), [], 0, 0
     by_name = {c: {normalize(a): label for a, label in names.items()} for c, names in aliases.items()}
     for course, names in aliases.items():
-        if len(by_name[course]) != len({(normalize(a), label) for a, label in names.items()}):
-            raise ValueError(f"{course}: ambiguous normalized alias")
+        if clash := sorted({f"{a} ({label} and {by_name[course][normalize(a)]})" for a, label in names.items()
+                            if by_name[course][normalize(a)] != label}):
+            raise ValueError(f"{course}: one word stands for two terms: {'; '.join(clash)}")
     taught, noted = settled(records, blocks, by_node, by_name)
     for key, place in taught:
         sources[key].append(place)
