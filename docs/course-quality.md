@@ -93,7 +93,7 @@ The cache reuses noun positions for identical text with the same model. Keep it 
 
 ### Check what a new learner needs
 
-Assume only short English reading, addition, subtraction and small multiplication tables. Use an ordinary school course for a missing skill. Include a short explanation, a worked example, practice, a separate retrieval prompt and an application. A catalog label such as “Semester 1” supplies no prerequisite. Check the first card before the first worked example.
+Assume only that the learner reads short sentences of everyday language. No school knowledge counts, not even adding. Use an ordinary school course for a missing skill. Include a short explanation, a worked example, practice, a separate retrieval prompt and an application. A catalog label such as “Semester 1” supplies no prerequisite. Check the first card before the first worked example.
 
 Run `python -m osblp.entry_paths content/workspace.json` after changing any dependency. The public build checks that every root has a reviewed reason in [starting-points.json](../content/starting-points.json). A course should normally connect to existing roots. Add representative assertions to `requires` at the precise node where a student needs the skill. The check follows strict ancestors. A missing concept in one course cannot be excused by its presence on another branch. Include a test that removes the link and observes the failure.
 

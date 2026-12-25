@@ -1,5 +1,16 @@
 # Repository instructions
 
+## The goal
+
+Build the best learning app there has ever been. Pick anybody from the street. This person learns a little with the app every day, enjoys it and in the end can do what a university degree teaches. When speed, size, habit or cost pulls against learning success for everyone, learning success wins.
+
+- **Start from nothing.** The learner reads everyday language. Beyond that only what earlier lessons of the app taught and practised counts as known. No school knowledge counts, neither a rule of calculation nor a symbol, a unit or the way to read a table.
+- **One bit per lesson.** A lesson adds one new idea in small steps. If you need the word “and” to say what it teaches, make two lessons. More scaffolding means smaller steps and more practised groundwork, so that each lesson builds on what already sits in long-term memory. It never means more text on a screen.
+- **Learn by doing.** The learner decides or works something out on every screen and then reads why. Help fades as soon as the learner succeeds alone.
+- **Judge as the learner.** Every reviewer takes the part of an average adult who forgot school long ago, is tired after work, holds a phone and knows nothing but the earlier lessons. If this person stops, the lesson is at fault and not the person.
+- **Research and challenge everything.** Look up what is known about learning whenever it helps. You may question every rule, format and published course, this file included, if learners gain from it. Test the better idea in a small experiment, keep the result under `docs/studies/` and adopt the winner.
+- **Name no company.** Never write the name of another learning provider or its product into this repository, neither as a model nor as a rival. That holds for prompts, commits and pull requests too.
+
 ## Teach before use, in every field
 
 Walk each path from a beginner's starting point. Identify every operation, symbol and technical term needed by the first prompt, worked step, flashcard, exercise, solution, review and transfer task. Introduce it in plain language before asking learners to use it. A topic title, an unexplained mention or a definition on a different path cannot do that work. Teach on the spot, connect a real prerequisite or remove the dependency. Keep the flashcard about a single fact.
@@ -40,7 +51,7 @@ Follow the [parallel review protocol](docs/topic-to-course.md#split-the-work-and
 
 ## When unsure, try it
 
-When the best approach is unclear, propose a small experiment instead of debating it further. Research the options, try several on the same sample and compare them against cases with a known answer. Let a language model review the results without knowing which option produced them. Leave the rules, CI and published courses unchanged during the trial. Record the method, data, result and limits under `docs/studies/`, recommend one option and let the maintainer decide on the change. The [term extraction study](docs/studies/term-extraction/README.md) is an example.
+When the best approach is unclear, propose a small experiment instead of debating it further. Research the options, try several on the same sample and compare them against cases with a known answer. Let a language model review the results without knowing which option produced them. Leave the rules, CI and published courses unchanged during the trial. Record the method, data, result and limits under `docs/studies/`, recommend one option and adopt a clear winner in the next pull request. The [term extraction study](docs/studies/term-extraction/README.md) is an example.
 
 ## Development and publication
 
@@ -50,7 +61,7 @@ When the best approach is unclear, propose a small experiment instead of debatin
 - Keep the public app local-first and the Python tools separately usable. Authentication and synchronization belong to external hosts. Keep private lessons, credentials and learner data out of this repository.
 - For a topic request, follow [the authoring workflow](docs/topic-to-course.md). Run `python -m osblp.course_studio brief` with the topic, audience and shared workspace. Use Wikipedia for discovery, verify claims in direct references and follow the [source guide](docs/source-guide.md). Research determines scope. Never copy a course or use its syllabus as a template.
 - Organize courses around school or university subjects. Put tools, programming fundamentals and projects inside subject modules. Write the graph, examples, diagrams, lessons, assessment items and feedback independently.
-- Assume only reading, addition, subtraction and small multiplication tables at entry. Walk the first card and the first task from a blank account. Teach other needed skills in the graph and protect missing links with a regression test and `content/starting-points.json`. Check the first mention on the actual learner path.
+- Assume nothing but reading everyday language at entry. Walk the first card and the first task from a blank account. Teach every other skill in the graph, counting and calculating included, and protect missing links with a regression test and `content/starting-points.json`. Check the first mention on the actual learner path.
 - State entry assumptions and scope limits. Design transfer tasks, worked checks and a scoring rubric first. Trace required skills across courses. Follow [the lesson workflow](docs/curriculum-workflow.md) for definitions, guided predictions, unaided practice, daily cards, review, placement and written applications.
 - Give each definition one self-contained recall question with a single scorable answer. Put examples and derivations in the lesson. Ask for a prediction before revealing each worked step. Keep stable IDs and terms when revising a card with the same meaning.
 - For each public course, write two or more transfer tasks and a four-part final problem. Ask for a model, a derivation, a failure case and a generalization. Check each part independently. In `workspace.json`, reference existing course IDs from suitable first-semester fields. Separate suggested plans from required lesson edges.
