@@ -4,7 +4,10 @@ Each row names a technical term of one lesson and settles it in exactly one way:
 an exact explaining quote here, a quote from an earlier lesson, or a short note.
 """
 import argparse
-from functools import lru_cache
+from bisect import bisect_right
+from collections import defaultdict
+from functools import cached_property, lru_cache
+from itertools import accumulate
 import json
 from pathlib import Path
 import re
@@ -12,6 +15,7 @@ import re
 from .audit import digest
 from .curriculum import compile_file
 from .graph import prerequisite_closure
+from .language import START
 from .path_terms import path_blocks, phrase, token_line
 
 RECORDS, LEGACY = "term-records.json", "unrecorded-lessons.json"
@@ -31,14 +35,44 @@ class Lessons:
         self.nodes = [n for n, rows in self.blocks.items() if any(b.teaches for b in rows)]
         self.stamps = {n: digest([[b.field, b.text] for b in self.blocks[n]])[:12] for n in self.nodes}
 
+    @cached_property
+    def index(self):
+        """The lessons that contain a word. A term can only stand in a lesson that contains its first word."""
+        out = defaultdict(set)
+        for node, rows in self.blocks.items():
+            for word in {w.casefold() for b in rows for text in (b.text, token_line(b.text)) for w in START.findall(text)}:
+                out[word].add(node)
+        return out
+
+    def users(self, nodes, row):
+        """Those of the given lessons that use a term."""
+        places = set()
+        for name in filter(str.strip, (row["term"], *row.get("aliases", []))):
+            word = START.match(name.strip())[0].casefold()
+            for form in (word, f"{word}s", f"{word}es"):
+                places |= self.index.get(form, set())
+        return {n for n in nodes & places if self.first_use(n, row) is not None}
+
+    @cached_property
+    def whole(self):
+        """Each lesson as one text with and without formulas and code, and where its passages start."""
+        out = {}
+        for node, rows in self.blocks.items():
+            starts = list(accumulate((len(b.text) + 1 for b in rows), initial=0))[:-1]
+            out[node] = "\0".join(b.text for b in rows), "\0".join(token_line(b.text) for b in rows), starts
+        return out
+
     def first_use(self, node, row):
-        if not mentioned((row["term"], *row.get("aliases", [])), self.plain[node]):
+        """The passage that names a term first and the place in it."""
+        words = (row["term"], *row.get("aliases", []))
+        if not mentioned(words, self.plain[node]):
             return None
-        for i, block in enumerate(self.blocks[node]):
-            place = locate(row, block.text)
-            if place is not None:
-                return i, place
-        return None
+        text, line, starts = self.whole[node]
+        at = search(words, text, line)
+        if at is None:
+            return None
+        i = bisect_right(starts, at) - 1
+        return i, at - starts[i]
 
     def explanation(self, node, quote):
         for i, block in enumerate(self.blocks.get(node, [])):
@@ -79,13 +113,21 @@ def locate(row, text):
 
 @lru_cache(400_000)
 def find(words, text):
-    if not mentioned(words, lowered(text)):
-        return None
-    match = pattern(*words).search(token_line(text))
+    return search(words, text, token_line(text)) if mentioned(words, lowered(text)) else None
+
+
+def search(words, text, line):
+    exact, low, first = pattern(*words), lowered(line), []
+    # The exact rule is slow, so it only runs where the first word of the term stands.
+    for word in {w.split()[0].lower() for w in words if w.strip()}:
+        at = low.find(word)
+        while at >= 0 and not exact.match(line, at):
+            at = low.find(word, at + 1)
+        first += [at] * (at >= 0)
     symbols = [w for w in words if re.search(r"[^\w\s'’-]", w) or len(w) == 1]
     places = [m.start() for w in symbols
               for m in [re.search(r"(?<![A-Za-z\\])" + re.escape(w) + r"(?![A-Za-z²³])", text)] if m]
-    return min([*places, *([match.start()] if match else [])], default=None)
+    return min([*places, *first], default=None)
 
 
 def fault(lessons, node, row):
@@ -162,12 +204,10 @@ def audit(catalog, records, legacy, previous=None):
     for node, row in records.items():
         if node not in lessons.stamps:
             continue
+        early = {n for n in lessons.known[node] & records.keys() if course[n] == course[node]}
         for term in row["terms"]:
-            if "quote" not in term or "from" in term:
-                continue
-            for earlier in lessons.known[node] & records.keys():
-                if (course[earlier] == course[node] and not forms(term) & listed[earlier]
-                        and lessons.first_use(earlier, term) is not None):
+            if "quote" in term and "from" not in term:
+                for earlier in lessons.users({n for n in early if not forms(term) & listed[n]}, term):
                     add(earlier, f"uses the term before {node} explains it", term["term"])
     return {"lessons": len(lessons.stamps), "recorded": len(records.keys() & lessons.stamps.keys()),
             "terms": sum(len(r["terms"]) for r in records.values()), "issues": issues}

@@ -3,7 +3,8 @@
 The run has no tools and no project context, so it costs little more than the request itself.
 Use it as `course_run run DIR --agent 'python factory/claude_agent.py'`. Every call adds a line to
 usage.jsonl in the run folder. FACTORY_MODEL names the model, FACTORY_MODEL_<STAGE> one for a stage,
-for example FACTORY_MODEL_TERMS. FACTORY_EFFORT works the same way. A usage limit only pauses the call.
+for example FACTORY_MODEL_TERMS. FACTORY_MODEL_FIX answers requests that correct an earlier reply, but not
+those of a plan or a glossary. FACTORY_EFFORT works the same way. A usage limit only pauses the call.
 """
 import json
 import os
@@ -16,17 +17,20 @@ import time
 
 SYSTEM = "You are an experienced university teacher and a careful author. You answer with one JSON object and nothing else."
 STAGE = re.compile(r"(plan|glossary|write|review|mend|last|read|clear|solve|repair|final|terms|settle|anchors|words|part|check)(?=-|$)")
+FIX = re.compile(r"-[0-9a-f]{10}-\d$")
 
 
-def setting(name, stage, default):
-    return os.environ.get(f"{name}_{stage.upper()}") or os.environ.get(name) or default
+def setting(name, stage, fix, default):
+    names = [*([f"{name}_FIX"] if fix else []), f"{name}_{stage.upper()}", name]
+    return next((os.environ[n] for n in names if os.environ.get(n)), default)
 
 
 def main():
     request, text = os.environ.get("OSBLP_REQUEST", "request"), sys.stdin.read()
     prefix = re.match(r"(terms|settle|anchors|plan|glossary|final)(?=-)", request)
     stage = prefix[1] if prefix else (STAGE.findall(request) or ["request"])[-1]
-    model, effort = setting("FACTORY_MODEL", stage, "opus"), setting("FACTORY_EFFORT", stage, "")
+    fix = FIX.search(request) and stage not in {"plan", "glossary"}
+    model, effort = setting("FACTORY_MODEL", stage, fix, "opus"), setting("FACTORY_EFFORT", stage, fix, "")
     command = ["claude", "-p", "--model", model, "--tools", "", "--strict-mcp-config", "--setting-sources", "",
                "--system-prompt", SYSTEM, "--output-format", "json", "--no-session-persistence",
                *(["--effort", effort] if effort else [])]

@@ -231,7 +231,10 @@ def begin(root, repo, course):
     policy = json.loads((repo / "content/terminology.json").read_text(encoding="utf-8"))["concepts"]
     texts = missing(document, folder, course)
     shown = "\n".join(t if isinstance(t, str) else " ".join(t) for _, t, _ in texts).casefold()
-    terms = sorted({c["term"] for c in policy if c["introducedBy"].split(":")[0] == course} - set(known))
+    # The oldest courses name a skill without the course in front of it.
+    modules = {m["id"] for m in document["modules"] if m["courseId"] == course}
+    own = {course, *(s for row in document["lessons"] if row["moduleId"] in modules for s in (row["id"], *row["skillIds"]))}
+    terms = sorted({c["term"] for c in policy if c["introducedBy"].split(":")[0] in own} - set(known))
     for name in ("requests", "replies"):
         (root / name).mkdir(parents=True, exist_ok=True)
     (root / "scope.json").write_text(json.dumps({

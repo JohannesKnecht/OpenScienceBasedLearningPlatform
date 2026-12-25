@@ -59,6 +59,15 @@ class TranslationTests(TestCase):
         for path in run.waiting:
             (self.root / "replies" / f"{path.stem}.json").write_text(json.dumps(change))
 
+    def test_the_oldest_courses_name_a_term_by_its_skill(self):
+        document = {**DOCUMENT, "courses": [{"id": "start", "title": "Start"}], "modules": [{"id": "first", "courseId": "start", "title": "First"}],
+                    "lessons": [{"id": "loops", "moduleId": "first", "title": "Loops", "skillIds": ["loop"]}], "skills": [{"id": "loop", "title": "Loop"}]}
+        (self.repo / tr.CURRICULUM).write_text(json.dumps(document))
+        (self.repo / "content/terminology.json").write_text(json.dumps({"concepts": [
+            {"term": "loop", "introducedBy": "loop", "evidence": "x"}, {"term": "row", "introducedBy": "cups:rows", "evidence": "x"}]}))
+        tr.begin(self.root, self.repo, "start")
+        self.assertEqual(["loop"], json.loads((self.root / "scope.json").read_text())["terms"])
+
     def test_a_run_translates_checks_and_stores_a_course(self):
         tr.begin(self.root, self.repo, "cups")
         self.answer({"terms": {"row": "Reihe"}})

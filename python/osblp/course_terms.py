@@ -55,14 +55,23 @@ def _case_sensitive(alias: str) -> bool:
     return alias.isupper() and len(alias) <= 5
 
 
-def _exact(text: str, register):
-    matches = defaultdict(set)
+def _exact_index(register):
+    """The patterns by their first word, so that a text is only compared with aliases that can start there."""
+    index = defaultdict(list)
     for alias, concepts in sorted(register.items()):
         literal = r"\s+".join(re.escape(word) for word in alias.split())
-        pattern = re.compile(rf"(?<!\w){literal}(?!\w)",
-                             0 if _case_sensitive(alias) else re.IGNORECASE)
-        for found in pattern.finditer(text):
-            matches[found.span()].update(concepts)
+        pattern = re.compile(literal + r"(?!\w)", 0 if _case_sensitive(alias) else re.IGNORECASE)
+        index[language.START.match(alias)[0].casefold()].append((alias, pattern, concepts))
+    return dict(index)
+
+
+def _exact(text: str, index):
+    matches, ends = defaultdict(set), {}
+    for start in language.START.finditer(text):
+        for alias, pattern, concepts in index.get(start[0].casefold(), ()):
+            if start.start() >= ends.get(alias, 0) and (found := pattern.match(text, start.start())):
+                ends[alias] = found.end()
+                matches[found.span()].update(concepts)
     return matches
 
 
@@ -123,15 +132,16 @@ def term_reporter(concepts, *, nlp=None):
         raise ValueError("Provide an array of concept records, not a string or mapping.")
     register = _registry(concepts)
     universe = set().union(*register.values())
+    exact = _exact_index(register)
     patterns = _lemma_index(register, nlp) if nlp is not None else None
 
     def report(text, known_ids=()):
-        return _report(text, known_ids, register, universe, patterns, nlp)
+        return _report(text, known_ids, exact, universe, patterns, nlp)
 
     return report
 
 
-def _report(text, known_ids, register, universe, patterns, nlp):
+def _report(text, known_ids, index, universe, patterns, nlp):
     if not isinstance(text, str):
         raise TypeError("Expected draft prose as a string.")
     if isinstance(known_ids, str):
@@ -141,7 +151,7 @@ def _report(text, known_ids, register, universe, patterns, nlp):
     if unknown:
         raise ValueError(f"Unknown known-concept ids: {sorted(map(repr, unknown))}")
 
-    exact = _exact(text, register)
+    exact = _exact(text, index)
     matches = {(a, b): (ids, "exact") for (a, b), ids in exact.items()}
     if nlp is not None:
         for span, ids in _inflected(text, patterns, nlp).items():

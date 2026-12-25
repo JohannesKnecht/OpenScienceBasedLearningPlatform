@@ -39,6 +39,8 @@ from .recall_checks import _leak
 
 PROMPTS = Path(__file__).parents[2] / "factory/prompts"
 ATTEMPTS, ROUNDS, TERM_ROUNDS, NEAR = 5, 3, 7, 60
+# A correction needs the rules and the last reply. These parts would only make it dearer.
+WIDE = {"What the learner knew before the course", "Outline of the whole course", "Earlier lessons of the course"}
 ENTRY = "reads everyday English and can add, subtract and multiply small numbers"
 UNIT = {"id", "title", "source", "lesson", "cards", "task", "answers", "solution", "tutorial", "review", "checks"}
 CHANGE = {"cards", "tutorial", "review", "checks", "corrections"}
@@ -106,6 +108,8 @@ class Run(Mending):
     def request(self, stem, body, data, reply, source, faults):
         parts = [body.strip(), "# Data"]
         for title, value in data.items():
+            if faults and title in WIDE:
+                continue
             parts.append(f"## {title}\n\n" + (value if isinstance(value, str) else
                          "```json\n" + json.dumps(value, ensure_ascii=False, indent=1) + "\n```"))
         if source and not faults:

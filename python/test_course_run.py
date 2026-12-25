@@ -81,6 +81,17 @@ class RunTests(TestCase):
         with self.assertRaises(course_run.Pending):
             self.ask(check, {"Data": "y"})
 
+    def test_a_correction_leaves_out_what_only_the_first_request_needs(self):
+        data = {"Known terms": "queue", "Outline of the whole course": "1. First steps"}
+        shown = []
+        for _ in range(2):
+            with self.assertRaises(course_run.Pending):
+                self.ask(lambda r: (["n must be 2"], []), data)
+            shown.append(self.reply({"n": 1}).read_text())
+        self.assertIn("First steps", shown[0])
+        self.assertNotIn("First steps", shown[1])
+        self.assertIn("queue", shown[1])
+
     def test_a_changed_rule_does_not_reopen_an_accepted_reply(self):
         with self.assertRaises(course_run.Pending):
             self.ask(lambda r: ([], []))

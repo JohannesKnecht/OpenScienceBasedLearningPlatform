@@ -268,8 +268,9 @@ def similar(course, limit=.86):
             if not prompt:
                 continue
             shape = prompt_shape(prompt)
+            match = SequenceMatcher(None, (), shape, autojunk=False)
             for name, other in seen:
-                match = SequenceMatcher(None, other, shape, autojunk=False)
+                match.set_seq1(other)
                 if match.real_quick_ratio() >= limit and match.quick_ratio() >= limit and match.ratio() >= limit:
                     yield name, f"{unit['id']}/{kind}"
             seen.append((f"{unit['id']}/{kind}", shape))
