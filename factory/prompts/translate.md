@@ -4,7 +4,7 @@ Translate the texts for a beginner of about 17 years who speaks German. Learning
 
 - Address the learner with "du". Write short, plain sentences. Do not copy English sentence structure.
 - Keep the exact meaning, every condition and every number. Add nothing and leave nothing out.
-- Use the fixed words for technical terms. Inflect them correctly. An English word stays only if it is code or the usual German term. In running text AND becomes UND. Where a term is explained for the first time and the English word is common in the field, you may add it once in brackets.
+- Use the fixed words for technical terms. Inflect them correctly. Where a text uses such a word in its everyday sense, take the everyday German word. An English word stays only if it is code or the usual German term. In running text AND becomes UND. Where a term is explained for the first time and the English word is common in the field, you may add it once in brackets.
 - Keep formulas in `$...$` as they are. Translate only words inside `\text{...}`. Write decimal numbers with a comma, in formulas as `2{,}5`. Large numbers get a point or no separator. Keep digits as digits and number words as words.
 - The comma is the decimal sign. So separate the numbers of a list, an interval or a point with semicolons, as in `$[-3;5]$` or `$2;5;8$`. In a normal sentence whole numbers keep their commas, as in: Münzen zu 1, 2 und 5 Euro.
 - Code in backticks stays exactly as it is, also names of tables, columns and variables. In a program between two lines of three backticks translate only the comments. A line has at most 48 characters. Elsewhere in the text use the same names as the code. A column in a small table keeps its name if code or a task uses it.

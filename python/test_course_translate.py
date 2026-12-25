@@ -5,11 +5,26 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from osblp import course_run, course_translate as tr
+from osblp import course_run, course_translate as tr, lesson_texts, steps
 
 UNIT = {"id": "rows", "title": "Rows of cups", "source": "https://en.wikipedia.org/wiki/Set", "lesson": "Six rows give $2.5\\cdot 6$ cups.",
         "cards": [["What is a row?", "A line of cups."]], "task": "Enter yes or no.", "answers": ["yes"], "solution": "Yes.",
         "review": {"task": "How many?", "answers": ["3", "three"], "solution": "It is 3."}}
+WASH = {"kind": "cells", "rows": [["buttons", ["SOAP", "RINSE", "5"]]], "mark": ["SOAP"]}
+LESSON = {"title": "From top to bottom", "can": "Say what comes next.", "teaches": {}, "words": {"wash": "A wash makes a thing clean."},
+          "screens": [{"text": "The wash has just put soap on the car.", "figure": WASH, "ask": "Tap the next button.", "tap": "RINSE", "why": "Water comes after soap."},
+                      {"text": "The machine has three buttons.", "ask": "Which one takes the soap off?",
+                       "choices": [["RINSE", "Water takes the soap away."], ["SOAP", "Then there is even more soap."], ["$2.5$", "This is a number."]]}],
+          "lesson": "Go down line by line.", "task": "How many buttons are there?", "answers": ["3", "three"], "solution": "There are 3 buttons.",
+          "reviews": [{"task": "Type the first number.", "answers": ["1"], "solution": "$1$"}], "cards": [["Where does a machine start?", "At the top."]]}
+GERMAN = {"From top to bottom": "Von oben nach unten", "Say what comes next.": "Sagen, was als Nächstes kommt.", "buttons": "Knöpfe", "SOAP": "SEIFE", "RINSE": "SPÜLEN",
+          "The wash has just put soap on the car.": "Die Wäsche hat gerade Seife auf das Auto gebracht.", "Tap the next button.": "Tippe auf den nächsten Knopf.",
+          "Water comes after soap.": "Nach der Seife kommt Wasser.", "The machine has three buttons.": "Die Maschine hat drei Knöpfe.",
+          "Which one takes the soap off?": "Welcher holt die Seife herunter?", "Water takes the soap away.": "Wasser nimmt die Seife mit.",
+          "Then there is even more soap.": "Dann ist noch mehr Seife da.", "$2.5$": "$2{,}5$", "This is a number.": "Das ist eine Zahl.",
+          "Go down line by line.": "Gehe Zeile für Zeile nach unten.", "How many buttons are there?": "Wie viele Knöpfe gibt es?", "There are 3 buttons.": "Es gibt 3 Knöpfe.",
+          "Type the first number.": "Tippe die erste Zahl.", "Where does a machine start?": "Wo beginnt eine Maschine?", "At the top.": "Oben.",
+          "wash": "Wäsche", "A wash makes a thing clean.": "Eine Wäsche macht etwas sauber."}
 DOCUMENT = {"degreeModules": [{"id": "cups", "fieldId": "f", "title": "Cups", "units": [UNIT]}], "courses": [], "modules": [], "lessons": [],
             "skills": [], "assessments": [], "tracks": [], "flashcards": []}
 
@@ -21,9 +36,11 @@ class TranslationTests(TestCase):
         self.repo = Path(folder.name)
         (self.repo / "content").mkdir()
         self.document = DOCUMENT
-        source = patch.object(tr, "load", lambda repo: self.document)
-        source.start()
-        self.addCleanup(source.stop)
+        self.needs = {}
+        for name, value in (("load", lambda repo: self.document), ("builds_on", lambda document: self.needs)):
+            source = patch.object(tr, name, value)
+            source.start()
+            self.addCleanup(source.stop)
         (self.repo / "content/terminology.json").write_text(json.dumps({"concepts": [{"term": "row", "introducedBy": "cups:rows", "evidence": "x"}]}))
         self.root = self.repo / "run"
 
@@ -35,6 +52,77 @@ class TranslationTests(TestCase):
         # The list of courses shows its name before anyone opens the course, so it belongs to the catalog.
         self.assertNotIn("degreeModules/cups/title", paths)
         self.assertIn("degreeModules/cups/title", {p for p, _, _ in tr.owned(DOCUMENT, tr.CATALOG)})
+
+    def test_a_name_in_a_figure_is_one_text_wherever_it_stands(self):
+        (shown,), texts = lesson_texts.numbered([LESSON])
+        wash, choice = shown["screens"]
+        at = {text: n for n, text in texts.items() if isinstance(text, str)}
+        self.assertEqual([[f"{at['buttons']}| buttons", [f"{at['SOAP']}| SOAP", f"{at['RINSE']}| RINSE", "5"]]], wash["figure"]["rows"])
+        self.assertEqual((f"{at['RINSE']}| RINSE", [f"{at['SOAP']}| SOAP"]), (wash["tap"], wash["figure"]["mark"]))
+        self.assertEqual(f"{at['RINSE']}| RINSE", choice["choices"][0][0])
+        # A formula without words reads the same in German, but the comma is the decimal sign there.
+        self.assertIn("$2.5$", at)
+        self.assertNotIn("$1$", at)
+        self.assertEqual({"3", "three"}, set(next(t for t in texts.values() if isinstance(t, list))))
+        self.assertEqual("wash", list(texts.values())[-2])  # The explained words come last.
+        german = {n: ["3", "drei"] if isinstance(t, list) else GERMAN[t] for n, t in texts.items()}
+        told, = lesson_texts.told([LESSON], german)
+        self.assertEqual(("SPÜLEN", ["SEIFE"], "SPÜLEN"), (told["screens"][0]["tap"], told["screens"][0]["figure"]["mark"], told["screens"][1]["choices"][0][0]))
+        self.assertEqual({"Wäsche": "Eine Wäsche macht etwas sauber."}, told["words"])
+        self.assertEqual([], lesson_texts.faults(LESSON, told))
+        self.assertIn("too long", lesson_texts.faults(LESSON, lesson_texts.told([LESSON], german | {at["RINSE"]: "WASSER MARSCH!!"})[0])[0])
+        self.assertIn("does not use the word “Waschen”", lesson_texts.faults(LESSON, lesson_texts.told([LESSON], german | {at["wash"]: "Waschen"})[0])[0])
+
+    def test_a_drawing_keeps_its_hidden_points_and_formulas(self):
+        plane = {"kind": "draw", "points": {"A": [0, 0], "the door": [4, 0], "_h": [2, 0]}, "lines": [["A", "the door", "4.5 m"], ["_h", "A"]]}
+        plot = {"kind": "plot", "x": ["hours", 0, 6], "y": ["km", 0, 30], "curves": [["2.5x", "walk"]], "points": [[2, 10, "A"]], "slider": ["a", 0, 3, 1]}
+        (one, two), texts = lesson_texts.numbered([{"screens": [{"figure": f}]} for f in (plane, plot)])
+        self.assertEqual(["the door", "4.5 m", "hours", "km", "walk"], list(texts.values()))
+        one, two = one["screens"][0]["figure"], two["screens"][0]["figure"]
+        self.assertEqual((["A", "1| the door", "_h"], ["A", "1| the door", "2| 4.5 m"]), (list(one["points"]), one["lines"][0]))
+        self.assertEqual((["2.5x", "5| walk"], ["a", 0, 3, 1]), (two["curves"][0], two["slider"]))
+
+    def test_small_lessons_are_told_as_a_whole(self):
+        step = {"id": "wash", **LESSON, "teaches": {"wash": "A wash makes a thing clean."}}
+        last = {k: v for k, v in LESSON.items() if k in steps.JOINT}
+        folder = self.repo / "content/steps"
+        folder.mkdir()
+        bank = {"rows": {"steps": [{**step, "checked": "one"}], **last, "checked": "two"}}
+        (folder / "cups.json").write_text(json.dumps(bank))
+        tr.begin(self.root, self.repo, "cups")
+        scope = json.loads((self.root / "scope.json").read_text())
+        self.assertEqual((["rows/wash", "rows"], {"row": "x", "wash": "A wash makes a thing clean."}), (list(scope["small"]), scope["terms"]))
+        self.answer({"terms": {"row": "Reihe", "wash": "Wäsche"}})
+        path = next(p for p in course_run.advance(self.root).waiting if "small" in p.name)
+        self.assertIn('"lesson about": "Rows of cups"', path.read_text())
+        self.assertIn('"wash": "Wäsche"', path.read_text())
+        _, texts = lesson_texts.numbered([step, last])
+        german = {n: ["3", "drei"] if isinstance(t, list) else GERMAN[t] for n, t in texts.items()}
+        reply = lambda path, value: (self.root / "replies" / f"{path.stem}.json").write_text(json.dumps(value))
+        long = next(n for n, t in texts.items() if t == "RINSE")
+        reply(path, german | {long: "MIT WASSER SPÜLEN"})
+        path = next(p for p in course_run.advance(self.root).waiting if "small" in p.name)
+        self.assertIn("too long", path.read_text())  # The names in a figure have to fit.
+        reply(path, german)
+        path = next(p for p in course_run.advance(self.root).waiting if "small" in p.name)
+        self.assertIn(f"{long}| RINSE ‖ SPÜLEN", path.read_text())
+        reply(path, {"faults": [{"at": int(long), "problem": "x", "better": "ABSPÜLEN"}]})
+        for _ in range(3):  # The lessons that were published before go the usual way.
+            for path in course_run.advance(self.root).waiting:
+                rows = {str(n): text for n, (_, text) in enumerate(((p, t) for p, t, _ in tr.owned(DOCUMENT, "cups")), 1)}
+                reply(path, {"faults": []} if "check" in path.name else rows)
+        tr.apply(self.root, self.repo)
+        saved = json.loads((self.repo / "content/de/steps/cups.json").read_text())
+        self.assertEqual({"rows/wash": "one", "rows": "two"}, {k: row["of"] for k, row in saved.items()})
+        self.assertEqual("ABSPÜLEN", saved["rows/wash"]["screens"][0]["tap"])
+        self.assertNotIn("title", saved["rows"])  # It stands with the other texts of the published lesson.
+        self.assertEqual({}, tr.untold(self.repo, "cups"))
+        # After a change of the English lesson its German version is out of date and leaves the bank.
+        bank["rows"]["steps"][0]["checked"] = "three"
+        (folder / "cups.json").write_text(json.dumps(bank))
+        self.assertEqual(["rows/wash"], list(tr.untold(self.repo, "cups")))
+        tr.apply(self.root, self.repo)
+        self.assertEqual(["rows"], list(json.loads((self.repo / "content/de/steps/cups.json").read_text())))
 
     def test_a_program_notices_lost_numbers_formulas_code_and_cells(self):
         same = lambda old, new: tr.compare("x", old, new)
@@ -76,7 +164,29 @@ class TranslationTests(TestCase):
         (self.repo / "content/terminology.json").write_text(json.dumps({"concepts": [
             {"term": "loop", "introducedBy": "loop", "evidence": "x"}, {"term": "row", "introducedBy": "cups:rows", "evidence": "x"}]}))
         tr.begin(self.root, self.repo, "start")
-        self.assertEqual(["loop"], json.loads((self.root / "scope.json").read_text())["terms"])
+        self.assertEqual({"loop": "x"}, json.loads((self.root / "scope.json").read_text())["terms"])
+
+    def test_a_word_with_two_meanings_gets_two_german_words(self):
+        """Power is Potenz where people calculate and Leistung where current flows. No course gets a word of a course that it does not need."""
+        course = lambda key: {**DOCUMENT["degreeModules"][0], "id": key, "title": key}
+        self.document = {**DOCUMENT, "degreeModules": [course(k) for k in ("cups", "math", "lamps", "motors")]}
+        self.needs = {"lamps": {"cups"}, "motors": {"lamps"}}
+        (self.repo / "content/terminology.json").write_text(json.dumps({"concepts": [
+            {"term": "power", "introducedBy": "math:rows", "evidence": "A power multiplies a number by itself."},
+            {"term": "power", "introducedBy": "lamps:rows", "evidence": "Power is energy per second."}, {"term": "row", "introducedBy": "cups:rows", "evidence": "A row is a line."}]}))
+        for name, words in (("math", {"power": "Potenz"}), ("lamps", {"power": "Leistung"})):
+            self.root = self.repo / name
+            tr.begin(self.root, self.repo, name)
+            scope = json.loads((self.root / "scope.json").read_text())
+            self.assertEqual(["power"], list(scope["terms"]))
+            (self.root / "draft.json").write_text(json.dumps({"terms": words, "texts": {}}))
+            tr.apply(self.root, self.repo)
+        self.assertEqual({"power": "Potenz"}, scope["known"])  # A suggestion that this course may reject
+        self.assertEqual({"lamps:power": "Leistung", "power": "Potenz"}, json.loads((self.repo / "content/de/terms.json").read_text()))
+        words = lambda name: tr.vocabulary(self.repo, self.document, name)
+        self.assertEqual(({}, {"power": "Leistung"}), words("motors"))
+        self.assertEqual(({"power": "A power multiplies a number by itself."}, {"power": "Potenz"}), words("math"))
+        self.assertEqual({"row": "A row is a line."}, words("cups")[0])
 
     def test_a_run_translates_checks_and_stores_a_course(self):
         tr.begin(self.root, self.repo, "cups")

@@ -23,7 +23,7 @@ python -m osblp.course_run line /outside/list.txt /outside/runs content/workspac
   --agent 'python factory/claude_agent.py' --courses 8 --jobs 10
 ```
 
-`line` works through a list without you. Each line names a course and, if you want, its size, the word `de` for a translation or the word `join`:
+`line` works through a list without you. Each line names a course and, if you want, its size, the word `de` for a translation, the word `join` or the word `steps` for [small lessons](#small-lessons):
 
 ```
 cs-automata 60
@@ -79,7 +79,15 @@ python -m osblp.course_steps check content/workspace.json /outside/steps/compute
 python -m osblp.course_steps apply content/workspace.json /outside/steps/computer-science/draft.json
 ```
 
-In the list of a line the word `steps` after a course does the same. `check` and `apply` take several drafts at once.
+`check` and `apply` take several drafts at once.
+
+To divide all courses, write them into the list of a [line](#a-line-of-courses). `order` names every course that still needs small lessons, each one after those that it builds on. Fields that come first follow the name of the workspace:
+
+```sh
+python -m osblp.course_steps order content/workspace.json cs math ee > /outside/list.txt
+```
+
+Such a line works in the workspace itself. It installs each finished draft at once, because the planner of the next course needs to see its small lessons. A course waits until every course above it in the list that it builds on is installed. If a draft has a fault, the line says so, and the courses that build on it keep waiting. So give the line a checkout of its own and look at the `open.json` of each run before you publish its course.
 
 | Stage | Who | What the rules check |
 | --- | --- | --- |

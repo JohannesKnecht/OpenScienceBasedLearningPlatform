@@ -384,6 +384,48 @@ class RunTests(TestCase):
         self.assertIn("unknown: cannot start", out.getvalue())
         self.assertEqual(1, len(list((folder / "banks").iterdir())))
 
+    def test_small_lessons_wait_for_the_course_that_they_build_on(self):
+        """`two` builds on `one`, `four` on `three`. The draft of `three` has a fault, so nobody may build on it."""
+        folder, banks = self.root / "runs", self.root / "repo/content/workspace.json"
+        (banks.parent / "steps").mkdir(parents=True)
+        banks.write_text("{}")
+        names, events = self.root / "list.txt", []
+        names.write_text("zero steps\none steps\ntwo steps\nthree steps\nfour steps\n")
+        (banks.parent / "steps/zero.json").write_text("{}")
+
+        def begin(root, workspace, course):
+            events.append(f"start {course}")
+            self.assertEqual(banks, workspace)
+            for name in ("requests", "replies"):
+                (root / name).mkdir(parents=True)
+            (root / "scope.json").write_text("{}")
+
+        def step(root):
+            path = (root / "requests/x.md").resolve()
+            path.write_text("Text.")
+            if not (root / "replies/x.json").exists():
+                return [path]
+            (root / "draft.json").write_text("{}")
+            return []
+
+        def shelve(workspace, root):
+            course = root.name.removesuffix("-steps")
+            events.append(f"install {course}")
+            if course == "three":
+                return "needs a look before it can be installed: a fault"
+            (workspace.parent / f"steps/{course}.json").write_text("{}")
+            return "installed with 0 open points"
+
+        needs = {"zero": set(), "one": {"zero"}, "two": {"one"}, "three": {"four"}, "four": {"three"}}
+        with (mock.patch.object(course_run, "look", step), mock.patch("osblp.course_steps.begin", begin), mock.patch("osblp.course_steps.shelve", shelve),
+              mock.patch("osblp.course_steps.Workspace"), mock.patch("osblp.course_steps.builds_on", lambda _: needs), redirect_stdout(io.StringIO()) as out):
+            course_run.work([], "echo '{}'", 3, course_run.supply(names, folder, banks, 5))
+        self.assertEqual({"start one", "start three"}, set(events[:2]))
+        self.assertLess(events.index("install one"), events.index("start two"))
+        self.assertEqual(1, events.count("install three"))
+        self.assertNotIn("start four", events)
+        self.assertIn("three-steps: needs a look", out.getvalue())
+
     def test_a_term_is_explained_once_where_the_course_first_uses_it(self):
         self.run.course = "cups"
         ask = {"cups": [{"term": "rows"}, {"term": "lid"}], "cups:third": [{"term": "satisfies"}], "cups:first": [{"term": "row"}, {"term": "satisfy"}]}

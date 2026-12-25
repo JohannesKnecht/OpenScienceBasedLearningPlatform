@@ -2,7 +2,8 @@
 
 `start` writes a run folder. `course_run run` answers its requests like those of any other course.
 `apply` stores the result in content/de. Each entry keeps a short hash of its English text, so a later
-change of the original shows the English text again until the entry is renewed.
+change of the original shows the English text again until the entry is renewed. Small lessons are told
+as a whole. Each one keeps the stamp of its English version in content/de/steps.
 """
 import argparse
 from collections import Counter
@@ -12,9 +13,12 @@ from pathlib import Path
 import re
 import shutil
 
+from . import lesson_texts, steps
 from .course_run import PROMPTS, Run
+from .course_steps import builds_on
 from .course_text import PROGRAM, fail, programs, tables
 from .curriculum import compile_file, encode_curriculum
+from .term_records import locate
 
 # Every field that a learner reads. All others hold IDs, links or numbers.
 TEXT = {"title", "caseTitle", "shortTitle", "tagline", "description", "entry", "summary", "objective", "outcome", "lesson", "task",
@@ -178,15 +182,21 @@ class Translation(Run):
     """Terms first, then all lessons at the same time, then an independent comparison."""
 
     def advance(self):
-        rows = [tuple(row) for row in self.scope["texts"]]
+        rows, small = [tuple(row) for row in self.scope["texts"]], self.scope.get("small", {})
         about = {"Course": self.scope["title"]}
         names = self.scope["terms"]
 
         def named(reply):
             lost = [t for t in names if not str(reply["terms"].get(t, "")).strip()]
             return fail([f"give a German word for {t}" for t in lost])
-        terms = {**self.scope["known"], **(self.ask("words", "translate-terms", {**about, "Fixed words from other courses": self.scope["known"],
-                                                                                 "Terms": names}, named)["terms"] if names else {})}
+        own = self.ask("words", "translate-terms", {**about, "Fixed words": {k: v for k, v in self.scope["known"].items() if k in names}, "Terms": names}, named)["terms"] if names else {}
+        terms = {**self.scope["known"], **own}
+
+        def fixed(*texts):
+            """The technical terms in these texts with their German word."""
+            text = "\n".join(texts)
+            low = text.casefold()
+            return {k: v for k, v in terms.items() if k.casefold() in low and locate({"term": k}, text) is not None}
 
         def one(item):
             at, part = item
@@ -194,8 +204,7 @@ class Translation(Run):
             ways = {str(n): path for n, path in enumerate(part, 1)}
             part = {n: part[path] for n, path in ways.items()}
             places = {n: path.removeprefix(f"degreeModules/{self.course}/") for n, path in ways.items()}
-            shown = json.dumps(part, ensure_ascii=False).casefold()
-            data = {**about, "Fixed words": {k: v for k, v in terms.items() if k.casefold() in shown},
+            data = {**about, "Fixed words": fixed(*("\n".join(x) if isinstance(x, list) else x for x in part.values())),
                     "Texts": {n: [places[n], text] for n, text in part.items()}}
 
             def check(reply):
@@ -219,14 +228,66 @@ class Translation(Run):
             for f in found:
                 german[str(f["at"])] = f["better"]
             return {ways[n]: series(text) for n, text in german.items()}
-        done = self.each(list(enumerate(groups(rows))), one)
-        merged = {k: v for part in done for k, v in part.items()}
+
+        def told(item):
+            """Small lessons as a whole. What a learner sees, taps and types has to fit together on each screen."""
+            at, keys = item
+            group = [small[k] for k in keys]
+            shown, english = lesson_texts.numbered(group)
+            data = {**about, "Fixed words": fixed(*("\n".join(x) if isinstance(x, list) else x for x in english.values())),
+                    "Lessons": [{**({"lesson about": small[k]["about"]} if "about" in small[k] else {}), **x} for k, x in zip(keys, shown)]}
+
+            def check(reply):
+                errors = [f"unknown or missing text: {x}" for x in sorted(set(reply) ^ set(english))]
+                errors = errors or [x for n in english for x in compare(n, english[n], reply[n])[0]]
+                return fail(errors or [f"{x} ({k})" for k, old, new in zip(keys, group, lesson_texts.told(group, reply)) for x in lesson_texts.faults(old, new)])
+            german = dict(self.ask(f"part-small-{at:03}", "translate-steps", data, check))
+            noted = [x for n in english for x in compare(n, english[n], german[n])[1]]
+
+            def better(reply):
+                return {**german, **{str(f["at"]): f["better"] for f in reply["faults"]}}
+            found = self.ask(f"part-small-{at:03}-check", "translate-steps-check", {
+                **about, "Fixed words": data["Fixed words"], "Points that a program noticed": noted or "none",
+                "Lessons": lesson_texts.side_by_side(group, english, german)}, lambda reply: check(better(reply)))
+            german = {n: series(text) for n, text in better(found).items()}
+            return {k: {"of": old["checked"], **new} for k, old, new in zip(keys, group, lesson_texts.told(group, german))}
+        done = self.each([(one, x) for x in enumerate(groups(rows))] + [(told, x) for x in enumerate(packets(small))], lambda job: job[0](job[1]))
+        lessons = {k: v for part in done for k, v in part.items() if k in small}
+        merged = {k: v for part in done for k, v in part.items() if k not in small}
         # An option and the correct answer are the same words. They got one translation, so the app can compare them.
         words = {(type(text), "\n".join(text) if isinstance(text, list) else text): merged[path] for path, text, _ in rows if path in merged}
         texts = {path: [digest(text), words[type(text), "\n".join(text) if isinstance(text, list) else text]] for path, text, _ in rows}
-        result = {"terms": {t: terms[t] for t in names}, "texts": texts}
+        result = {"terms": {t: terms[t] for t in names}, "texts": texts, "small": lessons}
         (self.root / "draft.json").write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         (self.root / "open.json").write_text(json.dumps(self.open, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def packets(small):
+    """The keys of neighbouring small lessons that share a request."""
+    out, size = [], SIZE
+    for key, row in small.items():
+        length = len(json.dumps(row, ensure_ascii=False))
+        if size + length > SIZE:
+            out.append([])
+            size = 0
+        out[-1].append(key)
+        size += length
+    return out
+
+
+def small_lessons(repo, course):
+    """All small lessons of a course in their order. The last one of each row belongs to the published lesson, whose own texts stand elsewhere."""
+    out = {}
+    for key, entry in stored(repo / "content/steps", course).items():
+        out |= {f"{key}/{row['id']}": row for row in entry["steps"]}
+        out[key] = {k: v for k, v in entry.items() if k != "steps"}
+    return out
+
+
+def untold(repo, course):
+    """The small lessons without a German version of their present state."""
+    have = stored(repo / "content/de/steps", course)
+    return {k: row for k, row in small_lessons(repo, course).items() if have.get(k, {}).get("of") != row["checked"]}
 
 
 def stored(folder, course):
@@ -239,6 +300,38 @@ def missing(document, folder, course):
     return [(p, t, at) for p, t, at in owned(document, course) if have.get(p, [""])[0] != digest(t)]
 
 
+def vocabulary(repo, document, course):
+    """The technical terms that this course teaches, each with its explanation, and the German words that are fixed so far.
+
+    One word can mean two things: power is Potenz in a course on calculation and Leistung in one on electricity. So only the course itself
+    and the courses that it builds on count, and terms.json holds a second meaning under the name of its course."""
+    words = stored(repo / "content/de", "terms")
+    part = {m["id"]: m["courseId"] for m in document["modules"]}
+    # The oldest courses name a lesson or a skill without the course in front of it.
+    home = {key: part[x["moduleId"]] for x in document["lessons"] for key in (x["id"], *x["skillIds"])}
+    needs, below, todo = builds_on(document), {course}, [course]
+    while todo:
+        fresh = needs.get(todo.pop(), set()) - below
+        below |= fresh
+        todo += fresh
+    own, known = {}, {}
+
+    def meet(owner, term, sentence):
+        if owner not in below or not re.search(r"[^\W\d_]", term):
+            return
+        if owner == course:
+            own[term] = sentence
+        if word := words.get(f"{owner}:{term}") or words.get(term):
+            known[term] = word if owner == course or term not in known else known[term]
+    for row in json.loads((repo / "content/terminology.json").read_text(encoding="utf-8"))["concepts"]:
+        meet(home.get(row["introducedBy"]) or row["introducedBy"].split(":")[0], row["term"], row["evidence"])
+    for owner in below:
+        for entry in stored(repo / "content/steps", owner).values():
+            for word, sentence in steps.taught(entry).items():
+                meet(owner, word, sentence)
+    return dict(sorted(own.items())), known
+
+
 def begin(root, repo, course):
     document = load(repo)
     folder = repo / "content/de"
@@ -247,20 +340,19 @@ def begin(root, repo, course):
         row = {"title": "Names of all fields and courses, and single flashcards"}
     if not row:
         raise ValueError(f"unknown course: {course}")
-    known = stored(folder, "terms")
-    policy = json.loads((repo / "content/terminology.json").read_text(encoding="utf-8"))["concepts"]
-    texts = missing(document, folder, course)
-    shown = "\n".join(t if isinstance(t, str) else " ".join(t) for _, t, _ in texts).casefold()
-    # The oldest courses name a skill without the course in front of it.
+    texts, small = missing(document, folder, course), untold(repo, course)
+    terms, known = vocabulary(repo, document, course) if course != CATALOG else ({}, {k: v for k, v in stored(folder, "terms").items() if ":" not in k})
+    shown = "\n".join([*(t if isinstance(t, str) else " ".join(t) for _, t, _ in texts), json.dumps(small, ensure_ascii=False), *terms]).casefold()
+    # The screens of a published lesson lead to its task, which stands with the other texts of the course.
     modules = {m["id"] for m in document["modules"] if m["courseId"] == course}
-    own = {course, *(s for row in document["lessons"] if row["moduleId"] in modules for s in (row["id"], *row["skillIds"]))}
-    terms = sorted({c["term"] for c in policy if c["introducedBy"].split(":")[0] in own} - set(known))
+    titles = {u["id"]: u["title"] for u in [*(row.get("units") or []), *(x for x in document["lessons"] if x["moduleId"] in modules)]}
+    small = {k: v if "/" in k else {"about": titles[k], **v} for k, v in small.items()}
     for name in ("requests", "replies"):
         (root / name).mkdir(parents=True, exist_ok=True)
     # A better prompt must not order finished parts again.
     shutil.copytree(PROMPTS, root / "prompts", dirs_exist_ok=True, ignore=lambda _, names: [n for n in names if not n.startswith("translate")])
     (root / "scope.json").write_text(json.dumps({
-        "course": course, "language": "de", "title": row["title"], "texts": texts, "terms": terms,
+        "course": course, "language": "de", "title": row["title"], "texts": texts, "small": small, "terms": terms,
         "known": {k: v for k, v in known.items() if k.casefold() in shown}}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
@@ -272,7 +364,15 @@ def apply(root, repo):
     live = {p: digest(t) for p, t, _ in owned(document, scope["course"])}
     rows = {**stored(folder, scope["course"]), **draft["texts"]}
     write(folder / f"{scope['course']}.json", {p: rows[p] for p in live if p in rows and rows[p][0] == live[p]})
-    write(folder / "terms.json", dict(sorted({**stored(folder, "terms"), **draft["terms"]}.items())))
+    words = stored(folder, "terms")
+    for term, word in draft["terms"].items():
+        if words.setdefault(term, word) != word or f"{scope['course']}:{term}" in words:
+            words[f"{scope['course']}:{term}"] = word
+    write(folder / "terms.json", dict(sorted(words.items())))
+    if lessons := small_lessons(repo, scope["course"]):
+        (folder / "steps").mkdir(exist_ok=True)
+        rows = {**stored(folder / "steps", scope["course"]), **draft.get("small", {})}
+        write(folder / f"steps/{scope['course']}.json", {k: rows[k] for k, row in lessons.items() if rows.get(k, {}).get("of") == row["checked"]})
 
 
 def write(path, value):
@@ -300,7 +400,8 @@ def main(argv=None):
         document = load(args.repository)
         for row in [{"id": CATALOG}, *document["courses"], *document["degreeModules"]]:
             total, left = len(list(owned(document, row["id"]))), len(missing(document, args.repository / "content/de", row["id"]))
-            print(f"{row['id']}\t{total - left} of {total} texts")
+            small, open_ = len(small_lessons(args.repository, row["id"])), len(untold(args.repository, row["id"]))
+            print(f"{row['id']}\t{total - left} of {total} texts" + (f"\t{small - open_} of {small} small lessons" if small else ""))
 
 
 if __name__ == "__main__":

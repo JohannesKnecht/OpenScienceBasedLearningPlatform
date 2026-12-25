@@ -2,6 +2,7 @@
 from copy import deepcopy
 import json
 from pathlib import Path
+import shutil
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
@@ -249,6 +250,20 @@ def draft(space, catalog, course):
     return {"course": course, "lessons": lessons}
 
 
+class OrderTests(TestCase):
+    def test_each_course_follows_those_that_it_builds_on(self):
+        catalog = Workspace(CONTENT / "workspace.json").compile()
+        needs, rows = course_steps.builds_on(catalog), course_steps.order(catalog, {"computer-science"}, ["ee", "math"])
+        self.assertEqual(needs.keys() - {"computer-science"}, set(rows))
+        self.assertEqual(len(set(rows)), len(rows))
+        place = {c: i for i, c in enumerate(rows)}
+        late = {(c, d) for c in rows for d in needs[c] if d in place and place[d] > place[c]}
+        # Some school courses build on each other. Nothing else may come too late.
+        self.assertTrue(all(c.startswith("school-") and d.startswith("school-") for c, d in late), late)
+        self.assertLess(place["school-math"], place["school-geometry"])
+        self.assertLess(max(place[c] for c in place if c.startswith("ee-")), min(place[c] for c in place if c.startswith("bio-")))
+
+
 class InstallTests(TestCase):
     """The whole workspace compiles here, so all questions about one installation share it."""
     BASE, DEGREE = "school-geometry", "econ-firm"
@@ -319,6 +334,30 @@ class InstallTests(TestCase):
         again = deepcopy(self.installed)
         course_steps.install(again, part)
         self.assertEqual(self.installed.read(f"steps/{self.DEGREE}.json"), again.read(f"steps/{self.DEGREE}.json"))
+
+    def test_a_course_that_other_small_lessons_build_on_keeps_their_words(self):
+        """School courses build on each other. No published text needs this word any more, but a small lesson of the other course does."""
+        word, home, user = "equal sign", "school-addition", "shape-scale"
+        drafts, kept = deepcopy(self.drafts), []
+        with TemporaryDirectory() as folder:
+            for mention in (False, True):
+                place = Path(folder) / f"{mention}/workspace.json"
+                shutil.copytree(CONTENT, place.parent)
+                space = Workspace(place)
+                if mention:
+                    lesson = drafts[0]["lessons"][user]["entry"]["steps"][0]
+                    lesson["screens"][0]["text"] += f" An {word} stands between them."
+                    lesson["checked"] = steps.stamp(lesson)
+                for row in drafts:
+                    course_steps.install(space, row)
+                course_steps.settle(space, [self.BASE, self.DEGREE])
+                space.save()
+                course_steps.begin(Path(folder) / f"run-{mention}", place, "school-math")
+                scope = json.loads((Path(folder) / f"run-{mention}/scope.json").read_text())
+                kept.append(word in {t["term"] for t in scope["terms"][home]})
+                # The divided course is on offer to later courses with all of its words.
+                self.assertTrue(any(o["words"] for o in scope["outside"].values()))
+        self.assertEqual([False, True], kept)
 
     def test_clearer_words_reach_the_task_the_review_and_the_cards(self):
         space, rows = Workspace(CONTENT / "workspace.json"), deepcopy(self.drafts)

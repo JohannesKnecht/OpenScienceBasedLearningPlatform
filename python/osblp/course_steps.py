@@ -1,5 +1,6 @@
 """Divide the lessons of a course into small lessons that anybody can follow.
 
+order WORKSPACE [FIELD...]    name all courses that still need small lessons, each one after those that it builds on
 start DIR WORKSPACE COURSE    freeze the lessons, what the learner knows and the words that later lessons rely on
 check WORKSPACE DRAFT...     install the finished drafts in memory and report every fault
 apply WORKSPACE DRAFT...     install them if there is none
@@ -16,6 +17,8 @@ import json
 from math import ceil
 from pathlib import Path
 import shutil
+import subprocess
+import sys
 
 from . import answer_checks, screens, term_records
 from .course_extend import CHECKS, COMPACT, Workspace, dump, refresh
@@ -58,8 +61,48 @@ def published(space, catalog, course):
                 asked.append({"task": task["prompt"], "answers": task["acceptedAnswers"], "solution": task["explanation"]})
             yield {"id": row["id"], "node": row["id"], "title": row["title"], "tasks": asked,
                    "cards": [*([d["question"], d.get("answer", d["meaning"])] for d in row["definitions"]), *facts[row["id"]]],
-                   "text": "\n\n".join([row["introduction"], *row["explanation"]]),
-                   "example": {k: row["example"][k] for k in ("prompt", "steps")}}
+                   **({"text": "\n\n".join([row["introduction"], *row["explanation"]]), "example": {k: row["example"][k] for k in ("prompt", "steps")}}
+                      if "example" in row else {"text": row["lesson"]})}
+
+
+def builds_on(catalog):
+    """The courses that each course builds on."""
+    part = {m["id"]: m["courseId"] for m in catalog["modules"]}
+    home = {row["id"]: part[row["moduleId"]] for row in catalog["lessons"]}
+    of = lambda node: home.get(node) or node.removeprefix("foundation:").split(":")[0]
+    out = {c["id"]: set() for c in [*catalog["courses"], *catalog["degreeModules"]]}
+    for node, before in term_records.Lessons(catalog).graph.items():
+        if of(node) in out:
+            out[of(node)] |= {of(b) for b in before} & out.keys() - {of(node)}
+    return out
+
+
+def order(catalog, divided=(), fields=()):
+    """All courses that still need small lessons. The given fields come first, and each course follows those that it builds on.
+
+    Some school courses build on each other. Of these the first one in the catalog comes first."""
+    needs, rank = builds_on(catalog), {m["id"]: m["fieldId"].removeprefix("field-") for m in catalog["degreeModules"]}
+    at, place, below = {c: i for i, c in enumerate(needs)}, {f: i for i, f in enumerate(fields)}, {}
+    for course in needs:
+        todo, below[course] = [course], set()
+        while todo:
+            fresh = needs[todo.pop()] - below[course]
+            below[course] |= fresh
+            todo += fresh
+    out, seen = [], set()
+
+    def visit(course):
+        if course in seen:
+            return
+        seen.add(course)
+        for other in sorted(needs[course], key=at.get):
+            if course not in below[other] or at[other] < at[course]:
+                visit(other)
+        out.append(course)
+    for course in sorted(needs, key=lambda c: (c in rank, place.get(rank.get(c), len(place)))):
+        if course in rank or not place:
+            visit(course)
+    return [c for c in dict.fromkeys([*out, *needs]) if c not in divided]
 
 
 def facts_of(space):
@@ -119,7 +162,7 @@ def duties(rows, taught, others, end):
 def begin(root, workspace, course):
     """Freeze the published state, so a run does not change its inputs halfway."""
     space = Workspace(workspace)
-    if (Path(workspace).parent / "steps" / f"{course}.json").exists():
+    if divided(workspace, course):
         raise ValueError(f"{course}: it consists of small lessons already")
     catalog = space.compile()
     rows = list(published(space, catalog, course))
@@ -140,12 +183,16 @@ def begin(root, workspace, course):
     later = {f"{m['id']}:{u['id']}": u for m in catalog["degreeModules"] if m["id"] != course for u in m["units"]}
     later |= {r["node"]: r for c in space.manifest["courses"] if c["id"] != course for r in published(space, catalog, c["id"])}
     records, taught = space.read(term_records.RECORDS), lexicon(space, catalog)
+    # Small lessons keep no list of the words that they take from earlier courses. There each mention counts.
+    small = {node: json.dumps(row, ensure_ascii=False) for other, name in space.manifest.get("steps", {}).items() for key, row in space.read(name).items()
+             for node in (key, f"{other}:{key}") if node in known}
 
     def others(node, term):
         """Texts of later courses that take the word from this lesson."""
         names = {w.casefold() for w in [term["term"], *term.get("aliases", [])]}
-        return [kept(row) for key, row in later.items() if any(
-            r.get("from") == node and names & {w.casefold() for w in [r["term"], *r.get("aliases", [])]} for r in records.get(key, {}).get("terms", []))]
+        return [*(kept(row) for key, row in later.items() if any(
+            r.get("from") == node and names & {w.casefold() for w in [r["term"], *r.get("aliases", [])]} for r in records.get(key, {}).get("terms", []))),
+            *(text for key, text in small.items() if node in known[key])]
     end = ending(catalog, course)
     teach = duties(rows, taught, others, json.dumps(end, ensure_ascii=False))
     text = "\n".join([*(json.dumps(r, ensure_ascii=False) for r in rows), json.dumps(end, ensure_ascii=False)])
@@ -647,6 +694,18 @@ def verify(space, catalog, courses):
     return found
 
 
+def divided(workspace, course):
+    """Whether a course consists of small lessons already."""
+    return (Path(workspace).parent / "steps" / f"{course}.json").exists()
+
+
+def shelve(workspace, root):
+    """Install a finished draft and say how that went. A process of its own does the work, because it loads every course."""
+    done = subprocess.run([sys.executable, "-m", "osblp.course_steps", "apply", str(workspace), str(root / "draft.json")], capture_output=True, text=True)
+    left = len(json.loads((root / "open.json").read_text(encoding="utf-8")))
+    return f"installed with {left} open points" if not done.returncode else f"needs a look before it can be installed: {(done.stdout + done.stderr).strip()[-600:]}"
+
+
 def spot(where):
     return f"screen {where}" if str(where).isdigit() else str(where)
 
@@ -658,6 +717,9 @@ def main(argv=None):
     for name in ("dir", "workspace"):
         start.add_argument(name, type=Path)
     start.add_argument("course")
+    line = sub.add_parser("order")
+    line.add_argument("workspace", type=Path)
+    line.add_argument("fields", nargs="*", help="Fields that come first, for example cs math ee")
     for name in ("check", "apply"):
         action = sub.add_parser(name)
         action.add_argument("workspace", type=Path)
@@ -666,6 +728,8 @@ def main(argv=None):
     if args.action == "start":
         return begin(args.dir, args.workspace, args.course)
     space = Workspace(args.workspace)
+    if args.action == "order":
+        return print("\n".join(f"{c} steps" for c in order(space.compile(), space.manifest.get("steps", {}), args.fields)))
     courses = [install(space, json.loads(path.read_text(encoding="utf-8"))) for path in args.draft]
     catalog = settle(space, courses)
     found = verify(space, catalog, courses)

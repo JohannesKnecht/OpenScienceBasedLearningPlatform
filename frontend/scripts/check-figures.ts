@@ -69,12 +69,17 @@ function* figures(value: unknown, path: string): Generator<[string, Parameters<t
 }
 
 if (process.argv[1]?.endsWith('check-figures.ts')) {
-  const banks = join(import.meta.dirname, '../../content/steps')
-  const all = existsSync(banks) ? readdirSync(banks).filter((name) => name.endsWith('.json')) : []
+  // German names are often longer, so the figures of both languages count.
+  const all = ['steps', 'de/steps']
+    .map((name) => join(import.meta.dirname, '../../content', name))
+    .flatMap((folder) =>
+      existsSync(folder) ? readdirSync(folder).map((name) => join(folder, name)) : [],
+    )
+    .filter((name) => name.endsWith('.json'))
   const given = process.argv.slice(2)
   let count = 0
   let bad = 0
-  for (const file of given.length ? given : all.map((name) => join(banks, name)))
+  for (const file of given.length ? given : all)
     for (const [place, figure] of figures(JSON.parse(readFileSync(file, 'utf8')), '')) {
       count++
       let found: string[]

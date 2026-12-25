@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { faults } from '../../../scripts/check-figures'
-import { draw, textWidth } from '../figure'
+import { draw, show, textWidth } from '../figure'
 import { marks } from '../screens'
 
 describe('figures of small lessons', () => {
   it('gives a wide letter more room than a narrow one', () => {
     expect(textWidth('OPEN DOOR')).toBeGreaterThan(textWidth('illustrat'))
+  })
+
+  it('writes a decimal number as people in this language do', () => {
+    expect(show(-2.5)).toBe('−2.5')
+    document.documentElement.lang = 'de'
+    expect(show(-2.5)).toBe('−2,5')
+    document.documentElement.lang = 'en'
   })
 
   it('makes each box wide enough for its text', () => {
