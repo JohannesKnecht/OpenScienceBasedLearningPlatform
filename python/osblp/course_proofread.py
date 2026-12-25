@@ -11,7 +11,7 @@ from copy import deepcopy
 from . import term_records
 from .course_extend import dump
 from .course_mend import LATE, UNCLEAR
-from .course_text import fail, style
+from .course_text import fail, paragraphs, style
 
 PACKET, TURNS = 4, 2  # Lessons per request. A reader of eight lessons finds a third less. The skeptic takes two packets.
 KINDS = {"wrong", "unfair task", "missing answer", "unexplained", "confusing", "contradiction", "gives the answer away", "disconnected"}
@@ -134,13 +134,13 @@ class Reading:
             keys, tasks = packet
             shown = {"lessons": {k: view["lessons"][k] for k in keys}, "transfer": {t: view["transfer"][t] for t in tasks}}
 
-            def check(reply):
-                rows = reply["findings"]
-                return fail(misfits(rows, shown) + [
+            def errors(rows):
+                return misfits(rows, shown) + [
                     f"finding {i}: give severity, kind, problem and at least one change" for i, r in enumerate(rows, 1)
-                    if r.get("severity") not in RANKS or r.get("kind") not in KINDS or not r.get("problem") or not r.get("changes")])
+                    if r.get("severity") not in RANKS or r.get("kind") not in KINDS or not r.get("problem") or not r.get("changes")]
             data = {**about, "Lessons": shown["lessons"], "Transfer tasks": shown["transfer"]}
-            return run.ask(f"proofread-{turn}-{keys[0]}", "proofread", data, check)["findings"]
+            return run.ask(f"proofread-{turn}-{keys[0]}", "proofread", data, lambda reply: fail(errors(reply["findings"])),
+                           rest=lambda reply: {"findings": [r for r in reply.get("findings", []) if not errors([r])]})["findings"]
         found = [f for part in run.each(packets, reader) for f in part]
         if not found:
             return []
@@ -156,7 +156,9 @@ class Reading:
             # A change that breaks a rule comes back once. After that the author gets it.
             return errors, [] if errors else [f"finding {i}: {x}" for i, x in self.take(held(found, reply), trial=True).items()]
         data = {**about, "Lessons": shown["lessons"], "Transfer tasks": shown["transfer"], "Findings": [{"finding": i, **r} for i, r in enumerate(found, 1)]}
-        return held(found, run.ask(f"refute-{turn}-{packets[0][0][0]}", "refute", data, check))
+        # Nothing changes without a verdict.
+        nothing = {"verdicts": [{"keep": False, "severity": "should"}] * len(found)}
+        return held(found, run.ask(f"refute-{turn}-{packets[0][0][0]}", "refute", data, check, rest=lambda _: nothing))
 
     def named(self, key, sentence):
         """The terms that a sentence of this lesson explains."""
@@ -236,7 +238,25 @@ def proofread(run, modules, sizes, draft, rows):
     (run.root / "proofread.json").write_text(dump(report), encoding="utf-8")
 
 
+def layout(run, draft, rows):
+    """Divide the long paragraphs of all explanations. No word changes, so nobody has to read them again."""
+    from .course_join import put  # It builds on this module.
+    quotes = defaultdict(set)
+    for node, items in {**{k: v["terms"] for k, v in run.bank.records.items()}, **rows}.items():
+        for row in items:
+            if "quote" in row:
+                quotes[row.get("from", node)].add(row["quote"])
+    course = next(m for m in run.install(draft).compile()["degreeModules"] if m["id"] == run.course)
+    for unit in course["units"]:
+        node, was = f"{run.course}:{unit['id']}", {"primer": (unit.get("tutorial") or {}).get("primer"), "lesson": unit["lesson"]}
+        if was["primer"] and (now := {k: paragraphs(v, quotes[node]) for k, v in was.items()}) != was:
+            put(draft, unit["id"], now)
+            if node not in rows and node in run.bank.records:
+                rows[node] = run.bank.records[node]["terms"]
+
+
 def close(run, modules, sizes, draft, rows):
-    """The last repairs, the last readers and the repairs that follow from them."""
+    """The last repairs, the last readers, the repairs that follow from them and the paragraphs."""
     run.last(modules, sizes, draft, rows)
     proofread(run, modules, sizes, draft, rows)
+    layout(run, draft, rows)

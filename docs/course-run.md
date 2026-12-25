@@ -41,6 +41,8 @@ The Mend stage also covers published lessons. Their titles, answers, reviews and
 
 An accepted reply stays accepted if a rule changes later. Its mark lies in `accepted/`. Delete the mark to have the reply checked again.
 
+A reply that breaks a rule goes back with the list of faults, up to five times. Then a step that writes a course stops and asks for a look. A step that only improves a text keeps what fits the rules, leaves the rest as it was and notes the lesson in `open.json`.
+
 ## Stages
 
 | Stage | Who | What the rules check |
@@ -57,6 +59,7 @@ An accepted reply stays accepted if a rule changes later. Its mark lies in `acce
 | Join | The author gives each explanation that stands alone at the end of an introduction its place in the example or in the text. An explanation that the learner already met in an earlier lesson goes. A [study](studies/joined-explanations/README.md) shows why. In a published course another run first names the explanations that this reader does not need, and rules take them out. | Every other sentence of a term, number, formula and program is still there. No word comes before its explanation |
 | Trial | The draft is installed on a copy. The author of a module removes what this shows, such as a word that only a later lesson explains. | Everything that `course_extend check` tests |
 | Proofread | A fresh reader goes through all finished lessons, four at a time, calculates everything and proposes exact corrections. A separate run tries to refute each one. Then the changed lessons are read once more. A [study](studies/last-readers/README.md) compares eight readers. | Each correction fits its text and keeps every rule, or the author gets it. Then the trial follows again |
+| Layout | A rule divides each paragraph of more than 90 words between two sentences near its middle. A phone shows such a paragraph as a wall of words. | No word changes, and a sentence that explains a term stays whole |
 
 `python -m osblp.course_run links DIR` checks that the source article of each new lesson exists. Models recall such titles from memory.
 

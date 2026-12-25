@@ -28,6 +28,956 @@
       ]
     },
     {
+      "title": "Two wheels at the fair",
+      "targets": [
+        "list-outcomes",
+        "events-as-sets",
+        "equally-likely",
+        "two-dice-grid"
+      ],
+      "task": "A game has two wheels. Each wheel stops uniformly on 1, 2 or 3, and the wheels do not influence each other. You win if the larger of the two numbers is 3. If both numbers are equal, that number counts as the larger one. First describe the sample space and give its size. Then write the winning event as a set and find its probability. A friend says that the larger number can only be 1, 2 or 3, so the chance of winning must be $\\frac{1}{3}$. Explain the mistake.",
+      "checks": [
+        "The sample space consists of the 9 ordered pairs from (1, 1) to (3, 3), each listed once.",
+        "The winning event is {(1, 3), (2, 3), (3, 1), (3, 2), (3, 3)}.",
+        "All 9 pairs are equally likely and 5 are favorable, so the probability of winning is $\\frac{5}{9}$.",
+        "The friend treats the values 1, 2 and 3 as equally likely, but they come from 1, 3 and 5 pairs."
+      ]
+    },
+    {
+      "title": "Trouble on a photo server",
+      "targets": [
+        "weighted-outcomes",
+        "complement-rule",
+        "addition-rule",
+        "exactly-one-region"
+      ],
+      "task": "A request to a photo server gets exactly one status. OK has probability 0.72, SLOW has 0.13, ERROR has 0.1 and LOST has 0.05. Let $A$ be the event that the status is not OK. Let $B$ be the event that the disk is busy during the request. You know that $P(B) = 0.3$ and $P(A \\text{ and } B) = 0.18$. First find $P(A)$ in two different ways. Then find the probability that at least one of the two events occurs. Finally find the probability of exactly one event and of neither.",
+      "checks": [
+        "Adding weights gives $P(A) = 0.13 + 0.1 + 0.05 = 0.28$, and the complement rule gives $1 - 0.72 = 0.28$.",
+        "At least one event has probability $0.28 + 0.3 - 0.18 = 0.4$.",
+        "Only $A$ has probability 0.1 and only $B$ has 0.12, so exactly one event has probability 0.22.",
+        "Neither has probability $1 - 0.4 = 0.6$, and the four regions 0.1, 0.12, 0.18 and 0.6 add up to 1."
+      ]
+    },
+    {
+      "title": "Plan the songs for a radio show",
+      "targets": [
+        "product-counting",
+        "factorials",
+        "ordered-selection",
+        "orders-per-set"
+      ],
+      "task": "A radio host has 6 different songs and three time slots, early, middle and late. Answer each part and say which rule you use.\n\n(a) Each slot gets one song, and the same song may be played again. How many plans are there?\n(b) The three slots must get three different songs. How many plans are there now?\n(c) The host has already picked a set of three songs. How many plans of part (b) use exactly this set?\n(d) Use (b) and (c) to find how many different sets of three songs exist.\n(e) On Sunday all 6 songs are played once each, one after another. How many orders are there?",
+      "checks": [
+        "In (a) every slot has 6 choices, so the count is $6\\cdot6\\cdot6=216$.",
+        "In (b) the shrinking product stops after three factors and gives $6\\cdot5\\cdot4=120$.",
+        "In (c) one set has $3!=6$ orders, so (d) gives $120/6=20$ sets.",
+        "In (e) all songs are arranged, so the count is $6!=720$."
+      ]
+    },
+    {
+      "title": "Weak batteries in a large sample",
+      "targets": [
+        "sampling",
+        "binomial-coefficient-shortcuts",
+        "two-group-samples",
+        "at-least-one-sample"
+      ],
+      "task": "A test lab owns 9 phones, and 2 of them have a weak battery. A tester draws 7 different phones, and all samples are equally likely.\n\n(a) Find the number of possible samples with as little calculation as you can. Explain your shortcut.\n(b) Find the probability that exactly one drawn phone has a weak battery.\n(c) Find the probability that at least one drawn phone has a weak battery.\n(d) Use (b) and (c) to find the probability that both weak phones are drawn. Confirm the result by counting directly.",
+      "checks": [
+        "In (a) drawing 7 phones means leaving out 2, so there are $\\binom97=\\binom92=36$ samples.",
+        "In (b) one weak phone goes with 6 of the 7 good phones, which gives $2\\cdot7=14$ samples and the probability $14/36=7/18$.",
+        "In (c) only one sample contains no weak phone, so the probability is $1-1/36=35/36$.",
+        "In (d) the difference is $35/36-14/36=21/36=7/12$, and direct counting gives $\\binom22\\cdot\\binom75=21$ samples as well."
+      ]
+    },
+    {
+      "title": "Planning a day at the radio station",
+      "targets": [
+        "choose-counting-method",
+        "binary-patterns",
+        "repeated-letters",
+        "stars-and-bars"
+      ],
+      "task": "A radio station plans a day with 7 programme slots in a row. Answer each part and say which counting method you use and why.\n\n(a) The slots hold 4 music blocks, 2 news blocks and 1 weather block. Blocks of the same kind look the same. How many different plans are there?\n\n(b) Each of the 7 slots is either live or recorded, and exactly 3 are live. How many patterns of live and recorded slots are there?\n\n(c) The station shares 4 identical extra hours among 3 technicians. Only the number of hours per technician matters, and a technician may get none. How many ways are there?\n\n(d) Nine listeners enter a contest. How many results are possible if 3 different listeners win a first, a second and a third prize? How many results are possible if instead 3 different listeners each win one mug, and all mugs look the same?",
+      "checks": [
+        "In part (a), the repeated-item rule gives $7! / (4! \\cdot 2! \\cdot 1!) = 5040 / 48 = 105$ plans, because swaps inside a kind are invisible.",
+        "In part (b), you choose the 3 positions of the live slots, which gives $\\binom{7}{3} = 35$ patterns.",
+        "In part (c), 4 stars and 2 bars fill 6 positions, which gives $\\binom{6}{2} = 15$ ways.",
+        "In part (d), order matters for the three prizes and gives $9 \\cdot 8 \\cdot 7 = 504$ results, while it does not matter for equal mugs and gives $504 / 3! = 84$ results."
+      ]
+    },
+    {
+      "title": "Colours in a video call",
+      "targets": [
+        "distribution-not-uniform",
+        "no-collision",
+        "birthday-threshold"
+      ],
+      "task": "A video call app gives each participant one of 8 colours, uniformly and independently.\n\n(a) Three people join. What is the probability that all three have different colours?\n\n(b) What is the smallest number of participants for which a shared colour has a probability above 0.5?\n\n(c) A colleague looks at a call with 2 participants. She says: \"Only the number of people per colour matters. There are 36 count vectors, and 8 of them have both people on one colour. So a shared colour has probability $8/36$.\" Are her two counts correct? Find her mistake and give the right probability.",
+      "checks": [
+        "In part (a), the probability is $8 \\cdot 7 \\cdot 6 / 8^3 = 336 / 512 = 0.65625$.",
+        "In part (b), a shared colour has probability 0.34375 for 3 people and $1 - 0.65625 \\cdot 5/8 \\approx 0.59$ for 4 people, so the smallest number is 4.",
+        "In part (c), both counts are correct, since $\\binom{9}{7} = 36$ by stars and bars, but the 36 count vectors are not equally likely.",
+        "The 64 lists of colours for the two named people are equally likely, and 8 of them show one shared colour, so the right probability is $8/64 = 0.125$."
+      ]
+    },
+    {
+      "title": "Who sends orders back?",
+      "targets": [
+        "joint-count-table",
+        "restrict-to-known-event",
+        "reverse-condition"
+      ],
+      "task": "An online shop looks at 200 orders. Of these, 80 were paid by phone, 50 were sent back, and 30 were both paid by phone and sent back. First complete a two-way table with all cells and totals. Then find P(sent back given paid by phone) and P(paid by phone given sent back). A manager says that most orders sent back were paid by phone, so most phone orders are sent back. Decide whether each half of this sentence is true, and explain the mistake.",
+      "checks": [
+        "The cells are 30 phone orders sent back, 50 phone orders kept, 20 other orders sent back and 100 other orders kept.",
+        "P(sent back given paid by phone) is $30/80=0.375$, and P(paid by phone given sent back) is $30/50=0.6$.",
+        "The first half of the sentence is true because 0.6 is more than one half, but the second half is false because 0.375 is less than one half.",
+        "The manager swapped the condition, although the two questions divide the same 30 orders by different groups."
+      ]
+    },
+    {
+      "title": "A chatbot at the help desk",
+      "targets": [
+        "multiplication-rule",
+        "conditional-complement",
+        "probability-tree",
+        "total-probability"
+      ],
+      "task": "A help desk gets 200 questions. It sends 75% of them to a chatbot and the rest to a person. The chatbot solves 60% of its questions, and a person solves 90% of theirs. First complete a two-way table of who got the question and whether it was solved, with all cells and totals. One of the 200 questions is picked by uniform selection. Find the probability that it stays unsolved. A colleague says that the chatbot solves 60%, so people must solve only 40%. Explain why this conclusion is wrong.",
+      "checks": [
+        "The chatbot gets 150 questions, with 90 solved and 60 unsolved, and a person gets 50, with 45 solved and 5 unsolved.",
+        "The totals are 135 solved and 65 unsolved, which together give all 200 questions.",
+        "The probability of unsolved is $(60+5)/200=65/200=0.325$.",
+        "The 40% is the share of chatbot questions that stay unsolved, while people solve 90% of their own separate group of questions."
+      ]
+    },
+    {
+      "title": "Two fuses from one drawer",
+      "targets": [
+        "draws-without-replacement",
+        "test-independence",
+        "disjoint-not-independent"
+      ],
+      "task": "A drawer holds 5 fuses, and 2 of them are broken. Two fuses are drawn without replacement. Let A be \"the first fuse is broken\", B \"the second fuse is broken\" and C \"the first fuse is good\". First find P(A and B). Then find P(B) by adding the two cases for the first fuse, and test whether A and B are independent. Next decide with numbers whether A and C are independent. Finally explain what changes for A and B if the first fuse is put back before the second draw.",
+      "checks": [
+        "The joint probability of A and B is $\\frac{2}{5}\\cdot\\frac{1}{4}=0.1$, because one broken fuse among 4 is left.",
+        "The two cases give $P(B)=0.1+\\frac{3}{5}\\cdot\\frac{2}{4}=0.4$, and $0.4\\cdot 0.4=0.16$ differs from 0.1, so A and B are dependent.",
+        "A and C are disjoint with joint probability 0, but their product is $0.4\\cdot 0.6=0.24$, so they are dependent.",
+        "If the first fuse is put back, the counts stay the same, the joint probability is $0.4\\cdot 0.4=0.16$, and A and B are independent."
+      ]
+    },
+    {
+      "title": "A weather station that must report",
+      "targets": [
+        "independent-complements",
+        "series-system",
+        "parallel-system",
+        "mixed-system",
+        "pairwise-vs-mutual"
+      ],
+      "task": "A weather station sends data when its sensor works and at least one of its two radios works. The sensor works with probability 0.9. The first radio fails with probability 0.2 and the second with probability 0.5. Assume first that all three components are mutually independent. Find the reliability of the station. Then find the probability that the sensor and the second radio work while the first radio fails. Next find the reliability of a cheaper design that needs the sensor and both radios. Finally, a colleague has only checked that every pair of components is independent. Explain whether this is enough to justify your products of three probabilities.",
+      "checks": [
+        "The two radios form a parallel block with reliability $1-0.2\\cdot 0.5=0.9$, so the station has reliability $0.9\\cdot 0.9=0.81$.",
+        "The sensor and only the second radio work with probability $0.9\\cdot 0.2\\cdot 0.5=0.09$, because independence survives the change to complements.",
+        "The cheaper design is a series system with reliability $0.9\\cdot 0.8\\cdot 0.5=0.36$.",
+        "Checking pairs is not enough, because the product rule must also hold for all three together. For example, take two fair bits and a third bit that is 1 exactly when they differ. Every pair is independent, but all three are not mutually independent."
+      ]
+    },
+    {
+      "title": "Two sensors on one freezer",
+      "targets": [
+        "bayes-negative-report",
+        "conditional-independence",
+        "bayes-second-report",
+        "odds-form"
+      ],
+      "task": "A freezer in a laboratory is faulty with probability $0.2$. Two sensors watch it. Each one alarms for 80% of faulty and 10% of healthy freezers. The alarms are conditionally independent given the true state. (a) Both sensors alarm. Find the posterior odds and the probability of a fault. (b) On another day the first sensor alarms and the second stays silent. Find the probability of a fault. (c) Decide with numbers whether the two alarms are independent overall. (d) Explain in one or two sentences why you may multiply two likelihood ratios in part (a) although the alarms behave as you found in part (c).",
+      "checks": [
+        "In (a) the prior odds are 1 to 4 and each alarm has likelihood ratio 8, so the posterior odds are 16 to 1 and the probability is 16/17.",
+        "In (b) the silence has likelihood ratio 0.2/0.9 = 2/9, so the odds are 1/4 times 8 times 2/9 = 4/9 and the probability is 4/13.",
+        "In (c) one alarm has probability 0.24 and both have probability 0.128 + 0.008 = 0.136, which differs from 0.24 times 0.24 = 0.0576, so the alarms are dependent overall.",
+        "In (d) the likelihoods are computed within a fixed state of the freezer, and there the alarms are independent."
+      ]
+    },
+    {
+      "title": "The advert for the form reader",
+      "targets": [
+        "bayes-many-causes",
+        "simpson-reversal",
+        "evidence-selection"
+      ],
+      "task": "Two programs read scanned forms. Each was tested on 100 forms. The table shows how many forms were read correctly.\n\n| program | clean forms | stained forms |\n| X | 19 of 20 | 56 of 80 |\n| Y | 72 of 80 | 12 of 20 |\n\n(a) Compare the programs within each group and overall, and explain what you find. (b) An advert by the maker of Y shows only the two overall rates. Describe the selection process and say what it hides. (c) One of the 200 forms is picked at random, and it was read wrongly. There are four possible causes, namely X with a clean form, X with a stained form, Y with a clean form and Y with a stained form. Find the posterior probability of each cause. (d) Now a salesman for Y picks the form instead. He always shows a failure of X. What does his form tell you about how often X fails compared with Y?",
+      "checks": [
+        "In (a) X leads with 95% against 90% on clean forms and with 70% against 60% on stained forms, but Y leads overall with 84% against 75%, because X received mostly stained forms.",
+        "In (b) the maker chose the only comparison that favors Y, and the advert hides the group rates and the different mixes of forms.",
+        "In (c) the wrongly read forms number 1, 24, 8 and 8, which total 41, so the posteriors are 1/41, 24/41, 8/41 and 8/41.",
+        "In (d) the form tells you nothing about the comparison, because he would show a failure of X whether X fails more often or less often than Y."
+      ]
+    },
+    {
+      "title": "The later of two finish times",
+      "targets": [
+        "random-variable",
+        "probability-table",
+        "cumulative-function"
+      ],
+      "task": "Two cooks start together. Each needs 1, 2 or 3 hours, and all 9 ordered pairs of times are equally likely. The meal is ready when both cooks are done. Let $X$ be the time in hours until the meal is ready. First list the outcomes that belong to $X = 2$. Then make the probability table of $X$. Finally describe the step graph of its cumulative function $F$ and give $F(2.5)$.",
+      "checks": [
+        "The event $X = 2$ consists of the three ordered pairs $(1,2)$, $(2,1)$ and $(2,2)$.",
+        "The probability table has the values 1, 2 and 3 with the probabilities $\\frac{1}{9}$, $\\frac{3}{9}$ and $\\frac{5}{9}$.",
+        "The step graph has height 0 left of 1, $\\frac{1}{9}$ from 1 up to 2, $\\frac{4}{9}$ from 2 up to 3, and 1 from 3 on.",
+        "$F(2.5) = F(2) = \\frac{4}{9}$, because no possible value lies between 2 and 2.5."
+      ]
+    },
+    {
+      "title": "Penalty points for a wrong clock",
+      "targets": [
+        "missing-probability",
+        "jumps-to-probabilities",
+        "function-of-variable"
+      ],
+      "task": "A clock is off by $X$ minutes. $X$ is an integer variable with the possible values $-1$, 0, 1 and 2. A negative value means that the clock is slow. Its cumulative function has $F(-1) = c$, $F(0) = 4c$, $F(1) = 6c$ and $F(2) = 10c$ with an unknown constant $c$. The clock gets $Y = X^2$ penalty points. Find $c$, then the probability table of $X$, and then the probability table of $Y$.",
+      "checks": [
+        "The largest possible value is 2, so $F(2) = 10c$ must equal 1, and this gives $c = 0.1$.",
+        "The jumps give the probabilities 0.1, 0.3, 0.2 and 0.4 for the values $-1$, 0, 1 and 2.",
+        "$Y$ has the values 0, 1 and 4 with the probabilities 0.3, 0.3 and 0.4.",
+        "The inputs $-1$ and 1 both give 1 penalty point, so their probabilities merge to $0.1 + 0.2 = 0.3$."
+      ]
+    },
+    {
+      "title": "Plan the work of a poster printer",
+      "targets": [
+        "sigma-notation",
+        "sigma-rules",
+        "expected-function",
+        "linear-transform-mean"
+      ],
+      "task": "A poster has $X$ colours. For $k$ from 1 to 4, $P(X = k) = k/10$. (a) Write $E[X]$ in sigma notation, move the constant factor in front and compute the value. (b) Printing takes 6 minutes per colour plus 4 minutes of overhead. Find the mean printing time without making a new table. (c) The ink for a poster with $X$ colours costs $X^2$ cents. Find the mean ink cost. (d) A colleague finds the ink cost by squaring the result of (a). Explain why this gives a wrong value.",
+      "checks": [
+        "In (a), $E[X] = \\sum_{k=1}^{4} k \\cdot k/10 = (1/10) \\sum_{k=1}^{4} k^2 = 30/10 = 3$ colours.",
+        "In (b), the time is the linear transformation $6X + 4$, so its mean is $6 \\cdot 3 + 4 = 22$ minutes.",
+        "In (c), $E[X^2] = (1/10) \\sum_{k=1}^{4} k^3 = (1 + 8 + 27 + 64)/10 = 10$ cents.",
+        "In (d), squaring the mean gives only 9 cents, because averaging first hides the high cost of posters with many colours."
+      ]
+    },
+    {
+      "title": "Repair the machine or replace it?",
+      "targets": [
+        "expected-value",
+        "expected-cost-decision",
+        "conditional-mean",
+        "total-expectation"
+      ],
+      "task": "A coffee machine is broken. With probability 0.7 the fault is easy, and an easy repair takes 2 hours on average. Otherwise the fault is hard. A hard repair takes 4 hours or 8 hours, and each of these two hard results has an overall probability of 0.15. Repair work costs 50 euros per hour. A replacement costs 150 euros. (a) Find the mean repair time given a hard fault. (b) Find the overall mean repair time and the expected repair cost. (c) Decide between repair and replacement when the kind of fault is unknown. (d) Suppose a free test shows the kind of fault first. Find the best choice in each case and the new expected cost.",
+      "checks": [
+        "In (a), rescaling by 0.3 gives both hard times the weight 0.5, so the conditional mean is $4 \\cdot 0.5 + 8 \\cdot 0.5 = 6$ hours.",
+        "In (b), the overall mean is $2 \\cdot 0.7 + 6 \\cdot 0.3 = 3.2$ hours, so the expected repair cost is $50 \\cdot 3.2 = 160$ euros.",
+        "In (c), replacement is the better choice, because its 150 euros are less than the expected 160 euros for a repair.",
+        "In (d), repair an easy fault for 100 euros on average and replace the machine for a hard fault, which gives $100 \\cdot 0.7 + 150 \\cdot 0.3 = 115$ euros."
+      ]
+    },
+    {
+      "title": "Reading a log of lost packets",
+      "targets": [
+        "specific-order",
+        "binomial-complement",
+        "most-likely-count",
+        "first-success"
+      ],
+      "task": "A radio link sends eight independent packets. Each one is lost with probability $0.25$. Answer four questions and then explain one comparison. Round probabilities to four decimal places. First, find the probability that packet three is the first one lost. Second, find the probability that exactly packets three and seven are lost and all others are kept. Third, use ratios to find the most likely number of lost packets. Fourth, find the probability that at least two packets are lost. Finally, explain in one or two sentences why the second probability is smaller than the first, although both stories have packet three as the first loss.",
+      "checks": [
+        "The first loss on packet three has probability $0.75^2\\times0.25=0.140625$, about $0.1406$, and the exact sequence has probability $0.25^2\\times0.75^6\\approx0.0111$.",
+        "The ratios are $\\frac81\\times\\frac13\\approx2.67$, then $\\frac72\\times\\frac13\\approx1.17$, then $\\frac63\\times\\frac13\\approx0.67$, so the most likely number of lost packets is $2$.",
+        "Subtracting the counts zero and one gives $1-0.75^8-8\\times0.25\\times0.75^7\\approx0.6329$ for at least two losses.",
+        "The first story leaves packets four to eight open, while the second story fixes the result of all eight packets and therefore needs five more factors."
+      ]
+    },
+    {
+      "title": "Batteries for a field trip",
+      "targets": [
+        "binomial-conditions",
+        "with-or-without-replacement",
+        "smallest-redundant-group"
+      ],
+      "task": "A measuring device needs three working batteries. A crew takes batteries without replacement from a store of $5000$, of which $500$ are defective. The crew cannot test them before the trip. First, decide which of the binomial conditions is not met exactly. Second, explain why a binomial model is still acceptable here. Third, use this model to find the smallest number of batteries that gives a probability of at least $0.99$ of having three working ones. Fourth, consider a small store with only ten batteries and exactly one defective. Find the exact probability that four batteries taken from it include at least three working ones, and compare it with the binomial value for $n=4$ and $p=0.9$.",
+      "checks": [
+        "Independence is not met exactly, because each battery taken changes what is left in the store.",
+        "The model is acceptable because a handful of batteries is a tiny part of $5000$, so the share of working ones stays very close to $0.9$.",
+        "Three batteries give $0.729$, four give $0.9477$ and five give $0.99144$, so five is the smallest sufficient number.",
+        "In the small store at most one of the four batteries can be defective, so the exact probability is $1$, while the binomial model gives only $0.9477$."
+      ]
+    },
+    {
+      "title": "Plan the attempts of a download program",
+      "targets": [
+        "waiting",
+        "finite-geometric-sum",
+        "budget-with-logarithms",
+        "memoryless-retries",
+        "tail-sum-mean"
+      ],
+      "task": "A program downloads a file. Each attempt succeeds independently with probability 0.3, and the program stops at the first success or when its budget is used up. Use $\\log_{10}(0.7)=-0.155$ and $0.7^{13}\\approx0.0097$. First, find the smallest budget that gives at least 99% probability of a success. Second, write the expected number of attempts under this budget as a sum of tails and compute it with a closed formula, rounded to two decimals. Third, the first 4 attempts have failed. Find the probability that the rest of the budget fails too, rounded to three decimals, and explain why your result has no factors for the 4 old failures.",
+      "checks": [
+        "The condition $0.7^n\\le0.01$ leads to $n\\ge2/0.155\\approx12.9$, so the budget is 13 attempts.",
+        "The tails are $0.7^0$ to $0.7^{12}$, and their sum is $\\frac{1-0.7^{13}}{0.3}\\approx3.30$ attempts.",
+        "Nine attempts are left, so the probability that all of them fail is $0.7^9\\approx0.040$.",
+        "The explanation says that the attempts are independent, so the 4 old failures do not change later chances. Or it divides $0.7^{13}$ by $0.7^4$ and says that the old factors cancel. Either one is enough."
+      ]
+    },
+    {
+      "title": "Collect accepted pictures",
+      "targets": [
+        "infinite-geometric-sum",
+        "mean-wait",
+        "tail-sum-mean",
+        "kth-success"
+      ],
+      "task": "A program creates random pictures, and a filter accepts each one independently with probability 0.25. The program runs until it has what it needs, with no limit on the number of pictures. First, write a first-step equation for the mean number of pictures through the first accepted one and solve it. Second, confirm this mean by adding all tails as an endless sum. Third, a poster needs 3 accepted pictures. Find the probability that the third accepted picture is exactly the fifth one created, rounded to four decimals.",
+      "checks": [
+        "The equation is $E=1+0.75E$, which gives $E=4$ pictures.",
+        "The tails add to $1+0.75+0.75^2+\\dots=\\frac1{1-0.75}=4$, which agrees with the first result.",
+        "The fifth picture is fixed as accepted, and the other two accepted pictures have $\\binom42=6$ possible placements among the first four.",
+        "The probability is $6\\cdot0.25^3\\cdot0.75^2\\approx0.0527$."
+      ]
+    },
+    {
+      "title": "Drivers and tours",
+      "targets": [
+        "joint-table",
+        "marginals",
+        "conditional-distribution",
+        "independent-variables",
+        "product-mean"
+      ],
+      "task": "A delivery firm has X drivers on duty, and each of them makes Y tours that day.\n\n| X | Y = 1 | Y = 2 | Y = 3 |\n| 1 | 0.04 | 0.16 | 0.20 |\n| 2 | 0.30 | 0.18 | 0.12 |\n\n(a) Find the probability of two drivers with at least two tours each. (b) Find the marginal distributions of X and Y. (c) Find the distribution of Y for each value of X and describe how the tours change with the number of drivers. (d) Decide whether X and Y are independent. (e) The manager estimates the mean total number of tours as E[X]E[Y]. Find the correct mean and explain the direction of the error.",
+      "checks": [
+        "The two cells in part (a) add to 0.18 + 0.12 = 0.30, and the margins are 0.4 and 0.6 for X and 0.34, 0.34 and 0.32 for Y.",
+        "Given one driver the tours have the probabilities 0.1, 0.4 and 0.5, and given two drivers they have 0.5, 0.3 and 0.2, so each driver tends to make fewer tours when two are on duty.",
+        "The variables are dependent, because for example 0.4 · 0.34 = 0.136 differs from the cell 0.04.",
+        "The correct mean is E[XY] = 3.00, while E[X]E[Y] = 1.6 · 1.98 = 3.168 is too large because many drivers tend to go with few tours each."
+      ]
+    },
+    {
+      "title": "Three ways to use two workers",
+      "targets": [
+        "independent-variables",
+        "sum-distribution",
+        "max-distribution",
+        "min-distribution"
+      ],
+      "task": "Worker A needs X minutes for a job and worker B needs Y minutes. The times are independent.\n\n| minutes | worker A | worker B |\n| 1 | 0.5 | 0.2 |\n| 2 | 0.3 | 0.5 |\n| 3 | 0.2 | 0.3 |\n\nPlan 1 runs A and then B, and it ends when B is done. Plan 2 starts both together and needs both results. Plan 3 starts both together and needs only the first result. (a) Find the probability that plan 1 takes exactly 4 minutes. (b) For each plan, find the probability that it ends within 2 minutes. (c) Say where you used independence and why the order of the three results in (b) is no surprise.",
+      "checks": [
+        "Plan 1 takes 4 minutes for the pairs (1, 3), (2, 2) and (3, 1), which gives 0.15 + 0.15 + 0.04 = 0.34.",
+        "Within 2 minutes, plan 1 needs the pair (1, 1) with 0.5 · 0.2 = 0.10, and plan 2 needs both times to be at most 2 with 0.8 · 0.7 = 0.56.",
+        "Plan 3 misses the limit only if both times exceed 2 minutes, so it succeeds with 1 - 0.2 · 0.3 = 0.94.",
+        "Independence justifies every product of margins, and the order 0.10, 0.56, 0.94 fits because the sum is never below the maximum and the maximum is never below the minimum."
+      ]
+    },
+    {
+      "title": "Repair time after a photo upload",
+      "targets": [
+        "linearity-of-sum",
+        "binomial-mean",
+        "pair-indicators",
+        "union-bound"
+      ],
+      "task": "A service receives 20 photos. Each photo gets one of 1000 file names, chosen independently and uniformly. Each upload fails with probability $0.05$. A failed upload costs 4 minutes of repair. Every pair of photos with the same name costs 10 minutes. Failed uploads and equal names may depend on each other.\n\n1. Find the expected number of failed uploads.\n2. Find the expected number of pairs with the same name.\n3. Give an upper limit for the probability that at least two of the 20 photos share a name. You may use this rule: the chance that at least one of several events occurs is at most the sum of their chances.\n4. Find the expected total repair time and explain why the possible dependence does not matter.",
+      "checks": [
+        "The expected number of failed uploads is $20\\cdot 0.05=1$.",
+        "There are $\\binom{20}{2}=190$ pairs, and each shares a name with probability $1/1000$, so $0.19$ pairs are expected.",
+        "Adding the chances of the 190 pairs shows that the chance of at least one shared name is at most $0.19$.",
+        "The expected repair time is $4\\cdot 1+10\\cdot 0.19=5.9$ minutes, and linearity adds means without needing independence."
+      ]
+    },
+    {
+      "title": "Three rounds of a card game",
+      "targets": [
+        "linearity-of-sum",
+        "sample-count-mean",
+        "expected-inversions",
+        "coupon-stages"
+      ],
+      "task": "A deck has 12 cards with different numbers, and 3 of the cards are gold. You deal 8 cards at random without replacement and lay them in a row in the order dealt. The game has three rounds.\n\nIn round one you spend 10 seconds on each gold card in the row.\n\nIn round two you sort the numbers so that they increase from left to right. You swap two neighbors only when the left number is larger, until no such neighbors remain. Each swap takes 2 seconds. It puts exactly one pair of cards into the right order and changes the order of no other pair.\n\nIn round three you spin a wheel with 5 equally likely colors until every color has appeared, and each spin takes 3 seconds.\n\nFind the expected time of each round and of the whole game. Say where you used symmetry.",
+      "checks": [
+        "Each of the 8 places holds a gold card with probability $3/12$ by symmetry, so 2 gold cards are expected and round one takes 20 seconds on average.",
+        "The row has $\\binom82=28$ pairs, and by symmetry each starts in the wrong order with probability $1/2$. So 14 wrong pairs are expected, each needs one swap, and round two takes 28 seconds on average.",
+        "The wheel needs $1+\\frac54+\\frac53+\\frac52+5=\\frac{137}{12}$ spins on average, which take $34.25$ seconds.",
+        "The means add to $20+28+34.25=82.25$ seconds for the whole game, and no independence between the rounds is needed."
+      ]
+    },
+    {
+      "title": "Which deliveries are unusual?",
+      "targets": [
+        "variance-definition",
+        "standard-deviation",
+        "deviation-events",
+        "variance-shortcut"
+      ],
+      "task": "A pizza delivery takes $D$ minutes with these probabilities.\n\n| minutes | probability |\n| 10 | 0.1 |\n| 20 | 0.8 |\n| 30 | 0.1 |\n\nFind the variance of $D$ from the squared deviations and confirm it with the variance shortcut. State the standard deviation with its unit, rounded to two decimal places. A delivery is called unusual when its absolute deviation from the mean is at least two standard deviations. Write this event as two inequalities and find its probability.",
+      "checks": [
+        "The mean is 20 minutes, and the squared deviations 100, 0 and 100 give the variance $0.1 \\cdot 100 + 0.1 \\cdot 100 = 20$ square minutes.",
+        "The mean of squares is $10 + 320 + 90 = 420$, and $420 - 20^2 = 20$ confirms the variance.",
+        "The standard deviation is $\\sqrt{20}$, which is about 4.47 minutes, so two standard deviations are about 8.94 minutes.",
+        "The event is $D \\le 11.06$ or $D \\ge 28.94$ with rounded limits, so it contains 10 and 30 and has probability 0.2."
+      ]
+    },
+    {
+      "title": "The daily cost of a coffee machine",
+      "targets": [
+        "variance-scaling",
+        "indicator-variance",
+        "standard-deviation"
+      ],
+      "task": "A café rents a coffee machine for 30 euros per day. With probability 0.1 the machine fails on a day, and then a repair costs 200 euros more. There is at most one repair per day. Write the daily cost $C$ with an indicator variable and find its mean, its variance and its standard deviation. Next, the rent rises to 80 euros. Say which of the three numbers change. Finally, find the failure probability that would make the standard deviation largest, and state this largest standard deviation.",
+      "checks": [
+        "With the indicator $I$ for a failure the cost is $C = 200I + 30$, and its mean is $200 \\cdot 0.1 + 30 = 50$ euros.",
+        "The indicator has variance $0.1 \\cdot 0.9 = 0.09$, so the cost has variance $200^2 \\cdot 0.09 = 3600$ and standard deviation 60 euros.",
+        "The higher rent is a shift, so the mean rises to 100 euros while the variance and the standard deviation stay the same.",
+        "The spread is largest at failure probability 0.5, where the variance is $200^2 \\cdot 0.25 = 10000$ and the standard deviation is 100 euros."
+      ]
+    },
+    {
+      "title": "Same inputs or separate inputs?",
+      "targets": [
+        "covariance-shortcut",
+        "spread",
+        "variance-of-average",
+        "difference-variance",
+        "correlation"
+      ],
+      "task": "An old and a new version of a program run on the same random input. Their times in milliseconds are $X$ and $Y$. You know $E[X]=20$, $E[Y]=18$ and $E[XY]=376$. The variances are 25 and 16. First find the covariance and the correlation. Next find the variance of the arithmetic mean of $X$ and $Y$, and the variance of $X-Y$. Then repeat the comparison on 36 independent inputs and average the 36 differences. Find the standard deviation of this average. Finally, explain whether separate, independent inputs would give a steadier estimate of the difference between the two versions.",
+      "checks": [
+        "The covariance is $376-20\\times18=16$, and the correlation is $16/(5\\times4)=0.8$.",
+        "The arithmetic mean of $X$ and $Y$ has variance $(25+16+2\\times16)/4=18.25$, while the difference has variance $25+16-2\\times16=9$.",
+        "The average of 36 independent differences has variance $9/36=0.25$ and standard deviation $0.5$ ms.",
+        "Separate inputs would remove the covariance and raise the variance of one difference to 41, so using the same inputs gives a steadier comparison."
+      ]
+    },
+    {
+      "title": "Sensors on one power line",
+      "targets": [
+        "binomial-variance",
+        "dependent-count-variance",
+        "zero-covariance-trap"
+      ],
+      "task": "A building has 10 sensors, and each fails on a given day with probability 0.2. First assume that the sensors fail independently and find the variance of the number of failures. Then assume that they share a power line, so that every pair of failure indicators has covariance 0.04. Find the variance again and explain the change. Finally, a colleague finds that the number of failures and the repair cost have covariance 0. The colleague concludes that the cost does not depend on the number of failures. Judge this conclusion and support your answer with a small table of three equally likely cases.",
+      "checks": [
+        "With independent sensors the variance is $10\\times0.2\\times0.8=1.6$.",
+        "With the shared line there are 45 pairs, so the variance is $1.6+2\\times45\\times0.04=5.2$. Failures now tend to come together, which widens the spread.",
+        "The conclusion is not justified, because zero covariance does not imply independence.",
+        "One possible table has 0, 1 and 2 failures with costs 3, 0 and 3. The mean of the product is 2 and the product of the means is $1\\times2=2$, so the covariance is 0 although the number of failures fixes the cost."
+      ]
+    },
+    {
+      "title": "Calls at a small clinic",
+      "targets": [
+        "exponential-powers",
+        "rate-to-window",
+        "poisson",
+        "poisson-overload",
+        "poisson-disjoint-windows"
+      ],
+      "task": "Calls reach a clinic as a homogeneous Poisson process at 90 calls per hour. An hour has 3600 seconds. The clinic can accept at most 2 calls in each window of 40 seconds. Use $e^{-1}=0.3679$ and $\\ln 2=0.693$.\n\n1. Find the mean number of calls in one window of 40 seconds.\n\n2. Find the probability that such a window is overloaded.\n\n3. Find the probability that two separate windows of 40 seconds both stay within the capacity.\n\n4. How long must a window be so that it stays empty with probability 0.5? Give the length in seconds.\n\nExplain which property of the process you use in part 3.",
+      "checks": [
+        "The rate is $90/3600=0.025$ calls per second, so a window of 40 seconds has mean 1.",
+        "The safe probability is $0.3679(1+1+0.5)\\approx0.920$, so overload has probability about 0.080.",
+        "Counts in disjoint windows are independent, so both windows are safe with probability about $0.920^2\\approx0.846$.",
+        "The equation $e^{-0.025t}=0.5$ gives $0.025t=0.693$, so $t$ is about 27.7 seconds."
+      ]
+    },
+    {
+      "title": "Defective chips in large boxes",
+      "targets": [
+        "number-e",
+        "poisson-approximation",
+        "poisson-dispersion"
+      ],
+      "task": "A factory packs 2000 chips into each box. The plan assumes that each chip is defective independently with probability 0.001.\n\n1. Write the exact probability of a box without defects as a power. Explain with the number e why it is close to $e^{-2}\\approx0.1353$.\n\n2. Approximate the probability that a box has at most one defective chip.\n\n3. A check of 1000 boxes finds a mean of 2 defective chips per box and a variance of 9. Judge whether the plan is plausible and name a possible cause for what you see.",
+      "checks": [
+        "The exact probability is $(1-2/2000)^{2000}$, and $(1-2/n)^n$ approaches $1/e^2=e^{-2}$ for large $n$.",
+        "With mean $2000\\cdot0.001=2$, at most one defect has probability about $(1+2)\\cdot0.1353\\approx0.406$.",
+        "The mean fits the plan, but the ratio of variance to mean is $9/2=4.5$, far above one, so the plan is not plausible.",
+        "A good cause makes defects appear together, for example a faulty machine that spoils many chips of the same box."
+      ]
+    },
+    {
+      "title": "Damaged weather reports",
+      "targets": [
+        "merge-streams",
+        "thin-stream",
+        "which-stream-first"
+      ],
+      "task": "A weather center receives reports from two independent Poisson streams. The coast sends 6 reports per minute and the mountains send 4 per minute. Each report is damaged independently with probability 0.1, whatever its source. (a) Find the rate of all damaged reports per minute. (b) Find the probability that no damaged report arrives in 4 minutes, rounded to 3 decimal places. (c) A damaged report has just arrived. Find the probability that it came from the coast. (d) Explain why the answer to (c) would change if coast reports were damaged with probability 0.2 and mountain reports still with 0.1, and compute the new value.",
+      "checks": [
+        "For (a), the merged rate is 6 + 4 = 10 per minute, and thinning with 0.1 leaves 1 damaged report per minute.",
+        "For (b), the mean in 4 minutes is 4, so the probability is $e^{-4} \\approx 0.018$.",
+        "For (c), the damaged streams have rates 0.6 and 0.4 per minute, so the coast has source probability 0.6.",
+        "For (d), the damaged rates become 1.2 and 0.4 per minute, so the shares shift and the coast now has probability 1.2/1.6 = 0.75."
+      ]
+    },
+    {
+      "title": "Three counts at a ticket office",
+      "targets": [
+        "arrivals-given-total",
+        "choose-count-model"
+      ],
+      "task": "Orders reach a ticket office as a homogeneous Poisson process with rate 2 per minute. Consider three counts. (a) The number of orders in the next 5 minutes. (b) The record shows exactly 6 orders in the past 10 minutes. Count those that came in the last 5 of these minutes. (c) Of these 6 orders, 3 are refunds. An auditor picks 3 different orders at random and counts the refunds among them. For each count, name the model with its parameters and compute the probability of the value 0. Then explain why (a) and (b) need different models although both windows last 5 minutes.",
+      "checks": [
+        "Count (a) is Poisson with mean 2 · 5 = 10, so the value 0 has probability $e^{-10} \\approx 0.000045$.",
+        "Count (b) is binomial with n = 6 and p = 5/10 = 0.5, so the value 0 has probability 1/64, which is about 0.016.",
+        "Count (c) is sampling without replacement with 6 orders, 3 refunds and 3 drawn, so the value 0 has probability 1/20 = 0.05.",
+        "In (a) the total is open and the rate matters, while in (b) the total of 6 is known, so the rate cancels and only the share of time counts."
+      ]
+    },
+    {
+      "title": "The success chance that fits best",
+      "targets": [
+        "power-derivative",
+        "derivative-rules",
+        "maximum-from-slope",
+        "log-of-product"
+      ],
+      "task": "A robot arm tries to grab a cup four times. It succeeds three times and then fails once. If each try succeeds independently with probability $p$, this exact order has the probability $L(p) = p^3(1 - p)$ for $0 \\le p \\le 1$. First multiply out and differentiate. Then find the $p$ inside the interval that makes $L(p)$ largest, and justify it with a sign check and the endpoints. Finally, write $\\ln L(p)$ as a sum without powers for $0 < p < 1$. Use it to compare your best $p$ with $p = 0.5$. Use $\\ln 0.75 = -0.28768$, $\\ln 0.25 = -1.38629$ and $\\ln 0.5 = -0.69315$.",
+      "checks": [
+        "Multiplying out gives $L(p) = p^3 - p^4$, and its derivative is $3p^2 - 4p^3 = p^2(3 - 4p)$.",
+        "Inside the interval the slope is zero only at $p = 0.75$, positive before it and negative after it.",
+        "Both endpoints give $L = 0$, so the maximum is $L(0.75) = 27/256$, which is about 0.105.",
+        "The logarithm is $3 \\ln p + \\ln(1 - p)$, which is about $-2.249$ at $p = 0.75$ and only about $-2.773$ at $p = 0.5$."
+      ]
+    },
+    {
+      "title": "A rush of visitors that fades away",
+      "targets": [
+        "antiderivative",
+        "definite-integral",
+        "exponential-derivative",
+        "exponential-area"
+      ],
+      "task": "A museum opens a new website. In the first 2 hours, visitors arrive at a rate of $3x^2$ thousand per hour, where $x$ is the time since the opening. Then the rush fades. From that moment a new clock $t$ starts at 0, and the rate is $12e^{-3t}$ thousand per hour without end. The area under each rate curve is the number of visitors in thousands. Show that the two rates agree at the change. Find the slope of the second rate at $t = 0$. Then find the number of visitors in each phase and the share of all visitors who come in the second phase.",
+      "checks": [
+        "At the change the first rate is $3 \\cdot 2^2 = 12$ and the second is $12e^0 = 12$, so they agree.",
+        "The derivative of the second rate is $-36e^{-3t}$, so its slope at $t = 0$ is $-36$ thousand per hour, per hour.",
+        "The first phase has the antiderivative $x^3$, which gives $8 - 0 = 8$ thousand visitors.",
+        "Up to time $b$ the second phase brings $4 - 4e^{-3b}$ thousand, which approaches 4 thousand, so its share is $4/12 = 1/3$."
+      ]
+    },
+    {
+      "title": "Plan a time slot for the nightly backup",
+      "targets": [
+        "density-area",
+        "continuous-cdf",
+        "quantiles"
+      ],
+      "task": "The duration $X$ of a nightly backup in hours has density $cx$ on 0 to 6 and zero elsewhere. First find $c$. Then give the cumulative function for every real $x$. Use it to find the probability that a backup takes longer than 3 hours. Finally find the shortest time slot that is long enough with probability 0.95, rounded to two decimal places. Explain why a slot of 7 hours would be a waste.",
+      "checks": [
+        "The whole area is $18c$, so $c = \\frac{1}{18}$.",
+        "The cumulative function is 0 for $x < 0$, $\\frac{x^2}{36}$ from 0 to 6 and 1 for $x > 6$.",
+        "The probability of more than 3 hours is $1 - \\frac{9}{36} = 0.75$.",
+        "Solving $\\frac{x^2}{36} = 0.95$ gives $x = \\sqrt{34.2} \\approx 5.85$ hours, and a slot of 7 hours is a waste because $F(6)$ is already 1."
+      ]
+    },
+    {
+      "title": "Fast on average or easy to predict?",
+      "targets": [
+        "uniform-density",
+        "cdf-to-density",
+        "continuous-mean",
+        "continuous-variance"
+      ],
+      "task": "Two servers answer within 3 seconds. The response time of server A is uniform between 0 and 3 seconds. Server B has the cumulative function $F(x) = \\frac{x^3}{27}$ on 0 to 3. Find both densities. For each server, calculate the probability of an answer within 1 second, the mean and the variance. Then decide which server is faster on average and which one is easier to predict.",
+      "checks": [
+        "The densities on 0 to 3 are $\\frac{1}{3}$ for server A and $\\frac{3x^2}{27} = \\frac{x^2}{9}$ for server B.",
+        "An answer within 1 second has probability $\\frac{1}{3}$ for server A and $\\frac{1}{27}$ for server B.",
+        "Server A has mean 1.5, second moment 3 and variance $3 - 2.25 = 0.75$, while server B has mean 2.25, second moment 5.4 and variance $5.4 - 5.0625 = 0.3375$.",
+        "Server A is faster on average because its mean is smaller, and server B is easier to predict because its variance is smaller."
+      ]
+    },
+    {
+      "title": "Two sensors on a quiet night",
+      "targets": [
+        "gap-to-next-arrival",
+        "exponential-density",
+        "exponential-memoryless",
+        "exponential-minimum"
+      ],
+      "task": "A guard watches two independent sensors. The signals of sensor A form a homogeneous Poisson process with a rate of 1 per hour. Those of sensor B form one with a rate of 2 per hour. (a) Find the probability that the next signal from sensor A takes longer than 1 hour. (b) Let $T$ be the time in hours until the first signal from either sensor. State its cumulative function and its density. (c) Find the probability that this first signal comes between 20 and 60 minutes from now. (d) Suppose that 30 minutes have passed without any signal. Find the probability that the next 20 minutes stay silent too, and explain the role of the 30 minutes. Round probabilities to three decimal places.",
+      "checks": [
+        "In part (a) the hour must be an empty window for sensor A with mean count 1, so the probability is $e^{-1} \\approx 0.368$.",
+        "In part (b) the rates add to 3 per hour, so $F(t) = 1 - e^{-3t}$ and $f(t) = 3e^{-3t}$ for $t \\ge 0$, and both are zero for negative times.",
+        "In part (c) the times are one third of an hour and 1 hour, and the difference of tails is $e^{-1} - e^{-3} \\approx 0.318$.",
+        "In part (d) the answer is $e^{-1} \\approx 0.368$, because the 30 silent minutes cancel in the ratio of the tails."
+      ]
+    },
+    {
+      "title": "A promise for reply times",
+      "targets": [
+        "exponential-mean",
+        "exponential-variance",
+        "exponential-percentile"
+      ],
+      "task": "The reply time of a translation service is exponential with a rate of 0.05 per second. (a) Find the mean reply time as the area under the tail. (b) Give the standard deviation. (c) The service wants to promise a limit that 90% of all replies keep. Find this limit with $\\ln 10 = 2.30$. (d) A second service also has a mean of 20 seconds, but its standard deviation is 4 seconds. Decide whether the calculation from part (c) may be reused for it, and give a reason.",
+      "checks": [
+        "In part (a) the integral of $e^{-0.05t}$ from 0 to infinity is $\\frac{1}{0.05} = 20$ seconds.",
+        "In part (b) the standard deviation equals the mean and is 20 seconds.",
+        "In part (c) the tail equation $e^{-t/20} = 0.1$ gives $t = 20 \\cdot 2.30 = 46$ seconds.",
+        "In part (d) the calculation may not be reused, because an exponential time with mean 20 seconds would need a standard deviation of 20 seconds and not 4."
+      ]
+    },
+    {
+      "title": "A promise about slow requests",
+      "targets": [
+        "markov-bound",
+        "chebyshev-single",
+        "bound-direction",
+        "one-sided-from-chebyshev"
+      ],
+      "task": "A web shop knows that its response times are never negative and have mean 40 ms.\n\na) Bound the probability of at least 30 ms and the probability of at least 100 ms from the mean alone. Say which bound is informative.\n\nb) Later the shop learns that the standard deviation is 6 ms. Find a better bound for at least 100 ms and explain why a two-sided rule may be used.\n\nc) One manager now says that 1% of all requests take at least 100 ms. Another manager says that at most 0.5% do, because only one side matters. Judge both sentences.",
+      "checks": [
+        "In part a, Markov's inequality gives $40/30\\approx 1.33$ and $40/100=0.4$, and only 0.4 is informative because it is less than one.",
+        "In part b, the distance is 60 ms and the bound is $36/3600=0.01$. It holds because a time of at least 100 ms is contained in a deviation of at least 60 ms.",
+        "In part c, the first manager treats a ceiling as an estimate. The correct sentence says that at most 1% of the requests are expected to take that long.",
+        "The second manager halves the bound without a reason, because nothing says that both tails have the same probability."
+      ]
+    },
+    {
+      "title": "Plan a rating study",
+      "targets": [
+        "tails",
+        "law-of-large-numbers",
+        "hoeffding",
+        "choose-bound"
+      ],
+      "task": "A team wants to estimate the mean rating of an app. The ratings are independent, lie between 0 and 1, share one mean and have variance 0.09. The probability of a mean error of at least 0.05 must be at most 0.02.\n\na) Find the smallest sample size that Chebyshev's inequality guarantees.\n\nb) Find the smallest sample size that Hoeffding's inequality guarantees. Use $\\ln 100=4.6052$.\n\nc) Choose a sample size for the team. Then say which size is needed if the variance is still 0.09 but no limits for the ratings are known.\n\nd) Explain what happens to both bounds when the sample keeps growing and the tolerance stays at 0.05. Name one fact that both arguments need.",
+      "checks": [
+        "In part a, the bound is $0.09/(0.0025n)=36/n$, and $36/n\\le 0.02$ gives $n=1800$.",
+        "In part b, $2e^{-0.005n}\\le 0.02$ gives $n\\ge 4.6052/0.005=921.04$, so $n=922$.",
+        "In part c, 922 ratings are enough because both bounds are allowed and one valid guarantee suffices. Without known limits only Chebyshev's inequality remains, so 1800 ratings are needed.",
+        "In part d, both bounds go to zero, and Hoeffding's bound does so exponentially. Both arguments use the independence of the ratings. The shared mean is also a correct answer."
+      ]
+    },
+    {
+      "title": "Will the nightly report arrive on time?",
+      "targets": [
+        "z-score",
+        "normal-table",
+        "normal-symmetry",
+        "normal-interval",
+        "normal-sums"
+      ],
+      "task": "A nightly report has two independent stages with normal durations. The export has mean 70 minutes and standard deviation 9 minutes. The analysis has mean 110 minutes and standard deviation 12 minutes. The team is ready to read the report between 168 and 204 minutes after the start. Use Phi(0.8) = 0.788 and Phi(1.6) = 0.945. Describe the distribution of the total time. Then find the probability that the report arrives while the team is ready, and the probability that it arrives too late. Finally, explain what goes wrong if someone adds the two standard deviations.",
+      "checks": [
+        "The total is normal with mean 180 minutes, variance 81 + 144 = 225 and standard deviation 15 minutes.",
+        "The limits have z-scores -0.8 and 1.6, so the left areas are 1 - 0.788 = 0.212 and 0.945, and their difference is 0.733.",
+        "The report is too late with probability 1 - 0.945 = 0.055.",
+        "Adding the standard deviations gives 21 instead of 15 minutes, which overstates the spread because independent variances add."
+      ]
+    },
+    {
+      "title": "Describe typical and slow responses",
+      "targets": [
+        "normal-curve",
+        "normal-percentile",
+        "central-interval-multiplier"
+      ],
+      "task": "Response times of a service are normal with mean 240 ms and standard deviation 20 ms. First use the 68-95-99.7 rule to estimate the share of responses between 200 and 280 ms. Then find the central 90% range and the time exceeded by only 1% of the responses. Use Phi(1.282) = 0.90, Phi(1.645) = 0.95 and Phi(2.326) = 0.99. A colleague says that 10% of the responses are slower than the upper end of your central range. Decide whether this is true and give a reason.",
+      "checks": [
+        "The limits 200 and 280 ms lie two standard deviations from the mean, so the share is about 95%.",
+        "The central 90% range uses the multiplier 1.645 and reaches from 240 - 32.9 = 207.1 ms to 240 + 32.9 = 272.9 ms.",
+        "The time exceeded by only 1% has left area 0.99, so it is 240 + 2.326 times 20 = 286.52 ms.",
+        "The colleague is wrong, because the excluded 10% is split and only 5% of the responses lie above 272.9 ms."
+      ]
+    },
+    {
+      "title": "An honest report on waiting times",
+      "targets": [
+        "mean-vs-median",
+        "sample-percentile",
+        "histogram",
+        "empirical-cdf",
+        "parameter-vs-statistic"
+      ],
+      "task": "A help desk answered 5,000 calls last week. A manager picks 10 calls at random. The callers waited 2, 3, 3, 4, 4, 5, 21, 22, 23 and 63 minutes. The manager writes: \"The mean wait of the week was 15 minutes, so a typical caller waited 15 minutes.\" Find the mean, the median and the 80th percentile by the nearest-rank rule. Find the share of sampled waits of at most 10 minutes. Count the waits in bins of 10 minutes that start at 0 and describe the shape. Then rewrite the claim of the manager so that it separates the sample from the whole week.",
+      "checks": [
+        "The sample mean is $150/10=15$ minutes, the median is $(4+5)/2=4.5$ minutes, and the 80th percentile is the value at rank 8, which is 22 minutes.",
+        "The empirical cumulative function at 10 minutes is $6/10=0.6$.",
+        "The bins from 0 to under 70 hold 6, 0, 3, 0, 0, 0 and 1 waits, so there is a short group, a group just above 20 minutes and an outlier, and no sampled caller waited close to 15 minutes.",
+        "An honest claim says that 15 minutes is a statistic from 10 calls and only an estimate of the unknown mean of all 5,000 calls, and that half of the sampled callers waited less than 5 minutes."
+      ]
+    },
+    {
+      "title": "Is the new storage system faster?",
+      "targets": [
+        "sample-variance",
+        "average-rates",
+        "geometric-mean-speedup"
+      ],
+      "task": "Two benchmarks copy 240 MB each. The old system copies both at 40 MB per second. The new system copies the first at 120 MB per second and the second at 24 MB per second. Find the speedup of each benchmark and their geometric mean, rounded to two decimal places. Find the overall speed of the new system and the speedup for both copies together. Explain why the two summaries differ. Finally, three repeated runs of the first benchmark on the new system took 1, 2 and 3 seconds. Compute their sample variance.",
+      "checks": [
+        "The old times are 6 and 6 seconds and the new times are 2 and 10 seconds, so the speedups are 3 and 0.6, and their geometric mean is $\\sqrt{1.8}\\approx 1.34$.",
+        "The new system copies 480 MB in 12 seconds, so its overall speed is 40 MB per second and the speedup for both copies together is $12/12=1$.",
+        "The geometric mean summarizes the factors per benchmark, while the total time gives more weight to the slow second copy, so someone who runs both copies once gains nothing.",
+        "The repeated runs have mean 2 seconds and squared deviations 1, 0 and 1, so the sample variance is $2/(3-1)=1$ square second."
+      ]
+    },
+    {
+      "title": "Does the model of the slow step hold?",
+      "targets": [
+        "sampling-distribution",
+        "clt-shape",
+        "clt-probability",
+        "proportion-interval"
+      ],
+      "task": "A model says that a processing step takes 1 ms with probability 0.8 and 6 ms with probability 0.2, independently each time. Its mean is 2 ms and its standard deviation is 2 ms.\n\na) Find the sampling distribution of the mean of two steps.\nb) Decide for single steps, means of 2 steps and means of 100 steps whether a normal approximation is reasonable. Give reasons.\nc) Approximate the probability that the mean of 100 steps is above 2.4 ms. Use $\\Phi(2)=0.977$.\nd) A real log shows 100 slow steps among 400 independent steps. Find an approximate 95% interval for the share of slow steps with the multiplier 1.96. For the standard error of an observed share $q$ among $n$ steps, use the estimate $\\sqrt{q(1-q)/n}$. Say whether the value 0.2 from the model lies inside, and what this suggests.",
+      "checks": [
+        "The mean of two steps is 1 ms with probability 0.64, 3.5 ms with probability 0.32 and 6 ms with probability 0.04.",
+        "Only the means of 100 steps are close to a normal curve, because single steps have two values and means of 2 steps are still strongly skewed.",
+        "The standard deviation of the average is $2/\\sqrt{100}=0.2$ ms, so the z-score is 2 and the probability is about 0.023.",
+        "The observed share is 0.25 with standard error of about 0.0217, so the interval is about 0.208 to 0.292, and 0.2 lies outside, which casts doubt on the model."
+      ]
+    },
+    {
+      "title": "Two reports about the same mean",
+      "targets": [
+        "inference",
+        "interval-meaning",
+        "sample-size-for-width",
+        "t-interval"
+      ],
+      "task": "A team times 25 independent runs with normal run times. The sample mean is 80 ms.\n\na) First assume that the standard deviation is known to be 10 ms. Find the 95% interval with the multiplier 1.96.\nb) Now assume that 10 ms is only the sample standard deviation of these 25 runs. Choose the right multiplier from 2.064 for 24 degrees of freedom and 2.060 for 25. Find the 95% interval and explain why it is wider than in part a.\nc) The report says that the fixed population mean lies in the finished interval with probability 0.95. Rewrite this sentence correctly.\nd) Return to the known standard deviation of 10 ms. Find the smallest number of runs for a 95% margin of at most 1.5 ms.",
+      "checks": [
+        "The standard error is $10/\\sqrt{25}=2$ ms, so the interval with known standard deviation is 76.08 to 83.92 ms.",
+        "The multiplier for 24 degrees of freedom gives the margin 4.128 ms and the interval 75.872 to 84.128 ms, which is wider because the spread itself is only estimated.",
+        "A correct sentence says that about 95% of the intervals from this method contain the population mean in repeated samples.",
+        "The condition gives $n\\ge(1.96\\cdot10/1.5)^2\\approx170.7$, so 171 runs are needed."
+      ]
+    },
+    {
+      "title": "Two rules for a failure rate",
+      "targets": [
+        "bias",
+        "mean-squared-error",
+        "normal-to-binomial",
+        "choose-binomial-approximation"
+      ],
+      "task": "A monitor watches 400 independent requests, and $X$ counts the failed ones. Rule A estimates the failure probability as $X/400$. Rule B uses $X/500$, which makes the service look more reliable. Suppose the true failure probability is 0.1.\n\n1. Find the bias of both rules.\n2. Find the mean squared error of both rules and say which rule is better by this measure.\n3. Decide whether an exact calculation by hand, a Poisson approximation or a normal approximation suits $X$, and justify your choice.\n4. Approximate $P(X \\le 44)$ with your chosen method. You may use $\\Phi(0.75) = 0.773$.",
+      "checks": [
+        "The expected value of $X$ is 40, so rule A has bias 0 and rule B has bias $40/500 - 0.1 = -0.02$.",
+        "The variance of $X$ is 36, so A has mean squared error $36/400^2 = 0.000225$, while B has $36/500^2 + 0.02^2 = 0.000544$, and A is better.",
+        "There are 40 expected successes and 360 expected failures in the sense of the binomial count, both at least 10, so the normal approximation suits.",
+        "The corrected limit is 44.5, the standard deviation is 6, and $z = 4.5/6 = 0.75$ gives a probability of about 0.773."
+      ]
+    },
+    {
+      "title": "Four nights, two servers",
+      "targets": [
+        "correlated-readings",
+        "independent-replications",
+        "two-system-interval",
+        "paired-comparison"
+      ],
+      "task": "On four separate nights the same recorded workload is sent to server A and to server B. Each night has its own workload, and each server handles 2000 requests per night. The run means of A are 42, 55, 48 and 63 ms. Those of B are 41, 50, 43 and 58 ms, in the same order of nights.\n\n1. Within one night, each request time has variance 90 and every pair has covariance 10. Which value can the variance of a run mean never fall below, however many requests are sent?\n2. A colleague wants to use all 8000 requests per server as independent observations. Explain the mistake and name the numbers that should enter the analysis.\n3. Compute a suitable 95% interval for A minus B. The t multiplier for 3 degrees of freedom is 3.182.\n4. Two other servers are compared in separate, independent large tests. The difference is also 4 ms, with standard errors 1.5 ms and 2.0 ms. Compute this 95% interval with multiplier 1.96 and compare the two conclusions.",
+      "checks": [
+        "The variance floor of a run mean is the common covariance, 10.",
+        "Requests within a night are correlated, so the analysis uses the nightly run means, and since both servers share a workload it uses the four differences 1, 5, 5 and 5 ms.",
+        "The differences have mean 4, sample variance $12/3 = 4$ and standard error 1, so the paired interval runs from about 0.82 to 7.18 ms and excludes zero.",
+        "The separate tests have combined standard error $\\sqrt{2.25 + 4} = 2.5$ ms, so the interval runs from $-0.9$ to $8.9$ ms, contains zero and leaves the direction open."
+      ]
+    },
+    {
+      "title": "Did the new disk change the backup time?",
+      "targets": [
+        "null-hypothesis",
+        "p-value",
+        "z-test",
+        "p-value-meaning",
+        "decide-at-level"
+      ],
+      "task": "A nightly backup took 40 minutes on average. After a disk was replaced, a team asks whether the mean time has changed. Before measuring, it fixes the significance level 0.05. Then 64 independent backups take 37.9 minutes on average. One backup has the known standard deviation 8 minutes. Use $\\Phi(2.1) = 0.982$.\n\na) Write the null hypothesis and the alternative hypothesis.\nb) Find the z-score and the two-sided p-value, and say which results the p-value counts.\nc) State the decision. Give the estimated effect size, which is the observed change of the mean, with its direction and unit.\nd) A colleague writes \"the disk changed the backup time with probability 0.964\". Explain the mistake and write one correct sentence about the p-value.",
+      "checks": [
+        "The null hypothesis is $\\mu = 40$ and the two-sided alternative is $\\mu \\ne 40$, where $\\mu$ is the true mean time in minutes with the new disk.",
+        "The standard error is $8/\\sqrt{64} = 1$ minute, so $z = -2.1$ and the two-sided p-value is $2(1 - 0.982) = 0.036$. It counts sample means of at most 37.9 or at least 42.1 minutes.",
+        "Since $0.036 \\le 0.05$, the team rejects the null hypothesis, and the estimated effect is a mean time that is 2.1 minutes shorter.",
+        "The colleague reversed the condition. Correct is that, if the mean were still 40 minutes, a result at least this extreme would have probability 0.036."
+      ]
+    },
+    {
+      "title": "Plan a speed check for new releases",
+      "targets": [
+        "error-types",
+        "rejection-limit",
+        "test-power"
+      ],
+      "task": "An image service answers in 200 ms on average. Before each release, a one-sided test at level 0.05 checks whether the new version is slower. It uses 100 independent requests with known standard deviation 30 ms. Use $z = 1.645$ and $\\Phi(1.5) = 0.933$.\n\na) Find the rejection limit for the sample mean.\nb) Find the power if the true mean of a release is 209.435 ms, and the probability of a missed problem in this case.\nc) Next year 40 releases will really be as fast as before. How many false alarms are expected?\nd) One release has the sample mean 204 ms. A manager says \"the test proves that it is as fast as before\". Judge this sentence.",
+      "checks": [
+        "The standard error is $30/\\sqrt{100} = 3$ ms, so the rejection limit is $200 + 1.645 \\cdot 3 = 204.935$ ms.",
+        "The limit has the z-score $(204.935 - 209.435)/3 = -1.5$ under this alternative, so the power is 0.933 and the probability of a missed problem is 0.067.",
+        "Each release that is as fast as before gives a false alarm with probability 0.05, so $40 \\cdot 0.05 = 2$ false alarms are expected.",
+        "The value 204 lies below the limit, so the test does not reject. This is no proof of equal speed, because a small slowdown may have been missed."
+      ]
+    },
+    {
+      "title": "Two roads to one call rate",
+      "targets": [
+        "method-of-moments",
+        "likelihood",
+        "derivative-of-log",
+        "maximum-likelihood",
+        "poisson-likelihood"
+      ],
+      "task": "A help desk counts calls in four separate windows of one hour. The counts are 1, 3, 0 and 4. Model them as independent Poisson counts with the same mean $\\mu$.\n\n1. Estimate $\\mu$ by the method of moments.\n2. Write the sum of the four log-likelihoods, leave out constants, differentiate it and find the maximum likelihood estimate.\n3. The manager believes in $\\mu = 1$. Find how many times larger the likelihood of the data is for your estimate than for $\\mu = 1$.\n4. Explain why this number is not the chance that your estimate is true.",
+      "checks": [
+        "The sample mean is 8/4 = 2, and the Poisson mean is the parameter itself, so the method of moments gives 2 calls per hour.",
+        "Without constants the joint log-likelihood is $8\\ln\\mu - 4\\mu$, its slope is $8/\\mu - 4$, and the slope changes from positive to negative at 2.",
+        "The likelihood ratio is $2^8 e^{-8} / e^{-4} = 256e^{-4}$, which is about 4.69.",
+        "Each likelihood is a probability of the fixed data under one parameter value, so it does not state how probable that parameter value is."
+      ]
+    },
+    {
+      "title": "One suspicious server among five",
+      "targets": [
+        "method-of-moments",
+        "goodness-of-fit",
+        "chi-square-decision",
+        "multiple-tests"
+      ],
+      "task": "The errors of one server are counted in 100 windows of one minute. There are 47 windows with 0 errors, 23 with 1, 20 with 2, 3 with 3 and 7 with 4.\n\n1. Fit the mean of a Poisson model by matching the sample mean.\n2. Use the classes 0, 1, 2 and 3 or more. The fitted model gives the expected counts 36.8, 36.8, 18.4 and 8.0. Compute the chi-square statistic with two decimal places.\n3. Find the degrees of freedom. For 1, 2 and 3 degrees of freedom the 5% limits are 3.841, 5.991 and 7.815, and the 1% limits are 6.635, 9.210 and 11.345. Decide at the 5% level as if this were the only test.\n4. In fact five servers were tested in this way, and the overall false alarm chance must be at most 5%. Decide again and explain the difference.",
+      "checks": [
+        "The total is 23 + 40 + 9 + 28 = 100 errors in 100 windows, so the fitted mean is 1 error per minute.",
+        "The observed counts are 47, 23, 20 and 10, and the parts 2.827, 5.175, 0.139 and 0.5 add to about 8.64.",
+        "Four classes and one fitted parameter give 4 - 1 - 1 = 2 degrees of freedom, and 8.64 is above 5.991, so a single test at 5% rejects the model. The mean came from the single values, but 8.64 is also above 7.815 for 3 degrees of freedom, so the decision is safe.",
+        "With five tests each one gets the level 1%, and 8.64 is below 9.210, so the model is not rejected, which still does not prove that it is true."
+      ]
+    },
+    {
+      "title": "A line for backup times",
+      "targets": [
+        "residuals",
+        "least-squares-slope",
+        "least-squares-intercept",
+        "r-squared"
+      ],
+      "task": "A backup program was timed on four data sizes. The size $x$ is given in units of one hundred megabytes and the time $y$ in seconds.\n\n| x | y |\n| 1 | 5 |\n| 2 | 6 |\n| 3 | 10 |\n| 4 | 11 |\n\nFind the least-squares line. List the four residuals and their sum of squares. Compute R squared, rounded to two decimal places, and say what it means. Then predict the time for $x = 5$ and judge whether the line should also be used for $x = 500$.",
+      "checks": [
+        "The means are 2.5 and 8, the slope is $11/5 = 2.2$ and the intercept is $8 - 2.2 \\cdot 2.5 = 2.5$.",
+        "The residuals are 0.3, $-0.9$, 0.9 and $-0.3$, they add up to zero, and the residual sum of squares is 1.8.",
+        "The total sum of squares is 26, so R squared is $1 - 1.8/26$, about 0.93, and the line accounts for about 93 percent of the squared variation in these times.",
+        "The prediction for $x = 5$ is 13.5 seconds, while $x = 500$ is extrapolation far beyond the data and should not be trusted without new measurements."
+      ]
+    },
+    {
+      "title": "Should the shops dismiss their staff?",
+      "targets": [
+        "residuals",
+        "residual-plot",
+        "trend-is-not-cause"
+      ],
+      "task": "A report compares many web shops. For shops with $x$ support workers it gives the mean number $y$ of complaints per week. Each mean comes from very many shops, so chance errors are tiny. The least-squares line is $y = 10x$.\n\n| x | y |\n| 1 | 13 |\n| 2 | 17 |\n| 3 | 27 |\n| 4 | 43 |\n\nThe report says that the line is the right model. It also says that a shop which cuts its number of support workers would then get fewer complaints. Compute the residuals and judge the first statement. Then name a likely common cause for the trend and describe an experiment that could test the second statement.",
+      "checks": [
+        "The predicted values are 10, 20, 30 and 40, so the residuals are 3, $-3$, $-3$ and 3.",
+        "The residuals are above zero at both ends and below zero in the middle, so the relation is bent and a curve is needed.",
+        "A likely common cause is the number of customers, because more customers bring more complaints and also lead a shop to hire more workers.",
+        "A fair experiment uses random assignment, for example a coin decides which of many similar shops cut their number of workers, and then the mean complaints of both groups are compared."
+      ]
+    },
+    {
+      "title": "Simulate a ticket machine",
+      "targets": [
+        "simulate-discrete",
+        "inverse-transform",
+        "monte-carlo",
+        "monte-carlo-budget",
+        "common-random-numbers"
+      ],
+      "task": "A station simulates its ticket machine. Customers arrive with exponential gaps at rate 4 per minute. They buy a single, day or group ticket with probabilities 0.5, 0.3 and 0.2, with the pieces in this order. First, use the uniform number 0.8 and $\\ln 5 = 1.609$ to generate a gap. Second, use the uniform number 0.65 to generate a ticket type. Third, the queue becomes too long in 500 of 2,500 independent runs. Estimate this probability and its standard error. Fourth, find how many runs in total give a standard error of 0.002. Finally, the station compares two machines. Their mean waits per run each have variance 6, and shared inputs give covariance 5. Compare the variance of the difference with independent inputs and explain which design you would use.",
+      "checks": [
+        "The gap solves $1 - e^{-4t} = 0.8$, so $t = 1.609/4$, about 0.402 minutes.",
+        "The cuts are 0.5 and 0.8, so the uniform number 0.65 gives a day ticket.",
+        "The estimate is 0.2 with standard error $\\sqrt{0.2 \\cdot 0.8/2500} = 0.008$, and one quarter of this error needs $16 \\cdot 2500 = 40000$ runs.",
+        "The variance of the difference is 12 with independent inputs and $12 - 10 = 2$ with shared inputs, so shared inputs give the clearer comparison."
+      ]
+    },
+    {
+      "title": "Check a photo archive",
+      "targets": [
+        "bootstrap-sample",
+        "bootstrap-interval",
+        "amplification"
+      ],
+      "task": "A museum checks digital photo archives with a random test. The test never rejects an intact archive. One run misses a damaged archive with probability at most $1/3$. Five measured run times are 14, 9, 22, 11 and 17 seconds, in this order. First, build the resample with the random positions 4, 1, 4, 5, 2 and find its median. Second, the museum sorts 2,000 bootstrap medians. State which ranks give the limits of a 95% percentile interval if equal shares are cut off at both ends. Third, find the smallest number of independent runs that bounds the miss probability by $1/2000$. Finally, plan the time for these runs on one archive if each run takes 19 seconds. Explain why taking more resamples cannot replace measuring more run times.",
+      "checks": [
+        "The resample is 11, 14, 11, 17, 9, and its sorted middle value is 11 seconds.",
+        "At each end 50 medians are cut off, so the limits stand at ranks 51 and 1950.",
+        "Since $3^6 = 729$ is too small and $3^7 = 2187$ is large enough, 7 runs are needed, which take $7 \\cdot 19 = 133$ seconds.",
+        "More resamples only reuse the same five measured times, so they add no new information about other run times."
+      ]
+    },
+    {
+      "title": "A scooter through the day",
+      "targets": [
+        "transition-diagram",
+        "two-step-transition",
+        "distribution-update",
+        "stationary-distribution",
+        "no-settling"
+      ],
+      "task": "A rental scooter is parked or riding. Each hour a parked scooter starts a ride with probability 0.2, and a riding scooter is parked with probability 0.6. Write the transition table. Then find the probability that a scooter that is riding now is riding again in exactly two hours. Next, a scooter is parked with probability 0.5 now. Find its state distribution after one hour. Find also the long-run share of parked. Finally, a colleague sets both probabilities of changing to 1. Explain whether the state probabilities still settle for a scooter that is parked for certain now.",
+      "checks": [
+        "The row for parked holds 0.8 and 0.2, the row for riding holds 0.6 and 0.4 in the order parked, riding, and the two-step probability is $0.4 \\cdot 0.4 + 0.6 \\cdot 0.2 = 0.28$.",
+        "After one hour the scooter is parked with $0.5 \\cdot 0.8 + 0.5 \\cdot 0.6 = 0.7$ and riding with 0.3.",
+        "Equal flows $0.2p = 0.6r$ and the total one give the long-run share 0.75 for parked.",
+        "With both probabilities equal to 1, a scooter parked for certain now is riding after one hour and parked again after two. Its probabilities keep alternating with a cycle of two and do not settle, although a 50-50 start would stay unchanged."
+      ]
+    },
+    {
+      "title": "Two models of one build machine",
+      "targets": [
+        "three-state-balance",
+        "hitting-time",
+        "rate-diagram"
+      ],
+      "task": "A build machine is idle, building or broken. Each hour it goes from idle to building with probability 0.4, from building to idle with 0.3, from building to broken with 0.1 and from broken to idle with 0.2. Otherwise it stays. Find the long-run shares of the three states. Find also the expected number of hours from idle to the first breakdown. A second team uses continuous time and only the states working and broken. Working means idle or building. The team uses a failure rate of 0.05 per hour and a repair rate of 0.2 per hour, both with exponential times. Find the long-run share of working in this model and compare it with your first result. Also say how the failure rate 0.05 per hour relates to your expected number of hours to the first breakdown.",
+      "checks": [
+        "Balance gives idle and building equal shares and broken half of that share, so the shares are 0.4, 0.4 and 0.2.",
+        "The first-step equations are $I = 1 + 0.6I + 0.4B$ and $B = 1 + 0.6B + 0.3I$, and they give $B = 17.5$ and $I = 20$ hours.",
+        "The model with rates gives $0.05w = 0.2k$ for working and broken, so the share of working is 0.8.",
+        "Both models agree, since $0.4 + 0.4 = 0.8$, and the failure rate 0.05 fits the mean of 20 hours from a repaired machine to its next breakdown."
+      ]
+    },
+    {
+      "title": "Should the bicycle workshop limit its space?",
+      "targets": [
+        "utilization",
+        "littles-law",
+        "finite-buffer-queue",
+        "queue-states"
+      ],
+      "task": "One mechanic repairs bicycles. Bicycles arrive as a Poisson stream at 2 per day. Repair times are exponential with a mean of $1/3$ day. First assume unlimited space. Find the utilization of the mechanic and the probability of an empty workshop. Then assume that only 2 bicycles fit in, including the one under repair, and that further bicycles are turned away. Find the probabilities of 0, 1 and 2 bicycles and the share of arriving bicycles that are turned away. Finally find the mean time that an accepted bicycle spends in the small workshop. Explain which arrival rate you use in the last step.",
+      "checks": [
+        "With unlimited space the utilization is $2 \\cdot 1/3 = 2/3$, and the workshop is empty with probability $1/3$.",
+        "With room for 2, neighbor balance gives the weights 1, 2/3 and 4/9, so the probabilities are 9/19, 6/19 and 4/19.",
+        "Poisson arrivals meet the full state with probability 4/19, so about 21% of the bicycles are turned away.",
+        "The mean number inside is 14/19 and only $2 \\cdot 15/19 = 30/19$ bicycles per day enter, so Little's law gives $14/30 \\approx 0.47$ days."
+      ]
+    },
+    {
+      "title": "Is the image service ready for more traffic?",
+      "targets": [
+        "queue-delay",
+        "delay-near-capacity",
+        "fan-out-latency",
+        "performance-study"
+      ],
+      "task": "An image service runs on one server with unlimited waiting room. Requests form a Poisson stream at 90 per second, and service times are exponential with a service rate of 100 per second. Ten independent runs give a mean delay of 0.108 seconds with a sample standard deviation of 0.012 seconds between the run means. The t multiplier for 9 degrees of freedom is 2.262. First predict the mean number in the system and the mean delay, and check the predicted delay against a 95% t interval. Then predict the mean delay if arrivals grow to 95 per second. Finally, a gallery page waits for 20 independent calls to other servers, each slow with probability 0.02. Find the probability that the page is slow, using $0.98^{20} = 0.668$. Write a short conclusion for the operator.",
+      "checks": [
+        "With $\\rho = 0.9$ the mean number in the system is $0.9/0.1 = 9$, and Little's law gives a mean delay of $9/90 = 0.1$ seconds.",
+        "The margin is $2.262 \\cdot 0.012/\\sqrt{10} \\approx 0.0086$, so the interval from about 0.099 to 0.117 seconds contains the prediction, which supports the model without proving it.",
+        "At 95 requests per second the spare capacity falls from 10 to 5, so the mean delay doubles to 0.2 seconds although traffic grows by less than 6%.",
+        "The gallery page is slow with probability $1 - 0.668 = 0.332$, so about one page in three is slow although a single call rarely is."
+      ]
+    },
+    {
       "title": "A shared delay in a batch of requests",
       "targets": [
         "conditioning",

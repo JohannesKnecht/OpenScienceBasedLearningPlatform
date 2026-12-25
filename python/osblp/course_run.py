@@ -65,8 +65,11 @@ class Run(Mending):
 
     # Requests and replies
 
-    def ask(self, name, prompt, data, check, draft=None):
-        """Return a reply that passes its checks. Soft findings get one revision."""
+    def ask(self, name, prompt, data, check, draft=None, rest=None):
+        """Return a reply that passes its checks. Soft findings get one revision.
+
+        Some steps only improve a finished text. If every attempt fails there, `rest` picks what to use of the last reply,
+        and the course goes on."""
         # A run keeps the prompts it started with, so the factory can improve meanwhile.
         folder = self.root / "prompts"
         body = (own if (own := folder / f"{prompt}.md").exists() else PROMPTS / own.name).read_text(encoding="utf-8")
@@ -101,6 +104,9 @@ class Run(Mending):
                 return value
             shown = shown or bool(soft)
             faults, last = (hard, soft), reply
+        if rest:
+            self.open.append(f"{name}: no valid reply after {ATTEMPTS} attempts. {' '.join(faults[0])}")
+            return rest(value or {})
         raise ValueError(f"{name}: no valid reply after {ATTEMPTS} attempts: {faults}")
 
     def keep(self, stem, value):

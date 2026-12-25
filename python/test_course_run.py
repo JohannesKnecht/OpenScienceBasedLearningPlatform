@@ -11,7 +11,7 @@ from types import SimpleNamespace
 from unittest import TestCase, mock
 
 from osblp import course_run, programs
-from osblp.course_text import style
+from osblp.course_text import paragraphs, style
 
 
 def lesson(key, **changes):
@@ -66,8 +66,8 @@ class RunTests(TestCase):
         (self.root / "replies" / f"{path.stem}.json").write_text(value if isinstance(value, str) else json.dumps(value))
         return path
 
-    def ask(self, check, data=None):
-        return self.run.ask("step", "solve", data or {"Data": "x"}, check)
+    def ask(self, check, data=None, rest=None):
+        return self.run.ask("step", "solve", data or {"Data": "x"}, check, rest=rest)
 
     def test_a_faulty_reply_is_asked_again_with_its_faults_and_then_accepted(self):
         check = lambda r: ([] if r["n"] == 2 else ["n must be 2"], [])
@@ -107,6 +107,19 @@ class RunTests(TestCase):
         (self.root / "replies" / f"{path.stem}.json").unlink()
         with self.assertRaises(course_run.Pending):
             self.ask(never)
+
+    def test_a_step_that_only_improves_a_text_does_not_stop_the_course(self):
+        never = lambda r: (["n must be 9"], [])
+        for n in range(course_run.ATTEMPTS):
+            with self.assertRaises(course_run.Pending):
+                self.ask(never, rest=dict)
+            self.reply({"n": n} if n < 4 else "not JSON")
+        with self.assertRaisesRegex(ValueError, "no valid reply after 5 attempts"):
+            self.ask(never)
+        self.assertEqual({}, self.ask(never, rest=dict))
+        (self.root / "replies" / f"{next(self.root.glob('requests/*-5.md')).stem}.json").write_text('{"n": 7}')
+        self.assertEqual({"n": 7}, self.ask(never, rest=dict))
+        self.assertIn("n must be 9", self.run.open[-1])
 
     def test_a_soft_point_gets_one_revision_and_then_stays_visible(self):
         check = lambda r: ([], ["may be odd"])
@@ -152,6 +165,17 @@ class RunTests(TestCase):
             self.assertEqual([], list(style({"lesson": text})), text)
         # A learner types an accepted answer without $ signs.
         self.assertEqual([], list(style({"review": {"task": "Write the area.", "answers": ["x^2"]}})))
+        # An alias helps to find a term in a text. Learners do not see it.
+        self.assertEqual([], list(style({"concepts": [{"term": "index", "aliases": ["x_i"], "definition": "An index numbers the items."}]})))
+
+    def test_a_long_paragraph_is_divided_where_a_new_thought_starts(self):
+        count = " ".join(["Eight rows of cups stand on one tray."] * 6)
+        # The middle would be before "It is full", which points back.
+        self.assertEqual(f"{count} It is full.\n\nNow take a new tray. {count}", paragraphs(f"{count} It is full. Now take a new tray. {count}"))
+        for text in (count, f"{count}\n\n{count}", f"| {count} | {count} |", f"{count} `Go. Now` {count}".replace(". ", ", "), "```\n" + f"{count}\n" * 3 + "```"):
+            self.assertEqual(text, paragraphs(text))
+        three = paragraphs(" ".join([count] * 4)).split("\n\n")
+        self.assertTrue(all(25 <= len(part.split()) <= 90 for part in three), three)
 
     def test_an_author_who_notes_only_facts_writes_no_introduction(self):
         facts, reply = self.run.check_module(MODULE, GLOSSARY, (10, 80), facts=True), deepcopy(REPLY)
@@ -244,16 +268,19 @@ class RunTests(TestCase):
         self.assertFalse((self.root / "stop").exists())
 
     def test_the_first_course_gets_the_free_places(self):
-        roots, order = [self.root / name for name in ("first", "second")], []
+        roots, order, started = [self.root / name for name in ("first", "second")], [], threading.Event()
 
         def step(root):
-            """Each course has two requests, then a third one after them."""
+            """Each course has two requests, then a third one after them. The first course is read first."""
+            if root == roots[1]:
+                started.wait(10)
             replies = {p.stem for p in (root / "replies").iterdir()}
             names = ["a", "b"] if not {"a", "b"} <= replies else ["c"]
             return [(root / f"requests/{n}.md").resolve() for n in names if n not in replies]
 
         def reply(command, path):
             order.append(f"{path.parent.parent.name} {path.stem}")
+            started.set()
             (path.parent.parent / f"replies/{path.stem}.json").write_text("{}")
 
         for root in roots:

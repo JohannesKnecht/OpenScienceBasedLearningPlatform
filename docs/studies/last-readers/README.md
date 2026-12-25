@@ -46,13 +46,37 @@ The large model with normal effort decides like the first skeptic in 94 of 100 c
 
 ## The first whole course
 
-The step then read all 228 lessons of *Probability for Computing*. The 57 readers reported 191 findings and the skeptics upheld 143 of them, 7 as serious. So two lessons in three had something to improve, although every module had passed its test. Reading cost 6.1 US dollars and the skeptics 4.1. That makes 0.045 per lesson.
+The step then read all 228 lessons of *Probability for Computing* and after the corrections the 100 changed ones again.
 
-The skeptics upheld 63 confusing places, 41 statements that are wrong or need a condition, 21 sentences without a connection to their neighbours, 9 unexplained words and 9 others. Most of the loose sentences came from the step that explains single words. The [study on needed explanations](../needed-explanations/README.md) shows how to avoid them.
+| Round | Lessons | Findings | Upheld | Serious | Cost | Cost per upheld finding |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 228 | 191 | 143 | 7 | 10.2 | 0.07 |
+| 2 | 100 | 59 | 41 | 2 | 4.1 | 0.10 |
+
+So four lessons in ten had something to improve, although every module had passed its test. The second round still finds almost as much for its money as the first, so it stays. Both together cost 0.063 US dollars per lesson. Of the 184 corrections 181 fitted the rules. The author got the other three.
+
+In the first round the skeptics upheld 63 confusing places, 41 statements that are wrong or need a condition, 21 sentences without a connection to their neighbours, 9 unexplained words and 9 others. Most of the loose sentences came from the step that explains single words. The [study on needed explanations](../needed-explanations/README.md) shows how to avoid them.
+
+## Rules that let the writer avoid the faults
+
+The first course showed which faults return. So we wrote nine short sentences into the prompt for the introductions, [review](../../../factory/prompts/review.md). A rule names every condition that it needs. One thing keeps one name. The text says what each letter stands for and what a calculation is after. Each case that starts is finished.
+
+The same writer explained 35 lessons in six modules of *Linear Networks and Circuit Dynamics* and *Linear Algebra II* with the old and with the new prompt, twice each. The facts, the examples and the tasks were the same. The reader and the skeptic from above went through all versions. In addition a judge compared the two versions of each lesson without knowing which prompt wrote them.
+
+| | Old prompt | New prompt |
+| --- | --- | --- |
+| Problems that hold up in 70 introductions | 29 | **23** |
+| of these confusing places | 10 | **5** |
+| of these wrong statements or missing conditions | 9 | 7 |
+| of these unexplained words | 10 | 11 |
+| Votes of the judge | 26 | **44** |
+| Words per introduction | 282 | 291 |
+
+Both draws point the same way, with 21 to 14 and 23 to 12 votes. The new prompt costs the same, so it replaces the old one. Most votes were narrow, and the rules do not replace the last reader.
 
 ## Decision
 
-- All lessons are read, not a sample. A correction in every second lesson is too much to leave the others unread. Both roles together cost less than a fifth of what it costs to write a lesson.
+- All lessons are read, not a sample. A correction in every second lesson is too much to leave the others unread. Both roles together cost about a quarter of what it costs to write a lesson.
 - One reader gets four neighbouring lessons and each transfer task that ends with them. The medium model reads with high effort: `export FACTORY_MODEL_PROOFREAD=sonnet FACTORY_EFFORT_PROOFREAD=high`.
 - The skeptic is the large model with normal effort. It gets the findings of two readers and may improve a change.
 - Rules put each confirmed change into the draft. They check the length of the text, the sentences that explain a word, the numbers and the accepted answers. A change that breaks a rule goes back to the skeptic once. After that the author gets it.
@@ -64,4 +88,5 @@ The skeptics upheld 63 confusing places, 41 statements that are wrong or need a 
 - The number of problems is what the readers of one model family found together. Nobody knows how many remain.
 - The first skeptic serves as the truth for the other two. It can be wrong itself.
 - *Probability* was read before its last repairs, *Operating Systems* after the step Join. The two samples are not a comparison of the courses.
+- The comparison of the two prompts covers 35 lessons. A first reading of these versions showed the parts of a lesson in the wrong order, so it does not count.
 - No learner took part.

@@ -135,6 +135,10 @@ def bare(text):
     return re.sub(r"[\s$`]|\\[,;! ]", "", text)
 
 
+def forms(term):
+    return {stem(name) for name in (term["term"], *term.get("aliases", []))}
+
+
 def faults(row, new):
     """What the new texts must not lose or break."""
     if set(new) - {"drop"} != set(SIZE):
@@ -164,7 +168,8 @@ def faults(row, new):
     terms = [t for t in row["terms"] if t.get("quote") and "from" not in t and t["quote"] in after]
     for term in terms:
         use = term_records.locate(term, without_longer(term, terms, after))
-        if use is not None and use < after.find(term["quote"]):
+        # Two sentences can explain one word, such as "interval" and "intervals". Either of them may come first.
+        if use is not None and use < min(after.find(t["quote"]) for t in terms if forms(t) & forms(term)):
             yield f"this uses {term['term']} before the sentence that explains it"
 
 
@@ -198,15 +203,21 @@ def prune(run, draft, rows):
     def ask(at):
         group = {r["id"]: r for r in todo[at:at + MANY]}
 
+        def wrong(key, term, why):
+            if term not in (spare := group.get(key, {"spare": {}})["spare"]):
+                return f"{key}: {term} is not one of its words"
+            if len(why.split()) < 3 and (why != "earlier" or "earlier" not in spare[term]):
+                return f"{key}: {term} needs a reason of three or more words"
+            return None
+
         def check(reply):
-            errors = [f"{k}: this lesson is not in the list" for k in reply["lessons"] if k not in group]
-            for key, named in reply["lessons"].items():
-                errors += [f"{key}: {t} is not one of its words" for t in named if key in group and t not in group[key]["spare"]]
-                errors += [f"{key}: {t} needs a reason of three or more words" for t, why in named.items()
-                           if len(why.split()) < 3 and (why != "earlier" or key in group and "earlier" not in group[key]["spare"].get(t, {}))]
-            return fail(errors)
+            return fail([f"{k}: this lesson is not in the list" for k in reply["lessons"] if k not in group]
+                        + [x for k, named in reply["lessons"].items() for t, why in named.items() if (x := wrong(k, t, why))])
+
+        def sound(reply):
+            return {"lessons": {k: {t: why for t, why in named.items() if not wrong(k, t, why)} for k, named in reply.get("lessons", {}).items()}}
         return run.ask(f"prune-{todo[at]['id']}", "prune", {"Course": run.scope["about"], "Lessons": [
-            {**{k: r[k] for k in ("id", "title", "primer", "lesson")}, "words": r["spare"]} for r in group.values()]}, check)["lessons"]
+            {**{k: r[k] for k in ("id", "title", "primer", "lesson")}, "words": r["spare"]} for r in group.values()]}, check, rest=sound)["lessons"]
     named = {k: v for part in run.each(range(0, len(todo), MANY), ask) for k, v in part.items() if v}
     done = {r["id"]: cut(r, named[r["id"]]) for r in todo if r["id"] in named}
     take(run, draft, rows, todo, {k: text for k, (text, gone) in done.items() if gone}, {k: gone for k, (_, gone) in done.items()})
@@ -223,9 +234,13 @@ def join(run, draft, rows):
             new = reply["lessons"]
             return fail([f"{k}: this lesson is not in the list" for k in new if k not in group]
                         + [f"{k}: {x}" for k in new if k in group for x in faults(group[k], new[k])])
+
+        def sound(reply):
+            # The other lessons keep their old text.
+            return {"lessons": {k: v for k, v in reply.get("lessons", {}).items() if k in group and not any(faults(group[k], v))}}
         return run.ask(f"join-{todo[at]['id']}", "join", {"Course": run.scope["about"], "Lessons": [
             {**{k: v for k, v in r.items() if k not in ("terms", "spare")}, "known": [{k: v for k, v in x.items() if k != "from"} for x in r["known"]]}
-            for r in group.values()]}, check)["lessons"]
+            for r in group.values()]}, check, rest=sound)["lessons"]
     better = {k: v for part in run.each(range(0, len(todo), GROUP), ask) for k, v in part.items()}
     moved = {r["id"]: dropped(r, better[r["id"]]) for r in todo if r["id"] in better}
     take(run, draft, rows, todo, {k: {f: v[f] for f in SIZE} for k, v in better.items()}, moved)

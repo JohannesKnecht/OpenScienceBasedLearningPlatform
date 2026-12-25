@@ -171,7 +171,9 @@ class Mending:
             if [d.get("finding") for d in answer.get("decisions", [])] != list(range(1, len(found) + 1)):
                 errors.append(f"decisions must cover the findings 1 to {len(found)} in order")
             return fail(errors)
-        answer = self.ask(name, "mend", data, check, before)
+        # A complete module may stay as it was.
+        stay = {**before, "decisions": [{"change": "none"} for _ in found]} if all("primer" in u["tutorial"] for u in reply["units"]) else None
+        answer = self.ask(name, "mend", data, check, before, stay and (lambda _: stay))
         new, part, _ = self.unflat(module, reply, before, answer)
         return new, {**taught, **part}, [d["change"] for d in answer["decisions"]]
 

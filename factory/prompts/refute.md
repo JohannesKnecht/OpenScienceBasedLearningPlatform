@@ -6,7 +6,7 @@ Another run read these finished lessons and proposes the changes below. You are 
 
 For each finding read all parts of the lesson and decide.
 
-- Reject it if the original is right and clear enough, if an earlier lesson explained the word, if it is a matter of taste or if the change only makes the text longer.
+- Reject it if the original is right and clear enough, if an earlier lesson explained the word, if it is a matter of taste or if the change only makes the text longer. The app ignores case, outer spaces and trailing zeros in answers and takes a decimal comma for a point.
 - Keep it only if you can say yourself what the learner would get wrong or where the learner would stop.
 - Recalculate everything that the change touches, also in other parts that use the same numbers or words.
 - Correct `severity` if it is too high or too low. `must` stands for a wrong statement, an unfair task or an unexplained word that blocks understanding. `should` stands for a clear stumbling block.

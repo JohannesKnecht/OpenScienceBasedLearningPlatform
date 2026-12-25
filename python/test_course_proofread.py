@@ -42,7 +42,9 @@ class ProofreadTests(TestCase):
         """Each reply is a list of findings for a reader or a list of verdicts for a skeptic. Return the report."""
         left = list(replies)
 
-        def ask(name, prompt, data, check):
+        def ask(name, prompt, data, check, rest):
+            # Without a valid reply nothing changes.
+            self.assertFalse(any(v["keep"] for v in rest({}).get("verdicts", [])) or rest({}).get("findings"))
             reply = {"findings" if prompt == "proofread" else "verdicts": left.pop(0) if left else []}
             hard, soft = check(reply)
             self.assertEqual([], hard, name)
@@ -183,6 +185,28 @@ class ProofreadTests(TestCase):
     def test_the_author_repairs_first(self):
         steps = mock.Mock()
         self.run.last = steps.last
-        with mock.patch.object(course_proofread, "proofread", steps.proofread):
+        with mock.patch.object(course_proofread, "proofread", steps.proofread), mock.patch.object(course_proofread, "layout", steps.layout):
             course_proofread.close(self.run, self.modules, self.sizes, self.draft, self.rows)
-        self.assertEqual(["last", "proofread"], [name for name, *_ in steps.mock_calls])
+        self.assertEqual(["last", "proofread", "layout"], [name for name, *_ in steps.mock_calls])
+
+    def test_a_long_paragraph_is_divided_in_new_and_published_lessons(self):
+        count = " ".join(["Eight rows of cups stand on one tray."] * 6)
+        text, sentence = f"{count} It is full. Now take a new tray. {count}", "Now take a new tray. Eight rows of cups stand on one tray."
+        old = {**OLD, "tutorial": {**OLD["tutorial"], "primer": text}}
+        units = [{**self.draft["units"][0], "tutorial": {**self.draft["units"][0]["tutorial"], "primer": text}}, {**self.draft["units"][1], "lesson": count}, old]
+        self.run.install = lambda draft: SimpleNamespace(compile=lambda: {"degreeModules": [{"id": "cups", "units": units}]})
+        course_proofread.layout(self.run, self.draft, self.rows)
+        parts = f"{count} It is full.\n\nNow take a new tray. {count}"
+        self.assertEqual(parts, self.draft["units"][0]["tutorial"]["primer"])
+        self.assertEqual({"old": {"text": {"primer": parts, "lesson": OLD["lesson"]}}}, self.draft["revise"])
+        # The record of a published lesson comes along, because its text gets a new stamp.
+        self.assertEqual(self.run.bank.records["cups:old"]["terms"], self.rows["cups:old"])
+        # A sentence that explains a term stays in one piece.
+        self.run.bank.quoted, self.draft["revise"] = {}, {}
+        self.rows["cups:late"] = [{"term": "tray", "quote": sentence, "from": "cups:old"}]
+        course_proofread.layout(self.run, self.draft, self.rows)
+        self.assertIn(sentence, self.draft["revise"]["old"]["text"]["primer"])
+        # A lesson without a guided example has no introduction yet.
+        old.pop("tutorial"), self.draft["revise"].clear()
+        course_proofread.layout(self.run, self.draft, self.rows)
+        self.assertEqual({}, self.draft["revise"])

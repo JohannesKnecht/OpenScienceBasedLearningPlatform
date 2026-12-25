@@ -42,6 +42,36 @@ TABLE = re.compile(r"(?m)^\|.*\|[ ]*$\n?")
 RAW = re.compile(r"(?:[\w)]\^[\w({-]|(?<!\w)[A-Za-z]_[A-Za-z0-9{](?![A-Za-z_])).{0,20}")
 
 
+# A new thought may start between two sentences, but hardly before one that points back.
+STOP = re.compile(r"(?<=[.!?])[ ]+(?=[A-Z$`“\"\d])")
+BACK = re.compile(r"(?:It|Its|This|That|These|Those|They|Their|Them|Then|So|Here|But|Therefore|Thus|Hence|Both|Also|Otherwise|There|Yet|Instead|"
+                  r"Each|Such|And|Or|Only|Again|All|Neither|None|One|The (?:same|other|second|first|result|sum|difference|answer))\b")
+NEW = re.compile(r"(?:Now|Suppose|Take|Let|Next|Another|Imagine|Often|If|When|Look|Think|Later|You|We|How|What|Why|In|For|To|With|After|Before|"
+                 r"Sometimes)\b")
+
+
+def paragraphs(text, keep=(), limit=90):
+    """A phone shows a long paragraph as a wall of words. Divide it between two sentences near its middle, but in no sentence of `keep`."""
+    plain = CODE.sub(lambda m: "x" * len(m[0]), text)
+    held = [m.span() for quote in keep if quote for m in re.finditer(re.escape(quote), text)]
+    cuts, todo = [], [m.span() for m in re.finditer(r"[^\n]+", plain) if not m[0].startswith("|")]
+    while todo:
+        start, end = todo.pop()
+        size, spots = len(plain[start:end].split()), []
+        for m in STOP.finditer(plain, start, end) if size > limit else ():
+            before = len(plain[start:m.start()].split())
+            if min(before, size - before) >= 25 and not any(a < m.start() < b for a, b in held):
+                next_one = text[m.end():end]
+                spots.append((abs(before - size / 2) + 25 * bool(BACK.match(next_one)) - 12 * bool(NEW.match(next_one)), m.span()))
+        if spots:
+            a, b = min(spots)[1]
+            cuts.append((a, b))
+            todo += [(start, a), (b, end)]
+    for a, b in sorted(cuts, reverse=True):
+        text = text[:a] + "\n\n" + text[b:]
+    return text
+
+
 def tables(text):
     """A small table that a phone can show: equal rows, at most 4 columns and 6 rows."""
     for block in re.findall(r"(?:^\|.*\|[ ]*(?:\n|$))+", text, re.M):
@@ -74,8 +104,8 @@ def programs(text):
 
 
 def style(value):
-    """Only prose. Code, formulas and accepted answers keep their characters."""
-    for text in texts(value, ("source", "checks", "id", "answers")):
+    """Only prose. Code, formulas, accepted answers and the aliases of a term keep their characters."""
+    for text in texts(value, ("source", "checks", "id", "answers", "aliases")):
         yield from programs(text)
         prose = CODE.sub(" ", text)
         # The second search is slow, and most texts hold none of these characters.
