@@ -14,7 +14,7 @@ python -m osblp.course_run next /outside/cs-databases
 python -m osblp.course_run run /outside/cs-os /outside/ee-logic --agent 'python factory/claude_agent.py' --jobs 16
 ```
 
-One call can build several courses. Free places go to whichever course has open requests. An empty file named `stop` in a run folder pauses that course after its running requests. [claude_agent.py](../factory/claude_agent.py) asks the `claude` command without any tools, waits when a usage limit is reached and writes time and cost of each request to `usage.jsonl`. `FACTORY_MODEL` and `FACTORY_EFFORT` choose the model and its effort. `FACTORY_MODEL_WRITE` does so for one stage and `FACTORY_MODEL_FIX` for requests that only correct a refused reply. A study shows [which model suits which stage](studies/first-reader/README.md#which-model-for-which-stage).
+One call can build several courses. Free places go to the first course that has open requests. An empty file named `stop` in a run folder pauses that course after its running requests. [claude_agent.py](../factory/claude_agent.py) asks the `claude` command without any tools, waits when a usage limit is reached and writes time and cost of each request to `usage.jsonl`. A file `pace` next to the run folders spreads the cost. With `50` in it, all runs together spend about 50 dollars per hour. `FACTORY_MODEL` and `FACTORY_EFFORT` choose the model and its effort. `FACTORY_MODEL_WRITE` does so for one stage and `FACTORY_MODEL_FIX` for requests that only correct a refused reply. A study shows [which model suits which stage](studies/first-reader/README.md#which-model-for-which-stage).
 
 ### A line of courses
 

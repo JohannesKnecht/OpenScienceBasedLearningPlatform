@@ -60,6 +60,19 @@ export FACTORY_MODEL_MEND=sonnet FACTORY_MODEL_SOLVE=sonnet FACTORY_MODEL_LAST=s
 
 A list of terms costs 0.07 instead of 0.13 US dollars with the medium model. Writing takes about half of the money, the first reader almost a third.
 
+## Less effort saves nothing
+
+The command can ask a model for less effort. Four writing requests ran at each level. The table shows thousands of output tokens, which make up most of the cost.
+
+| Module | Low | Medium | Default |
+| --- | --- | --- | --- |
+| Kernel, image and rank | 22.0 | 21.3 | 24.2 |
+| Least squares | 27.3 | 25.3 | not run |
+| Phasors | 28.5 | 28.0 | 24.3 |
+| Thevenin models | 26.0 | 29.7 | 27.2 |
+
+The numbers differ no more than two runs of the same level. The model spends its tokens on the lessons and not on thinking about them, so the factory keeps the default.
+
 ## Fewer false alarms
 
 A reply that breaks a rule goes back to the author. Replaying the first replies for 338 modules showed how often the rule was wrong:

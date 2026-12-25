@@ -1203,59 +1203,60 @@ def supply(names, folder, workspace, count):
 
 
 def work(roots, command, jobs, more=None):
-    """Keep all jobs busy over several courses. One stuck course does not stop the others.
+    """Keep all jobs busy over several courses. Earlier courses go first, and a stuck course does not stop the others.
 
     A file named "stop" in a run folder lets the running requests of that course finish and starts no new ones.
     `more` names further runs as soon as there is room for them."""
-    left, flying, stuck, tried = {Path(r): None for r in roots}, {}, {}, {}
-    seen = set(left)
+    left, flying, stuck, tried = {Path(r): [] for r in roots}, {}, {}, {}
+    seen, changed = set(left), set(left)
     with ThreadPoolExecutor(jobs) as pool:
         while True:
             fresh = more(left, seen) if more else []
-            left.update(dict.fromkeys(fresh))
+            left.update({root: [] for root in fresh})
             seen.update(fresh)
+            changed.update(fresh)
             if not left:
                 break
-            for root, run in list(left.items()):
+            for root in list(left):
                 if (root / "stop").exists():
-                    for item in [f for f, p in flying.items() if p.parent.parent == root.resolve() and f.cancel()]:
-                        del flying[item]
                     if not any(p.parent.parent == root.resolve() for p in flying.values()):
                         print(f"{root.name}: stopped", flush=True)
                         (root / "stop").unlink()
                         del left[root]
                     continue
-                # Reading a course again takes seconds. Do it only when a job would be idle otherwise.
-                if run is None and len(flying) < jobs:
+                while len(flying) < jobs and (left[root] or root in changed):
+                    if left[root]:
+                        path = left[root].pop(0)
+                        flying[pool.submit(answer, command, path)] = path
+                        continue
+                    # Reading a course again takes seconds. Do it only when all known requests have started.
+                    changed.discard(root)
                     try:
-                        run = left[root] = advance(root)
+                        waiting = advance(root).waiting
                     except (OSError, KeyError, TypeError, ValueError) as error:
                         stuck[root] = f"{type(error).__name__}: {error}"
                         del left[root]
-                        continue
-                    if not run.waiting:
+                        break
+                    if not waiting:
                         print(f"{root.name}: the draft is ready", flush=True)
                         del left[root]
-                        continue
-                    for path in run.waiting:
-                        if path not in flying.values():
-                            flying[pool.submit(answer, command, path)] = path
+                        break
+                    left[root] = [p for p in waiting if p not in flying.values()]
             if not flying:
                 if left:
                     break
                 continue
             done, _ = wait(flying, return_when=FIRST_COMPLETED)
-            for item in [f for f in done if f in flying]:
+            for item in done:
                 path = flying.pop(item)
                 root = next(r for r in seen if r.resolve() == path.parent.parent)
                 error = item.exception()
                 print(f"{root.name} {path.stem}: {error or 'answered'}", flush=True)
+                changed.add(root)
                 tried[path] = tried.get(path, 0) + bool(error)
                 if tried[path] > 2:
                     stuck[root] = str(error)
                     left.pop(root, None)
-                elif root in left:
-                    left[root] = None
     return stuck
 
 

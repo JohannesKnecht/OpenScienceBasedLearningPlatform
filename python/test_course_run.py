@@ -221,6 +221,25 @@ class RunTests(TestCase):
         self.assertIn("stopped", out.getvalue())
         self.assertFalse((self.root / "stop").exists())
 
+    def test_the_first_course_gets_the_free_places(self):
+        roots, order = [self.root / name for name in ("first", "second")], []
+
+        def step(root):
+            """Each course has two requests, then a third one after them."""
+            replies = {p.stem for p in (root / "replies").iterdir()}
+            names = ["a", "b"] if not {"a", "b"} <= replies else ["c"]
+            return type("Run", (), {"waiting": [(root / f"requests/{n}.md").resolve() for n in names if n not in replies]})()
+
+        def reply(command, path):
+            order.append(f"{path.parent.parent.name} {path.stem}")
+            (path.parent.parent / f"replies/{path.stem}.json").write_text("{}")
+
+        for root in roots:
+            (root / "replies").mkdir(parents=True)
+        with (mock.patch.object(course_run, "advance", step), mock.patch.object(course_run, "answer", reply), redirect_stdout(io.StringIO())):
+            self.assertEqual({}, course_run.work(roots, "", 1))
+        self.assertEqual([f"{c} {n}" for c in ("first", "second") for n in "abc"], order)
+
     def test_a_line_starts_the_next_course_when_another_is_ready(self):
         """Two places, four courses. One cannot start, one is a translation, and the list grows meanwhile."""
         folder, banks = self.root / "runs", self.root / "repo/content/workspace.json"

@@ -53,6 +53,13 @@ class TranslationTests(TestCase):
         self.assertEqual(([], []), same(["yes"], ["ja"]))
         self.assertTrue(same(["yes"], "ja")[0])
 
+    def test_whole_numbers_in_a_sentence_keep_their_commas(self):
+        self.assertEqual("Münzen zu 1, 2 und 5 Euro und 1.000, 2.000 oder 4.000.", tr.series("Münzen zu 1; 2 und 5 Euro und 1.000; 2.000 oder 4.000."))
+        for text in ("Die Werte sind 6; 5 und 4,8.", "Es sind 2,5; 3; 4 und 5.", "Teile in 3; 8 und 6; 5.", "Der Punkt $2;5$ und `1; 2 und 5`.",
+                     "Die Zeile 1; 2; 5 bleibt.", "| 1; 2 und 5 | a |", "```\n1; 2 und 5\n```", "Es sind 1; 2 und 1/2."):
+            self.assertEqual(text, tr.series(text))
+        self.assertEqual(["1; 2 und 5"], tr.series(["1; 2 und 5"]))
+
     def test_equal_texts_are_translated_once_and_lessons_stay_together(self):
         rows = [("a/1", "Same.", "one"), ("a/2", "Same.", "one"), ("b/1", "x" * tr.SIZE, "two"), ("b/2", "Other.", "two")]
         self.assertEqual([["a/1"], ["b/1", "b/2"]], [list(g) for g in tr.groups(rows)])

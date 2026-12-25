@@ -27,6 +27,8 @@ SIZE = 24_000
 CATALOG = "catalog"  # Everything that a list of courses shows, and the single cards
 HEAD = {"degreeModules": ("title", "outcome", "caseTitle"), "courses": ("title", "tagline", "description"), "modules": ("title", "summary")}
 COMMENT = re.compile(r"[ ]*(?:#|//|--).*")
+FIXED = re.compile(r"(```.*?```|`[^`\n]*`|\$[^$]*\$|^\|[^\n]*\|[ ]*$)", re.S | re.M)
+SERIES = re.compile(r"(?<![\w,./])(?<!; )(\d+(?:\.\d{3})*(?:; \d+(?:\.\d{3})*)+ (?:und|oder) \d+(?:\.\d{3})*)(?![\w/]|[,.]\d|; \d)")
 
 
 def digest(value):
@@ -164,6 +166,14 @@ def compare(path, old, new):
     return hard, soft
 
 
+def series(text):
+    """Whole numbers in a sentence keep their commas, as in 1, 2 und 5 Euro. Formulas, code, tables and decimal numbers stay."""
+    if isinstance(text, list):
+        return text
+    parts = FIXED.split(text)
+    return "".join(part if n % 2 else SERIES.sub(lambda m: m[0].replace(";", ","), part) for n, part in enumerate(parts))
+
+
 class Translation(Run):
     """Terms first, then all lessons at the same time, then an independent comparison."""
 
@@ -208,7 +218,7 @@ class Translation(Run):
                 **about, "Fixed words": data["Fixed words"], "Points that a program noticed": noted or "none", "Texts": pairs}, reviewed)["faults"]
             for f in found:
                 german[str(f["at"])] = f["better"]
-            return {ways[n]: text for n, text in german.items()}
+            return {ways[n]: series(text) for n, text in german.items()}
         done = self.each(list(enumerate(groups(rows))), one)
         merged = {k: v for part in done for k, v in part.items()}
         # An option and the correct answer are the same words. They got one translation, so the app can compare them.
