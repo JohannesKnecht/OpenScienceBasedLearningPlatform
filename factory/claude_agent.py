@@ -21,7 +21,7 @@ import time
 SYSTEM = "You are an experienced university teacher and a careful author. You answer with one JSON object and nothing else."
 # A request for one module ends with its stage. A module can have a name such as join-tables, so this rule comes first.
 MODULE = re.compile(r"^(?!plan-|glossary-|final-|(?:settle|proofread|refute|ending-review|ending-repair|steps-review|try|amend)-\d).+-(write|review|mend|last|read|clear|solve|repair|check)(?:-\d+)?-[0-9a-f]{10}(?:-\d)?$")
-WHOLE = re.compile(r"(plan|glossary|final|ending|terms|settle|anchors|cards|prune|join|proofread|refute|words|part|steps|screens|try|walk|amend)-")
+WHOLE = re.compile(r"(plan|glossary|final|ending|terms|settle|anchors|cards|prune|join|proofread|refute|words|part|steps|screens|try|walk|renew|amend)-")
 FIX = re.compile(r"-[0-9a-f]{10}-\d$")
 # Length of a usage limit in seconds, the share that may be gone at its start and the share that may be gone at its end.
 # The short one is spread evenly, so that something is left for other work at any time.

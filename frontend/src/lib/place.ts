@@ -1,18 +1,23 @@
-/** A phone often drops a page that waits in the background. The open tab keeps the step that the learner has reached. */
-const NAME = 'osblp.place'
+/** Life interrupts lessons. The step that the learner has reached stays for a week, also after the app was closed. */
+const NAME = 'osblp.place.v1'
+const WEEK = 7 * 86_400_000
 
-export function place(lesson: string): number {
+export function place(lesson: string, now = Date.now()): number {
   try {
-    const [name, step] = JSON.parse(sessionStorage.getItem(NAME) ?? '[]') as [string, number]
-    return name === lesson && Number.isInteger(step) && step > 0 ? step : 0
+    const [name, step, at] = JSON.parse(localStorage.getItem(NAME) ?? '[]') as [
+      string,
+      number,
+      number,
+    ]
+    return name === lesson && Number.isInteger(step) && step > 0 && now - at < WEEK ? step : 0
   } catch {
     return 0
   }
 }
 
-export function keepPlace(lesson: string, step: number) {
+export function keepPlace(lesson: string, step: number, now = Date.now()) {
   try {
-    sessionStorage.setItem(NAME, JSON.stringify([lesson, step]))
+    localStorage.setItem(NAME, JSON.stringify([lesson, step, now]))
   } catch {
     // Without storage the lesson starts again after a reload.
   }

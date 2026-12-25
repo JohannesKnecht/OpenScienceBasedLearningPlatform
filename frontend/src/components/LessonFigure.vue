@@ -6,46 +6,142 @@ import { t } from '../lib/language'
 
 const props = defineProps<{
   figure: Figure
-  /** The learner may tap a part with a name. */
-  tapping?: boolean
-  /** Parts that the learner has already tried, and the right one after it was found. */
+  /** Names of the parts that the learner may tap. The rows stay high after the answer, so that nothing jumps. */
+  tapping?: string[]
+  touch?: boolean
+  /** Parts that the learner has chosen, tried in vain or found. */
+  chosen?: string[]
   missed?: string[]
-  found?: string
+  found?: string[]
+  /** Boxes or squares that are on, and the result once the learner may see it. */
+  on?: boolean[]
+  result?: string
+  switching?: boolean
+  /** The marker of the learner. While `moving` a tap sets its place. */
+  marker?: number[]
+  moving?: boolean
 }>()
-const emit = defineEmits<{ tap: [name: string] }>()
+const emit = defineEmits<{ tap: [name: string]; toggle: [at: number]; move: [at: number[]] }>()
 const slider = computed(() => (props.figure.kind === 'plot' ? props.figure.slider : undefined))
 const value = ref(slider.value?.[4] ?? slider.value?.[1])
-const scene = computed(() => draw(props.figure, value.value))
+const scene = computed(() =>
+  draw(props.figure, {
+    slider: value.value,
+    on: props.on,
+    result: props.result,
+    marker: props.marker,
+    touch: props.touch,
+  }),
+)
 const id = useId()
 
 type Part = Extract<Shape, { type: 'box' | 'dot' }>
-function tappable(shape: Shape): shape is Part & { name: string } {
-  return !!props.tapping && (shape.type === 'box' || shape.type === 'dot') && !!shape.name
+const isPart = (shape: Shape): shape is Part => shape.type === 'box' || shape.type === 'dot'
+function place(shape: Shape) {
+  return props.switching && shape.type === 'box' ? shape.at : undefined
 }
+function tappable(shape: Shape) {
+  if (!isPart(shape)) return false
+  return place(shape) !== undefined || (!!shape.name && !!props.tapping?.includes(shape.name))
+}
+/** A finger needs more room than many parts have. A bar reacts in its whole row, so its name and its number work too. */
+const hits = computed(() =>
+  scene.value.shapes
+    .filter(isPart)
+    .filter(tappable)
+    .map((shape) => {
+      const [x, y, w, h] =
+        shape.type === 'box'
+          ? [shape.x, shape.y, shape.w, shape.h]
+          : [shape.x - shape.r, shape.y - shape.r, 2 * shape.r, 2 * shape.r]
+      const [width, height] = [Math.max(w, 44), Math.max(h, 44)]
+      const area = { x: x + (w - width) / 2, y: y + (h - height) / 2, width, height }
+      const row = props.figure.kind === 'bars' && { x: 0, width: scene.value.width }
+      return { shape, area: { ...area, ...row } }
+    }),
+)
 /** The same name can color several parts, such as the squares of a grid. Only one of them takes the focus. */
 const first = computed(() => {
-  const seen = new Set<string>()
+  const seen = new Set<string | number>()
   return new Set(
-    scene.value.shapes.filter(
-      (shape) => tappable(shape) && !seen.has(shape.name) && seen.add(shape.name),
-    ),
+    scene.value.shapes.filter((shape) => {
+      const key = isPart(shape) && tappable(shape) ? (place(shape) ?? shape.name!) : undefined
+      return key !== undefined && !seen.has(key) && seen.add(key)
+    }),
   )
 })
 function state(shape: Shape) {
-  if (!('name' in shape) || !shape.name) return ''
-  if (props.found === shape.name) return 'found'
+  if (!isPart(shape) || !shape.name) return ''
+  if (props.found?.includes(shape.name)) return 'found'
+  if (props.chosen?.includes(shape.name)) return 'chosen'
   return props.missed?.includes(shape.name) ? 'missed' : ''
 }
+/** What a screen reader says about a part that the learner can act on. */
+function told(shape: Shape) {
+  if (!first.value.has(shape) || !isPart(shape)) return {}
+  const at = place(shape)
+  const name = ('say' in shape && shape.say) || shape.name || t('Square {n}', { n: (at ?? 0) + 1 })
+  if (at !== undefined)
+    return { role: 'switch', tabindex: 0, 'aria-label': name, 'aria-checked': !!props.on?.[at] }
+  const pressed = props.chosen && { 'aria-pressed': props.chosen.includes(shape.name!) }
+  return { role: 'button', tabindex: 0, 'aria-label': name, ...pressed }
+}
+function act(shape: Shape) {
+  if (!isPart(shape) || !tappable(shape)) return
+  const at = place(shape)
+  if (at === undefined) emit('tap', shape.name!)
+  else emit('toggle', at)
+}
+
+const picture = ref<SVGSVGElement>()
+/** A tap or a finger that slides over the figure puts the marker at the nearest place. */
+function move(event: PointerEvent) {
+  const { axes, width, height } = scene.value
+  if (!props.moving || !axes || (event.type === 'pointermove' && !event.buttons)) return
+  const frame = picture.value!.getBoundingClientRect()
+  const point = [
+    ((event.clientX - frame.left) / frame.width) * width,
+    ((event.clientY - frame.top) / frame.height) * height,
+  ]
+  const ends = axisEnds.value
+  emit(
+    'move',
+    axes.map(([start, end], i) => {
+      const [from, to] = ends[i]!
+      return from + ((point[i]! - start) / (end - start)) * (to - from)
+    }),
+  )
+}
+const axisEnds = computed((): [number, number][] => {
+  const { figure } = props
+  if (figure.kind === 'line') return [[figure.from, figure.to]]
+  if (figure.kind !== 'plot') return []
+  return [
+    [figure.x[1], figure.x[2]],
+    [figure.y[1], figure.y[2]],
+  ]
+})
 </script>
 
 <template>
   <figure class="figure">
     <svg
+      ref="picture"
       :viewBox="`0 0 ${scene.width} ${scene.height}`"
       :style="{ maxWidth: scene.width * 1.25 + 'px' }"
-      :role="tapping ? 'group' : 'img'"
+      :class="{ moving }"
+      :role="tapping || switching ? 'group' : 'img'"
       :aria-label="t('Figure')"
+      @pointerdown="move"
+      @pointermove="move"
     >
+      <rect
+        v-for="({ shape, area }, i) in hits"
+        :key="'hit' + i"
+        v-bind="area"
+        class="hit"
+        @click="act(shape)"
+      />
       <template v-for="(shape, i) in scene.shapes" :key="i">
         <path
           v-if="shape.type === 'path'"
@@ -67,18 +163,16 @@ function state(shape: Shape) {
         <component
           :is="shape.type === 'box' ? 'rect' : 'circle'"
           v-else
-          v-bind="
-            shape.type === 'box'
+          v-bind="{
+            ...(shape.type === 'box'
               ? { x: shape.x, y: shape.y, width: shape.w, height: shape.h, rx: shape.r }
-              : { cx: shape.x, cy: shape.y, r: shape.r }
-          "
+              : { cx: shape.x, cy: shape.y, r: shape.r }),
+            ...told(shape),
+          }"
           :class="['part', shape.tone, state(shape), { tappable: tappable(shape) }]"
-          :role="first.has(shape) ? 'button' : undefined"
-          :tabindex="first.has(shape) ? 0 : undefined"
-          :aria-label="first.has(shape) ? shape.name : undefined"
-          @click="tappable(shape) && emit('tap', shape.name)"
-          @keydown.enter="tappable(shape) && emit('tap', shape.name)"
-          @keydown.space.prevent="tappable(shape) && emit('tap', shape.name)"
+          @click="act(shape)"
+          @keydown.enter="act(shape)"
+          @keydown.space.prevent="act(shape)"
         />
       </template>
     </svg>
@@ -114,6 +208,10 @@ svg {
   --b: #d8d3f5;
   --c: #ffe2bd;
   --d: #cfe3f4;
+}
+svg.moving {
+  cursor: crosshair;
+  touch-action: none;
 }
 .stroke {
   fill: none;
@@ -174,6 +272,13 @@ svg {
   fill: transparent;
   stroke: none;
 }
+.part:not(.tappable) {
+  pointer-events: none;
+}
+.hit {
+  fill: transparent;
+  cursor: pointer;
+}
 .part.tappable {
   cursor: pointer;
   stroke: var(--color-accent);
@@ -181,6 +286,11 @@ svg {
 }
 .part.tappable:hover {
   filter: brightness(0.95);
+}
+.part.chosen {
+  fill: #dfe9ff;
+  stroke: #2f5fb5;
+  stroke-width: 3;
 }
 .part.found {
   fill: #9fd8ae;

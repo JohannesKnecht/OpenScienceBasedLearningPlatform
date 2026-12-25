@@ -2,6 +2,7 @@
 
 order WORKSPACE [FIELD...]    name all courses that still need small lessons, each one after those that it builds on
 start DIR WORKSPACE COURSE    freeze the lessons, what the learner knows and the words that later lessons rely on
+renew DIR FINISHED            take up the lessons of a finished run again, because the rules ask for more by now
 check WORKSPACE DRAFT...     install the finished drafts in memory and report every fault
 apply WORKSPACE DRAFT...     install them if there is none
 
@@ -24,20 +25,21 @@ import sys
 
 from . import answer_checks, screens, term_records
 from .course_extend import CHECKS, COMPACT, Workspace, dump, refresh
-from .course_run import PROMPTS, Run, agrees
+from .course_run import PROMPTS, Run
 from .course_text import fail
 from .graph import prerequisite_closure, redundant_prerequisites
 from .lesson_texts import QUIET
 from .path_terms import audit_paths
-from .steps import FIXED, ID, JOINT, SMALL, stamp, taught
+from .questions import kind_of
+from .steps import FIXED, ID, JOINT, misshapen, stamp, taught
 
 PART, MOST, ROUNDS, NEAR = 25, 14, 4, 120  # Old lessons per plan, small lessons per author, rounds of repairs, earlier steps in full.
 EARLY = 3  # So many lessons are asked about a word that a later lesson explains.
-SHAPES = {"discover", "do", "tell apart", "repair", "what if", "connect"}
+SHAPES = {"discover", "do", "make", "tell apart", "repair", "what if", "connect"}
 STEP = {"id", "can", "words", "shape", "case"}
 SCHOOL = "school-"  # Courses with the basic skills. Their lessons are on offer to every other course.
 KEPT = (*FIXED, "cards", "review", "tasks")  # What learners know from a published lesson. It keeps its place and its meaning.
-FIELDS = {"title", "can", "teaches", "lesson", "words", "reviews", *KEPT}
+FIELDS = {"title", "can", "teaches", "lesson", "words", "reviews", "problem", *KEPT}
 BROKEN = (TypeError, ValueError, KeyError, IndexError, AttributeError)
 
 
@@ -221,12 +223,23 @@ def begin(root, workspace, course):
     scope = {"course": course, "workspace": str(Path(workspace).resolve()), "steps": True, "tidy": True,
              "about": {"title": about["title"], "goal": about.get("outcome") or about["description"]}, "start": sorted(start), "outside": others,
              "lessons": rows, "ending": end, "cues": sorted(cues - mine), "terms": {k: v for k, v in teach.items() if v}}
+    folder(root, scope)
+
+
+def folder(root, scope):
+    """A run keeps its own copy of the prompts, so a later change of them orders nothing again."""
     root = Path(root)
     for name in ("requests", "replies"):
         (root / name).mkdir(parents=True, exist_ok=True)
     with (root / "scope.json").open("x", encoding="utf-8") as file:
         file.write(dump(scope))
     shutil.copytree(PROMPTS, root / "prompts")
+
+
+def renew(root, run):
+    """Take up the lessons of a finished run again, because the rules and the prompts ask for more by now."""
+    scope, draft = (json.loads((Path(run) / f"{name}.json").read_text(encoding="utf-8")) for name in ("scope", "draft"))
+    folder(root, {**scope, "finished": draft["lessons"]})
 
 
 # Repairs
@@ -243,17 +256,29 @@ def apply(lessons, changes):
             continue
         key = change["lesson"]
         touched.add(key)
-        if "field" in change:
+        if change.get("field") == "problem":
+            named[key].update(dict.fromkeys(screens.ASKED), **change["new"])
+        elif "field" in change:
             named[key][change["field"]] = change["new"]
         elif "before" in change:
             added[key][change["before"]].append(change["new"])
+        elif "add" in change:
+            swapped[key][change["screen"]] = {**swapped[key].get(change["screen"], named[key]["screens"][change["screen"] - 1]), **change["add"]}
         else:
             swapped[key][change["screen"]] = change["new"]
     for key in swapped.keys() | added.keys():
         old = named[key]["screens"]
         steps = [s for i, step in enumerate(old, 1) for s in [*added[key].get(i, []), swapped[key].get(i, step)] if s is not None]
         named[key]["screens"] = steps + added[key].get(len(old) + 1, [])
-    return [x for row in rows for x in [*front[row["id"]], row]], touched
+    return [completed({k: v for k, v in x.items() if v is not None}) for row in rows for x in [*front[row["id"]], row]], touched
+
+
+def completed(row):
+    """The lesson with every right order of its tiles. A lesson in another form stays as it is, and the rules name its fault."""
+    try:
+        return screens.complete(row)
+    except BROKEN:
+        return row
 
 
 def moved(old, name, new):
@@ -271,8 +296,8 @@ def misfit(lessons, change, ids):
     named = {x["id"]: x for x in lessons}
     if at := change.get("before lesson"):
         new = change.get("new") or {}
-        if at not in named or set(new) != SMALL:
-            return f"before {at}: name one of these lessons and give a complete new one with {', '.join(sorted(SMALL))}"
+        if at not in named or misshapen(new):
+            return f"before {at}: name one of these lessons and give a complete new one. {misshapen(new)}"
         return f"{new['id']}: use a new id" if not ID.fullmatch(new["id"]) or new["id"] in ids else None
     row = named.get(change.get("lesson"))
     if not row:
@@ -280,8 +305,11 @@ def misfit(lessons, change, ids):
     new = change.get("new")
     if "field" in change:
         name = change["field"]
-        if name not in FIELDS or name == "title" and row.get("old") or name in KEPT and name not in row:
+        if name not in FIELDS or name in ("title", "problem") and row.get("old") or name in KEPT and name not in row:
             return f"{row['id']}: the field {name} cannot change"
+        if name == "problem":
+            fits = isinstance(new, dict) and {"task", "solution"} <= set(new) <= screens.ASKED and kind_of(new)
+            return None if fits else f"{row['id']}: a problem needs task, solution and one kind of question"
         if type(new) is not type(row.get(name, new)):
             return f"{row['id']}: {name} needs the same form as before"
         reason = moved(row, name, new) if row.get("old") else None
@@ -289,6 +317,8 @@ def misfit(lessons, change, ids):
     at = change.get("before", change.get("screen"))
     if type(at) is not int or not 1 <= at <= len(row["screens"]) + ("before" in change):
         return f"{row['id']}: there is no screen {at}"
+    if "add" in change:
+        return None if isinstance(change["add"], dict) and set(change["add"]) <= screens.SCREEN else f"{row['id']}: `add` holds fields of the screen {at}"
     return None if new is None and "before" not in change or isinstance(new, dict) and "ask" in new else f"{row['id']}: give the complete screen {at}"
 
 
@@ -326,7 +356,7 @@ class Steps(Run):
     def advance(self):
         self.old = {r["id"]: r for r in self.scope["lessons"]}
         self.place = {key: i for i, key in enumerate(self.old)}
-        self.path = self.plan()
+        self.path = self.planned() if "finished" in self.scope else self.plan()
         groups = list(enumerate(shares(self.path, MOST, lambda r: len(r["steps"]) + 1), 1))
         parts = self.unique(self.each(groups, lambda item: self.write(*item)))
         found = self.across([x for part in parts for x in part])
@@ -341,6 +371,11 @@ class Steps(Run):
         self.finish(lessons)
 
     # The plan
+
+    def planned(self):
+        """The plan as it stands in finished lessons."""
+        return [{"id": key, "needs": row["needs"], "steps": [{"id": s["id"], "can": s["can"], "words": list(s["teaches"])} for s in row["entry"]["steps"]]}
+                for key, row in self.scope["finished"].items()]
 
     def learned(self, row, path):
         """Lessons of other courses that the learner has finished before a row, together with those that the plan asks for."""
@@ -426,12 +461,34 @@ class Steps(Run):
         return {**self.about(group[-1]["id"], self.path), "Earlier steps of this course": self.summary(self.path[:self.place[group[0]["id"]]])}
 
     def write(self, n, group):
-        """Let an author write a few rows, then let others test and repair them."""
-        frame, rest = self.frame(group), self.path[self.place[group[-1]["id"]] + 1:]
+        """Get a few rows from an author or from a finished run, then let others test and repair them."""
+        frame, taken = self.frame(group), {*self.old, *(s["id"] for r in self.path for s in r["steps"])}
+        if "finished" in self.scope:
+            lessons, stage = self.finished(group), "renew"
+            found = {x["id"]: points for x in lessons if (points := [*rules(x), *screens.notes(x)])}
+        else:
+            lessons, stage = self.author(n, group, frame, taken), "walk"
+            found = self.tested(frame, f"{n}-1", lessons, lessons, self.lacking(group, lessons))
+        reply = self.ask(f"{stage}-{n}", stage, {**frame, "Lessons": lessons, "Findings": listed(found)}, self.fitting(lessons, taken), rest=lambda _: {"changes": []})
+        new, touched = apply(lessons, reply["changes"])
+        found = self.tested(frame, f"{n}-2", new, [x for x in new if x["id"] in touched], self.lacking(group, new))
+        return self.mend(frame, n, new, found, 1)
+
+    def finished(self, group):
+        """The lessons of a few rows as they were finished before."""
+        out = []
+        for row in group:
+            done = self.scope["finished"][row["id"]]
+            out += [{k: v for k, v in step.items() if k != "checked"} for step in done["entry"]["steps"]]
+            out.append(self.whole({"id": row["id"], **{k: done["entry"][k] for k in JOINT}, **done["published"]}))
+        return out
+
+    def author(self, n, group, frame, taken):
+        """The first version of a few rows."""
+        rest = self.path[self.place[group[-1]["id"]] + 1:]
         data = {**frame, "Words taught later": sorted({w for r in rest for s in r["steps"] for w in s["words"]}, key=str.casefold),
                 "Lessons": [{**self.source(self.old[r["id"]]), "steps": r["steps"]} for r in group]}
         order = [k for r in group for k in [*(s["id"] for s in r["steps"]), r["id"]]]
-        taken = {*self.old, *(s["id"] for r in self.path for s in r["steps"])}
 
         def check(reply):
             errors, ids = [], [x["id"] for x in reply["lessons"]]
@@ -441,22 +498,19 @@ class Steps(Run):
                 errors.append(f"each lesson needs an id of its own: {', '.join(twice)}")
             for row in reply["lessons"]:
                 old = self.old.get(row["id"])
-                need, may = (JOINT | {"id", "lesson"}, {"title", *(k for k in KEPT if k in old)}) if old else (SMALL, set())
-                if lacking := sorted(need - set(row)):
+                need, may = JOINT | {"id", "lesson"}, {"title", *(k for k in KEPT if k in (old or {}))}
+                if not old and (reason := misshapen(row)):
+                    errors.append(f"{row['id']}: {reason}")
+                elif old and (lacking := sorted(need - set(row))):
                     errors.append(f"{row['id']}: missing {', '.join(lacking)}")
-                elif extra := sorted(set(row) - need - may):
+                elif old and (extra := sorted(set(row) - need - may)):
                     errors.append(f"{row['id']}: unexpected {', '.join(extra)}")
                 elif old and (reasons := [r for k in KEPT if k in row and (r := moved(old, k, row[k]))]):
                     errors += [f"{row['id']}: {r}" for r in reasons]
                 elif broken(self.whole(row)):
                     errors += [f"{row['id']}: {x}" for x in rules(self.whole(row)) if "another form" in x]
             return fail(errors)
-        lessons = [self.whole(x) for x in self.ask(f"screens-{n}", "screens", data, check)["lessons"]]
-        found = self.tested(frame, f"{n}-1", lessons, lessons, self.lacking(group, lessons))
-        reply = self.ask(f"walk-{n}", "walk", {**frame, "Lessons": lessons, "Findings": listed(found)}, self.fitting(lessons, taken), rest=lambda _: {"changes": []})
-        new, touched = apply(lessons, reply["changes"])
-        found = self.tested(frame, f"{n}-2", new, [x for x in new if x["id"] in touched], self.lacking(group, new))
-        return self.mend(frame, n, new, found, 1)
+        return [completed(self.whole(x)) for x in self.ask(f"screens-{n}", "screens", data, check)["lessons"]]
 
     def whole(self, row):
         """An old lesson together with the texts that it keeps."""
@@ -476,6 +530,8 @@ class Steps(Run):
         for row in lessons:
             found[row["id"]] += rules(row)
         shown = [x for x in todo if not broken(x)]
+        for row in shown:
+            found[row["id"]] += screens.notes(row)
         if shown:
             ids, taught = {x["id"] for x in shown}, {w: s for x in lessons for w, s in x["teaches"].items()}
 
@@ -485,11 +541,11 @@ class Steps(Run):
             reply = self.ask(f"try-{name}", "try", {"Known words": {**frame["Known words"], **taught}, "Lessons": [screens.blind(x) for x in shown]}, check,
                              rest=lambda _: {"answers": {k: {} for k in ids}, "doubts": []})
             for row in shown:
-                found[row["id"]] += [f"{spot(d['where'])}: the key says “{d['key']}”, somebody without the key says “{d['given']}”"
-                                     for d in screens.differences(row, reply["answers"].get(row["id"], {}), agrees)]
+                found[row["id"]] += [f"{screens.spot(d['where'])}: the key says “{d['key']}”, somebody without the key says “{d['given']}”"
+                                     for d in screens.differences(row, reply["answers"].get(row["id"], {}))]
             for doubt in reply["doubts"]:
                 if isinstance(doubt, dict) and doubt.get("lesson") in ids:
-                    found[doubt["lesson"]].append(f"{spot(doubt.get('where', ''))}: {doubt.get('problem', '')}")
+                    found[doubt["lesson"]].append(f"{screens.spot(doubt.get('where', ''))}: {doubt.get('problem', '')}")
         return {k: v for k, v in found.items() if v}
 
     @staticmethod
@@ -536,12 +592,12 @@ class Steps(Run):
             for text in filter(None, [x.get("task"), *(r["task"] for r in x["reviews"]), *(r["task"] for _, r in screens.asked(x))]):
                 if tasks.setdefault(plain(text), x["id"]) != x["id"]:
                     found[x["id"]].append(f"the lesson {tasks[plain(text)]} asks the same problem: {text[:80]}")
-            for question, _ in x["cards"]:
+            for question, *_ in x["cards"]:
                 if plain(question) in self.scope["cues"] or cards.setdefault(plain(question), x["id"]) != x["id"]:
                     found[x["id"]].append(f"another card asks the same question: {question}")
         known = {w.casefold() for k in self.learned(self.path[-1]["id"], self.path) for w in self.scope["outside"].get(k, {}).get("words", {})}
         texts = ["\n".join(filter(None, [x["lesson"], x.get("task"), *(s.get(k) for s in x["screens"] for k in ("text", "ask")), *(r["task"] for r in x["reviews"]),
-                                         *(q for q, _ in x["cards"])])) for x in lessons]
+                                         *(q for q, *_ in x["cards"])])) for x in lessons]
         # A single letter is a sign only inside a formula or in code. Elsewhere it is an article or a name.
         signs = ["\n".join(QUIET.findall(text)) for text in texts]
         for i, word in home.values():
@@ -692,7 +748,7 @@ def verify(space, catalog, courses):
     for course, name in space.manifest["steps"].items():
         for key, entry in space.read(name).items():
             for row in entry["steps"]:
-                for question, _ in row["cards"]:
+                for question, *_ in row["cards"]:
                     cards[" ".join(question.casefold().split())].add(f"{course}:{key}/{row['id']}")
     for module in catalog["degreeModules"]:
         for unit in [*module["units"], module]:
@@ -715,10 +771,6 @@ def shelve(workspace, root):
     return f"installed with {left} open points" if not done.returncode else f"needs a look before it can be installed: {(done.stdout + done.stderr).strip()[-600:]}"
 
 
-def spot(where):
-    return f"screen {where}" if str(where).isdigit() else str(where)
-
-
 def main(argv=None):
     cli = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = cli.add_subparsers(dest="action", required=True)
@@ -726,6 +778,9 @@ def main(argv=None):
     for name in ("dir", "workspace"):
         start.add_argument(name, type=Path)
     start.add_argument("course")
+    again = sub.add_parser("renew")
+    for name in ("dir", "finished"):
+        again.add_argument(name, type=Path)
     line = sub.add_parser("order")
     line.add_argument("workspace", type=Path)
     line.add_argument("fields", nargs="*", help="Fields that come first, for example cs math ee")
@@ -736,6 +791,8 @@ def main(argv=None):
     args = cli.parse_args(argv)
     if args.action == "start":
         return begin(args.dir, args.workspace, args.course)
+    if args.action == "renew":
+        return renew(args.dir, args.finished)
     space = Workspace(args.workspace)
     if args.action == "order":
         return print("\n".join(f"{c} steps" for c in order(space.compile(), space.manifest.get("steps", {}), args.fields)))

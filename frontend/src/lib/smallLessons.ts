@@ -4,6 +4,7 @@ import type { CourseProblem, CourseUnit, CurriculumDocument, SmallSteps } from '
 import { rowsOf } from '../content/steps'
 import type { Flashcard } from './flashcardEngine'
 import { t } from './language'
+import { canType } from './questions'
 
 /**
  * A small lesson has the key `course:lesson/step`. The published lesson at the end of its row keeps the key
@@ -69,18 +70,27 @@ const cardId = /^unit:([^:]+:[^:/]+\/[^:/]+):([1-9]\d?)$/
 export function stepCard(catalog: CurriculumCatalog, id: string): Flashcard | undefined {
   const [, key, place] = cardId.exec(id) ?? []
   if (!key || !catalog.getRow(rowKey(key))?.size) return undefined
-  const text = (side: 0 | 1) =>
-    (lessonOf(catalog, key) as CourseUnit | undefined)?.cards?.[Number(place) - 1]?.[side] ?? ''
+  const unit = () => lessonOf(catalog, key) as CourseUnit | undefined
+  const card = () => unit()?.cards?.[Number(place) - 1]
   return {
     id,
     moduleId: key.split(':')[0]!,
     kind: 'theorem',
     label: t('Flashcard'),
     get front() {
-      return text(0)
+      return card()?.[0] ?? ''
     },
     get back() {
-      return text(1)
+      return card()?.[1] ?? ''
+    },
+    get wrong() {
+      return card()?.[2]
+    },
+    get typed() {
+      return !!canType(card()?.[1] ?? '')
+    },
+    get keep() {
+      return unit()?.lesson
     },
     prerequisites: [],
   }

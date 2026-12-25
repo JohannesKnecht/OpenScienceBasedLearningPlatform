@@ -1,4 +1,4 @@
-import type { DegreeModule, Lesson } from '../content/model'
+import type { Card as Pair, DegreeModule, Lesson } from '../content/model'
 import { fsrs, createEmptyCard, Rating, type Card } from 'ts-fsrs'
 export type CardKind = 'translation' | 'definition' | 'theorem'
 export type CardFilter = 'all' | CardKind
@@ -14,6 +14,11 @@ export type Flashcard = {
   moduleId?: string
   /** Shown in place of the kind. */
   label?: string
+  /** Wrong answers. With them or with an answer that can be typed the app checks the card itself. */
+  wrong?: string[]
+  typed?: boolean
+  /** The sentence of the lesson that somebody reads after a miss. */
+  keep?: string
   source?: { label: string; url: string }
 }
 
@@ -243,7 +248,7 @@ export function browserFlashcardPersistence(
 // Positions in each authored module are stable IDs for exported schedules.
 export function degreeCards(modules: readonly DegreeModule[]): Flashcard[] {
   return modules.flatMap((course) => {
-    const make = (prefix: string, pairs: DegreeModule['cards']) =>
+    const make = (prefix: string, pairs: readonly Pair[]) =>
       pairs.map((pair, index): Flashcard => ({
         id: prefix + ':' + (index + 1),
         moduleId: course.id,

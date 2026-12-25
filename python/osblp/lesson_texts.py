@@ -13,8 +13,9 @@ LETTER = r"[\w-]"
 # The app marks an explained word in a text. It knows these endings, see frontend/src/lib/screens.ts.
 ENDING = "(?:s|es|e|en|n|er|ern)?"
 # What a learner reads, in this order. An explained word comes last, because it takes the form in which the texts use it.
-READ = ("title", "can", "screens", "text", "figure", "ask", "choices", "order", "pairs", "tap", "lesson", "task", "answers", "why", "solution", "reviews",
-        "cards", "words")
+READ = ("title", "can", "screens", "text", "lesson", "task", "figure", "ask", "as", "choices", "order", "pairs", "from", "tap", "build", "fill", "place",
+        "switch", "spare", "also", "answers", "hint", "replies", "why", "solution", "reviews", "cards", "words")
+STAYS = {"as", "place", "switch"}
 
 
 def needs(text):
@@ -48,18 +49,37 @@ def rebuild(lesson, put):
         return [drawn(x) for x in value] if isinstance(value, list) else value
 
     def figure(row):
-        return {k: v if k in ("kind", "slider") else [[c[0], *drawn(c[1:])] for c in v] if k == "curves" else drawn(v) for k, v in row.items()}
+        return {k: v if k in ("kind", "slider", "rule") else [[c[0], *drawn(c[1:])] for c in v] if k == "curves" else drawn(v) for k, v in row.items()}
+
+    def typed(answers):
+        """What a learner can type. A word that stands on a tile keeps the name of the tile."""
+        return [names[x] for x in answers] if all(x in names for x in answers) else put(answers) if needs(answers) else answers
+
+    def part(value):
+        return names.get(value, value) if isinstance(value, str) else [part(x) for x in value]
+
+    def table(rows):
+        return [[typed(x) if isinstance(x, list) else name(x) for x in cells] for cells in rows]
 
     def fields(row):
-        out = {}
+        out, code = {}, row.get("as") in ("code", "lines")
         for key in sorted(row, key=READ.index):
             value = row[key]
-            if key == "figure":
+            if key in STAYS or code and key in ("build", "also"):
+                out[key] = value
+            elif key == "figure":
                 out[key] = figure(value)
             elif key == "answers":
-                out[key] = put(value) if needs(value) else value
-            elif key == "tap":
-                out[key] = names.get(value, value)
+                out[key] = typed(value)
+            elif key in ("tap", "also"):
+                out[key] = part(value)
+            elif key in ("from", "build"):
+                out[key] = [name(x) for x in value]
+            elif key == "fill":
+                out[key] = {**({"head": table([value["head"]])[0]} if "head" in value else {}), "rows": table(value["rows"])}
+            elif key in ("spare", "replies"):
+                # A tile with code, a place on a line and the calculation behind a mistake read the same in both languages.
+                out[key] = [[x if code or not isinstance(x, str) else say(x), say(text), *way] for x, text, *way in value]
             elif key in ("screens", "reviews"):
                 out[key] = [fields(x) for x in value]
             elif key == "words":
@@ -95,15 +115,19 @@ def side_by_side(lessons, english, german):
 def faults(english, german):
     """What a program finds in a German lesson. The screens have to stay short, and a tap still needs one clear place."""
     found = []
+    plain = lambda row: {k: v for k, v in row.items() if k != "replies"}  # The calculation behind a mistake was proven in English.
     for i, (old, new) in enumerate(zip(english["screens"], german["screens"]), 1):
-        if not list(screens.screen(old)):
-            found += [f"screen {i}: {x}" for x in screens.screen(new)]
+        known = set(screens.screen(plain(old)))
+        found += [f"screen {i}: {x}" for x in screens.screen(plain(new)) if x not in known]
+        found += [f"screen {i}: the reply to “{x}” is too long" for x, text, *_ in new.get("replies", []) if words(text) > 34]
     for old, new in zip(english["words"], german["words"]):
         if uses(english, old) and not uses(german, new):
             found.append(f"the lesson does not use the word “{new}”. Give it in the form in which a screen uses it first")
-    for question, answer in german.get("cards", []):
-        if words(question) > 24 or words(answer) > 18:
+    for (question, answer, *wrong), (_, old, *others) in zip(german.get("cards", []), english.get("cards", [])):
+        if words(question) > 24 or any(words(x) > 18 for x in _texts([answer, *wrong])):
             found.append(f"a card is too long: {question[:60]}")
+        if not others and screens.typed(old) and not screens.typed(answer, 24):
+            found.append(f"learners type the answer “{answer}”. Ask so that one word is enough: {question[:60]}")
     return found
 
 

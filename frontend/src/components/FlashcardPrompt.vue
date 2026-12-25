@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import StudyText from './StudyText.vue'
-import { nextTick, ref } from 'vue'
+import { computed, nextTick, ref, useId } from 'vue'
+import type { Question } from '../content/model'
 import type { CardKind, CardRating, Flashcard } from '../lib/flashcardEngine'
 import { t } from '../lib/language'
+import { canType } from '../lib/questions'
+import { shuffled } from '../lib/screens'
+import LessonQuestion from './LessonQuestion.vue'
+import StudyText from './StudyText.vue'
 
-defineProps<{ card: Flashcard; intervals: Record<CardRating, string> }>()
+const props = defineProps<{ card: Flashcard; intervals: Record<CardRating, string> }>()
 const emit = defineEmits<{ rated: [rating: CardRating] }>()
 const labels: Record<CardKind, string> = {
   translation: t('Translation'),
@@ -18,12 +22,27 @@ const ratingLabels: Record<CardRating, string> = {
   good: t('Good'),
   easy: t('Easy'),
 }
+/** The app checks the answer wherever it can. Nobody can judge their own memory well. */
+const question = computed((): Question | undefined => {
+  const { back, wrong, typed } = props.card
+  if (wrong?.length) return { choices: [back, ...wrong].map((text) => [text, '']) }
+  return typed ? { answers: [canType(back) || back] } : undefined
+})
+const id = useId()
+const right = ref<boolean>()
+const go = ref<HTMLButtonElement>()
+async function answered(alone: boolean) {
+  right.value = alone
+  await nextTick()
+  go.value?.focus({ preventScroll: true })
+}
+
 const revealed = ref(false)
 const answer = ref<HTMLElement>()
 const rated = ref(false)
 
 function rate(rating: CardRating) {
-  if (rated.value || !revealed.value) return
+  if (rated.value || (!revealed.value && right.value === undefined)) return
   rated.value = true
   emit('rated', rating)
 }
@@ -38,9 +57,37 @@ async function reveal() {
   <section class="panel study-card flashcard" :aria-label="t('Current flashcard')">
     <div>
       <p class="eyebrow">{{ card.label ?? labels[card.kind] }}</p>
-      <h2 class="card-prompt"><StudyText :text="card.front" /></h2>
+      <h2 :id="id" class="card-prompt"><StudyText :text="card.front" /></h2>
     </div>
-    <button v-if="!revealed" type="button" class="ui-button primary reveal-button" @click="reveal">
+    <template v-if="question">
+      <LessonQuestion
+        :question="question"
+        :label="id"
+        :asked="card.front"
+        :mix="shuffled(card.id, question)"
+        once
+        @done="answered"
+      />
+      <p v-if="right === false && card.keep" class="card-back" role="status">
+        <StudyText :text="card.keep" />
+      </p>
+      <button
+        v-if="right !== undefined"
+        ref="go"
+        type="button"
+        class="ui-button primary reveal-button"
+        :disabled="rated"
+        @click="rate(right ? 'good' : 'again')"
+      >
+        {{ t('Continue') }}
+      </button>
+    </template>
+    <button
+      v-else-if="!revealed"
+      type="button"
+      class="ui-button primary reveal-button"
+      @click="reveal"
+    >
       {{ t('Reveal answer') }}
     </button>
     <template v-else>

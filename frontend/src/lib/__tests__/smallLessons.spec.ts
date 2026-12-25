@@ -121,6 +121,24 @@ describe('texts of small lessons', () => {
     expect(share).toEqual({ 'computer-science': 0, 'cs-structures': 1 / 3 })
   })
 
+  it('accept English words in the boxes of a German table and keep its other cells', () => {
+    const { document, banks, add } = dividedCurriculum()
+    const row = banks['cs-structures']!.contract!
+    const [alpha] = (row.steps = structuredClone(row.steps))
+    const { id: _id, ...texts } = alpha!
+    const table = (head: string, cell: string, box: string[]) => [
+      { ask: '?', fill: { head: ['a', head], rows: [[cell, box]] }, why: '.' },
+    ]
+    Object.assign(alpha!, { checked: 'a1', screens: table('state', 'door', ['open']) })
+    const german = { ...texts, of: 'a1', screens: table('Zustand', 'Tür', ['offen']) }
+    add({ 'cs-structures': { 'contract/alpha': german } })
+    const [step] = document.degreeModules!.find((c) => c.id === 'cs-structures')!.units![0]!.steps!
+    expect(step!.screens![0]!.fill).toEqual({
+      head: ['a', 'Zustand'],
+      rows: [['Tür', ['offen', 'open']]],
+    })
+  })
+
   it('leave the files of other courses as they are', () => {
     const { chunks } = splitCurriculum(structuredClone(curriculum))
     expect(chunks.some((chunk) => chunk.rows || chunk.part.rows)).toBe(false)
@@ -251,7 +269,7 @@ describe('sessions with small lessons', () => {
   it('brings another problem on each later day', () => {
     const w = fresh()
     const unit = lessonOf(w.catalog, 'cs-structures:contract/alpha') as CourseUnit
-    expect([0, 1, 2].map((visit) => laterProblem(unit, visit).answers[0])).toEqual([
+    expect([0, 1, 2].map((visit) => laterProblem(unit, visit).answers![0])).toEqual([
       '21',
       '31',
       '21',
@@ -261,6 +279,24 @@ describe('sessions with small lessons', () => {
     expect(studyPlan(w, {}, due).exercises).toMatchObject([
       { key: 'cs-structures:contract/alpha', unit: { answers: ['21'] } },
     ])
+  })
+
+  it('lets the app check a card whose answer is one word or that has wrong answers', () => {
+    const { document, banks, add } = dividedCurriculum()
+    const [alpha] = (banks['cs-structures']!.contract!.steps = structuredClone(
+      banks['cs-structures']!.contract!.steps,
+    ))
+    alpha!.cards = [
+      ['How many parts has alpha?', '2'],
+      ['Why is alpha no beta?', 'It has two parts.', ['It has no part.', 'It is older.']],
+      ['What is alpha?', 'The first idea.'],
+    ]
+    add()
+    const { catalog } = createLearningWorkspace({ curriculum: document, learning })
+    const card = (n: number) => stepCard(catalog, 'unit:cs-structures:contract/alpha:' + n)
+    expect(card(1)).toMatchObject({ typed: true, keep: 'Keep alpha in mind.' })
+    expect(card(2)).toMatchObject({ typed: false, wrong: ['It has no part.', 'It is older.'] })
+    expect(card(3)).toMatchObject({ typed: false, wrong: undefined })
   })
 
   it('recognizes the cards before their texts are there', () => {

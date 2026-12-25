@@ -98,13 +98,19 @@ sed 'p; s/ steps$/ de/' /outside/steps.txt > /outside/list.txt
 | Stage | Who | What the rules check |
 | --- | --- | --- |
 | Steps | One run works backwards from the tasks of each lesson until it reaches something from daily life or from an earlier lesson. Another run reads this plan as a person from the street and as an expert and replaces the rows that have a gap. | New IDs. Each word that the tasks or a later course need gets a step. A lesson of another course is on offer only if it comes earlier |
-| Screens | Several authors write about twelve lessons each at the same time. | One question per screen, short texts, a reason for every answer, at least two kinds of questions, figures that fit a phone, answers that somebody can type, cards with one small fact |
+| Screens | Several authors write about twelve lessons each at the same time. | One question per screen, short texts, a reason for every answer whose first line helps after a miss, at most three screens on which the learner only chooses, figures that fit a phone, answers that somebody can type, cards with one small fact that the app can check |
 | Try | A run without the key answers every screen, task and review. | Its answers against the key |
 | Walk | A strict reader takes the part of the learner and repairs each place where this person would stop. It also decides what the rules and the solver found. | The same rules again. Every changed question is solved again |
 | Amend | The author repairs what is left, up to three rounds. | The same rules. What stays open lands in `open.json` |
 | Whole course | No run | No card question stands twice. No lesson uses a new word before its explanation |
 
-The screens show their words, choices and figures as data. [screens.md](../factory/prompts/screens.md) describes every part, and [screens.py](../python/osblp/screens.py) and [figures.py](../python/osblp/figures.py) hold the rules.
+The screens hold their words, questions and figures as data. [screens.md](../factory/prompts/screens.md) describes every part, and [screens.py](../python/osblp/screens.py), [questions.py](../python/osblp/questions.py) and [figures.py](../python/osblp/figures.py) hold the rules. Where a program can work out the key of a question, it does: it calculates formulas, runs small programs and tries every state of the switches. So it also finds a second right answer.
+
+When the rules ask for more than they did, a finished run does not start again. `renew` takes its lessons and brings only the parts up to date that the rules name. The solver, the reader and the author then check them as before:
+
+```sh
+python -m osblp.course_steps renew /outside/steps/computer-science-2 /outside/steps/computer-science
+```
 
 Divide a course after the courses that it builds on. Its planner sees what their small lessons teach. An old explanation that no task and no card needs disappears with the long text. If a later course quoted it, the term record of that course gets a note until this course has small lessons too.
 

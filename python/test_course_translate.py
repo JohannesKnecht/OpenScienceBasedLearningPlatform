@@ -82,6 +82,22 @@ class TranslationTests(TestCase):
         self.assertEqual((["A", "1| the door", "_h"], ["A", "1| the door", "2| 4.5 m"]), (list(one["points"]), one["lines"][0]))
         self.assertEqual((["2.5x", "5| walk"], ["a", 0, 3, 1]), (two["curves"][0], two["slider"]))
 
+    def test_tiles_boxes_and_replies_keep_their_form(self):
+        rows = [{"ask": "Build it.", "build": ["1.5", "+", "k"], "as": "math", "also": [["k", "+", "1.5"]], "spare": [["2.5", "Too much."]], "replies": [["6.5", "One more.", "5 + 1.5"]]},
+                {"ask": "Build it.", "build": ["print(", "total", ")"], "as": "code", "also": [], "spare": [["total2", "A new name."]], "replies": [["total print( )", "Print stands in front."]]},
+                {"figure": {"kind": "switches", "boxes": [["lamp A", 1], ["B", 1]], "rule": "a*b", "total": "room", "levels": ["dark", "light"]}, "ask": "Light it.", "switch": 1},
+                {"ask": "Fill it.", "fill": {"head": ["part", "number"], "rows": [["cups", ["2"]], ["all", ["plates"]]]}, "from": ["2", "plates"]},
+                {"ask": "Put it there.", "place": {"at": 0.5, "snap": 0.1}, "replies": [[0.4, "Go on."]]}]
+        (told,), texts = lesson_texts.numbered([{"screens": rows, "cards": [["Where?", "At home.", ["At sea.", "On top."]]]}])
+        tiles, code, lamps, table, place = told["screens"]
+        at = {text: f"{n}| {text}" for n, text in texts.items() if isinstance(text, str)}
+        self.assertEqual(([at["1.5"], "+", "k"], [["k", "+", at["1.5"]]], [[at["6.5"], at["One more."], "5 + 1.5"]]), (tiles["build"], tiles["also"], tiles["replies"]))
+        self.assertEqual((rows[1]["build"], [["total2", at["A new name."]]], "total print( )"), (code["build"], code["spare"], code["replies"][0][0]))
+        self.assertEqual(([[at["lamp A"], 1], ["B", 1]], "a*b", [at["dark"], at["light"]], 1), (lamps["figure"]["boxes"], lamps["figure"]["rule"], lamps["figure"]["levels"], lamps["switch"]))
+        self.assertEqual(({"head": [at["part"], at["number"]], "rows": [[at["cups"], ["2"]], [at["all"], [at["plates"]]]]}, ["2", at["plates"]]), (table["fill"], table["from"]))
+        self.assertEqual((rows[4]["place"], [[0.4, at["Go on."]]]), (place["place"], place["replies"]))
+        self.assertEqual([[at["Where?"], at["At home."], [at["At sea."], at["On top."]]]], told["cards"])
+
     def test_small_lessons_are_told_as_a_whole(self):
         step = {"id": "wash", **LESSON, "teaches": {"wash": "A wash makes a thing clean."}}
         last = {k: v for k, v in LESSON.items() if k in steps.JOINT}

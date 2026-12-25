@@ -20,22 +20,25 @@ An average adult from the street who left school long ago and remembers nothing 
 
 ## One small lesson
 
-It has five to seven screens, as many as the idea needs. On each one the learner decides or works something out, and then learns why.
+It has four to seven screens, as many as the idea needs. On each one the learner decides, works something out or makes something, and then learns why.
 
-Lead the learner from something familiar to the idea, and from full help to working alone. The first screen can be answered by anybody. Best it shows a situation in which the learner can guess the idea before it has a name. A small trouble works well: something got lost, mixed up or took too long, and the learner finds out why. The new word comes after the learner has met the thing itself. The last screen is a small case of the same kind as `task`, with other numbers and without help. If the idea builds on an earlier one, begin with a question that calls it back.
+Ask first: **what does a person do who can do this?** Somebody who writes a formula writes it. Somebody who works out a sum goes step by step. Somebody who tells two things apart judges one case after the other. The learner should do exactly that, and choosing between sentences about it is only the way there. `can` names this ability, and the last screen lets the learner do it without help, on a small new case of the same kind as `task`.
+
+Lead the learner from something familiar to the idea, and from full help to working alone. The first screen can be answered by anybody. Best it shows a situation in which the learner can guess the idea before it has a name. A small trouble works well: something got lost, mixed up or took too long, and the learner finds out why. The new word comes after the learner has met the thing itself. If the idea builds on an earlier one, begin with a question that calls it back.
 
 Choose the shape that fits the idea, and give neighbouring lessons different shapes:
 
 - **Discover.** Two or three cases with something in common. The learner sees the pattern, predicts the next case and then gets the name.
 - **Do.** A method on a small example, all steps shown but the last. Then one step more is missing each time.
+- **Make.** The learner puts parts together until something works, such as a small program, a formula for a price or a setting of switches.
 - **Tell apart.** Two things that people mix up. The learner sorts cases until the difference is clear.
 - **Repair.** Something went wrong. The learner finds the place and the reason.
 - **What if.** One thing changes. The learner says what follows from it.
 - **Connect.** Two known things turn out to depend on each other.
 
-Let the learner meet the mistake that most people make. Often it is simply a wrong choice. The claim of a person to be judged is one way among many. Use it in at most every third lesson, and let the person be right about half of the time.
+Name the likely mistake before you write a question, and let the learner meet it. Often it is simply a wrong choice or a `replies` entry. The claim of a person to be judged is one way among many. Use it in at most every third lesson, and let the person be right about half of the time.
 
-Stay with one situation as long as possible, since each new one costs strength. The situation is the example itself. Leave out jokes, side stories, rare words and facts that the idea does not need. Go from the thing itself to a picture and only then to a symbol, and say which part of the picture the symbol stands for. Use numbers that everybody can handle in the head.
+Stay with one situation as long as possible, since each new one costs strength. The situation is the example itself and comes from the life of an adult: a kitchen, a bill, a ride, a job. Leave out jokes, side stories, rare words and facts that the idea does not need. Go from the thing itself to a picture and only then to a symbol, and say which part of the picture the symbol stands for. Use numbers that everybody can handle in the head.
 
 After the screens the app shows `lesson`, the idea in one or two plain sentences to keep. Then the learner solves `task` alone. Give away neither its answer nor a case with the same numbers. Do not talk about screens, the app or the lesson.
 
@@ -43,18 +46,42 @@ After the screens the app shows `lesson`, the idea in one or two plain sentences
 
 - `text`: one to three short sentences, about 20 and never more than 40 words. One thought in the present tense and in everyday words. A small table or a few lines of code may be added. Everything that the question needs stands on this screen, so nobody has to remember numbers.
 - A screen explains at most one new word or sign, and its question tests what the word means. If two words mean the same, say so. A sign is anything that is not a plain word: `/`, `≈`, a small raised number, `ms`, a letter that stands for a number. The first table, the first picture of a kind and the first answer in an unusual form need a word on how to read or write them.
-- `ask`: one question or instruction of at most 25 words.
-- One kind of action for each question:
-  - `choices`: two to four pairs of a choice and its feedback. The right choice comes first, the app mixes them. Wrong choices are mistakes that people really make, and none of them is silly. Where a rule has a limit, let the learner meet a case where it does not apply. The feedback has at most 25 words and talks only about the matter. For a wrong choice it says what was mixed up or what would have to be true. It never says “wrong” and never praises or blames.
-  - `answers` and `why`: the learner types a number or one word. `answers` lists every spelling that is right, with and without the unit. `why` shows the way to it, line by line for a calculation.
-  - `order` and `why`: three to five items in their right order. Use it only if each item needs the one before it.
-  - `pairs` and `why`: two to four pairs that belong together.
-  - `tap` and `why`: the name of the part of the figure that the learner has to tap.
-- Begin with choosing or tapping. Typing comes when the idea is there. After two screens with `choices` comes another kind.
-- Each question asks for a thought. The answer does not stand in the text, is no number from the text, does not follow from the last screen and cannot be guessed from the form. If a figure is there, the question needs it, so the text does not repeat its numbers.
+- `ask`: one question or instruction of at most 25 words. Never explain how to tap or where to type. The app does that.
+- Exactly one kind of question, see below.
+- `why`, on every screen without `choices`: two to four short lines, each with at most 20 words. **The first line is also the help for somebody who just gave a wrong answer.** It says what to look at or what to do first, it is true whatever the learner answered, and it does not hold the answer. The next lines lead to the answer.
+- Each question asks for a thought. The answer does not stand in the text, is no number from the text, does not follow from the last screen and cannot be guessed from the form. If a figure is there, the question needs it, so the text does not repeat its numbers. Never bend an idea into a count only to get a number.
 - Exactly one answer is right. Read each question once as somebody who looks for a second right answer. Name the direction, the starting point, the unit and the form of the answer wherever that decides.
 - Everything stays true in the eyes of a strict expert. A simplification says where it holds, such as “in this box”.
 - `figure`: a picture that carries information. Add one wherever a picture says it faster than words, in most lessons at least one.
+
+## Kinds of questions
+
+| The learner should | Use |
+| --- | --- |
+| know a reason or a meaning, decide what to do next | `choices` |
+| work out a number or recall one word | `answers` |
+| write a formula or a line of a program | `build` |
+| work step by step, follow a program, complete a table | `fill` |
+| judge several cases, find all places | `tap` with a list |
+| find the one place in a picture | `tap` |
+| set a state that has a result | `switch` |
+| show a place on a line or in a plot | `place` |
+| bring steps into their order, each needs the one before it | `order` |
+| join what belongs together | `pairs` |
+
+A kind is never there for variety. At most three screens of a lesson have `choices`, and at most one of the kinds `build`, `fill`, `switch`, `place` and `tap` with a list appears in a lesson. The last screen has `choices` only if `can` is a reason or a meaning. Then the case is new, and the wrong choices are true sentences that do not explain it.
+
+- `"choices": [["right", "why"], ["other", "what was mixed up"]]`: two to four. The right one comes first, the app mixes them. Wrong choices are mistakes that people really make, and none of them is silly. Where a rule has a limit, let the learner meet a case where it does not apply. The feedback has at most 25 words and talks only about the matter. For a wrong choice it says what was mixed up or what would have to be true. It never says “wrong” and never praises or blames.
+- `"answers": ["8", "eight"]`: a number, a sign or one word that the learner has just met. List other words for the same thing. The app accepts number words, a unit from the question and small slips by itself.
+- `"build": ["4", "+", "2", "×", "k"], "as": "math", "spare": [["(4 + 2)", "This pays the 4 coins again for every kilometre."]]`: three to seven tiles in their right order, the app mixes them. `as` is `math`, `code` for one line or `lines` if each tile is a whole line of a program. Up to two `spare` tiles do not belong, each with a sentence for whoever takes it. Never tiles with words of a sentence. A program finds other right orders by itself.
+- `"fill": {"head": ["line", "`a`", "`b`"], "rows": [["`a = 3`", "3", "–"], ["`b = a`", "3", ["3"]], ["`a = 5`", ["5"], ["3"]]]}`: a small table. A list is an empty box with its right answers. One or two boxes the first time, never more than four, below a row that is already full. At most four columns with short texts. `"from": ["<", ">", "="]` offers tiles if the boxes need signs or words instead of numbers.
+- `"figure": {...}, "tap": "RINSE"`: the name of one part of the figure on the same screen. With a list such as `"tap": ["rabbit", "mouse"]` the learner taps all parts that fit, at least one does not, and the question says that there may be several. `"from": ["rabbit", "mouse", "owl"]` limits what can be tapped. To judge sentences or cases, use the figure `lines`.
+- `"figure": {"kind": "switches", "boxes": [["8", 8], ["4", 4], ["2", 2], ["1", 1]], "total": "sum"}, "switch": 11`: the learner turns boxes on until the result is 11. With an empty `grid` the learner colors squares, and `switch` is their number. Every state with this result is right.
+- `"figure": {"kind": "line", "from": 0, "to": 1, "step": 0.5}, "place": {"at": 0.7, "snap": 0.05, "near": 0.05}`: the learner puts a marker. It moves in steps of `snap`, and `near` says how far off still counts. In a `plot` it is `"at": [2, 5], "snap": 1`.
+- `"order": ["Boil", "Pour", "Drink"]`: three to five items in their right order. One `spare` item with a sentence may be added.
+- `"pairs": [["cup", "tea"], ["plate", "cake"]]`: two to four.
+
+`replies`, for `answers`, `build`, `fill`, `tap` and `place`: what to say to one typical mistake. Give up to two if you can name the thought behind the mistake, else none. `"replies": [["6", "This adds 2 layers. A fold doubles all layers that are there.", "4 + 2"]]`. First what the learner entered, then a sentence of at most 25 words about the thought behind it, without judging. For a wrong number comes the calculation that leads to it, which only a checking program reads. In `build` the entry is a whole wrong line with spaces between its tiles.
 
 ## Figures
 
@@ -69,18 +96,19 @@ A figure is data, and the app draws it. Names in it are short, at most 14 charac
 - `{"kind": "wave", "to": 6, "unit": "s", "rows": [["door", [[0, 0], [2, 1], [5, 0]]]], "levels": ["shut", "open"], "points": [[2, "A"]]}`: how a value changes over time. Each pair is a moment and the new value from then on. `points` marks moments. `"slope": true` joins the values with slanted lines instead.
 - `{"kind": "plot", "x": ["hours", 0, 6], "y": ["km", 0, 30], "curves": [["5x", "walk"]], "points": [[2, 10, "A"]]}`: a graph of formulas in x with `+ - * / ^`, `sqrt`, `sin`, `cos`, `exp`, `ln`, `abs`. With `"slider": ["a", 0, 3, 1]` the learner can move a number `a` between two limits in steps, and the formulas may use it. A plot needs an earlier lesson that teaches how to read one.
 - `{"kind": "draw", "points": {"A": [0, 0], "B": [4, 0], "C": [4, 3], "_h": [2, 0]}, "lines": [["A", "B", "4 m"]], "arrows": [["A", "C", "pull"]], "circles": [["A", 2]], "angles": [["B", "A", "C", "30°"]]}`: a drawing in the plane. A point whose name begins with `_` stays invisible. Use it for ends that need no name.
-- `{"kind": "lines", "lines": ["x = 3", "y = x + 1"]}`: a program or a calculation line by line. Its parts have the names "1", "2" and so on.
+- `{"kind": "lines", "lines": ["x = 3", "y = x + 1"]}`: a program, a calculation or a few statements line by line. Its parts have the names "1", "2" and so on.
+- `{"kind": "switches", "boxes": [["lamp A", 1], ["lamp B", 1]], "rule": "a*b", "total": "room", "levels": ["dark", "light"]}`: two to eight boxes that are off or on, each with a value. The result is the sum of the values that are on, or a formula in a, b, c and d for the first four boxes. `levels` names the results 0, 1 and so on.
 
-`tap` names one part of the figure on the same screen: a range, a point, a bar, a cell, the name of a row, a node or the number of a line. The name occurs there once.
+`tap` can name a range, a point, a bar, a cell, the name of a row, a node or the number of a line. The name occurs there once.
 
 ## What else belongs to a lesson
 
 - `title`: at most 7 plain words that make curious or say what it is about.
-- `can`: what the learner can do now, at most 12 words, beginning with a verb.
+- `can`: what the learner can do now, at most 12 words. It completes the sentence “You can …” with a verb and names something that a neighbour would understand.
 - `teaches`: each new word with the exact sentence from the screen that explains it.
 - `words`: help for words that a screen uses although they were taught long ago or are not quite everyday words. Each gets one sentence of at most 20 words. The learner sees it by tapping the word. A word that the learner has to know for this lesson does not belong here but on a screen. Often this is empty.
-- `task` with `answers` and `solution`: a fresh case that the learner solves alone. Its answer is a number or one word. Everything needed stands in the task. The solution shows the way line by line, so that somebody who was stuck sees where each number comes from.
-- `reviews`: problems for later days, each with `task`, `answers` and `solution`. They ask for the same idea in a new situation and need a decision, not only the last calculation with other numbers. They need nothing that no screen has shown, not even another form of the same formula. A new lesson gets three, an old lesson two.
+- `task` and `solution`: a fresh case that the learner solves alone. Its question has any of the kinds above except `choices`, in the same form as on a screen, with a `figure` if one helps. Everything needed stands in the task, and nobody is asked to type a letter for a choice. `solution` shows the way in two to five short lines, so that somebody who was stuck sees where each number comes from. Its first line is a first step without the answer, as in `why`.
+- `reviews`: problems for later days in the same form as the task. They ask for the same idea in a new situation and need a decision, not only the last calculation with other numbers. They need nothing that no screen has shown, not even another form of the same formula. A new lesson gets three, and one of them may have `choices` about a reason. An old lesson gets four larger problems without `choices`. Each of them needs at least three of the small lessons in front of it, and together they need most of them.
 - `cards`: three for a new lesson.
 
 An old lesson keeps its `task`, its `solution` and its `cards`. It also keeps its `review`, which the learner gets on a later day. An old lesson without a `task` has `tasks`: the first three follow right after its screens, the others come on later days. Give any of these again only if it breaks a rule of this page, for example an answer that nobody can type, a second right answer, a word or a sign that nobody taught, a solution that skips a step or two facts on one card. Then keep the same decisions and the same facts in the same places and change only the words. `cards` and `tasks` are given again as a whole.
@@ -89,16 +117,18 @@ An old lesson keeps its `task`, its `solution` and its `cards`. It also keeps it
 
 A card asks for one fact that a screen of this lesson taught, and it has one short answer. It is understood on its own among a hundred other cards, so it names its subject and never says “here” or “this example”. The question has at most 18 words, the answer at most 12 and mostly fewer than 8. No lists, no second question, and no question that starts like “Is” or “Does” and wants a yes or no. One card asks for the idea or the word. One gives a tiny concrete case and asks for the result. One asks for a reason or for the usual mistake. If two things are easy to mix up, the question names the feature that tells them apart. No two cards ask for the same thing, and that includes the cards of the old lessons.
 
+The app checks every answer. A number, a sign or one word without a second spelling is typed. Every other answer needs two wrong ones as a third entry, about as long as the right one: `["Why is $5 \\times 4$ no power?", "Its factors are not equal.", ["It has only two factors.", "Its factors are too small."]]`. They are mistakes that a learner of this lesson could really make, surely not right, and nobody can tell them from the form.
+
 ## Reply
 
 ```json
 {"lessons": [
   {"id": "new-id", "title": "...", "can": "...", "teaches": {"word": "Exact sentence from a screen."},
-   "screens": [{"text": "...", "figure": {}, "ask": "...?", "choices": [["right", "why"], ["other", "what was mixed up"]]}, {"text": "...", "ask": "...?", "answers": ["12"], "why": "..."}],
+   "screens": [{"text": "...", "figure": {}, "ask": "...?", "choices": [["right", "why"], ["other", "what was mixed up"]]}, {"text": "...", "ask": "...?", "answers": ["12"], "why": "First step.\nThe way to the answer."}],
    "lesson": "The idea to keep, at most 35 words.", "words": {},
-   "task": "...", "answers": ["..."], "solution": "...",
+   "task": "...", "build": ["...", "...", "..."], "as": "math", "solution": "First step.\nThe way to the answer.",
    "reviews": [{"task": "...", "answers": ["..."], "solution": "..."}],
-   "cards": [["question?", "answer."]]},
+   "cards": [["question?", "word"], ["question?", "Longer answer.", ["Another answer.", "A third answer."]]]},
   {"id": "id-of-an-old-lesson", "can": "...", "teaches": {}, "screens": [], "lesson": "...", "words": {}, "reviews": []}]}
 ```
 

@@ -17,29 +17,29 @@ def small(key, word="", **changes):
     """A small lesson that passes every rule. Each call uses new numbers, so no two lessons ask the same."""
     n = next(NUMBERS)
     fact = f"A {word} is a line of cups." if word else f"The tray carries {n} cups."
-    act = lambda i: {"text": f"Ana puts {n + i} cups on a tray.", "ask": f"What does she carry after {i} more rounds?", "answers": [str(n * i)], "why": f"She carries {n * i} cups."}
+    act = lambda i: {"text": f"Ana puts {n + i} cups on a tray.", "ask": f"What does she carry after {i} more rounds?", "answers": [str(n * i)], "why": f"Each round brings the same tray.\nShe carries {n * i} cups."}
     row = {"id": key, "title": f"Carry {n} cups", "can": "Count the cups on a tray.", "teaches": {word: fact} if word else {},
            "screens": [{"text": f"Two trays stand on the bar. One holds {n} cups.", "ask": "What do you do first?",
                         "choices": [["Look at the other tray", "It tells you what is missing."], ["Drink", "Then the cups are empty."]]},
                        {"text": fact, "ask": "Which tray is heavier?", "choices": [["The full one", "Cups weigh something."], ["The empty one", "Nothing stands on it."]]},
                        *map(act, range(2, 5))],
            "lesson": "Count the cups on each tray and add both numbers.", "words": {}, "task": f"Ben has {n} trays with 3 cups each. How many cups does he have?",
-           "answers": [str(3 * n)], "solution": f"He has 3 cups on each of {n} trays, so {3 * n} cups.",
-           "reviews": [{"task": f"Cem fills {n} boxes with {i} jars each. How many jars does he need?", "answers": [str(i * n)], "solution": f"He needs {i * n} jars."} for i in (4, 5, 6)],
-           "cards": [[f"What stands on tray {n}, part {i}?", f"Cup {i}"] for i in (1, 2, 3)]}
+           "answers": [str(3 * n)], "solution": f"Each tray holds 3 cups.\nHe has {3 * n} cups.",
+           "reviews": [{"task": f"Cem fills {n} boxes with {i} jars each. How many jars does he need?", "answers": [str(i * n)], "solution": f"Each box takes the same number.\nHe needs {i * n} jars."} for i in (4, 5, 6)],
+           "cards": [[f"What stands on tray {n}, part {i}?", f"Cup {i}", ["Cup 8", "Cup 9"]] for i in (1, 2, 3)]}
     return {**row, **changes}
 
 
 def old(key, **changes):
     """The screens of a published lesson, which keeps its title, its task and its cards."""
-    row = small(key, **changes)
-    return {k: v for k, v in row.items() if k in steps.JOINT | {"id", "lesson"}} | {"reviews": row["reviews"][:2]}
+    row, more = small(key, **changes), small(key)["reviews"][:1]
+    return {k: v for k, v in row.items() if k in steps.JOINT | {"id", "lesson"}} | {"reviews": [*row["reviews"], *more]}
 
 
 def published(key, **changes):
     n = next(NUMBERS)
     return {"id": key, "node": f"cups:{key}", "title": f"Rows {n}", "task": f"A bar has {n} rows of 2 cups. How many cups are there?", "answers": [str(2 * n)],
-            "solution": f"There are {2 * n} cups.", "cards": [[f"What is row {n}?", "A line of cups."]], "text": "Rows are lines.", "words": {}, "needs": [], **changes}
+            "solution": f"Each row holds 2 cups.\nThere are {2 * n} cups.", "cards": [[f"What is row {n}?", "A line of cups."]], "text": "Rows are lines.", "words": {}, "needs": [], **changes}
 
 
 def step(key, *new):
@@ -229,6 +229,41 @@ class StepsTests(TestCase):
                              ({"before lesson": "one", "new": small("two")}, "use a new id")):
             self.assertIn(word, course_steps.misfit(rows, change, {"one", "two"}))
         self.assertIsNone(course_steps.misfit(rows, {"lesson": "one", "screen": 1, "new": None}, set()))
+
+    def test_a_repair_may_add_to_a_screen_or_change_the_kind_of_the_last_problem(self):
+        row = small("one")
+        reply, build = [["8", "The first round is missing.", "2 * 4"]], {"task": "Build it.", "build": ["4", "+", "2"], "as": "math", "solution": "Take both.\nAdd them."}
+        (new,), _ = course_steps.apply([row], [{"lesson": "one", "screen": 3, "add": {"replies": reply}}, {"lesson": "one", "screen": 3, "add": {"why": "Look.\nCount."}},
+                                               {"lesson": "one", "field": "problem", "new": build}])
+        self.assertEqual({**row["screens"][2], "replies": reply, "why": "Look.\nCount."}, new["screens"][2])
+        # The program adds the other right order of the tiles by itself.
+        self.assertEqual((build["build"], [["2", "+", "4"]]), (new["build"], new["also"]))
+        self.assertEqual((False, True), ("answers" in new, "answers" in row))
+        self.assertEqual("", steps.misshapen(new))
+        for change, word in (({"lesson": "one", "screen": 3, "add": {"hint": "x"}}, "holds fields of the screen 3"), ({"lesson": "one", "field": "problem", "new": {"task": "x", "solution": "y"}}, "one kind of question"),
+                             ({"lesson": "two", "field": "problem", "new": build}, "cannot change")):
+            self.assertIn(word, course_steps.misfit([row, {**small("two"), "old": True}], change, set()))
+
+    def test_finished_lessons_are_taken_up_again_without_a_new_plan(self):
+        self.play(self.model)
+        done = json.loads((self.root / "draft.json").read_text())
+        fresh = self.root / "again"
+        course_steps.renew(fresh, self.root)
+        self.asked, first = [], self.root
+
+        def model(stage, stem, data):
+            if stage == "renew":
+                self.assertEqual(["line", "count", "rows", "carry", "trays"], [x["id"] for x in data["Lessons"]])
+                line, change = data["Lessons"][0], [["What is a tray?", "Wood."]] * 3
+                self.keys["line"] = {**line, "title": "Carry them"}
+                return {"changes": [{"lesson": "line", "field": "title", "problem": "Dull.", "new": "Carry them"}]}
+            return self.model(stage, stem, data)
+        self.root = fresh
+        draft, points = self.play(model)
+        self.assertEqual((["renew-1", "try-1-2"], []), ([n for n, *_ in self.asked], points))
+        self.assertEqual("Carry them", draft["lessons"]["rows"]["entry"]["steps"][0]["title"])
+        self.assertEqual({k: v for k, v in done["lessons"].items() if k == "trays"}, {k: v for k, v in draft["lessons"].items() if k == "trays"})
+        self.root = first
 
     def test_groups_of_neighbours_have_about_the_same_size(self):
         self.assertEqual([[5, 5], [5, 5]], course_steps.shares([5, 5, 5, 5], 10, int))

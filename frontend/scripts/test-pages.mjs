@@ -255,7 +255,7 @@ async function checkBrowser(engine, width) {
           const tabs = page.getByRole('navigation', { name: 'Course contents' })
           await press(tabs.getByRole('link', { name: /^Exercises/ }))
           await press(units.first().locator('.topic-title'))
-          await press(units.first().getByRole('button', { name: 'Show worked solution' }).first())
+          await press(units.first().getByRole('button', { name: 'I don’t know yet' }).first())
           await page.locator('.reasoning').waitFor()
           await press(tabs.getByRole('link', { name: /^Flashcards/ }))
           await press(page.getByRole('button', { name: 'Expand all' }))
