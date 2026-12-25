@@ -104,7 +104,7 @@ sed 'p; s/ steps$/ de/' /outside/steps.txt > /outside/list.txt
 | Amend | The author repairs what is left, up to three rounds. | The same rules. What stays open lands in `open.json` |
 | Whole course | No run | No card question stands twice. No lesson uses a new word before its explanation |
 
-The screens hold their words, questions and figures as data. [screens.md](../factory/prompts/screens.md) describes every part, and [screens.py](../python/osblp/screens.py), [questions.py](../python/osblp/questions.py) and [figures.py](../python/osblp/figures.py) hold the rules. Where a program can work out the key of a question, it does: it calculates formulas, runs small programs and tries every state of the switches. So it also finds a second right answer.
+The screens hold their words, questions and figures as data. [screens.md](../factory/prompts/screens.md) describes every part, and [screens.py](../python/osblp/screens.py), [questions.py](../python/osblp/questions.py) and [figures.py](../python/osblp/figures.py) hold the rules. Where a program can work out the key of a question, it does: it calculates formulas, runs small programs and tries every state of the switches. So it also finds a second right answer. It puts the program that stands in a text or a task between two lines of three backticks as well, so that the app shows it as code with its spaces.
 
 When the rules ask for more than they did, a finished run does not start again. `renew` takes its lessons and brings only the parts up to date that the rules name. The solver, the reader and the author then check them as before:
 

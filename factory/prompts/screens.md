@@ -44,7 +44,7 @@ After the screens the app shows `lesson`, the idea in one or two plain sentences
 
 ## A screen
 
-- `text`: one to three short sentences, about 20 and never more than 40 words. One thought in the present tense and in everyday words. A small table or a few lines of code may be added. Everything that the question needs stands on this screen, so nobody has to remember numbers.
+- `text`: one to three short sentences, about 20 and never more than 40 words. One thought in the present tense and in everyday words. A small table or a few lines of code may be added, the code between two lines of three backticks. Everything that the question needs stands on this screen, so nobody has to remember numbers.
 - A screen explains at most one new word or sign, and its question tests what the word means. If two words mean the same, say so. A sign is anything that is not a plain word: `/`, `≈`, a small raised number, `ms`, a letter that stands for a number. The first table, the first picture of a kind and the first answer in an unusual form need a word on how to read or write them.
 - `ask`: one question or instruction of at most 25 words. Never explain how to tap or where to type. The app does that.
 - Exactly one kind of question, see below.
@@ -96,7 +96,7 @@ A figure is data, and the app draws it. Names in it are short, at most 14 charac
 - `{"kind": "wave", "to": 6, "unit": "s", "rows": [["door", [[0, 0], [2, 1], [5, 0]]]], "levels": ["shut", "open"], "points": [[2, "A"]]}`: how a value changes over time. Each pair is a moment and the new value from then on. `points` marks moments. `"slope": true` joins the values with slanted lines instead.
 - `{"kind": "plot", "x": ["hours", 0, 6], "y": ["km", 0, 30], "curves": [["5x", "walk"]], "points": [[2, 10, "A"]]}`: a graph of formulas in x with `+ - * / ^`, `sqrt`, `sin`, `cos`, `exp`, `ln`, `abs`. With `"slider": ["a", 0, 3, 1]` the learner can move a number `a` between two limits in steps, and the formulas may use it. A plot needs an earlier lesson that teaches how to read one.
 - `{"kind": "draw", "points": {"A": [0, 0], "B": [4, 0], "C": [4, 3], "_h": [2, 0]}, "lines": [["A", "B", "4 m"]], "arrows": [["A", "C", "pull"]], "circles": [["A", 2]], "angles": [["B", "A", "C", "30°"]]}`: a drawing in the plane. A point whose name begins with `_` stays invisible. Use it for ends that need no name.
-- `{"kind": "lines", "lines": ["x = 3", "y = x + 1"]}`: a program, a calculation or a few statements line by line. Its parts have the names "1", "2" and so on.
+- `{"kind": "lines", "lines": ["x = 3", "y = x + 1"]}`: a program, a calculation or a few statements line by line. The app shows a number before each line, so use it whenever a question or a solution speaks about line 3. Its parts have the names "1", "2" and so on.
 - `{"kind": "switches", "boxes": [["lamp A", 1], ["lamp B", 1]], "rule": "a*b", "total": "room", "levels": ["dark", "light"]}`: two to eight boxes that are off or on, each with a value. The result is the sum of the values that are on, or a formula in a, b, c and d for the first four boxes. `levels` names the results 0, 1 and so on.
 
 `tap` can name a range, a point, a bar, a cell, the name of a row, a node or the number of a line. The name occurs there once.

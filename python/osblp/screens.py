@@ -10,7 +10,7 @@ import re
 from . import questions
 from .answer_checks import agrees, number
 from .audit import digest
-from .course_text import style, tables, words
+from .course_text import laid_out, style, tables, words
 from .programs import recall_flags
 from .questions import KINDS, VERDICT, kind_of
 
@@ -240,6 +240,8 @@ def differences(row, replies, agrees=agrees):
 
 
 def complete(row):
-    """The lesson with all right orders of the tiles that a program can find."""
-    done = lambda rows: [questions.complete(x) for x in rows]
-    return {**questions.complete(row), "screens": done(row["screens"]), "reviews": done(row["reviews"])}
+    """The lesson with all right orders of the tiles that a program can find and with a block for each program in its texts.
+    The task of an old lesson is published and stays as it is."""
+    def done(x, old=False):
+        return questions.complete({k: laid_out(v) if k in ("text", "task") and isinstance(v, str) and not old else v for k, v in x.items()})
+    return {**done(row, row.get("old")), "screens": [done(x) for x in row["screens"]], "reviews": [done(x) for x in row["reviews"]]}
