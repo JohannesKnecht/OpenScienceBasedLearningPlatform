@@ -71,7 +71,7 @@ The command can ask a model for less effort. Four writing requests ran at each l
 | Phasors | 28.5 | 28.0 | 24.3 |
 | Thevenin models | 26.0 | 29.7 | 27.2 |
 
-The numbers differ no more than two runs of the same level. The model spends its tokens on the lessons and not on thinking about them, so the factory keeps the default.
+The numbers differ no more than two runs of the same level. The factory keeps the default. A later count showed that about half of these tokens are thinking. [Facts first](../facts-first/README.md) shows a way that saves them.
 
 ## Fewer false alarms
 

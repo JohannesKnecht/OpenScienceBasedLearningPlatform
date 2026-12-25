@@ -165,6 +165,8 @@ class Mending:
 
         def check(answer):
             errors = self.weigh(module, reply, taught, before, answer)[2]
+            errors += [f"{u['id']}: write the primer and the lesson" for u in reply["units"] if "primer" not in u["tutorial"]
+                       and (now := answer["lessons"].get(u["id"], {})) and (not now["primer"].strip() or now["lesson"] == u["lesson"])]
             if [d.get("finding") for d in answer.get("decisions", [])] != list(range(1, len(found) + 1)):
                 errors.append(f"decisions must cover the findings 1 to {len(found)} in order")
             return fail(errors)
@@ -223,6 +225,7 @@ class Mending:
         taught = self.taught(module, reply, glossary)
         reply = self.fill(module, reply, taught)
         found, shown = list(crossed), ids
+        bare = {u["id"] for u in reply["units"] if "primer" not in u["tutorial"]}
         for turn in range(1, ROUNDS + 1):
             keys = self.keys(module, reply)
             wanted = [t for t in keys if t.split("/")[0] in shown]
@@ -231,8 +234,10 @@ class Mending:
                 errors = [] if set(r["answers"]) == set(wanted) else [f"answer exactly these tasks: {wanted}"]
                 if not all({"lesson", "where", "problem", "fix"} <= set(x) for x in r["faults"]):
                     errors.append("give lesson, where, problem and fix for each fault")
-                if notes and set(r["reader"]) != set(ids):
+                if notes and set(r.get("reader", {})) != set([] if self.scope.get("facts") else ids):
                     errors.append(f"give notes for exactly these lessons: {ids}")
+                if notes and (left := [k for k in ids if k in bare and not {"primer", "lesson"} <= set(r.get("better", {}).get(k, {}))]):
+                    errors.append(f"better needs a primer and a lesson for {left}")
                 if notes and (odd := set(r.get("better", {})) - set(ids)):
                     errors.append(f"better names unknown lessons: {sorted(odd)}")
                 return fail(errors)
