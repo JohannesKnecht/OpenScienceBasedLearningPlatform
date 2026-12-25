@@ -17,7 +17,7 @@ Every new or changed lesson needs a term record. A language model reads the less
    python -m osblp.term_records evidence content/workspace.json rows.json > evidence.json
    ```
 
-   For a draft use `course_extend check ... --terms rows.json --evidence evidence.json`.
+   Sentences that explain the term come before mere mentions. For a draft use `course_extend check ... --terms rows.json --evidence evidence.json`.
 
 4. Give the packet, `rows.json` and `evidence.json` to a separate run with the second prompt. It settles the remaining terms or reports a gap.
 5. Repair each genuine gap in the lesson and record the new sentence as its quote. List the terms that the new sentences bring in as well. Sample the terms settled by a note. This is where the study lost real gaps.
