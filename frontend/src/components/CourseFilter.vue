@@ -5,6 +5,8 @@ import { t } from '../lib/language'
 const query = defineModel<string>({ required: true })
 const props = defineProps<{ mode: string; matches: number; allOpen: boolean }>()
 defineEmits<{ toggle: [] }>()
+/** More open topics than this keep a phone busy for seconds, and nobody reads them all. A search leaves fewer. */
+const MANY = 40
 const label = computed(
   () =>
     ({ exercises: t('Search exercises'), flashcards: t('Search flashcards') })[props.mode] ??
@@ -14,7 +16,12 @@ const label = computed(
 <template>
   <div class="filter">
     <input v-model="query" type="search" :placeholder="label" :aria-label="label" />
-    <button class="ui-button" type="button" v-if="matches" @click="$emit('toggle')">
+    <button
+      class="ui-button"
+      type="button"
+      v-if="matches && matches <= MANY"
+      @click="$emit('toggle')"
+    >
       {{ allOpen ? t('Collapse all') : t('Expand all') }}
     </button>
   </div>
