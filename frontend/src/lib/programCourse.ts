@@ -1,4 +1,4 @@
-import type { CourseProblem, CourseUnit, DegreeModule } from '../content/model'
+import type { CourseUnit, DegreeModule } from '../content/model'
 import type { LearningProgress } from './learningEngine'
 import { t } from './language'
 import { nextInRow, solvedInRow, solvedRows } from './smallLessons'
@@ -19,20 +19,6 @@ export function courseStatus(course: DegreeModule, progress: LearningProgress) {
   }
   const caseStudied = progress.completedModules?.includes(course.id) ?? false
   return { latest, solved, total, next, caseStudied, done: !next && caseStudied }
-}
-
-export function acceptsAnswer(unit: CourseProblem, input: string) {
-  const normalize = (text: string) => {
-    const value = text.trim().toLowerCase().replace(/−/g, '-').replace(/\s+/g, ' ')
-    // Compare finite decimals without parsing code, dropping units or rounding long integers.
-    if (!/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(value)) return value
-    const [whole, fraction] = value.replace(/^[+-]/, '').split(/[.,]/)
-    const integer = whole?.replace(/^0+/, '') || '0'
-    const decimal = fraction?.replace(/0+$/, '')
-    const sign = value.startsWith('-') && (integer !== '0' || decimal) ? '-' : ''
-    return sign + integer + (decimal ? '.' + decimal : '')
-  }
-  return !!input.trim() && unit.answers.some((answer) => normalize(answer) === normalize(input))
 }
 
 export function termName(fieldId: string, semester: number) {

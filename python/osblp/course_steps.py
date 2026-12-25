@@ -13,9 +13,11 @@ Whatever changed is tested again.
 import argparse
 from collections import defaultdict
 from copy import deepcopy
+from itertools import islice
 import json
 from math import ceil
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -25,10 +27,12 @@ from .course_extend import CHECKS, COMPACT, Workspace, dump, refresh
 from .course_run import PROMPTS, Run, agrees
 from .course_text import fail
 from .graph import prerequisite_closure, redundant_prerequisites
+from .lesson_texts import QUIET
 from .path_terms import audit_paths
 from .steps import FIXED, ID, JOINT, SMALL, stamp, taught
 
 PART, MOST, ROUNDS, NEAR = 25, 14, 4, 120  # Old lessons per plan, small lessons per author, rounds of repairs, earlier steps in full.
+EARLY = 3  # So many lessons are asked about a word that a later lesson explains.
 SHAPES = {"discover", "do", "tell apart", "repair", "what if", "connect"}
 STEP = {"id", "can", "words", "shape", "case"}
 SCHOOL = "school-"  # Courses with the basic skills. Their lessons are on offer to every other course.
@@ -536,13 +540,18 @@ class Steps(Run):
                 if plain(question) in self.scope["cues"] or cards.setdefault(plain(question), x["id"]) != x["id"]:
                     found[x["id"]].append(f"another card asks the same question: {question}")
         known = {w.casefold() for k in self.learned(self.path[-1]["id"], self.path) for w in self.scope["outside"].get(k, {}).get("words", {})}
+        texts = ["\n".join(filter(None, [x["lesson"], x.get("task"), *(s.get(k) for s in x["screens"] for k in ("text", "ask")), *(r["task"] for r in x["reviews"]),
+                                         *(q for q, _ in x["cards"])])) for x in lessons]
+        # A single letter is a sign only inside a formula or in code. Elsewhere it is an article or a name.
+        signs = ["\n".join(QUIET.findall(text)) for text in texts]
         for i, word in home.values():
             if word.casefold() in known:
                 continue
-            for x in lessons[:i]:
-                shown = [x["lesson"], x.get("task"), *(s.get(k) for s in x["screens"] for k in ("text", "ask")), *(r["task"] for r in x["reviews"]), *(q for q, _ in x["cards"])]
-                if word.casefold() not in {w.casefold() for w in x["words"]} and term_records.locate({"term": word}, "\n".join(filter(None, shown))) is not None:
-                    found[x["id"]].append(f"it uses “{word}”, which the later lesson {lessons[i]['id']} explains")
+            uses = (x for x, text, sign in zip(lessons[:i], texts, signs) if word.casefold() not in {w.casefold() for w in x["words"]}
+                    and (re.search(rf"(?<![A-Za-z\\]){re.escape(word)}(?![A-Za-z])", sign) if len(word) == 1 else term_records.locate({"term": word}, text) is not None))
+            # A word that comes up early again and again has an everyday sense. The first places show whether this one is meant.
+            for x in islice(uses, EARLY):
+                found[x["id"]].append(f"it uses “{word}”, which the later lesson {lessons[i]['id']} explains")
         return dict(found)
 
     def finish(self, lessons):

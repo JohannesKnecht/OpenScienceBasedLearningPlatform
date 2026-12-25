@@ -8,7 +8,7 @@ Build the best learning app there has ever been. Pick anybody from the street. T
 - **One bit per lesson.** A lesson adds one new idea in small steps. If you need the word “and” to say what it teaches, make two lessons. More scaffolding means smaller steps and more practised groundwork, so that each lesson builds on what already sits in long-term memory. It never means more text on a screen.
 - **Learn by doing.** The learner decides or works something out on every screen and then reads why. Help fades as soon as the learner succeeds alone.
 - **Judge as the learner.** Every reviewer takes the part of an average adult who forgot school long ago, is tired after work, holds a phone and knows nothing but the earlier lessons. If this person stops, the lesson is at fault and not the person.
-- **Research and challenge everything.** Look up what is known about learning whenever it helps. You may question every rule, format and published course, this file included, if learners gain from it. Test the better idea in a small experiment, keep the result under `docs/studies/` and adopt the winner.
+- **Research and challenge everything.** Look up what is known about learning whenever it helps. You may question every rule, format, published course and the app as a whole, this file included, if learners gain from it. Test the better idea in a small experiment, keep the result under `docs/studies/` and adopt the winner.
 - **Name no company.** Never write the name of another learning provider or its product into this repository, neither as a model nor as a rival. That holds for prompts, commits and pull requests too.
 
 ## Teach before use, in every field

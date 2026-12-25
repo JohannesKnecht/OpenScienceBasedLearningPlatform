@@ -376,7 +376,8 @@ class RunTests(TestCase):
             return [] if ready else [path]
 
         with (mock.patch.object(course_run, "begin", begin), mock.patch.object(course_run, "look", step),
-              mock.patch("osblp.course_translate.begin", begin), redirect_stdout(io.StringIO()) as out):
+              mock.patch("osblp.course_translate.begin", begin), mock.patch("osblp.course_translate.shelve", lambda *_: "installed"),
+              mock.patch("osblp.course_steps.Workspace"), mock.patch("osblp.course_steps.builds_on", lambda _: {}), redirect_stdout(io.StringIO()) as out):
             stuck = course_run.work([], "echo '{}'", 3, course_run.supply(names, folder, banks, 2))
         self.assertEqual({}, stuck)
         self.assertEqual([("one", 60), ("two-de", None), ("three", None), ("four", None)], began)
@@ -425,6 +426,49 @@ class RunTests(TestCase):
         self.assertEqual(1, events.count("install three"))
         self.assertNotIn("start four", events)
         self.assertIn("three-steps: needs a look", out.getvalue())
+
+    def test_a_translation_waits_for_the_lessons_and_for_the_words_of_earlier_courses(self):
+        """`two` builds on `one`. Both get small lessons and then their German version. `old` is translated as it is."""
+        folder, banks = self.root / "runs", self.root / "repo/content/workspace.json"
+        (banks.parent / "steps").mkdir(parents=True)
+        banks.write_text("{}")
+        names, events = self.root / "list.txt", []
+        names.write_text("one steps\none de\ntwo steps\ntwo de\nold de\n")
+
+        def begin(kind):
+            def start(root, place, course):
+                events.append(f"{kind} {course}")
+                self.assertEqual(banks if kind == "divide" else banks.parents[1], place)
+                for name in ("requests", "replies"):
+                    (root / name).mkdir(parents=True)
+                (root / "scope.json").write_text("{}")
+            return start
+
+        def step(root):
+            path = (root / "requests/x.md").resolve()
+            path.write_text("Text.")
+            if not (root / "replies/x.json").exists():
+                return [path]
+            (root / "draft.json").write_text("{}")
+            return []
+
+        def shelve(workspace, root):
+            events.append(f"install {root.name}")
+            if root.name.endswith("-de"):
+                (root / "installed").touch()
+            else:
+                (workspace.parent / f"steps/{root.name.removesuffix('-steps')}.json").write_text("{}")
+            return "installed with 0 open points"
+
+        with (mock.patch.object(course_run, "look", step), mock.patch("osblp.course_steps.begin", begin("divide")), mock.patch("osblp.course_steps.shelve", shelve),
+              mock.patch("osblp.course_translate.begin", begin("translate")), mock.patch("osblp.course_translate.shelve", shelve),
+              mock.patch("osblp.course_steps.Workspace"), mock.patch("osblp.course_steps.builds_on", lambda _: {"two": {"one"}}), redirect_stdout(io.StringIO())):
+            course_run.work([], "echo '{}'", 4, course_run.supply(names, folder, banks, 4))
+        self.assertEqual(["divide one", "translate old"], events[:2])
+        for earlier, later in (("install one-steps", "translate one"), ("install one-steps", "divide two"), ("install two-steps", "translate two"),
+                               ("install one-de", "translate two")):
+            self.assertLess(events.index(earlier), events.index(later), events)
+        self.assertEqual(len(events), len(set(events)))
 
     def test_a_term_is_explained_once_where_the_course_first_uses_it(self):
         self.run.course = "cups"

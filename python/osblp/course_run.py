@@ -1292,43 +1292,46 @@ def supply(names, folder, workspace, count):
 
     Each line of the file `names` holds a course and, if wanted, its size, the word `steps` for small lessons, `de` for a
     translation or `join` for better introductions. The file is read again each time, so it can change at any moment. A
-    finished draft is skipped. Finished small lessons go into the workspace at once. A course that builds on another one
-    from a line above waits for this, because its learners know what the small lessons teach."""
+    finished draft is skipped.
+
+    Small lessons and translations go into the workspace as soon as they are finished, because later courses build on them. A
+    course waits for every course above it that it builds on, and its translation waits for its own small lessons too."""
     needs, tried = {}, set()
 
     def more(left, seen):
-        found, above = [], set()
+        found, open_ = [], {"steps": set(), "de": set()}
         for row in names.read_text(encoding="utf-8").splitlines():
             course, *extra = row.split("#")[0].split() or [None]
             kind = extra[0] if extra in (["de"], ["join"], ["steps"]) else ""
             root = folder / (f"{course}-{kind}" if kind else str(course))
-            if kind == "steps":
-                from . import course_steps
-                if (root / "draft.json").exists() and not course_steps.divided(workspace, course) and root not in tried:
+            if kind in open_:
+                from . import course_steps, course_translate
+                done = (lambda: course_steps.divided(workspace, course)) if kind == "steps" else (root / "installed").exists
+                if (root / "draft.json").exists() and root not in tried and not done():
                     tried.add(root)
-                    print(f"{root.name}: {course_steps.shelve(workspace, root)}", flush=True)
-                if course_steps.divided(workspace, course):
+                    tool = course_steps if kind == "steps" else course_translate
+                    print(f"{root.name}: {tool.shelve(workspace, root)}", flush=True)
+                if done():
                     continue
                 needs.update({} if needs else course_steps.builds_on(course_steps.Workspace(workspace).compile()))
-                above.add(course)
-                if needs.get(course, set()) & above:
+                wait = needs.get(course, set()) & open_[kind] or kind == "de" and course in open_["steps"]
+                open_[kind].add(course)
+                if wait:
                     continue
             if not course or root in seen or (root / "draft.json").exists():
                 continue
             if len(left) + len(found) >= count:
                 break
             if not (root / "scope.json").exists():
-                banks = snapshot(workspace, folder) if kind != "steps" else workspace
+                banks = workspace if kind in open_ else snapshot(workspace, folder)
                 try:
                     if kind == "de":
-                        from .course_translate import begin as translate
-                        translate(root, banks.parents[1], course)
+                        course_translate.begin(root, banks.parents[1], course)
                     elif kind == "join":
                         from .course_join import start
                         start(root, banks, course)
                     elif kind == "steps":
-                        from .course_steps import begin as divide
-                        divide(root, banks, course)
+                        course_steps.begin(root, banks, course)
                     else:
                         begin(root, banks, course, int(extra[0]) if extra else None)
                 except (OSError, KeyError, TypeError, ValueError, StopIteration) as error:

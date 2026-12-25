@@ -84,10 +84,16 @@ python -m osblp.course_steps apply content/workspace.json /outside/steps/compute
 To divide all courses, write them into the list of a [line](#a-line-of-courses). `order` names every course that still needs small lessons, each one after those that it builds on. Fields that come first follow the name of the workspace:
 
 ```sh
-python -m osblp.course_steps order content/workspace.json cs math ee > /outside/list.txt
+python -m osblp.course_steps order content/workspace.json cs math ee > /outside/steps.txt
 ```
 
 Such a line works in the workspace itself. It installs each finished draft at once, because the planner of the next course needs to see its small lessons. A course waits until every course above it in the list that it builds on is installed. If a draft has a fault, the line says so, and the courses that build on it keep waiting. So give the line a checkout of its own and look at the `open.json` of each run before you publish its course.
+
+A second line per course with the word `de` adds the [German version](translation.md). It waits for the small lessons of the course and for the German words of the courses above it, and the line installs it at once as well:
+
+```sh
+sed 'p; s/ steps$/ de/' /outside/steps.txt > /outside/list.txt
+```
 
 | Stage | Who | What the rules check |
 | --- | --- | --- |

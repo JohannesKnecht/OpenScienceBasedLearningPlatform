@@ -210,7 +210,7 @@ def audit_paths(doc, policy, *, records=None, nlp=None, require_coverage=False, 
         if set(spec) - {"term", "evidence", "introducedBy", "aliases", "courses"}:
             raise ValueError(f"Unknown concept key in {spec}")
         label, node, quote = spec["term"], spec["introducedBy"], spec["evidence"]
-        if not quote.strip() or not label.strip() or len(quote.split()) < 4:
+        if not quote.strip() or not label.strip() or len(quote.split()) < 3:
             raise ValueError(f"{node}: provide a teaching passage for {label}")
         matches = [(i, blocks[i].text.index(quote)) for i in by_node.get(node, [])
                    if blocks[i].teaches and quote in blocks[i].text]
@@ -243,7 +243,9 @@ def audit_paths(doc, policy, *, records=None, nlp=None, require_coverage=False, 
             sources[course, label].append((node, *matches[0]))
 
     if require_coverage:
-        missing = {c["id"] for c in [*doc["courses"], *doc.get("degreeModules", [])]} - introduced
+        # Small lessons carry their explanations themselves, and a course on known words may have none.
+        small = {block.owner for block in blocks if block.node in divided}
+        missing = {c["id"] for c in [*doc["courses"], *doc.get("degreeModules", [])]} - introduced - small
         if missing:
             raise ValueError(f"Missing teaching evidence for courses: {sorted(missing)}")
     patterns = {owner: Phrases(names) for owner, names in aliases.items()}

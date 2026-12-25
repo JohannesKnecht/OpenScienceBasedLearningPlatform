@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId } from 'vue'
 import type { CourseProblem } from '../content/model'
+import { acceptsAnswer, misspelled } from '../lib/answers'
 import { t } from '../lib/language'
-import { acceptsAnswer } from '../lib/programCourse'
 import StudyText from './StudyText.vue'
 
 const props = defineProps<{
@@ -25,9 +25,13 @@ const id = useId()
 const input = ref<HTMLInputElement>()
 const value = ref('')
 const result = ref<'correct' | 'miss' | 'shown'>()
+const almost = ref(false)
 function check() {
   if (result.value || !value.value.trim()) return
   const correct = acceptsAnswer(props.unit, value.value)
+  // A slip in the spelling says nothing about the matter, so it costs nothing.
+  almost.value = !correct && misspelled(props.unit.answers, value.value)
+  if (almost.value) return
   if (!correct) assisted.value = true
   result.value = correct ? 'correct' : 'miss'
   if (props.review) emit('reviewed', correct)
@@ -59,13 +63,14 @@ async function retry() {
         autocomplete="off"
         autocapitalize="off"
         spellcheck="false"
-        @input="result = undefined"
+        @input="((result = undefined), (almost = false))"
       />
       <button v-if="!result" class="ui-button primary" :disabled="!value.trim()">
         {{ t('Check answer') }}
       </button>
     </form>
     <div aria-live="polite">
+      <p v-if="almost" class="miss">{{ t('Almost. Look at the spelling.') }}</p>
       <p v-if="result === 'miss'" class="miss">
         {{
           review

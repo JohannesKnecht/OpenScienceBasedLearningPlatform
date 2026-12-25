@@ -52,9 +52,22 @@ A judge got both versions of the same lessons from economics and operating syste
 | What will you still know in a month? | 16 | 0 |
 | Which one do you understand without help? | 8 | 8 |
 
+## How long the writer thinks
+
+[German texts](../translation/README.md#small-lessons) do not get better when the large model thinks longer. So we asked the same for the English lessons. The large model wrote 59 small lessons from school mathematics and computer science twice from the same plan, once with high and once with low effort. A judge compared both versions of each lesson in both orders before anybody had repaired them.
+
+| | High effort | Low effort |
+| --- | --- | --- |
+| Better lesson, 118 votes | **74** | 44 |
+| Places where the learner would stop | **86** | 123 |
+| Wrong statements or keys | **2** | 9 |
+| US dollars per lesson | 0.070 | **0.058** |
+
+Finding a good first case, fair wrong choices and a step that nobody misses takes thought. The author keeps high effort.
+
 ## Decision
 
-The large model plans, writes and reads strictly. The medium model solves without the key. The [stage for small lessons](../../course-run.md#small-lessons) follows version 3.
+The large model plans, writes and reads strictly, always with high effort. The medium model solves without the key. The [stage for small lessons](../../course-run.md#small-lessons) follows version 3.
 
 ## Limits
 

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId } from 'vue'
 import type { Screen } from '../content/model'
+import { acceptsAnswer, misspelled } from '../lib/answers'
 import { t } from '../lib/language'
-import { acceptsAnswer } from '../lib/programCourse'
 import type { Marks } from '../lib/screens'
 import LessonFigure from './LessonFigure.vue'
 import StudyText from './StudyText.vue'
@@ -60,9 +60,14 @@ const keyboard = computed(() => {
 })
 function check() {
   if (done.value || !value.value.trim()) return
-  const unit = { task: '', solution: '', answers: props.screen.answers! }
-  if (acceptsAnswer(unit, value.value)) return void solve()
-  miss(t('Not yet. Look at the step again and try once more.'))
+  const { text = '', ask = '', answers = [] } = props.screen
+  if (acceptsAnswer({ task: text + ' ' + ask, solution: '', answers }, value.value))
+    return void solve()
+  miss(
+    misspelled(answers, value.value)
+      ? t('Almost. Look at the spelling.')
+      : t('Not yet. Look at the step again and try once more.'),
+  )
 }
 function show() {
   value.value = props.screen.answers![0]!

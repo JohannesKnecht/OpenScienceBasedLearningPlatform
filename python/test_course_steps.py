@@ -193,6 +193,23 @@ class StepsTests(TestCase):
         self.assertNotIn("it uses “row”, which the later lesson two explains", run.across([one, two])["one"])
         self.assertEqual({"two": [f"the lesson one asks the same problem: {one['task']}"]}, run.across([{**one, "cards": []}, {**small("two"), "task": one["task"]}]))
 
+    def test_an_article_is_no_sign_and_a_common_word_is_asked_about_three_times(self):
+        run = course_steps.Steps(self.root)
+        run.old = {r["id"]: r for r in run.scope["lessons"]}
+        run.place, run.path = {k: i for i, k in enumerate(run.old)}, [{"id": k, "steps": []} for k in run.old]
+        rows = [small(name) for name in ("one", "two", "three", "four", "five")]
+        for i, row in enumerate(rows):
+            row["cards"] = [[f"What is jar {i}{k}?", "Glass."] for k in range(3)]
+            row["screens"][0]["text"] = f"A tray holds one piece. It is tray {i}."
+        rows[1]["screens"][0]["text"] += " The price is $a+2$."
+        last = small("last", "A", cards=[["What is a lid?", "A cover."]])
+        last["teaches"] |= {"piece": "A piece is a part."}
+        found = run.across([*rows, last])
+        early = {k: [x for x in v if "later lesson last" in x] for k, v in found.items()}
+        self.assertEqual({k: ["it uses “piece”, which the later lesson last explains"] for k in ("one", "two", "three")}, {k: v for k, v in early.items() if v})
+        rows[1]["screens"][0]["text"] = "The price is $A+2$."
+        self.assertIn("it uses “A”, which the later lesson last explains", run.across([*rows, last])["two"])
+
     def test_two_authors_may_choose_the_same_id(self):
         parts = course_steps.Steps.unique([[{"id": "a"}, {"id": "b"}], [{"id": "a"}, {"id": "a-2"}]])
         self.assertEqual(["a", "b", "a-2", "a-2-2"], [x["id"] for part in parts for x in part])

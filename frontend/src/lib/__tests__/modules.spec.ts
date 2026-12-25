@@ -7,7 +7,8 @@ import { flashcards } from '../flashcards'
 import { rateFlashcard, readFlashcardSchedule } from '../flashcardEngine'
 import { type LearningProgress } from '../learningEngine'
 import { selectStudyStep, studyPlan } from '../studySession'
-import { acceptsAnswer, courseStatus } from '../programCourse'
+import { acceptsAnswer, misspelled } from '../answers'
+import { courseStatus } from '../programCourse'
 import { createLearningWorkspace } from '../workspace'
 
 const now = new Date(2026, 8, 29, 12).getTime()
@@ -82,15 +83,34 @@ describe('university modules', () => {
   })
 
   it('accepts equivalent phone input and preserves exact long integers', () => {
-    const task = curriculum.degreeModules!.find((m) => m.units)!.units![0]!
-    const accepts = (input: string, answer: string) =>
-      acceptsAnswer({ ...task, answers: [answer] }, input)
+    const accepts = (input: string, answer: string, task = '') =>
+      acceptsAnswer({ task, answers: [answer], solution: '' }, input)
     expect(accepts(' −0,50 ', '-0.5')).toBe(true)
     expect(accepts('.4', '0.40')).toBe(true)
     expect(accepts('1/2', '0.5')).toBe(false)
     expect(accepts('9007199254740993', '9007199254740992')).toBe(false)
     expect(accepts('1.5 cm', '1.5')).toBe(false)
     expect(accepts('', '0')).toBe(false)
+    // The question names the letter, the thing that is counted or the unit.
+    expect(accepts('a = 0,5', '0.5', 'What is $a$?')).toBe(true)
+    expect(accepts('b=0.5', '0.5', 'What is $a$?')).toBe(false)
+    expect(accepts('- 20 pages', '-20', 'What is the change in the pages left?')).toBe(true)
+    expect(accepts('1 page', '1', 'How many pages are left?')).toBe(true)
+    expect(accepts('5 mV', '5', 'What is the voltage in V?')).toBe(false)
+    expect(accepts('5 V', '5', 'What is the voltage in V?')).toBe(true)
+    expect(accepts('40 %', '40', 'How many % of them are red?')).toBe(true)
+    expect(accepts('2/4', '1/2', 'Write it as short as possible.')).toBe(false)
+    expect(accepts('Four.', '4')).toBe(true)
+    expect(accepts('a queue', 'queue')).toBe(true)
+    expect(accepts('A', 'a')).toBe(true)
+  })
+  it('tells a slip in the spelling from another answer', () => {
+    const slips = ['algoritm', 'algorithmm', 'Algorithn', 'the algorithms']
+    expect(slips.filter((input) => !misspelled(['algorithm'], input))).toEqual([])
+    const others = ['algorithm', 'algebra', 'logarithm', '']
+    expect(others.filter((input) => misspelled(['algorithm'], input))).toEqual([])
+    expect(misspelled(['cat', 'x = 5'], 'cut')).toBe(false)
+    expect(misspelled(['x = 5'], 'x = 6')).toBe(false)
   })
 
   it('prioritizes selected prerequisites and alternates without awarding mastery for self-checks', () => {
