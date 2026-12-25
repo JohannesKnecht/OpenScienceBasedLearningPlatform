@@ -1,8 +1,9 @@
 """A translation must cover every text, keep formulas and code and stay bound to its original."""
 import json
 from pathlib import Path
+import shutil
 from tempfile import TemporaryDirectory
-from unittest import TestCase
+from unittest import TestCase, skipUnless
 from unittest.mock import patch
 
 from osblp import course_run, course_translate as tr, lesson_texts, steps
@@ -139,6 +140,16 @@ class TranslationTests(TestCase):
         self.assertEqual(["rows/wash"], list(tr.untold(self.repo, "cups")))
         tr.apply(self.root, self.repo)
         self.assertEqual(["rows"], list(json.loads((self.repo / "content/de/steps/cups.json").read_text())))
+
+    @skipUnless(shutil.which("node"), "the code of the app draws the pictures")
+    def test_a_german_name_has_to_fit_into_its_picture(self):
+        row = lambda *names: {"screens": [{"text": "Look.", "figure": {"kind": "cells", "rows": [["", list(names)]]}}]}
+        english, long = row("tea", "milk", "sugar", "cup", "tray"), row(*("Kräuterteesorte"[i:] for i in range(5)))
+        found = tr.unread(["rows/a", "rows/b"], [english, english], [long, english])
+        self.assertEqual(1, len(found))
+        self.assertRegex(found[0], r"^screen 1: cells: .* is wider than its box\. Use shorter names \(rows/a\)$")
+        # The author of the English lesson hears of a fault that both pictures have.
+        self.assertEqual([], tr.unread(["rows/a"], [long], [long]))
 
     def test_a_program_notices_lost_numbers_formulas_code_and_cells(self):
         same = lambda old, new: tr.compare("x", old, new)

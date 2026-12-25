@@ -15,6 +15,14 @@ class PublicCardExport(unittest.TestCase):
         validate_prompt("definition", "What is an expression?")
         validate_prompt("theorem", "What is the negation rule?")
 
+    def test_a_sentence_before_the_question_may_set_the_scene(self):
+        for front in ("A price falls by 15%. What percentage of it remains?", "In which order do arguments go to the parameters?",
+                      "Nobody ever waits. When is the route with the fewest rides also the fastest?"):
+            validate_prompt("theorem", front)
+        for front in ("Which order is right? What remains?", "What remains? A price falls.", "A price falls by 15%.", "A price falls. Calculate the rest?"):
+            with self.assertRaises(ValueError, msg=front):
+                validate_prompt("theorem", front)
+
     def test_portable_bank_escapes_text_and_uses_stable_note_ids(self):
         source = {"label": "Python glossary", "url": "https://docs.python.org/3/glossary.html"}
         bank = {"schemaVersion": "1.0", "cards": [
