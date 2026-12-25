@@ -32,7 +32,11 @@ def tidy(value):
             return {"manual": note[2] or note[3]}
         return re.sub(r'\\+(?=["“”])', "", value) if "`" not in value else value
     if isinstance(value, dict):
-        return {k: tidy(v) for k, v in value.items()}
+        value = {k: tidy(v) for k, v in value.items()}
+        # Some authors put the introduction next to the guided example instead of into it.
+        if isinstance(value.get("tutorial"), dict) and "primer" in value:
+            value["tutorial"] = {"primer": value.pop("primer"), **value["tutorial"]}
+        return value
     return [tidy(v) for v in value] if isinstance(value, list) else value
 
 

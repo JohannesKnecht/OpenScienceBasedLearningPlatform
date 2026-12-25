@@ -217,6 +217,12 @@ class RunTests(TestCase):
         self.assertIn("equally many cups. Count", json.dumps(self.run.blind(module, fixed, GLOSSARY, [])))
         self.assertEqual(["third/practice"], self.run.wanted(fixed, reply))
 
+    def test_an_introduction_next_to_the_guided_example_moves_into_it(self):
+        row = {"cards": [], "primer": "A row is a line of cups.", "tutorial": {"steps": [["Count.", "Cups stand there."]]}}
+        self.assertEqual({"cards": [], "tutorial": {"primer": "A row is a line of cups.", "steps": [["Count.", "Cups stand there."]]}},
+                         course_run.tidy({"revise": {"first": row}})["revise"]["first"])
+        self.assertEqual({"primer": "A row.", "steps": []}, course_run.tidy({"primer": "A row.", "steps": []}))
+
     def test_a_run_keeps_its_prompts_and_drops_stray_backslashes(self):
         (self.root / "prompts").mkdir()
         (self.root / "prompts/solve.md").write_text("Frozen words.")
