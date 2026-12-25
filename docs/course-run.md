@@ -14,7 +14,7 @@ python -m osblp.course_run next /outside/cs-databases
 python -m osblp.course_run run /outside/cs-os /outside/ee-logic --agent 'python factory/claude_agent.py' --jobs 16
 ```
 
-One call can build several courses. Free places go to the first course that has open requests. An empty file named `stop` in a run folder pauses that course after its running requests. [claude_agent.py](../factory/claude_agent.py) asks the `claude` command without any tools, waits when a usage limit is reached and writes time and cost of each request to `usage.jsonl`. A file `pace` next to the run folders spreads the cost. With `50` in it, all runs together spend about 50 dollars per hour. With the word `limits`, they follow the report on the usage limits of the account that comes with every reply. They then spread the limit of five hours evenly and always leave a part of it for other work. `FACTORY_MODEL` and `FACTORY_EFFORT` choose the model and its effort. `FACTORY_MODEL_WRITE` does so for one stage and `FACTORY_MODEL_FIX` for requests that only correct a refused reply. A study shows [which model suits which stage](studies/first-reader/README.md#which-model-for-which-stage).
+One call can build several courses. Free places go to the first course that has open requests. After each reply a process of its own reads the course again, so a newer version of the factory takes effect at once. An empty file named `stop` in a run folder pauses that course after its running requests. [claude_agent.py](../factory/claude_agent.py) asks the `claude` command without any tools, waits when a usage limit is reached and writes time and cost of each request to `usage.jsonl`. A file `pace` next to the run folders spreads the cost. With `50` in it, all runs together spend about 50 dollars per hour. With the word `limits`, they follow the report on the usage limits of the account that comes with every reply. They then spread the limit of five hours evenly and always leave a part of it for other work. `FACTORY_MODEL` and `FACTORY_EFFORT` choose the model and its effort. `FACTORY_MODEL_WRITE` does so for one stage and `FACTORY_MODEL_FIX` for requests that only correct a refused reply. A study shows [which model suits which stage](studies/first-reader/README.md#which-model-for-which-stage).
 
 ### A line of courses
 
@@ -31,7 +31,7 @@ cs-os de
 cs-os join
 ```
 
-`join` takes only the step Join, for a course that is already published. Install its draft like every other one and translate the course again.
+`join` improves a course that is already published. It takes out explanations that nobody needs, gives the others their place and lets the last readers go through all lessons. Install its draft like every other one and translate the course again.
 
 It keeps the given number of courses under way and starts the next one as soon as another is ready. You can change the list at any time. After an interruption the same command goes on where it stood. Each run gets its own copy of the banks under `runs/banks/`, so you can install finished courses meanwhile. A finished run is skipped, so move its folder away to order the course again.
 
@@ -52,14 +52,15 @@ An accepted reply stays accepted if a rule changes later. Its mark lies in `acce
 | Mend | The author gets the disputed answers, the errors and the texts that broke a rule, decides each finding and changes only these passages. Changed lessons are solved again, up to three rounds. | Glossary sentences before the first use, a decision per finding, kept terms and quoted sentences, the rules for writing |
 | Final | One run writes the closing problem and a separate one checks it. | Four parts, known lessons |
 | Cards | Another course may have published the same card question while this one was written. The author then asks for the same fact in another way. | No question stands twice in the library |
-| Terms | A separate run lists the terms. Rules point to the glossary and to the clearest explanations in earlier lessons. Another run settles the rest and closes gaps. Each term is explained once, where the course first needs it. | The rules for [term records](term-extraction.md) |
+| Terms | A separate run lists the terms. Rules point to the glossary and to the clearest explanations in earlier lessons. Another run settles the rest and closes the gaps that would stop a reader. A [study](studies/needed-explanations/README.md) shows how few these are. Each term is explained once, where the course first needs it. | The rules for [term records](term-extraction.md) |
 | Names | One run names the step of each lesson that has no new term yet. | A new name, an explaining sentence, no earlier use |
-| Join | The author gives each explanation that stands alone at the end of an introduction its place in the example or in the text. An explanation that the learner already met in an earlier lesson goes. A [study](studies/joined-explanations/README.md) shows why. | Every sentence of a term, number, formula and program is still there. No word comes before its explanation |
+| Join | The author gives each explanation that stands alone at the end of an introduction its place in the example or in the text. An explanation that the learner already met in an earlier lesson goes. A [study](studies/joined-explanations/README.md) shows why. In a published course another run first names the explanations that this reader does not need, and rules take them out. | Every other sentence of a term, number, formula and program is still there. No word comes before its explanation |
 | Trial | The draft is installed on a copy. The author of a module removes what this shows, such as a word that only a later lesson explains. | Everything that `course_extend check` tests |
+| Proofread | A fresh reader goes through all finished lessons, four at a time, calculates everything and proposes exact corrections. A separate run tries to refute each one. Then the changed lessons are read once more. A [study](studies/last-readers/README.md) compares eight readers. | Each correction fits its text and keeps every rule, or the author gets it. Then the trial follows again |
 
 `python -m osblp.course_run links DIR` checks that the source article of each new lesson exists. Models recall such titles from memory.
 
-A point that stays open after the last round lands in `open.json`. Read that file and a sample of the lessons before you install the draft with the printed `course_extend apply` command.
+A point that stays open after the last round lands in `open.json`, and `proofread.json` lists what the last readers found. Read both files and a few lessons before you install the draft with the printed `course_extend apply` command.
 
 ## German
 

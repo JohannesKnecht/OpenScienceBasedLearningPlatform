@@ -60,6 +60,32 @@ class JoinTests(TestCase):
         both = {**row, "terms": [*row["terms"], {"term": "line", "quote": ROW}]}
         self.assertIn("word for word", next(course_join.faults(both, new)))
 
+    def test_only_a_sentence_that_says_nothing_else_can_be_deleted(self):
+        text = f"{CASE}{CUP} One cup holds 3 spoons.\n\n{ROW}\n\n{RIM} The tray is full."
+        self.assertTrue(all(course_join.single(s, text) for s in (CASE.strip(), CUP, ROW, RIM)))
+        self.assertFalse(course_join.single("One cup holds 3 spoons.", text))  # The only place with this number.
+        self.assertFalse(course_join.single(CUP, text + " " + CUP))
+        self.assertFalse(course_join.single("a line of cups.", text.replace("A row is", "This is")))
+        self.assertEqual(text.replace(CUP + " ", ""), course_join.without(text, CUP))
+        self.assertEqual(text.replace(ROW + "\n\n", ""), course_join.without(text, ROW))
+        self.assertEqual(text.replace(RIM + " ", ""), course_join.without(text, RIM))
+        self.assertEqual("One.", course_join.without("One.\n\n" + ROW, ROW))
+        self.assertEqual("One.", course_join.without("One. " + ROW, ROW))
+
+    def test_a_sentence_goes_only_if_none_of_its_words_needs_it(self):
+        row = {"primer": f"{CASE}{ROW} {LONG}One of them holds 3 cups. {CUP}", "lesson": RULE,
+               "known": [{"term": "row", "sentence": ROW, "earlier": "A row is a line.", "from": "seats:one"}],
+               "spare": {"row": {"sentence": ROW}, "line": {"sentence": ROW}, "cup": {"sentence": CUP}},
+               "terms": [*terms("row", "cup"), {"term": "line", "quote": ROW}]}
+        text, gone = course_join.cut(row, {"cup": "Everyone drinks from cups."})
+        self.assertEqual({CUP: {"note": "Everyone drinks from cups."}}, gone)
+        self.assertEqual({"primer": f"{CASE}{ROW} {LONG}One of them holds 3 cups.", "lesson": RULE}, text)
+        self.assertEqual({}, course_join.cut(row, {"row": "earlier"})[1])
+        there = {"quote": "A row is a line.", "from": "seats:one"}
+        self.assertEqual({ROW: there}, course_join.cut(row, {"line": "Everyone stands in lines.", "row": "earlier"})[1])
+        # A very short introduction keeps its sentences.
+        self.assertEqual({}, course_join.cut({**row, "primer": f"{CASE}{CUP}"}, {"cup": "Everyone drinks from cups."})[1])
+
     def lessons(self, *primers):
         return {"id": "cups", "units": [{"id": f"l{i}", "title": "T", "lesson": RULE, "tutorial": {"primer": p}} for i, p in enumerate(primers)]}
 
@@ -94,7 +120,7 @@ class JoinTests(TestCase):
         rows = {"cups:l0": [*terms("row"), gone], "cups:l3": [*terms("row"), cited, {"term": "line", "quote": ROW, "from": "cups:l1"}]}
         with ExitStack() as stack, mock.patch.object(course_join.term_records, "Lessons") as book, mock.patch.object(course_join.term_records, "check_rows", return_value=[]):
             book.return_value.first_use = lambda node, row: None if row["term"] == "guest" else (0, 0)
-            met = {"cups:l1": [(1, {"from": "seats:one", "quote": "A row is a line."})], "cups:l0": [(2, {"from": "seats:one", "quote": "Take a row."})]}
+            met = {"cups:l1": [(0, {"from": "seats:one", "quote": "A row is a line."})], "cups:l0": [(1, {"from": "seats:one", "quote": "A row is long."})]}
             stack.enter_context(mock.patch.object(course_join.term_records, "fault", return_value=None))
             stack.enter_context(mock.patch.object(course_join.term_records, "evidence", lambda lessons, node, row, records: met.get(node, [])))
             course_join.join(run, draft, rows)
@@ -109,6 +135,50 @@ class JoinTests(TestCase):
         self.assertEqual(terms("row"), rows["cups:l0"])
         self.assertEqual(1, len(run.open))
 
+    def test_what_the_reader_knows_goes_and_no_other_lesson_loses_its_explanation(self):
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name)
+        old = f"{CASE}{LONG}One of them holds 3 cups."
+        module = self.lessons(f"{old} {CUP}", f"{old} {ROW}", old, f"{old} {RIM}")
+        draft = {"course": "cups", "units": [], "revise": {}, "challenges": []}
+        why, asked = "Everyone drinks from cups.", []
+
+        def ask(name, prompt, data, check):
+            asked.extend((r["id"], r["words"]) for r in data["Lessons"])
+            self.assertIn("three or more words", check({"lessons": {"l0": {"cup": "earlier"}}})[0][0])
+            self.assertIn("not one of its words", check({"lessons": {"l0": {"row": why}}})[0][0])
+            self.assertIn("not in the list", check({"lessons": {"l2": {}}})[0][0])
+            reply = {"lessons": {"l0": {"cup": why}, "l1": {"row": "earlier"}, "l3": {"rim": "Everyone knows the word rim."}}}
+            self.assertEqual(([], []), check(reply))
+            return reply
+
+        def unexplained(now, rows):
+            # l2 relied on the sentence of l0 and has no row of its own. l3 is needed by a lesson that no note can settle.
+            late = [("cups:l2", "cup")] if now["revise"].get("l0") and not any(r["term"] == "cup" for r in rows.get("cups:l2", [])) else []
+            return [{"node": n, "term": t} for n, t in late + ([("cups:l4", "rim")] if now["revise"].get("l3") else [])]
+        space = SimpleNamespace(policy={"concepts": []}, compile=lambda: {"degreeModules": [module]})
+        run = SimpleNamespace(course="cups", scope={"about": {}}, open=[], ask=ask, install=lambda d: space, unexplained=unexplained,
+                              each=lambda items, action: [action(i) for i in items],
+                              bank=SimpleNamespace(records={f"cups:l{i}": {"terms": terms(*t)} for i, t in enumerate((["cup"], ["row"], [], ["rim"]))}, quoted={}))
+        rows = {}
+        with ExitStack() as stack, mock.patch.object(course_join.term_records, "Lessons") as book:
+            book.return_value.first_use = lambda node, row: None if node == "cups:l4" else (0, 0)
+            stack.enter_context(mock.patch.object(course_join.term_records, "check_rows", return_value=[]))
+            stack.enter_context(mock.patch.object(course_join.term_records, "fault", return_value=None))
+            stack.enter_context(mock.patch.object(course_join, "need", return_value="Fill the cup."))
+            stack.enter_context(mock.patch.object(course_join.term_records, "evidence", lambda lessons, node, row, records: {
+                "cups:l1": [(0, {"from": "seats:one", "quote": "A row is a line."})], "cups:l0": [(1, {"from": "seats:one", "quote": "The cup is easy to spill."})]}.get(node, [])))
+            course_join.prune(run, draft, rows)
+        # A sentence that only looks like a definition is no earlier explanation.
+        self.assertEqual({"l0": {"cup": {"sentence": CUP, "use": "Fill the cup."}},
+                          "l1": {"row": {"sentence": ROW, "use": "Fill the cup.", "earlier": "A row is a line."}},
+                          "l3": {"rim": {"sentence": RIM, "use": "Fill the cup."}}}, dict(asked))
+        self.assertEqual({k: {"text": {"primer": old, "lesson": RULE}} for k in ("l0", "l1")}, draft["revise"])
+        self.assertEqual({"cups:l0": [{"term": "cup", "note": why}], "cups:l1": [{"term": "row", "quote": "A row is a line.", "from": "seats:one"}],
+                          "cups:l2": [{"term": "cup", "note": why}]}, rows)
+        self.assertEqual(["l3: kept the old introduction, because the new one explains a word too late"], run.open)
+
     def test_a_published_course_can_be_joined(self):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -119,13 +189,13 @@ class JoinTests(TestCase):
 
         def join(run, draft, rows):
             draft["revise"]["l0"], rows["cups:l0"] = {"text": {"primer": "x"}}, terms("row")
-        def last(run, modules, sizes, draft, rows):
+
+        def close(run, modules, sizes, draft, rows):
             self.assertEqual(([["l0"]], [0]), ([[r["id"] for r in m["lessons"]] for m in modules], sizes))
             draft["revise"]["l0"]["text"]["lesson"] = "y"
-            return draft, rows
         space = SimpleNamespace(compile=lambda: {"degreeModules": [self.lessons("x")]})
-        with (mock.patch.object(course_join, "begin", begin), mock.patch.object(course_join, "join", join),
-              mock.patch.object(course_run.Run, "install", lambda run, draft: space), mock.patch.object(course_run.Run, "last", last)):
+        with (mock.patch.object(course_join, "begin", begin), mock.patch.object(course_join, "join", join), mock.patch.object(course_join, "prune"),
+              mock.patch.object(course_run.Run, "install", lambda run, draft: space), mock.patch.object(course_join, "close", close)):
             course_join.start(root, "unused", "cups")
             self.assertEqual([], course_run.advance(root).waiting)
         self.assertEqual({"l0": {"text": {"primer": "x", "lesson": "y"}}}, json.loads((root / "draft.json").read_text())["revise"])

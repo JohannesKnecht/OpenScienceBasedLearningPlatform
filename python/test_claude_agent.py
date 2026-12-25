@@ -51,6 +51,13 @@ class ClaudeAgentTest(unittest.TestCase):
         self.assertEqual({(3, 7, 4, 0.5, False)}, {(r["input"], r["output"], r["thinking"], r["cost"], r["error"]) for r in rows})
         self.assertEqual({"five_hour": {"utilization": 0.4, "resetsAt": 9}}, json.loads((self.runs / "limits.json").read_text()))
 
+    def test_the_name_of_a_module_does_not_hide_the_stage(self):
+        for request, stage in (("join-tables-write-0123456789", "write"), ("sorting-mend-2-0123456789-3", "mend"), ("sorting-clear-solve-0123456789", "solve"),
+                               ("plan-review-0123456789", "plan"), ("glossary-0123456789", "glossary"), ("settle-2-dirty-read-0123456789", "settle"), ("final-review-1-0123456789", "final"),
+                               ("prune-first-lesson-0123456789", "prune"), ("proofread-1-first-lesson-0123456789", "proofread"),
+                               ("refute-1-first-lesson-0123456789", "refute"), ("part-007-0123456789", "part"), ("part-029-check-0123456789", "check")):
+            self.assertEqual("own", self.ask(request, FACTORY_MODEL="other", **{f"FACTORY_MODEL_{stage.upper()}": "own"}), request)
+
     def test_all_runs_share_one_pace(self):
         def spend(run, cost, minutes):
             (self.runs / run).mkdir(exist_ok=True)

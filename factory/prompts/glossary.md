@@ -10,6 +10,7 @@ For each term write one plain sentence of at most 22 words that explains it.
 - It makes sense without its neighbours.
 - It uses only everyday words and terms explained before it. Order the terms of a lesson accordingly.
 - It is true in general and not only in one example.
+- A formula stands in `$...$` and code in backticks. A phone shows a bare x^2 with its raw sign.
 
 Published lessons keep their text. If that text already explains a term, copy the sentence word for word, whatever its length. If it uses a term that nothing before it explains, write a new sentence, which will stand in front of the published text. If an earlier new lesson needs a term first, list the term there instead. A published lesson with an empty `explained` list needs at least one term.
 

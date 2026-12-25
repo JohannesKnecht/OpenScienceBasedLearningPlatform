@@ -20,6 +20,7 @@ GUIDE = ("primer", "insight", "prompt", "steps", "check")
 WRITTEN = ("title", "lesson", "cards", "task", "answers", "solution", "review", "checks")
 ROUNDS, TRIALS = 3, 3
 LATE = "repaired after the last blind solution"
+UNCLEAR = "found in the clearer text"  # The author gets each of these points at the end.
 
 
 SAY = [(re.compile(p), text) for p, text in (
@@ -282,7 +283,7 @@ class Mending:
             before, after = (Workspace(self.scope["workspace"]) for _ in range(2))
             try:
                 install(after, draft)
-                report = inspect(before, after, [self.course], terms=rows, hints=False)[self.course]
+                report = inspect(before, after, [self.course], terms=rows, hints=False, nearby=True)[self.course]
                 errors = report["errors"] + [f"{n} has no term record" for n in report["terms"]
                                               if n.split(":")[0] == self.course and n not in rows]
             except (KeyError, TypeError, ValueError) as error:
@@ -291,11 +292,28 @@ class Mending:
             path.write_text(dump(errors), encoding="utf-8")
         return json.loads(path.read_text(encoding="utf-8"))
 
+    @staticmethod
+    def spans(modules, sizes):
+        """The places of the transfer tasks of each module in the list of the course."""
+        return {m["id"]: range(sum(sizes[:i]), sum(sizes[:i + 1])) for i, m in enumerate(modules)}
+
+    def piece(self, module, draft, rows, span):
+        """The part of a finished draft that belongs to one module, the sentences that explain its words and others that must stay."""
+        ids = [r["id"] for r in module["lessons"]]
+        part = {"units": [{k: v for k, v in u.items() if k not in ("concepts", "after")} for u in draft["units"] if u["id"] in ids],
+                "revise": {k: {f: v for f, v in r.items() if f != "concepts"} for k, r in draft["revise"].items() if k in ids},
+                "challenges": [draft["challenges"][i] for i in span]}
+        shown = self.flat(module, part, {k: [] for k in ids}, ids)["lessons"]
+        own = {k: [r for r in rows.get(f"{self.course}:{k}", []) if r.get("quote") and "from" not in r] for k in ids}
+        taught = {k: [{"term": r["term"], "aliases": r.get("aliases", []), "sentence": r["quote"]}
+                      for r in own[k] if r["quote"] in shown[k]["primer"]] for k in ids}
+        return part, taught, {k: self.quotes(draft, k, own[k], taught[k], shown[k]) for k in ids}
+
     def last(self, modules, sizes, draft, rows):
         """The author removes what the last reviewers and the installation on trial still found."""
-        home = {r["id"]: m["id"] for m in modules for r in m["lessons"]}
-        left = [x for x in self.open if "found in the clearer text" in x]
-        others = [x for x in self.open if x not in left]
+        home, spans = {r["id"]: m["id"] for m in modules for r in m["lessons"]}, self.spans(modules, sizes)
+        left = [x for x in self.open if UNCLEAR in x]
+        others = [x for x in self.open if x not in left and not x.startswith("trial: ")]
         for turn in range(1, TRIALS + 1):
             self.trim(draft, rows)
             errors = self.trial(draft, rows)
@@ -306,26 +324,15 @@ class Mending:
             todo = [m for m in modules if found[m["id"]]]
             if not todo:
                 break
-            starts = {m["id"]: sum(sizes[:i]) for i, m in enumerate(modules)}
-            spans = {m["id"]: range(starts[m["id"]], starts[m["id"]] + n) for m, n in zip(modules, sizes)}
 
-            def fix(module, found=found, turn=turn, spans=spans):
-                ids = [r["id"] for r in module["lessons"]]
-                part = {"units": [{k: v for k, v in u.items() if k not in ("concepts", "after")} for u in draft["units"] if u["id"] in ids],
-                        "revise": {k: {f: v for f, v in r.items() if f != "concepts"} for k, r in draft["revise"].items() if k in ids},
-                        "challenges": [draft["challenges"][i] for i in spans[module["id"]]]}
-                shown = self.flat(module, part, {k: [] for k in ids}, ids)["lessons"]
-                own = {k: [r for r in rows.get(f"{self.course}:{k}", []) if r.get("quote") and "from" not in r] for k in ids}
-                taught = {k: [{"term": r["term"], "aliases": r.get("aliases", []), "sentence": r["quote"]}
-                              for r in own[k] if r["quote"] in shown[k]["primer"]] for k in ids}
-                fixed = {k: self.quotes(draft, k, own[k], taught[k], shown[k]) for k in ids}
+            def fix(module, found=found, turn=turn):
+                part, taught, fixed = self.piece(module, draft, rows, spans[module["id"]])
                 return module, part, taught, self.mend(f"{module['id']}-last-{turn}", module, part, taught, found[module["id"]], fixed=fixed)
             for module, _, was, (new, now, _) in self.each(todo, fix):
                 self.put(draft, rows, module, spans[module["id"]], new, was, now)
             left = []
         self.trim(draft, rows)
         self.open = others + left + [f"trial: {x}" for x in self.trial(draft, rows)]
-        return draft, rows
 
     def trim(self, draft, rows):
         """A repaired lesson may have lost a word. Its row then settles nothing.
@@ -353,34 +360,39 @@ class Mending:
         text = "\n".join(shown.get(k, "") for k in ("primer", "lesson", "insight"))
         return {x for x in needed if x in text} - {t["sentence"] for t in taught}
 
+    @staticmethod
+    def requote(draft, rows, node, old, new):
+        """Every row and every first explanation that quoted a sentence of this lesson follows its new wording."""
+        for place, items in rows.items():
+            for row in items:
+                if row.get("quote") == old and row.get("from", place) == node:
+                    row["quote"] = new
+        for unit in [*draft["units"], *draft["revise"].values()]:
+            for spec in unit.get("concepts", []):
+                if spec["evidence"] == old:
+                    spec["evidence"] = new
+
     def put(self, draft, rows, module, span, new, was, now):
         """Write a repaired module into the draft and renew the quotes of its terms everywhere."""
         fresh = {u["id"]: u for u in new["units"]}
         for unit in draft["units"]:
             unit.update(fresh.get(unit["id"], {}))
         for key, row in new["revise"].items():
-            draft["revise"][key] = {**row, **{k: v for k, v in draft["revise"].get(key, {}).items() if k == "concepts"}}
-            draft["revise"][key].pop("evidence", None)
+            node, old = f"{self.course}:{key}", draft["revise"].get(key, {})
+            draft["revise"][key] = {**{k: v for k, v in row.items() if k != "evidence"}, **{k: v for k, v in old.items() if k == "concepts"}}
+            if draft["revise"][key] != old and node not in rows and node in self.bank.records:
+                # This lesson did not change until now, so its rows are still in the bank.
+                rows[node] = deepcopy(self.bank.records[node]["terms"])
         draft["challenges"][span.start:span.stop] = new["challenges"]
         for key, terms in now.items():
             node = f"{self.course}:{key}"
-            if terms != was[key] and node not in rows and node in self.bank.records:
-                # This lesson did not change until now, so its rows are still in the bank.
-                rows[node] = deepcopy(self.bank.records[node]["terms"])
             old = {t["term"].casefold(): t["sentence"] for t in was[key]}
             for term in terms:
                 name, sentence = term["term"].casefold(), term.get("sentence")
                 if sentence and old.get(name) == sentence:
                     continue
                 if sentence and name in old:
-                    for place, items in rows.items():
-                        for row in items:
-                            if row.get("quote") == old[name] and row.get("from", place) == node:
-                                row["quote"] = sentence
-                    for unit in [*draft["units"], *draft["revise"].values()]:
-                        for spec in unit.get("concepts", []):
-                            if spec["evidence"] == old[name]:
-                                spec["evidence"] = sentence
+                    self.requote(draft, rows, node, old[name], sentence)
                     continue
                 row = {"term": term["term"], **({"aliases": term["aliases"]} if term.get("aliases") else {}),
                        **({"quote": sentence} if sentence else {"note": term["note"]})}

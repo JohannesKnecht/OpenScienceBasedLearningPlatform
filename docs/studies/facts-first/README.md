@@ -61,7 +61,7 @@ Another stage decides for each unexplained term whether an earlier lesson covers
 | Gaps that the large model does not see | | 11 | 23, majority of three runs |
 | Cost per request in US dollars | 0.090 | 0.059 | 0.006 |
 
-A missed gap leaves a word without an explanation. The factory keeps the large model for this stage.
+A missed gap leaves a word without an explanation. A [later study](../needed-explanations/README.md) asked judges which words need one. It found that the large model explains too much, and gave this stage to the medium model with a better prompt.
 
 ## Limits
 

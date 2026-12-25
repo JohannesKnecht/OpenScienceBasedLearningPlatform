@@ -4,7 +4,7 @@ A course run adds such a sentence wherever a term has no explanation yet. These 
 introduction, and a beginner does not see what the word is for. The author ties them to the example or puts them into
 the text where the word is needed. An explanation that the learner already met in an earlier lesson may go. Every kept
 sentence stays word for word, so all term records stay valid.
-A published course can get the same treatment:
+A published course can get the same treatment. Before that, `prune` deletes the sentences that no reader needs:
 
     python -m osblp.course_join DIR WORKSPACE COURSE
     python -m osblp.course_run run DIR --agent COMMAND
@@ -19,14 +19,16 @@ import re
 
 from . import term_records
 from .course_extend import dump
-from .course_run import Run, begin
+from .course_run import Run, begin, stem
+from .course_proofread import close
 from .course_text import TABLE, fail, style, tables, without_longer, words
 
-GROUP = 8
+GROUP, MANY = 8, 16
 REPEATS = 3  # So many known explanations bring a lesson into the step although each one has its place.
 PROGRAM = re.compile(r"```.*?```", re.S)
 EXACT = re.compile(r"`[^`\n]+`|\$[^$\n]+\$")
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+BEFORE = re.compile(r"""(?:^|\n|[.?!:]["”'’)*]*[ ]+)$""")
 SIZE = {"primer": (30, 240), "lesson": (30, 200)}
 
 
@@ -57,8 +59,36 @@ def put(draft, key, text):
     row.pop("opening", None), row.pop("note", None)
 
 
+def single(sentence, text):
+    """Tell whether a sentence stands alone, so that nothing but the meaning of its word goes with it."""
+    at, rest = text.find(sentence), text.replace(sentence, "", 1)
+    return BEFORE.search(text[:at]) and sentence.endswith(".") and not text[at + len(sentence):][:1].strip() \
+        and sentence not in rest and all(bare(p) in bare(rest) for p in EXACT.findall(sentence)) \
+        and set(NUMBER.findall(sentence)) <= set(NUMBER.findall(rest))
+
+
+def without(text, sentence):
+    """The text without this sentence. A paragraph that held nothing else goes as well."""
+    head, found, tail = text.partition(sentence)
+    if not found:
+        return text
+    if not head.endswith("\n") and head:
+        return head.rstrip(" ") + tail
+    tail = tail.lstrip(" ")
+    return (head.rstrip("\n") + tail if tail.startswith("\n") or not tail else head + tail).strip("\n")
+
+
+def need(lessons, node, row):
+    """The first sentence of the lesson that uses the word, apart from the one that explains it."""
+    for block in lessons.blocks[node]:
+        for sentence, _ in term_records.sentences(block.text):
+            if row["quote"] not in sentence and sentence not in row["quote"] and term_records.locate(row, sentence) is not None:
+                return sentence[:200]
+    return ""
+
+
 def look(run, draft, rows):
-    """All lessons of the course whose introduction holds a loose explanation or repeats several known ones."""
+    """Every lesson with its explanations: which ones stand alone, must stay, repeat an earlier lesson or could go."""
     space, out, needed, cited = run.install(draft), {}, defaultdict(set), defaultdict(list)
     catalog = space.compile()
     lessons = term_records.Lessons(catalog)
@@ -74,7 +104,8 @@ def look(run, draft, rows):
     def earlier(node, row):
         """A definition from an earlier lesson that serves this lesson and all later ones that point here."""
         for rank, item in term_records.evidence(lessons, node, row, records):
-            if rank > 1:
+            # Only a recorded explanation counts. "The zeros are easy to miscount" has the form of a definition too.
+            if rank:
                 return None
             if all(reader.startswith(f"{run.course}:") and not term_records.fault(lessons, reader, {**r, **item})
                    for reader, r in [(node, row), *cited[node, row["quote"]]]):
@@ -87,11 +118,15 @@ def look(run, draft, rows):
         for row in terms:
             if row.get("quote") in own - needed[node] and row["quote"] in shown and (item := earlier(node, row)):
                 met.append({"term": row["term"], "sentence": row["quote"], "earlier": item["quote"], "from": item["from"]})
-        found = loose(primer, own)
-        if found or len(met) >= REPEATS:
-            keep = {s for s in own | needed[node] | {q for n, q in cited if n == node} if s in shown}
-            out[unit["id"]] = {"id": unit["id"], "title": unit["title"], "primer": primer, "lesson": unit["lesson"],
-                               "loose": found, "keep": sorted(keep - set(found)), "known": met, "terms": terms}
+        found, again = loose(primer, own), {k["term"]: k for k in met}
+        keep = {s for s in own | needed[node] | {q for n, q in cited if n == node} if s in shown}
+        # Only lessons of this course may lose the sentence that they point to.
+        spare = {r["term"]: {"sentence": r["quote"], "use": use, **({"earlier": again[r["term"]]["earlier"]} if r["term"] in again else {})}
+                 for r in terms if r.get("quote") in own - needed[node] and r["quote"] in shown and single(r["quote"], shown)
+                 and (r["term"] in again or all(n.startswith(f"{run.course}:") for n, _ in cited[node, r["quote"]]))
+                 and (use := need(lessons, node, r))}
+        out[unit["id"]] = {"id": unit["id"], "title": unit["title"], "primer": primer, "lesson": unit["lesson"], "loose": found,
+                           "keep": sorted(keep - set(found)), "known": met, "terms": terms, "spare": spare}
     return out
 
 
@@ -143,9 +178,43 @@ def dropped(row, new):
             if k["term"] in drop and k["sentence"] not in after and k["sentence"] not in needed}
 
 
+def cut(row, named):
+    """The texts without the sentences whose words were all named, and what settles each of these words from now on."""
+    text, gone = {f: row[f] for f in SIZE}, {}
+    earlier = {k["term"]: {"quote": k["earlier"], "from": k["from"]} for k in row["known"]}
+    needed = {t["quote"] for t in row["terms"] if t.get("quote") and "from" not in t and t["term"] not in named}
+    for term, reason in named.items():
+        sentence = row["spare"][term]["sentence"]
+        short = {f: without(text[f], sentence) for f in SIZE}
+        if sentence not in needed and all(words(TABLE.sub(" ", short[f])) >= SIZE[f][0] for f in SIZE):
+            text, gone[sentence] = short, earlier[term] if reason == "earlier" else {"note": reason}
+    return text, gone
+
+
+def prune(run, draft, rows):
+    """Delete the explanations that this reader does not need. A separate run names their words."""
+    todo = [r for r in look(run, draft, rows).values() if r["spare"]]
+
+    def ask(at):
+        group = {r["id"]: r for r in todo[at:at + MANY]}
+
+        def check(reply):
+            errors = [f"{k}: this lesson is not in the list" for k in reply["lessons"] if k not in group]
+            for key, named in reply["lessons"].items():
+                errors += [f"{key}: {t} is not one of its words" for t in named if key in group and t not in group[key]["spare"]]
+                errors += [f"{key}: {t} needs a reason of three or more words" for t, why in named.items()
+                           if len(why.split()) < 3 and (why != "earlier" or key in group and "earlier" not in group[key]["spare"].get(t, {}))]
+            return fail(errors)
+        return run.ask(f"prune-{todo[at]['id']}", "prune", {"Course": run.scope["about"], "Lessons": [
+            {**{k: r[k] for k in ("id", "title", "primer", "lesson")}, "words": r["spare"]} for r in group.values()]}, check)["lessons"]
+    named = {k: v for part in run.each(range(0, len(todo), MANY), ask) for k, v in part.items() if v}
+    done = {r["id"]: cut(r, named[r["id"]]) for r in todo if r["id"] in named}
+    take(run, draft, rows, todo, {k: text for k, (text, gone) in done.items() if gone}, {k: gone for k, (_, gone) in done.items()})
+
+
 def join(run, draft, rows):
     """Ask for better texts and take each one that keeps every explanation in time."""
-    todo = list(look(run, draft, rows).values())
+    todo = [r for r in look(run, draft, rows).values() if r["loose"] or len(r["known"]) >= REPEATS]
 
     def ask(at):
         group = {r["id"]: r for r in todo[at:at + GROUP]}
@@ -155,12 +224,21 @@ def join(run, draft, rows):
             return fail([f"{k}: this lesson is not in the list" for k in new if k not in group]
                         + [f"{k}: {x}" for k in new if k in group for x in faults(group[k], new[k])])
         return run.ask(f"join-{todo[at]['id']}", "join", {"Course": run.scope["about"], "Lessons": [
-            {**{k: v for k, v in r.items() if k != "terms"}, "known": [{k: v for k, v in x.items() if k != "from"} for x in r["known"]]}
+            {**{k: v for k, v in r.items() if k not in ("terms", "spare")}, "known": [{k: v for k, v in x.items() if k != "from"} for x in r["known"]]}
             for r in group.values()]}, check)["lessons"]
     better = {k: v for part in run.each(range(0, len(todo), GROUP), ask) for k, v in part.items()}
-    terms = {r["id"]: r["terms"] for r in todo}
     moved = {r["id"]: dropped(r, better[r["id"]]) for r in todo if r["id"] in better}
-    better = {k: {f: v[f] for f in SIZE} for k, v in better.items()}
+    take(run, draft, rows, todo, {k: {f: v[f] for f in SIZE} for k, v in better.items()}, moved)
+
+
+def take(run, draft, rows, todo, better, moved):
+    """Put the better texts into the draft. `moved` holds what now settles the words of each sentence that went."""
+    terms = {r["id"]: r["terms"] for r in todo}
+
+    def went(key):
+        """The rows whose sentence went, as they read from now on."""
+        return [{**{k: r[k] for k in ("term", "aliases") if k in r}, **moved[key][r["quote"]]}
+                for r in terms[key] if "from" not in r and r.get("quote") in moved.get(key, ())]
     home = {n: r["terms"] for n, r in run.bank.records.items() if n.startswith(f"{run.course}:")} | rows
     before = {(e["node"], e["term"]) for e in run.unexplained(draft, rows)}
     while better:
@@ -180,7 +258,7 @@ def join(run, draft, rows):
                 while spot in gone:
                     # The earlier lesson may have left out its sentence as well.
                     row = {**{k: v for k, v in row.items() if k in ("term", "aliases")}, **gone[spot]}
-                    spot = (row["from"], row["quote"])
+                    spot = (row.get("from"), row.get("quote"))
                 items.append(row)
             if key in better:
                 # A shorter text may drop a word. Its row then settles nothing.
@@ -190,22 +268,35 @@ def join(run, draft, rows):
         bad = {k for k in better if term_records.check_rows(lessons, f"{run.course}:{k}", kept[f"{run.course}:{k}"])}
         bad |= {k for node, keys in pointed.items() if node.split(":")[-1] not in better
                 and term_records.check_rows(lessons, node, kept[node]) for k in keys}
-        bad |= {k for n, t in {(e["node"], e["term"]) for e in run.unexplained(new, kept)} - before if (k := n.split(":")[-1]) in better}
+        late = {(e["node"], e["term"]) for e in run.unexplained(new, kept)} - before
+        # A word of daily life needs no explanation in the lessons that relied on this sentence either.
+        plain = [r for k in better for r in went(k) if "note" in r]
+        for node in {n for n, _ in late}:
+            old = kept.get(node) or home.get(node, [])
+            have = {r["term"].casefold() for r in old}
+            if more := [r for r in plain if r["term"].casefold() not in have and lessons.first_use(node, r) is not None]:
+                kept[node] = [*old, *more]
+        if late and plain:
+            late = {(e["node"], e["term"]) for e in run.unexplained(new, kept)} - before
+        for node, term in late:
+            key = node.split(":")[-1]
+            bad |= {key} & better.keys() or {k for k in better for r in went(k) if stem(term) in map(stem, [r["term"], *r.get("aliases", [])])}
         if not bad:
             draft.update(new)
             rows.update(kept)
             break
         better = {k: v for k, v in better.items() if k not in bad}
         run.open.extend(f"{k}: kept the old introduction, because the new one explains a word too late" for k in sorted(bad))
+        moved = {k: v for k, v in moved.items() if k in better}
 
 
 def finish(run, draft, rows):
-    """The author settles what an installation on trial still finds, such as a word that only a later lesson explains."""
+    """The author settles what an installation on trial still finds, and the last reader goes through the course."""
     course = next(m for m in run.install(draft).compile()["degreeModules"] if m["id"] == run.course)
     run.order = [u["id"] for u in course["units"]]
     run.words = {k: [] for k in run.order}
     modules = [{"id": run.order[i], "lessons": [{"id": k} for k in run.order[i:i + GROUP]]} for i in range(0, len(run.order), GROUP)]
-    return run.last(modules, [0] * len(modules), draft, rows)
+    close(run, modules, [0] * len(modules), draft, rows)
 
 
 class Joining(Run):
@@ -213,6 +304,7 @@ class Joining(Run):
 
     def advance(self):
         draft, rows = {"course": self.course, "units": [], "revise": {}, "challenges": []}, {}
+        prune(self, draft, rows)
         join(self, draft, rows)
         finish(self, draft, rows)
         for name, value in (("draft", draft), ("rows", rows), ("open", self.open)):

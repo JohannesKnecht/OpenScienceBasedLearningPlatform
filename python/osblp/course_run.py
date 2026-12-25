@@ -23,6 +23,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import time
 from urllib.error import HTTPError
 from urllib.parse import unquote, urlencode
@@ -34,13 +35,14 @@ from .course_builder import identifier
 from .course_extend import CARDS, TEXT, Workspace, brief, correct, dump, install, similar
 from .graph import prerequisite_closure
 from .path_terms import audit_paths, normalize, phrase, token_line
-from .course_mend import Mending
+from .course_mend import UNCLEAR, Mending
 from .course_text import CODE, TABLE, fail, style, tables, texts, tidy, without_longer, words
 from .programs import prompt_shape, recall_flags, validate_review, validate_tutorial, validate_unit
 from .recall_checks import _leak
 
 PROMPTS = Path(__file__).parents[2] / "factory/prompts"
 ATTEMPTS, ROUNDS, TERM_ROUNDS, NEAR = 5, 3, 7, 60
+READERS = max(1, (os.cpu_count() or 2) // 2)  # So many courses are read at once. The other half of the computer stays free.
 # A correction needs the rules and the last reply. These parts would only make it dearer.
 WIDE = {"What the learner knew before the course", "Outline of the whole course", "Earlier lessons of the course"}
 ENTRY = "reads everyday English and can add, subtract and multiply small numbers"
@@ -572,7 +574,7 @@ class Run(Mending):
         """Uses of a registered word before its first explanation that no term record settles."""
         space = self.install(draft)
         records = {**space.read(term_records.RECORDS), **{n: {"terms": r} for n, r in rows.items()}}
-        return [e for e in audit_paths(space.compile(), space.policy, records=records)["errors"] if e["course"] == self.course]
+        return audit_paths(space.compile(), space.policy, records=records, only={self.course})["errors"]
 
     def concepts(self, draft, rows):
         """Register a term only where no earlier lesson of the course uses the word. Its term record stays."""
@@ -679,7 +681,7 @@ class Run(Mending):
                 better = self.ask(f"{module['id']}-clear-repair", "clear", {**data, "Findings of a separate reviewer": [
                     "Correct a finding if it concerns a text that you may change. Leave the others.", *found]}, check, better)
                 new, words_ = self.merge(reply, better, rows)
-                self.open.extend(f"{module['id']}: found in the clearer text. {x}" for x in found)
+                self.open.extend(f"{module['id']}: {UNCLEAR}. {x}" for x in found)
             return new, words_
         done = self.each(range(len(modules)), improve)
         glossary = {**glossary, **{k: v for _, part in done for k, v in part.items()}}
@@ -888,14 +890,14 @@ class Run(Mending):
             left.pop(node, None)
         # Compare only this course. The caller's full audit covers the rest.
         course = {n: r for n, r in kept.items() if n.split(":")[0] == self.course}
+        listed = {n: {w.casefold() for r in v for w in [r["term"], *r.get("aliases", [])]} for n, v in rows.items()}
         for node, items in course.items():
             for row in items["terms"]:
                 if "quote" not in row or "from" in row:
                     continue
                 forms = {w.casefold() for w in [row["term"], *row.get("aliases", [])]}
                 for earlier in sorted(lessons.known[node] & rows.keys()):
-                    listed = {w.casefold() for r in rows[earlier] for w in [r["term"], *r.get("aliases", [])]}
-                    if not forms & listed and lessons.first_use(earlier, row) is not None:
+                    if not forms & listed[earlier] and lessons.first_use(earlier, row) is not None:
                         form = min((w for w in [row["term"], *row.get("aliases", [])] if lessons.first_use(earlier, {"term": w})),
                                    key=lambda w: lessons.first_use(earlier, {"term": w}))
                         block, at = lessons.first_use(earlier, {"term": form})
@@ -927,9 +929,9 @@ class Run(Mending):
         rows = self.terms(modules, draft, glossary)
         self.concepts(draft, rows)
         self.anchors(draft, rows)
-        from .course_join import join  # It builds on this module.
+        from .course_join import close, join  # It builds on this module.
         join(self, draft, rows)
-        draft, rows = self.last(modules, [len(d["challenges"]) for d in drafts], draft, rows)
+        close(self, modules, [len(d["challenges"]) for d in drafts], draft, rows)
         (self.root / "draft.json").write_text(dump(draft), encoding="utf-8")
         (self.root / "rows.json").write_text(dump(rows), encoding="utf-8")
         (self.root / "open.json").write_text(dump(self.open), encoding="utf-8")
@@ -1000,7 +1002,9 @@ def insert(draft, key, row):
     text = box.get(field) or ""
     use = term_records.locate(row, text)
     if use is None:
-        box[field] = " ".join(filter(None, [text, row["gap"]]))
+        # A sentence on the last line of a table or a program would break it on the screen.
+        last = text.rstrip().rsplit("\n", 1)[-1]
+        box[field] = ("\n" if last.startswith(("|", "```")) else " ").join(filter(None, [text.rstrip(), row["gap"]]))
         return
     starts = [m.end() for m in term_records.SENTENCE.finditer(text, 0, use)] + [m.end() for m in re.finditer("\n", text[:use])]
     at = max(starts, default=0)
@@ -1164,6 +1168,12 @@ CHANGES = """You can print only what differs from the file above. Everything els
 `at` names the way through the object. A list entry is named by its `id`, or by its position counted from 0 if it has none, for example `units/lesson-id/cards/2/1` or `challenges/0/task`. A field that does not exist yet is added, for example `decisions`."""
 
 
+def replied(path):
+    """The place for the reply to a request, if it is there."""
+    target = path.parent.parent / "replies" / f"{path.stem}.json"
+    return target if target.exists() else None
+
+
 def answer(command, path):
     """The command reads the request from standard input and writes the reply file or prints the JSON."""
     target = path.parent.parent / "replies" / f"{path.stem}.json"
@@ -1243,12 +1253,20 @@ def supply(names, folder, workspace, count):
     return more
 
 
+def look(root):
+    """The requests of a course that wait for a reply. A process of its own reads the course, so several can be read at once."""
+    done = subprocess.run([sys.executable, "-m", "osblp.course_run", "next", str(root), "--json"], capture_output=True, text=True)
+    if done.returncode:
+        raise ValueError(done.stderr.strip()[-500:] or f"exit {done.returncode}")
+    return [Path(p) for p in json.loads(done.stdout)]
+
+
 def work(roots, command, jobs, more=None):
     """Keep all jobs busy over several courses. Earlier courses go first, and a stuck course does not stop the others.
 
     A file named "stop" in a run folder lets the running requests of that course finish and starts no new ones.
     `more` names further runs as soon as there is room for them."""
-    left, flying, stuck, tried = {Path(r): [] for r in roots}, {}, {}, {}
+    left, flying, reading, stuck, tried = {Path(r): [] for r in roots}, {}, {}, {}, {}
     seen, changed = set(left), set(left)
 
     def give_up(root, reason):
@@ -1257,7 +1275,7 @@ def work(roots, command, jobs, more=None):
         stuck[root] = reason
         left.pop(root, None)
 
-    with ThreadPoolExecutor(jobs) as pool:
+    with ThreadPoolExecutor(jobs) as pool, ThreadPoolExecutor(READERS) as readers:
         while True:
             fresh = more(left, seen) if more else []
             left.update({root: [] for root in fresh})
@@ -1267,34 +1285,37 @@ def work(roots, command, jobs, more=None):
                 break
             for root in list(left):
                 if (root / "stop").exists():
-                    if not any(p.parent.parent == root.resolve() for p in flying.values()):
+                    if root not in reading.values() and not any(p.parent.parent == root.resolve() for p in flying.values()):
                         print(f"{root.name}: stopped", flush=True)
                         (root / "stop").unlink()
                         del left[root]
                     continue
-                while len(flying) < jobs and (left[root] or root in changed):
-                    if left[root]:
-                        path = left[root].pop(0)
-                        flying[pool.submit(answer, command, path)] = path
-                        continue
-                    # Reading a course again takes seconds. Do it only when all known requests have started.
+                while len(flying) < jobs and left[root]:
+                    path = left[root].pop(0)
+                    flying[pool.submit(answer, command, path)] = path
+                # Reading a large course again takes a minute. Do it only when all known requests have started.
+                if len(flying) < jobs and root in changed and root not in reading.values():
                     changed.discard(root)
-                    try:
-                        waiting = advance(root).waiting
-                    except (OSError, KeyError, TypeError, ValueError) as error:
-                        give_up(root, f"{type(error).__name__}: {error}")
-                        break
-                    if not waiting:
-                        print(f"{root.name}: the draft is ready", flush=True)
-                        del left[root]
-                        break
-                    left[root] = [p for p in waiting if p not in flying.values()]
-            if not flying:
+                    reading[readers.submit(look, root)] = root
+            if not flying and not reading:
                 if left:
                     break
                 continue
-            done, _ = wait(flying, return_when=FIRST_COMPLETED)
+            done, _ = wait([*flying, *reading], return_when=FIRST_COMPLETED)
             for item in done:
+                if item in reading:
+                    root = reading.pop(item)
+                    if root not in left:
+                        continue
+                    if error := item.exception():
+                        give_up(root, str(error))
+                    elif waiting := item.result():
+                        # Some of these got their reply while the course was read.
+                        left[root] = [p for p in waiting if p not in flying.values() and not replied(p)]
+                    else:
+                        print(f"{root.name}: the draft is ready", flush=True)
+                        del left[root]
+                    continue
                 path = flying.pop(item)
                 root = next(r for r in seen if r.resolve() == path.parent.parent)
                 error = item.exception()
@@ -1320,6 +1341,7 @@ def main(argv=None):
     step = sub.add_parser("next")
     step.add_argument("dir", type=Path)
     step.add_argument("--batches", type=int, default=0, help="Write that many list files instead of naming every request")
+    step.add_argument("--json", action="store_true", help="Print only a JSON list of the open requests")
     sub.add_parser("links", help="Look up the source article of each lesson in draft.json").add_argument("dir", type=Path)
     loop = sub.add_parser("run")
     loop.add_argument("dirs", type=Path, nargs="+")
@@ -1351,6 +1373,9 @@ def main(argv=None):
         run = advance(args.dir)
     except (OSError, KeyError, TypeError, ValueError) as error:
         cli.exit(1, f"Course run failed: {type(error).__name__}: {error}\n")
+    if getattr(args, "json", False):
+        print(json.dumps([str(p) for p in run.waiting]))
+        return
     if run.waiting:
         print(f"{len(run.waiting)} requests wait for a reply:")
         count = getattr(args, "batches", 0)

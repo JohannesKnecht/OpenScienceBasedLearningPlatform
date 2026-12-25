@@ -8,6 +8,7 @@ from .cards import validate_prompt
 from .course_review import _load_under, lesson_items, load_courses
 from .course_studio import audit_loaded, prompt_shape
 from .course_terms import term_reporter
+from .course_text import glued, texts
 from .graph import prerequisite_closure
 from .language import load_nlp, parse_texts
 from .programs import recall_flags
@@ -163,6 +164,14 @@ def fact_flags(rows, cards):
             yield {"card": card["id"], "check": str(exc)}
 
 
+def table_flags(rows):
+    """A sentence on the first or the last line of a table breaks the table on the screen."""
+    for row in rows:
+        for text in texts({k: v for k, v in row.items() if k not in ("id", "source")}):
+            for line in glued(text):
+                yield {"lesson": row["id"], "check": "a sentence stands on a line of a table", "text": line[:160]}
+
+
 def audit_workspace(path, *, nlp=None, require_facts=False):
     """Run after compilation. A path through a challenge is not proof of mastery."""
     path = Path(path).resolve()
@@ -196,6 +205,7 @@ def audit_workspace(path, *, nlp=None, require_facts=False):
         result["reviewVariants"] = len(variants)
         result["guidedUnits"] = sum("tutorial" in u for u in units)
         flags.extend(delayed_practice_flags(units, variants))
+        flags.extend(table_flags(units))
         modules.extend(units)
         result["moduleCards"] = sum(len(row["cards"]) for row in modules)
         result["cards"] += result["moduleCards"]

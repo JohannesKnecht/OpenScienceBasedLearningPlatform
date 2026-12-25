@@ -19,7 +19,9 @@ import tempfile
 import time
 
 SYSTEM = "You are an experienced university teacher and a careful author. You answer with one JSON object and nothing else."
-STAGE = re.compile(r"(plan|glossary|write|review|mend|last|read|clear|solve|repair|final|terms|settle|anchors|cards|join|words|part|check)(?=-|$)")
+# A request for one module ends with its stage. A module can have a name such as join-tables, so this rule comes first.
+MODULE = re.compile(r"^(?!plan-|glossary-|final-|(?:settle|proofread|refute)-\d).+-(write|review|mend|last|read|clear|solve|repair|check)(?:-\d+)?-[0-9a-f]{10}(?:-\d)?$")
+WHOLE = re.compile(r"(plan|glossary|final|terms|settle|anchors|cards|prune|join|proofread|refute|words|part)-")
 FIX = re.compile(r"-[0-9a-f]{10}-\d$")
 # Length of a usage limit in seconds, the share that may be gone at its start and the share that may be gone at its end.
 # The short one is spread evenly, so that something is left for other work at any time.
@@ -71,8 +73,8 @@ def ahead(runs, minutes=20):
 
 def main():
     request, text = os.environ.get("OSBLP_REQUEST", "request"), sys.stdin.read()
-    prefix = re.match(r"(terms|settle|anchors|cards|join|plan|glossary|final)(?=-)", request)
-    stage = prefix[1] if prefix else (STAGE.findall(request) or ["request"])[-1]
+    found = MODULE.match(request) or WHOLE.match(request)
+    stage = found[1] if found else "request"
     fix = FIX.search(request) and stage not in {"plan", "glossary"}
     model, effort = setting("FACTORY_MODEL", stage, fix, "opus"), setting("FACTORY_EFFORT", stage, fix, "")
     command = ["claude", "-p", "--model", model, "--tools", "", "--strict-mcp-config", "--setting-sources", "",
