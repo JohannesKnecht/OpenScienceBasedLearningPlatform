@@ -181,6 +181,47 @@ describe('a small lesson', () => {
     wrapper.unmount()
   })
 
+  it('stays part of the session after the phone has dropped the page', async () => {
+    const before = await open('/learn')
+    before.workspace.progress.toggleModule('cs-structures')
+    await flushPromises()
+    await before.press('Start Learning Session')
+    const path = before.router.currentRoute.value.fullPath
+    expect(path).toBe('/play/cs-structures/contract/alpha?session=active')
+    const saved = () => JSON.parse(JSON.stringify(before.workspace.progress.progressState))
+    const unsolved = saved()
+    await before.steps()
+    await before.press('Now without help')
+    await before.type('2')
+    await before.press('Save & continue')
+    const solved = saved()
+    before.wrapper.unmount()
+    sessionStorage.clear()
+
+    const { router, workspace, press, type, steps, wrapper } = await open(path, unsolved)
+    expect(router.currentRoute.value.fullPath).toBe(path)
+    await steps()
+    await press('Now without help')
+    await type('2')
+    await press('Save & continue')
+    await press('Continue')
+    expect(router.currentRoute.value.fullPath).toBe('/learn?session=active')
+    expect(workspace.session.state).toMatchObject({ active: true, phase: 'newCards' })
+    wrapper.unmount()
+
+    // The page was dropped after the last answer. Nobody does this lesson twice.
+    const after = await open(path, solved)
+    expect(after.router.currentRoute.value.fullPath).toBe('/learn?session=active')
+    expect(after.workspace.session.state.phase).toBe('newCards')
+    after.wrapper.unmount()
+
+    // Another lesson never joins the session by its address.
+    const other = path.replace('alpha', 'beta')
+    const free = await open(other, unsolved)
+    expect(free.router.currentRoute.value.fullPath).toBe(other.split('?')[0])
+    free.wrapper.unmount()
+  })
+
   it('is listed under its topic on the course page', async () => {
     const { wrapper, router, press } = await open('/courses/module/cs-structures', {
       solvedUnits: ['cs-structures:contract/alpha'],

@@ -32,6 +32,7 @@ function fresh(state: Partial<LearningProgress> | null = null) {
   })
 }
 type Workspace = ReturnType<typeof fresh>
+const problem31 = { task: 'Addiere 1 und 30.', answers: ['31'], solution: '31' }
 function pass(w: Workspace, id: string) {
   const bank = w.catalog.getAssessment(w.catalog.getLesson(id)!.assessmentId)!
   const items = bank.items.slice(0, bank.passRule.minCorrect)
@@ -87,6 +88,37 @@ describe('texts of small lessons', () => {
     expect(add).toThrow('Compile the courses again')
     delete document.lessons.find((row) => row.id === 'program')!.steps
     expect(document.lessons.some((row) => row.steps)).toBe(false)
+  })
+
+  it('are German as long as they belong to the present English version', () => {
+    const { document, banks, add } = dividedCurriculum()
+    const row = banks['cs-structures']!.contract!
+    // The fixture shares its lessons between two courses.
+    const [alpha, beta] = (row.steps = structuredClone(row.steps))
+    Object.assign(alpha!, { checked: 'a1' })
+    Object.assign(beta!, { checked: 'b2' })
+    const { id: _id, ...texts } = alpha!
+    const german = {
+      ...texts,
+      of: 'a1',
+      title: 'Kleines Alpha',
+      answers: ['2', 'zwei'],
+      screens: [
+        texts.screens![0]!,
+        { ask: 'Wie viele Teile hat Alpha?', answers: ['2', 'zwei'], why: 'Zähle beide.' },
+      ],
+      reviews: [{ task: 'Addiere.', answers: ['einundzwanzig'], solution: '21' }, problem31],
+    }
+    const share = add({
+      'cs-structures': { 'contract/alpha': german, 'contract/beta': { of: 'b1', title: 'Alt' } },
+    })
+    const steps = document.degreeModules!.find((c) => c.id === 'cs-structures')!.units![0]!.steps!
+    expect(steps.map((step) => step.title)).toEqual(['Kleines Alpha', 'Small beta'])
+    expect(steps[0]!.screens![1]).toMatchObject({ why: 'Zähle beide.', answers: ['2', 'zwei'] })
+    // Whoever types the English word is right too.
+    expect(steps[0]!.reviews![0]!.answers).toEqual(['einundzwanzig', '21'])
+    expect(steps[0]).not.toHaveProperty('of')
+    expect(share).toEqual({ 'computer-science': 0, 'cs-structures': 1 / 3 })
   })
 
   it('leave the files of other courses as they are', () => {

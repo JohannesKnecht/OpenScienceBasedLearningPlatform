@@ -43,8 +43,58 @@ At first a reply repeated the name of each text, such as `degreeModules/cs-algor
 
 The same run of 240 lessons on algorithms showed one repeated fault. In 137 texts the model wrote 1; 2 and 5 where a sentence needs commas. German uses the semicolon only between decimal numbers and in formulas. The prompt now says so, and a rule corrects the rest.
 
+## Small lessons
+
+A [small lesson](../../course-run.md#small-lessons) has many short texts that must fit together: a screen, its choices, the names in a figure and the words that a learner may type. Later there will be tens of thousands of them. So we asked again who should translate them and how long this run should think before it answers.
+
+### First round
+
+16 small lessons were translated four times, ten on calculation and six on programs. The large model compared all versions with the English text and corrected them. Then a judge read the four versions of each part in two orders without knowing who made them. Another run tried to refute each error that the judge had listed.
+
+| | Large model, high effort | Large model, low effort | Medium model, high effort | Medium model, low effort |
+| --- | --- | --- | --- | --- |
+| Mean rank of 4 | **1.75** | 2.25 | 3.0 | 3.0 |
+| Same meaning | 8.9 | **9.0** | 8.5 | 8.4 |
+| Natural German | **7.9** | 7.8 | 6.8 | 6.8 |
+| Easy to follow | **8.3** | 8.1 | 7.6 | 7.6 |
+| Confirmed errors | **9** | 12 | 19 | 26 |
+| US dollars per lesson | 0.127 | 0.113 | 0.095 | **0.085** |
+
+Every version still sounded translated in some places. A recipe *braucht* flour, a fraction wants *einen anderen Namen*, a person *will in Stockwerk 1*. One version explained *ausführen* with *ausführen*, because two English words have the same German one. The comparing run had read all these sentences and left them, since its prompt asked it to report only what is wrong.
+
+### Second round
+
+We put these kinds of errors into the prompts. The translator now understands the situation first, looks away from the English text and says it in German. The second run became an editor who reads the German text on its own before it looks at the English one. 16 other lessons show what this changes:
+
+| | Large model, high effort, old prompts | Large model, high effort | Large model, low effort | Medium model, high effort |
+| --- | --- | --- | --- | --- |
+| Mean rank of 4 | 3.6 | **1.75** | **1.75** | 2.9 |
+| Same meaning | 8.6 | **8.9** | **8.9** | **8.9** |
+| Natural German | 6.4 | 7.9 | **8.3** | 7.3 |
+| Easy to follow | 7.1 | **8.4** | **8.4** | 7.8 |
+| Confirmed errors | 42 | 11 | **8** | 25 |
+| US dollars per lesson | 0.140 | 0.156 | 0.135 | **0.132** |
+
+The new prompts matter more than the model. With them the large model gains nothing from thinking longer.
+
+### Can the editor think less too
+
+A program put 24 known faults into the 16 lessons: other numbers, a lost *nicht*, *vor* instead of *nach*, wrong articles and typing errors. Three editors got the same texts.
+
+| Editor | Faults found | Other corrections | US dollars per lesson |
+| --- | --- | --- | --- |
+| Large model, high effort | 23 of 24 | 9 | 0.039 |
+| Large model, low effort | **24 of 24** | 12 | 0.035 |
+| Medium model, high effort | 23 of 24 | 39 | **0.032** |
+
+The medium model also changes three times as many sentences that nobody had touched.
+
+### Decision for small lessons
+
+The large model translates and edits, both with low effort. This costs about 0.12 US dollars per lesson.
+
 ## Limits
 
-- Six parts of two courses are a small sample. Subjects with more running text, such as psychology, may give other numbers.
+- Six parts of two courses and 32 small lessons are a small sample. Subjects with more running text, such as psychology, may give other numbers.
 - The judges are models of the same family.
 - No German learner has tested the texts yet.

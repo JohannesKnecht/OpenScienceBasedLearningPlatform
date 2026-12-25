@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import type { Plugin } from 'vite'
 import type { CurriculumDocument } from '../src/content/model.ts'
 import { splitCurriculum } from '../src/content/split.ts'
-import { addSteps, type StepBank } from '../src/content/steps.ts'
+import { addSteps, type GermanSteps, type StepBank } from '../src/content/steps.ts'
 import { translated, type Translations } from '../src/content/translate.ts'
 import { validateCurriculum } from '../src/content/validate.ts'
 
@@ -16,19 +16,19 @@ function readGerman() {
   const texts: Translations = {}
   if (!existsSync(germanFolder)) return texts
   for (const file of readdirSync(germanFolder)) {
-    if (file !== 'terms.json')
+    if (file.endsWith('.json') && file !== 'terms.json')
       Object.assign(texts, JSON.parse(readFileSync(new URL(file, germanFolder), 'utf8')))
   }
   return texts
 }
 
 /** The texts of the small lessons, which would make the compiled curriculum too long for one file. */
-function readSteps() {
-  const banks: Record<string, StepBank> = {}
-  if (!existsSync(stepFolder)) return banks
-  for (const file of readdirSync(stepFolder)) {
+function readSteps<T>(folder: URL) {
+  const banks: Record<string, T> = {}
+  if (!existsSync(folder)) return banks
+  for (const file of readdirSync(folder)) {
     if (file.endsWith('.json'))
-      banks[file.slice(0, -5)] = JSON.parse(readFileSync(new URL(file, stepFolder), 'utf8'))
+      banks[file.slice(0, -5)] = JSON.parse(readFileSync(new URL(file, folder), 'utf8'))
   }
   return banks
 }
@@ -41,7 +41,7 @@ export function contentBuild(): Plugin {
     if (!existsSync(source)) throw new Error('Compile the courses first: npm run content:generate')
     const document = JSON.parse(readFileSync(source, 'utf8')) as CurriculumDocument
     validateCurriculum(document)
-    const banks = process.env.VITEST ? {} : readSteps()
+    const banks = process.env.VITEST ? {} : readSteps<StepBank>(stepFolder)
     const other = process.env.VITEST ? undefined : translated(document, readGerman())
     addSteps(document, banks)
     // Component tests start with every text in place. Loading has its own tests.
@@ -60,12 +60,18 @@ export function contentBuild(): Plugin {
     let german = { index: save({}), chunks: list, english: [] as string[] }
     if (other) {
       validateCurriculum(other.document)
-      addSteps(other.document, banks)
+      const small = addSteps(
+        other.document,
+        banks,
+        readSteps<GermanSteps>(new URL('steps/', germanFolder)),
+      )
       const parts = splitCurriculum(other.document)
       german = {
         index: save(parts.index),
         chunks: parts.chunks.map(({ owners, rows, part }) => save(part, owners, rows)),
-        english: Object.keys(other.share).filter((owner) => other.share[owner]! < 0.75),
+        english: Object.keys(other.share).filter(
+          (owner) => Math.min(other.share[owner]!, small[owner] ?? 1) < 0.75,
+        ),
       }
     }
     const json = (value: unknown) => 'JSON.parse(' + JSON.stringify(JSON.stringify(value)) + ')'

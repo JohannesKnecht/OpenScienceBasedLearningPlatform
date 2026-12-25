@@ -9,7 +9,7 @@ Courses are written and checked in English. A translation comes last and never c
 ```sh
 python -m osblp.course_translate status .
 python -m osblp.course_translate start /outside/de-cs-os . cs-os
-python -m osblp.course_run run /outside/de-cs-os --agent 'python factory/claude_agent.py' --jobs 8
+FACTORY_EFFORT=low python -m osblp.course_run run /outside/de-cs-os --agent 'python factory/claude_agent.py' --jobs 8
 python -m osblp.course_translate apply /outside/de-cs-os .
 npm --prefix frontend run build
 ```
@@ -18,15 +18,23 @@ A [line of courses](course-run.md#a-line-of-courses) does the same for many cour
 
 | Stage | Who | What the rules check |
 | --- | --- | --- |
-| Terms | One run gives each new technical term its German word. Words from earlier courses stay fixed. | A word for each term |
+| Terms | One run gives each technical term of the course its German word. It sees the sentence that explains the term and the word that other courses use. | A word for each term |
 | Translate | One run per part of the course, all at the same time | Every text is there. Programs, tables and lists of answers keep their form. Different numbers, formulas or code go to the next stage. |
 | Compare | A separate run reads the English and the German text side by side. It corrects a changed meaning, a task that no longer fits its answer and sentences that are hard to follow. | The same as before |
 
-The prompts are [translate-terms](../factory/prompts/translate-terms.md), [translate](../factory/prompts/translate.md) and [translate-check](../factory/prompts/translate-check.md). A [study](studies/translation/README.md) shows why a large model does both steps.
+The prompts are [translate-terms](../factory/prompts/translate-terms.md), [translate](../factory/prompts/translate.md) and [translate-check](../factory/prompts/translate-check.md). A [study](studies/translation/README.md) shows why a large model does both steps and why low effort is enough.
+
+## Small lessons
+
+A small lesson is translated as a whole, because what the learner sees, taps and types has to fit together. A request shows each lesson as the learner meets it, with a number in front of each text. The reply gives the German text for each number. A name in a figure has the same number wherever it stands, so the learner always finds the part to tap. Fixed rules send a name back that does not fit its place in the figure, two equal choices, a screen that is too long and an explained word that the German lesson does not use.
+
+The prompts are [translate-steps](../factory/prompts/translate-steps.md) and [translate-steps-check](../factory/prompts/translate-steps-check.md). `node frontend/scripts/check-figures.ts` draws the figures of both languages and reports names that nobody could read.
 
 ## Where the texts are
 
-Each file in [content/de](../content/de/) belongs to one course. An entry names the way to a text, a short hash of its English version and the German text. `terms.json` holds the German words for technical terms.
+Each file in [content/de](../content/de/) belongs to one course. An entry names the way to a text, a short hash of its English version and the German text. A file in `content/de/steps/` holds the small lessons of a course as a whole, each with the stamp of its English version.
+
+`terms.json` holds the German words for technical terms. One word can mean two things. *Power* is *Potenz* in a course on calculation and *Leistung* in one on electricity. The second meaning stands there under the name of its course, such as `lamps:power`. A course uses its own words and those of the courses that it builds on.
 
 If the English text changes, the hash no longer fits. The app then shows the English text until somebody translates it again. A learner never reads the translation of an older version. A course with less than three quarters of its texts in German says so at the top.
 

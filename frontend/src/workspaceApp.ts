@@ -59,13 +59,21 @@ export function createLearningApp(
     ) {
       workspace.session.stop()
     }
-    if (
-      to.name === 'play' &&
-      to.query.session === 'active' &&
-      (!workspace.session.state.active ||
-        workspace.session.state.lessonId !== `play:${to.params.course}:${to.params.row}`)
-    ) {
-      return { name: 'play', params: to.params, replace: true }
+    if (to.name === 'play' && to.query.session === 'active') {
+      const { course: owner, row, step } = to.params
+      const { state } = workspace.session
+      const { dailyLesson } = workspace.progress.progressState
+      const base = !step && !!workspace.catalog.getLesson(String(row))
+      const key = base ? 'lesson:' + row : `unit:${owner}:${row}${step ? '/' + step : ''}`
+      if (!state.active && dailyLesson?.key === key) {
+        // A phone drops the page as soon as the learner looks at another app. The lesson of the
+        // day then goes on in its session. After its last answer the next step follows.
+        const solved = base
+          ? workspace.progress.getLessonState(String(row)) === 'mastered'
+          : workspace.progress.isUnitSolved(key.slice(5))
+        if (solved) return { name: 'learn', query: { session: 'active' }, replace: true }
+      } else if (!state.active || state.lessonId !== `play:${owner}:${row}`)
+        return { name: 'play', params: to.params, replace: true }
     }
     if (
       to.name === 'module' &&

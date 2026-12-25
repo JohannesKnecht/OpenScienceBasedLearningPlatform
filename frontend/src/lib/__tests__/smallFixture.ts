@@ -1,6 +1,6 @@
 import { curriculum } from '../../content'
 import type { CourseUnit, CurriculumDocument } from '../../content/model'
-import { addSteps, type StepBank } from '../../content/steps'
+import { addSteps, type GermanSteps, type StepBank } from '../../content/steps'
 
 const problem = (n: number) => ({
   task: `Add 1 and ${n}.`,
@@ -50,5 +50,6 @@ export function dividedCurriculum() {
   // The compiled curriculum knows only the titles.
   for (const row of [lesson, unit])
     row.steps = steps.map(({ id, title, can }) => ({ id, title, can }) as CourseUnit)
-  return { document, banks, add: () => addSteps(document, banks) }
+  const add = (german?: Record<string, GermanSteps>) => addSteps(document, banks, german)
+  return { document, banks, add }
 }

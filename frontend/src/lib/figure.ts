@@ -53,8 +53,11 @@ export const textWidth = (text: string, size = 13) =>
   [...text].reduce((sum, char) => sum + WIDTHS.find(([kind]) => kind.test(char))![1], 0) * size
 
 const round = (value: number) => Math.round(value * 100) / 100
-/** Numbers as a person writes them, without the noise of floating point. */
-export const show = (value: number) => String(Number(value.toFixed(6))).replace('-', '−')
+/** Numbers as a person writes them, without the noise of floating point. German has a comma as the decimal sign. */
+export const show = (value: number) => {
+  const text = String(Number(value.toFixed(6))).replace('-', '−')
+  return globalThis.document?.documentElement.lang === 'de' ? text.replace('.', ',') : text
+}
 
 function label(
   text: string,
