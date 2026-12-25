@@ -15,7 +15,7 @@ it('keeps practice in the app and omits authoring links once a lesson unlocks', 
   document.body.append(root)
   try {
     workspace.session.start()
-    workspace.session.select('Lesson', target)
+    workspace.session.select('lesson', 'Lesson', target)
     await router.push('/learn/' + target)
     await router.isReady()
     app.mount(root)

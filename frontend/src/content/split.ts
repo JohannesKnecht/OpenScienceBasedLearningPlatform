@@ -1,12 +1,15 @@
-import type { CurriculumDocument } from './model'
+import type { CurriculumDocument, SmallSteps } from './model'
+import { rowsOf } from './steps.ts'
 
 type Lists = Pick<CurriculumDocument, 'courses' | 'lessons' | 'assessments'> & {
   degreeModules: NonNullable<CurriculumDocument['degreeModules']>
 }
-/** Full texts of a few courses. Rows match the entries of the index by ID. */
-export type ContentPart = Partial<Lists>
+/** Full texts of a few courses. Rows match the entries of the index by ID. `rows` holds the texts of small lessons. */
+export type ContentPart = Partial<Lists> & { rows?: Record<string, SmallSteps> }
 export interface ContentChunk {
   owners: string[]
+  /** The number of rows with small lessons. The files follow the order of the curriculum, so the number names them all. */
+  rows?: number
   part: ContentPart
 }
 
@@ -45,9 +48,10 @@ export function splitCurriculum<T extends CurriculumDocument>(document: T) {
       return { ...row, ...(row.challenges ? { challenges: row.challenges.map(challenge) } : {}) }
     }),
     lessons: document.lessons.map((row) => {
-      part(courseOfLesson.get(row.id)!).lessons.push(row)
+      part(courseOfLesson.get(row.id)!).lessons.push(titles(row))
       return {
         id: row.id,
+        ...(row.size ? { size: row.size } : {}),
         moduleId: row.moduleId,
         title: row.title,
         ...(row.shortTitle ? { shortTitle: row.shortTitle } : {}),
@@ -69,7 +73,9 @@ export function splitCurriculum<T extends CurriculumDocument>(document: T) {
       }
     }),
     degreeModules: (document.degreeModules ?? []).map((row) => {
-      part(row.id).degreeModules.push(row)
+      part(row.id).degreeModules.push(
+        row.units?.some((unit) => unit.size) ? { ...row, units: row.units.map(titles) } : row,
+      )
       const { lesson: _lesson, task: _task, solution: _solution, sections: _, ...rest } = row
       return {
         ...rest,
@@ -79,6 +85,7 @@ export function splitCurriculum<T extends CurriculumDocument>(document: T) {
           ? {
               units: row.units.map((unit, i) => ({
                 id: unit.id,
+                ...(unit.size ? { size: unit.size } : {}),
                 ...(i ? {} : { title: unit.title }),
                 cards: unit.cards.map(() => []),
                 ...(unit.review ? { review: {} } : {}),
@@ -105,12 +112,47 @@ export function splitCurriculum<T extends CurriculumDocument>(document: T) {
         (chunk.part[key] as unknown[]) = [...(chunk.part[key] ?? []), ...lists[key]]
     }
   }
+  // A course can hold hundreds of small lessons, so their texts stand in files with a few rows each.
+  size = Infinity
+  for (const [key, row] of rowsOf(document)) {
+    if (!row.size) continue
+    const { can, screens, words, reviews, steps } = row
+    const texts = { can, screens, words, reviews, steps }
+    const length = JSON.stringify(texts).length
+    if (size + length > targetSize) {
+      chunks.push({ owners: [], rows: 0, part: { rows: {} } })
+      size = 0
+    }
+    const chunk = chunks[chunks.length - 1]!
+    chunk.part.rows![key] = texts
+    chunk.rows!++
+    size += length
+  }
   const outlines = (document.degreeModules ?? []).map(({ id, units = [] }) => ({
     id,
     units: units.map(({ title }) => ({ title })),
   }))
   chunks.push({ owners: [OUTLINES], part: { degreeModules: outlines } as unknown as ContentPart })
   return { index, chunks }
+}
+
+/** The course page lists small lessons by title. */
+function titles<T extends SmallSteps>(row: T): T {
+  if (!row.size) return row
+  const { screens: _screens, words: _words, reviews: _reviews, ...rest } = row
+  return { ...rest, steps: row.steps!.map(({ id, title }) => ({ id, title })) } as unknown as T
+}
+
+/** Name the rows with small lessons in each file, such as `course:lesson`. */
+export function withOwners<T extends { owners: readonly string[]; rows?: number }>(
+  document: CurriculumDocument,
+  files: readonly T[],
+) {
+  const keys = [...rowsOf(document)].filter(([, row]) => row.size).map(([key]) => key)
+  return files.map((file) => ({
+    ...file,
+    owners: [...file.owners, ...keys.splice(0, file.rows ?? 0)],
+  }))
 }
 
 function challenge(row: { title: string; parts?: unknown[] }) {
@@ -126,6 +168,8 @@ export function fillCurriculum(document: CurriculumDocument, part: ContentPart) 
   for (const key of ['courses', 'lessons', 'assessments', 'degreeModules'] as const) {
     fillRows(document[key] ?? [], part[key] ?? [])
   }
+  if (part.rows)
+    for (const [key, row] of rowsOf(document)) if (part.rows[key]) fill(row, part.rows[key])
 }
 
 export function fillRows(rows: { id: string }[], part: { id: string }[]) {

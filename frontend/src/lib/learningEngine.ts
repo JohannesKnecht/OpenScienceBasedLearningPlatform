@@ -1,6 +1,7 @@
 import { scheduleRetrieval, type FlashcardSchedule } from './flashcardEngine'
 import { computed, reactive, toRaw } from 'vue'
 import { t } from './language'
+import { rowKey, solvedRows } from './smallLessons'
 import {
   activityWindow,
   countActivity,
@@ -58,15 +59,15 @@ export interface LearningProgress {
   assessmentProgress: Record<string, AssessmentProgress>
 }
 
-export const maxDailyLessons = 10
+export const maxDailyLessons = 30
 
-function lessonGoal(value: unknown): number {
+function lessonGoal(value: unknown, usual: number): number {
   return typeof value === 'number' &&
     Number.isInteger(value) &&
     value >= 0 &&
     value <= maxDailyLessons
     ? value
-    : 1
+    : usual
 }
 
 export const STORAGE_KEY = 'osblp.learning.progress.v1'
@@ -148,11 +149,12 @@ export function createLearningProgress(
 
   const modules = new Map(catalog.curriculum.degreeModules?.map((unit) => [unit.id, unit]))
 
-  const unitKeys = new Set(
-    [...modules.values()].flatMap(
-      (course) => course.units?.map((unit) => course.id + ':' + unit.id) ?? [],
-    ),
-  )
+  const isBaseLesson = (key: string) => !modules.has(key.split(':')[0]!)
+  /** A lesson that the learner solves by its own problem. A whole base lesson has a check of its skills instead. */
+  function isUnit(key: string) {
+    const row = catalog.getRow(rowKey(key))
+    return !!row && (rowKey(key) === key ? !isBaseLesson(key) : !!row.size)
+  }
 
   function knownModules(ids?: string[]) {
     return Array.isArray(ids) ? [...new Set(ids.filter((id) => modules.has(id)))] : []
@@ -176,7 +178,7 @@ export function createLearningProgress(
       selectedModules: knownModules(parsed.selectedModules),
       completedModules: knownModules(parsed.completedModules),
       solvedUnits: Array.isArray(parsed.solvedUnits)
-        ? [...new Set(parsed.solvedUnits.filter((key) => unitKeys.has(key)))]
+        ? [...new Set(parsed.solvedUnits.filter(isUnit))]
         : [],
       dailyActivity: parsed.dailyActivity ?? fromEvidence(parsed.evidence ?? [], Date.now()),
       targetLessonIds: parsed.targetLessonIds?.filter((id) => getLesson(id)) ?? [],
@@ -204,7 +206,7 @@ export function createLearningProgress(
   }
 
   function setDailyLessonGoal(value: number) {
-    if (value !== lessonGoal(value)) throw new RangeError('Invalid daily lesson goal')
+    if (lessonGoal(value, -1) < 0) throw new RangeError('Invalid daily lesson goal')
     progressState.dailyLessonGoal = value
     persist()
   }
@@ -213,7 +215,7 @@ export function createLearningProgress(
   // its assessment is passed, the exercise is saved or the case is completed.
   // Revealing its cards or reopening it does not advance the count.
   function dailyPlan(at = Date.now()) {
-    const goal = lessonGoal(progressState.dailyLessonGoal)
+    const goal = lessonGoal(progressState.dailyLessonGoal, usualGoal.value)
     const day = progressState.dailyLesson
     if (!day || day.date !== localDate(at))
       return { goal, completed: 0, current: undefined, remaining: goal }
@@ -223,7 +225,7 @@ export function createLearningProgress(
     const finished = key.startsWith('lesson:')
       ? getLessonState(key.slice(7)) === 'mastered'
       : key.startsWith('unit:')
-        ? progressState.solvedUnits?.includes(key.slice(5))
+        ? isUnitSolved(key.slice(5))
         : key.startsWith('module:') && progressState.completedModules?.includes(key.slice(7))
     const completed = prior + Number(!!finished)
     return {
@@ -562,6 +564,13 @@ export function createLearningProgress(
     (progressState.selectedModules ?? []).flatMap((id) => modules.get(id) ?? []),
   )
 
+  // A small lesson takes a few minutes, an older one takes a quarter of an hour.
+  const usualGoal = computed(() => {
+    const units = selectedModules.value.flatMap((course) => course.units ?? [])
+    const rows = hasExplicitSelection.value ? [...targetLessons.value, ...units] : allLessons
+    return rows.some((row) => row.size) ? 3 : 1
+  })
+
   // An empty explicit selection is the unrestricted plan. The learner can
   // focus it by adding a course or program without writing thousands of IDs.
   const hasExplicitSelection = computed(
@@ -653,9 +662,17 @@ export function createLearningProgress(
     recordCourseActivity()
   }
 
+  /** A small lesson also counts once the learner has solved the lesson at the end of its row. */
+  function isUnitSolved(key: string) {
+    const row = solvedRows(progressState.solvedUnits).get(rowKey(key))
+    if (row?.whole) return true
+    if (isBaseLesson(key) && getLessonState(rowKey(key).split(':')[1]!) === 'mastered') return true
+    return row?.steps.has(key.slice(key.indexOf(':') + 1)) ?? false
+  }
+
   function solveUnit(courseId: string, unitId: string, assisted = false) {
     const key = courseId + ':' + unitId
-    if (!unitKeys.has(key) || progressState.solvedUnits?.includes(key)) return
+    if (!isUnit(key) || progressState.solvedUnits?.includes(key)) return
     ;(progressState.solvedUnits ??= []).push(key)
     progressState.unitReviews = scheduleRetrieval(
       progressState.unitReviews ?? {},
@@ -663,20 +680,20 @@ export function createLearningProgress(
       assisted ? 'again' : 'good',
       Date.now(),
     )
-    recordCourseActivity()
+    recordCourseActivity(isBaseLesson(key) ? 'lesson' : 'module')
   }
 
   function reviewUnit(key: string, correct: boolean, at = Date.now()) {
     const schedule = progressState.unitReviews
-    if (!unitKeys.has(key) || !schedule?.[key] || schedule[key].dueAt > at) return
+    if (!isUnit(key) || !schedule?.[key] || schedule[key].dueAt > at) return
     progressState.unitReviews = scheduleRetrieval(schedule, key, correct ? 'good' : 'again', at)
     countActivity((progressState.dailyActivity ??= {}), at, 'answers')
     markActiveDay(at)
     persist()
   }
 
-  function recordCourseActivity() {
-    progressState.lastStudyFormat = 'module'
+  function recordCourseActivity(format: 'module' | 'lesson' = 'module') {
+    progressState.lastStudyFormat = format
     const at = Date.now()
     countActivity((progressState.dailyActivity ??= {}), at, 'answers')
     markActiveDay(at)
@@ -906,6 +923,7 @@ export function createLearningProgress(
     toggleProgram,
     addCoursePath,
     completeModule,
+    isUnitSolved,
     solveUnit,
     reviewUnit,
     removeTargetLesson,

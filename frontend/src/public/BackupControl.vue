@@ -116,7 +116,7 @@ function download() {
 
 const choice = ref<'mine' | 'all'>('mine')
 const files = computed(() => ({
-  mine: textsOf(learnersCourses(workspace, deck?.persistence.load() ?? {}, Date.now())),
+  mine: textsOf(learnersCourses(workspace, deck?.persistence.load() ?? {}, Date.now()), true),
   all: allTexts,
 }))
 function megabytes(rows: readonly { size: number }[]) {

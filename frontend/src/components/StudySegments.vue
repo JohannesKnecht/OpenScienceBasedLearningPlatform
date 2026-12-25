@@ -1,9 +1,13 @@
 <script lang="ts">
 export type Segment =
-  { kind: 'text' | 'code'; value: string } | { kind: 'math'; html: string; display: boolean }
+  | { kind: 'text' | 'code'; value: string }
+  | { kind: 'math'; html: string; display: boolean }
+  /** A word with an explanation. The learner can tap it. */
+  | { kind: 'word'; value: string; word: string }
 </script>
 <script setup lang="ts">
 defineProps<{ segments: Segment[] }>()
+defineEmits<{ word: [word: string] }>()
 </script>
 <template>
   <template v-for="(segment, index) in segments" :key="index"
@@ -14,10 +18,29 @@ defineProps<{ segments: Segment[] }>()
       :class="{ 'study-equation--display': segment.display }"
       v-html="segment.html"
     ></span
+    ><button
+      v-else-if="segment.kind === 'word'"
+      type="button"
+      class="word"
+      @click="$emit('word', segment.word)"
+    >
+      {{ segment.value }}</button
     ><template v-else>{{ segment.value }}</template></template
   >
 </template>
 <style scoped>
+.word {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  text-decoration: underline dotted var(--color-accent) 2px;
+  text-underline-offset: 0.22em;
+}
 code {
   font-size: 0.9em;
   border-radius: 3px;

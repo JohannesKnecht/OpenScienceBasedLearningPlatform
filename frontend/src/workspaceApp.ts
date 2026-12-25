@@ -35,7 +35,9 @@ export function createLearningApp(
     if (
       workspace.session.state.active &&
       (currentPhase === 'review' || currentPhase === 'newCards') &&
-      ['lesson', 'lesson-legacy', 'practice', 'practice-legacy', 'module'].includes(String(to.name))
+      ['lesson', 'lesson-legacy', 'practice', 'practice-legacy', 'module', 'play'].includes(
+        String(to.name),
+      )
     ) {
       return { name: 'learn', query: { session: 'active' }, replace: true }
     }
@@ -52,9 +54,18 @@ export function createLearningApp(
       to.name === 'course' ||
       to.name === 'backup' ||
       to.name === 'graph' ||
-      ((to.name === 'learn' || to.name === 'module') && to.query.session !== 'active')
+      ((to.name === 'learn' || to.name === 'module' || to.name === 'play') &&
+        to.query.session !== 'active')
     ) {
       workspace.session.stop()
+    }
+    if (
+      to.name === 'play' &&
+      to.query.session === 'active' &&
+      (!workspace.session.state.active ||
+        workspace.session.state.lessonId !== `play:${to.params.course}:${to.params.row}`)
+    ) {
+      return { name: 'play', params: to.params, replace: true }
     }
     if (
       to.name === 'module' &&
@@ -66,6 +77,10 @@ export function createLearningApp(
     }
     if (['lesson', 'lesson-legacy', 'practice', 'practice-legacy'].includes(String(to.name))) {
       const lessonId = typeof to.params.lessonSlug === 'string' ? to.params.lessonSlug : ''
+      const owner = workspace.catalog.getLessonModule(lessonId)?.courseId
+      // The small lessons took the place of this page.
+      if (owner && workspace.catalog.getLesson(lessonId)?.size)
+        return { name: 'play', params: { course: owner, row: lessonId }, replace: true }
       if (!workspace.session.state.active || workspace.session.state.lessonId !== lessonId) {
         const courseId = workspace.catalog.getLessonModule(lessonId)?.courseId
         if (!courseId) return { name: 'courses' }
@@ -79,6 +94,7 @@ export function createLearningApp(
         }
       }
       workspace.session.select(
+        'lesson',
         String(to.name).startsWith('practice') ? t('Practice') : t('Lesson'),
         lessonId,
       )
@@ -87,6 +103,11 @@ export function createLearningApp(
   router.beforeResolve(async (to) => {
     if (!workspace.content) return
     const { id, courseId, lessonSlug } = to.params
+    if (to.name === 'play') {
+      const course = String(to.params.course)
+      await workspace.content.load([course, course + ':' + to.params.row])
+      return
+    }
     const course =
       to.name === 'module'
         ? id

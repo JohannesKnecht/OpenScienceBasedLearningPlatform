@@ -1,13 +1,17 @@
-import type { CourseProblem, DegreeModule, Lesson } from '../content/model'
+import type { CourseProblem, CourseUnit, DegreeModule, Lesson } from '../content/model'
+import { localDate } from './activity'
 import type { Flashcard, FlashcardSchedule } from './flashcardEngine'
 import { courseContents } from './courseContents'
 import { courseStatus } from './programCourse'
+import { cardsOf, laterProblem, lessonOf, nextInRow, rowKey, solvedRows } from './smallLessons'
 import type { LearningWorkspace } from './workspace'
 
 export type StudyStep =
   | { kind: 'review'; skillId: string }
   | { kind: 'card'; card: Flashcard; newCard: boolean }
   | { kind: 'lesson'; lesson: Lesson; warmup: boolean }
+  /** A small lesson, or the lesson at the end of its row. */
+  | { kind: 'small'; key: string }
   | { kind: 'exercise'; key: string; unit: CourseProblem }
   | { kind: 'module'; module: DegreeModule }
   | { kind: 'done' }
@@ -18,9 +22,44 @@ export function stepCourse({ catalog }: LearningWorkspace, step: StudyStep): str
   const ofSkill = (id?: string) => ofLesson(id && catalog.getSkill(id)?.lessonIds[0]) || undefined
   if (step.kind === 'module') return step.module.id
   if (step.kind === 'lesson') return ofLesson(step.lesson.id) || undefined
-  if (step.kind === 'exercise') return step.key.split(':')[0]
+  if (step.kind === 'exercise' || step.kind === 'small') return step.key.split(':')[0]
   if (step.kind === 'review') return ofSkill(step.skillId)
   if (step.kind === 'card') return step.card.moduleId ?? ofSkill(step.card.prerequisites[0])
+}
+
+/** The latest solved lessons in rows of small ones. Their new cards come up in the next session, also after free play. */
+function latelySolved({ catalog, progress }: LearningWorkspace) {
+  const keys = (progress.progressState.solvedUnits ?? []).slice(-40)
+  return keys.filter((key) => catalog.getRow(rowKey(key))?.size)
+}
+
+/** The course of a step and the rows of small lessons whose texts it needs. */
+export function stepTexts(workspace: LearningWorkspace, step: StudyStep) {
+  const key =
+    step.kind === 'card'
+      ? /^unit:(.+):\d+$/.exec(step.card.id)?.[1]
+      : step.kind === 'small' || step.kind === 'exercise'
+        ? step.key
+        : undefined
+  const rows = [...latelySolved(workspace), ...(key ? [key] : [])].map(rowKey)
+  return [...new Set([stepCourse(workspace, step), ...rows])].filter((id): id is string => !!id)
+}
+
+/** The courses that this learner needs next, all rows with something to review and the next rows of each course. */
+export function learnersTexts(workspace: LearningWorkspace, cards: FlashcardSchedule, now: number) {
+  const { catalog, progress } = workspace
+  const courses = learnersCourses(workspace, cards, now)
+  const rows = solvedRows(progress.progressState.solvedUnits)
+  const ahead = courses.flatMap((id) => {
+    const units = catalog.curriculum.degreeModules?.find((row) => row.id === id)?.units
+    const next = units
+      ? units.filter((unit) => !rows.get(id + ':' + unit.id)?.whole)
+      : catalog
+          .getOrderedCourseLessons(id)
+          .filter((lesson) => progress.getLessonState(lesson.id) !== 'mastered')
+    return next.slice(0, 12).map((row) => id + ':' + row.id)
+  })
+  return [...new Set([...courses, ...ahead, ...rows.keys()])]
 }
 
 /** The courses that this learner needs next: the plan, everything started and the course of the next step. */
@@ -29,7 +68,7 @@ export function learnersCourses(
   cards: FlashcardSchedule,
   now: number,
 ) {
-  const { catalog, progress, deck } = workspace
+  const { catalog, progress, deck, findCard } = workspace
   const state = progress.progressState
   const known = new Set(
     [...catalog.allCourses, ...(catalog.curriculum.degreeModules ?? [])].map((row) => row.id),
@@ -37,8 +76,8 @@ export function learnersCourses(
   const started = [
     ...(state.solvedUnits ?? []).map((key) => key.split(':')[0]),
     ...(state.completedModules ?? []),
-    ...(deck?.cards ?? [])
-      .filter((card) => cards[card.id])
+    ...Object.keys(cards)
+      .flatMap((id) => (deck && findCard(id)) || [])
       .map((card) => stepCourse(workspace, { kind: 'card', card, newCard: false })),
     ...Object.entries(state.skillProgress)
       .filter(([, skill]) => skill.state !== 'not_started')
@@ -56,7 +95,8 @@ export function learnersCourses(
 
 /** The dashboard and the session use the same eligibility and ordering rules. */
 export function studyPlan(workspace: LearningWorkspace, cards: FlashcardSchedule, now: number) {
-  const { catalog, progress, deck } = workspace
+  const { catalog, progress, deck, findCard } = workspace
+  const rows = solvedRows(progress.progressState.solvedUnits)
   const hasGoal = progress.hasExplicitSelection.value
   const modules = hasGoal
     ? progress.selectedModules.value
@@ -103,45 +143,56 @@ export function studyPlan(workspace: LearningWorkspace, cards: FlashcardSchedule
     const next = statuses.get(course.id)?.next
     return next ? 'unit:' + course.id + ':' + next.id : 'module:' + course.id
   }
+  function courseLesson(id: string) {
+    return catalog.getLessonModule(id)?.courseId + ':' + id
+  }
+  function lessonKey(lesson: Lesson) {
+    const next = nextInRow(lesson, rows.get(courseLesson(lesson.id)))
+    return next === lesson
+      ? 'lesson:' + lesson.id
+      : 'unit:' + courseLesson(lesson.id).split(':')[0] + ':' + next.id
+  }
+  /** The published lesson to which a key of the daily plan belongs. */
+  function rowOf(key: string) {
+    return key.startsWith('lesson:') ? courseLesson(key.slice(7)) : rowKey(key.replace(/^\w+:/, ''))
+  }
   // A pinned lesson stays pinned while it is in the current selection.
   // Removing its course must not strand the remaining daily slot until midnight.
-  const pinned =
-    daily.current &&
-    (modules.some((m) => pending.has(m.id) && keyFor(m) === daily.current) ||
-      lessons.some(
-        (l) =>
-          'lesson:' + l.id === daily.current &&
-          ['ready', 'learning'].includes(progress.getLessonState(l.id)),
-      ))
-      ? daily.current
-      : undefined
-  const replacePinned = !!daily.current && !pinned
-  const nextModule = paused
-    ? undefined
-    : pinned
-      ? modules.find((m) => pending.has(m.id) && keyFor(m) === pinned)
-      : readyLesson &&
-          (progress.progressState.lastStudyFormat === 'module' ||
-            (!hasGoal && !progress.progressState.lastStudyFormat))
-        ? undefined
-        : unit
-  const nextLesson = paused
-    ? undefined
-    : pinned
+  // A row of small lessons goes on for the rest of the day before another subject follows.
+  const last = progress.progressState.dailyLesson
+  const held = daily.current ?? (last?.date === localDate(now) ? last.key : undefined)
+  const pinnedModule = held
+    ? modules.find((m) => pending.has(m.id) && rowOf(keyFor(m)) === rowOf(held))
+    : undefined
+  const pinnedLesson =
+    held && !pinnedModule
       ? lessons.find(
           (l) =>
-            'lesson:' + l.id === pinned &&
+            courseLesson(l.id) === rowOf(held) &&
             ['ready', 'learning'].includes(progress.getLessonState(l.id)),
         )
-      : nextModule
-        ? undefined
-        : readyLesson
-  const key = nextModule ? keyFor(nextModule) : nextLesson ? 'lesson:' + nextLesson.id : undefined
-  const due = (deck?.cards ?? [])
-    .filter((c) => cards[c.id] && cards[c.id]!.dueAt <= now)
-    .sort((a, b) => cards[a.id]!.dueAt - cards[b.id]!.dueAt)
+      : undefined
+  const nextModule =
+    paused || pinnedLesson
+      ? undefined
+      : (pinnedModule ??
+        (readyLesson &&
+        (progress.progressState.lastStudyFormat === 'module' ||
+          (!hasGoal && !progress.progressState.lastStudyFormat))
+          ? undefined
+          : unit))
+  const nextLesson = paused || nextModule ? undefined : (pinnedLesson ?? readyLesson)
+  const key = nextModule ? keyFor(nextModule) : nextLesson ? lessonKey(nextLesson) : undefined
+  const replacePinned = !!daily.current && daily.current !== key
+  const due = !deck
+    ? []
+    : Object.keys(cards)
+        .filter((id) => cards[id]!.dueAt <= now)
+        .sort((a, b) => cards[a]!.dueAt - cards[b]!.dueAt)
+        .flatMap((id) => findCard(id) ?? [])
   function cardsFor(key: string | undefined) {
     if (!key) return []
+    if (key.includes('/')) return deck ? cardsOf(catalog, key.slice(5)) : []
     if (key.startsWith('unit:') || key.startsWith('module:'))
       return deck?.cards.filter((card) => card.id.startsWith(key + ':')) ?? []
     const lesson = catalog.getLesson(key.slice(7))
@@ -165,24 +216,31 @@ export function studyPlan(workspace: LearningWorkspace, cards: FlashcardSchedule
     (previous.startsWith('lesson:')
       ? progress.getLessonState(previous.slice(7)) === 'mastered'
       : previous.startsWith('unit:')
-        ? progress.progressState.solvedUnits?.includes(previous.slice(5))
+        ? progress.isUnitSolved(previous.slice(5))
         : previous.startsWith('module:') &&
           progress.progressState.completedModules?.includes(previous.slice(7)))
       ? previous
       : undefined
-  const taughtFresh = unseen(taughtKey)
+  const taught = new Set(taughtKey ? [taughtKey] : [])
+  for (const key of latelySolved(workspace)) {
+    const lesson = catalog.getLesson(rowKey(key).split(':')[1]!)
+    taught.add('unit:' + key)
+    if (lesson && progress.getLessonState(lesson.id) === 'mastered')
+      taught.add('lesson:' + lesson.id)
+  }
+  const taughtFresh = [...taught].flatMap(unseen)
   const plannedFresh = unseen(key)
   const newCard = taughtFresh[0]
   const schedule = progress.progressState.unitReviews ?? {}
   const exercises = Object.entries(schedule)
     .filter(([, entry]) => entry && entry.dueAt <= now)
     .sort(([, a], [, b]) => a!.dueAt - b!.dueAt)
-    .flatMap(([key]) => {
-      const [courseId, id] = key.split(':')
-      const unit = catalog.curriculum.degreeModules
-        ?.find((c) => c.id === courseId)
-        ?.units?.find((u) => u.id === id)
-      return unit ? [{ key, unit: unit.review ?? unit }] : []
+    .flatMap(([key, entry]) => {
+      const unit = lessonOf(catalog, key) as CourseUnit | undefined
+      if (unit) return [{ key, unit: laterProblem(unit, (entry!.memory?.reps ?? 1) - 1) }]
+      // The problem of a small lesson arrives with its texts. Nobody can solve a lesson that was taken out.
+      const row = catalog.getRow(rowKey(key))
+      return row?.size && !row.steps ? [{ key, unit: { task: '', answers: [], solution: '' } }] : []
     })
   const reviewCount = due.length + reviews.length + exercises.length
   const resumeRecall =
@@ -215,8 +273,12 @@ export function selectStudyStep(
 ): StudyStep {
   const { catalog, progress } = workspace
   const plan = studyPlan(workspace, cards, now)
-  const { nextLesson, nextModule, reviews, exercises, due, newCard, resumeRecall } = plan
+  const { nextLesson, nextModule, key, reviews, exercises, due, newCard, resumeRecall } = plan
   function newLesson(): StudyStep | undefined {
+    const small = key?.startsWith('lesson:')
+      ? catalog.getLessonModule(key.slice(7))?.courseId + key.slice(6)
+      : key?.replace(/^\w+:/, '')
+    if (small && catalog.getRow(rowKey(small))?.size) return { kind: 'small', key: small }
     if (nextModule) return { kind: 'module', module: nextModule }
     if (nextLesson) {
       const warmup = catalog.curriculum.warmup

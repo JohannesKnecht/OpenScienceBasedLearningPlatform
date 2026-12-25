@@ -123,6 +123,13 @@ export function validateCurriculum(document: CurriculumDocument): void {
       throw new Error(`Lesson ${lesson.id} needs an objective and introduced terms`)
     }
 
+    // The small lessons in front explain and demonstrate everything. The lesson keeps one sentence.
+    if (lesson.steps) {
+      if (!lesson.steps.length || !lesson.sections[0]?.body[0]?.trim())
+        throw new Error(`Lesson ${lesson.id} needs small lessons and a sentence to keep`)
+      return
+    }
+
     if (
       lesson.sections.length !== 2 ||
       lesson.sections.some(

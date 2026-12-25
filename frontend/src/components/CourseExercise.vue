@@ -10,6 +10,8 @@ const props = defineProps<{
   active: boolean
   review?: boolean
   alternate?: boolean
+  /** What to say after a wrong answer in a review. */
+  miss?: string
 }>()
 const emit = defineEmits<{ solved: [assisted: boolean]; reviewed: [correct: boolean]; next: [] }>()
 const assisted = ref(false)
@@ -67,7 +69,7 @@ async function retry() {
       <p v-if="result === 'miss'" class="miss">
         {{
           review
-            ? t('Not quite. This problem will return sooner.')
+            ? (miss ?? t('Not quite. This problem will return sooner.'))
             : t('Not quite. Compare your reasoning and retry.')
         }}
       </p>
@@ -85,7 +87,7 @@ async function retry() {
     <button
       v-else-if="result === 'correct' && active"
       type="button"
-      class="ui-button primary"
+      class="ui-button primary save"
       @click="emit('solved', assisted)"
     >
       {{ t('Save & continue') }}

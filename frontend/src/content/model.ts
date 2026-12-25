@@ -99,7 +99,7 @@ export interface Skill {
   }
 }
 
-export interface Lesson {
+export interface Lesson extends SmallSteps {
   id: string
   moduleId: string
   title: string
@@ -162,7 +162,98 @@ export interface CourseTutorial {
   check: string
 }
 
-export interface CourseUnit extends CourseProblem {
+/** A picture as data. `lib/figure.ts` draws it, and `python/osblp/figures.py` checks it. Names of parts can be tapped. */
+export type Figure = { mark?: string[] } & (
+  | {
+      kind: 'line'
+      from: number
+      to: number
+      step?: number
+      unit?: string
+      ranges?: [from: number, to: number, name: string][]
+      points?: [value: number, name: string][]
+    }
+  | { kind: 'bars'; bars: [name: string, value: number][]; unit?: string }
+  | { kind: 'cells'; rows: [name: string, cells: string[]][]; below?: string[] }
+  | { kind: 'grid'; rows: number; columns: number; fill?: [name: string, count: number][] }
+  | {
+      kind: 'graph'
+      edges: [from: string, to: string, label?: string][]
+      nodes?: string[]
+      arrows?: boolean
+    }
+  | {
+      kind: 'time'
+      from?: number
+      to: number
+      unit?: string
+      rows: [name: string, spans: [from: number, to: number][]][]
+    }
+  | {
+      kind: 'wave'
+      from?: number
+      to: number
+      unit?: string
+      /** Each change is a moment and the value from then on. */
+      rows: [name: string, changes: [time: number, value: number][]][]
+      /** Names for the values 0, 1, 2 and so on. */
+      levels?: string[]
+      points?: [time: number, name: string][]
+      slope?: boolean
+    }
+  | {
+      kind: 'plot'
+      x: [name: string, from: number, to: number]
+      y: [name: string, from: number, to: number]
+      curves?: [formula: string, name: string][]
+      points?: [x: number, y: number, name: string][]
+      slider?: [name: string, from: number, to: number, step: number, start?: number]
+    }
+  | {
+      kind: 'draw'
+      points: Record<string, [x: number, y: number]>
+      lines?: [from: string, to: string, label?: string][]
+      arrows?: [from: string, to: string, label?: string][]
+      circles?: [center: string, radius: number][]
+      angles?: [from: string, vertex: string, to: string, label: string][]
+    }
+  | { kind: 'lines'; lines: string[] }
+)
+
+/** One small step of a lesson. The learner acts, then `why` or the text beside a choice gives the reason. */
+export interface Screen {
+  text?: string
+  figure?: Figure
+  ask?: string
+  /** The right choice stands first. The view mixes them. */
+  choices?: [choice: string, feedback: string][]
+  answers?: string[]
+  order?: string[]
+  pairs?: [left: string, right: string][]
+  tap?: string
+  why?: string
+}
+
+/**
+ * A published lesson can stand at the end of a row of small lessons with one new thing each. It then puts their pieces
+ * together. The index knows only the length of a row, and the texts arrive in files of their own.
+ */
+export interface SmallSteps {
+  /** The number of lessons in the row, the published one included. */
+  size?: number
+  /** The small lessons in front of the published one. Their IDs have the form `lesson/step`. */
+  steps?: CourseUnit[]
+  /** What the learner can do after this lesson. */
+  can?: string
+  /** The learner acts on each screen. `lesson` then holds the sentence to keep. */
+  screens?: Screen[]
+  /** Explanations that the learner opens by tapping a word. */
+  words?: Record<string, string>
+  /** More problems for later days. */
+  reviews?: CourseProblem[]
+}
+
+export interface CourseUnit extends CourseProblem, SmallSteps {
   tutorial?: CourseTutorial
   review?: CourseProblem
   id: string
