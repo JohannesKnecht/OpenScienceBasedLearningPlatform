@@ -52,16 +52,6 @@ export function keyboard(answers: string[]) {
   return answers.some((answer) => /^\d+$/.test(answer)) ? 'numeric' : 'text'
 }
 
-/** Whether the answer of a card can be typed without a doubt about its form: a number, a sign or one word. */
-export function canType(answer: string) {
-  const plain = answer
-    .trim()
-    .replace(/^\$|\$$/g, '')
-    .replace(/\.$/, '')
-    .trim()
-  return /^(?:[+−-]?\d+(?:[.,/]\d+)?|\p{L}{2,24}|[^\s\\]{1,2})$/u.test(plain) && plain
-}
-
 /** The items to sort or the tiles of a line. Those that do not belong come last. */
 export const itemsOf = (question: Question) => [
   ...(question.build ?? question.order ?? []),

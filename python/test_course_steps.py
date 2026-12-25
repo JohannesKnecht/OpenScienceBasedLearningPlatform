@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 
 from osblp import course_run, course_steps, screens, steps
 from osblp.course_extend import Workspace
@@ -39,7 +40,7 @@ def old(key, **changes):
 def published(key, **changes):
     n = next(NUMBERS)
     return {"id": key, "node": f"cups:{key}", "title": f"Rows {n}", "task": f"A bar has {n} rows of 2 cups. How many cups are there?", "answers": [str(2 * n)],
-            "solution": f"Each row holds 2 cups.\nThere are {2 * n} cups.", "cards": [[f"What is row {n}?", "A line of cups."]], "text": "Rows are lines.", "words": {}, "needs": [], **changes}
+            "solution": f"Each row holds 2 cups.\nThere are {2 * n} cups.", "cards": [[f"What stands in row {n}?", "Cups."]], "text": "Rows are lines.", "words": {}, "needs": [], **changes}
 
 
 def step(key, *new):
@@ -265,6 +266,26 @@ class StepsTests(TestCase):
         self.assertEqual({k: v for k, v in done["lessons"].items() if k == "trays"}, {k: v for k, v in draft["lessons"].items() if k == "trays"})
         self.root = first
 
+    def test_somebody_can_read_the_first_packet_before_the_rest_is_written(self):
+        (self.root / "first").write_text("1")
+        written = lambda: [name for name, *_ in self.asked if name.startswith("screens")]
+        with patch.object(course_steps, "MOST", 3):
+            with self.assertRaises(FileNotFoundError):
+                self.play(self.model)
+            self.assertEqual(["screens-1"], written())
+            (self.root / "first").unlink()
+            self.play(self.model)
+        self.assertEqual(["screens-1", "screens-2"], written())
+
+    def test_two_courses_may_ask_the_same_question_if_its_answer_is_clear(self):
+        doubt = lambda courses="ab", **places: course_steps.doubtful({k.replace("_", ":"): v for k, v in places.items()}, courses)
+        self.assertFalse(doubt(a_one="A line of cups.", b_one="A row of numbers."))
+        self.assertFalse(doubt(a_one="7", b_one="$7$."))
+        self.assertTrue(doubt(a_one="Resistance.", b_one="Radius."))
+        self.assertFalse(doubt(a_one="Resistance.", b_one=""))
+        self.assertTrue(doubt(a_one="7", a_two="7"))
+        self.assertFalse(doubt("c", a_one="Resistance.", b_one="Radius."))
+
     def test_groups_of_neighbours_have_about_the_same_size(self):
         self.assertEqual([[5, 5], [5, 5]], course_steps.shares([5, 5, 5, 5], 10, int))
         self.assertEqual([[1, 1, 9], [9, 1, 1]], course_steps.shares([1, 1, 9, 9, 1, 1], 11, int))
@@ -348,6 +369,30 @@ class InstallTests(TestCase):
         self.assertEqual({r["id"]: pick(r, kept) for r in self.base(self.before)}, {r["id"]: pick(r, kept) for r in self.base(self.after)})
         self.assertEqual(self.before["assessments"], self.after["assessments"])
         self.assertEqual(self.before["flashcards"], self.after["flashcards"])
+
+    def test_old_cards_get_wrong_answers_and_a_question_may_accept_several_spellings(self):
+        space, wrong = deepcopy(self.space), ["Not this one.", "Nor this one."]
+        first = {}
+        for row in deepcopy(self.drafts):
+            key, lesson = next(iter(row["lessons"].items()))
+            before = next(r for r in course_steps.published(self.space, self.before, row["course"]) if r["id"] == key)
+            texts, entry = lesson["published"], {k: v for k, v in lesson["entry"].items() if k != "checked"}
+            texts["cards"] = [[q, a, wrong] for q, a in before["cards"]]
+            if "tasks" in before:
+                texts["tasks"] = [{**t, "answers": [*t["answers"], "another spelling"]} for t in before["tasks"]]
+            frozen = {**{k: before[k] for k in ("task", "answers", "solution") if "task" in before}, **{k: texts[k] for k in ("lesson", "cards") if "task" in before or k == "lesson"}}
+            lesson["entry"]["checked"] = steps.stamp(entry, frozen)
+            first[row["course"]] = (key, before)
+            course_steps.install(space, row)
+        after = space.compile()
+        key, _ = first[self.DEGREE]
+        self.assertTrue(all(card[2:] == [wrong] for card in next(u for u in self.degree(after)["units"] if u["id"] == key)["cards"]))
+        key, before = first[self.BASE]
+        lesson = next(r for r in self.base(after) if r["id"] == key)
+        self.assertTrue(lesson["definitions"] and all(d["wrong"] == wrong for d in lesson["definitions"]))
+        self.assertTrue(all(c["wrong"] == wrong for c in after["flashcards"] if c["prerequisites"] == [key]))
+        self.assertEqual([len(i["options"]) for a in self.before["assessments"] for i in a["items"]], [len(i["options"]) for a in after["assessments"] for i in a["items"]])
+        self.assertEqual([[q, a, wrong] for q, a in before["cards"]], next(r for r in course_steps.published(space, after, self.BASE) if r["id"] == key)["cards"])
 
     def test_the_catalog_knows_the_titles_and_leaves_the_screens_in_the_bank(self):
         for course, rows in ((self.BASE, self.base(self.after)), (self.DEGREE, self.degree(self.after)["units"])):

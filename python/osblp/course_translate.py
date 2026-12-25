@@ -24,7 +24,7 @@ from .term_records import locate
 TEXT = {"title", "caseTitle", "shortTitle", "tagline", "description", "entry", "summary", "objective", "outcome", "lesson", "task",
         "solution", "primer", "insight", "prompt", "check", "checks", "steps", "cards", "term", "meaning", "question", "answer", "body",
         "checkpoint", "instruction", "label", "result", "alternative", "options", "correctAnswer", "correctOrder", "placeholder",
-        "explanation", "front", "back"}
+        "explanation", "front", "back", "wrong"}
 ANSWERS = {"answers", "acceptedAnswers"}
 BRANCH = {"units", "tutorial", "review", "challenges", "parts", "sections", "definitions", "workedExamples", "trace", "items", "application"}
 SIZE = 24_000

@@ -165,7 +165,7 @@ class Catalog:
         for course in doc.get("degreeModules", []):
             for unit in course.get("units", []):
                 node = course["id"] + ":" + unit["id"]
-                for front, back in unit["cards"]:
+                for front, back, *_ in unit["cards"]:
                     self.add_card(node, front, back)
                 for label, item in (("practice", unit), ("review", unit.get("review"))):
                     if item:

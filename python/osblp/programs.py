@@ -82,9 +82,14 @@ def _cards(cards, prefix, minimum):
         raise ValueError(f"{prefix}: provide at least {count} recall cards")
     for i, pair in enumerate(cards, 1):
         card_id = f"{prefix}:{i}"
-        if not isinstance(pair, list) or len(pair) != 2 or not all(map(_text, pair)):
-            raise ValueError(f"{card_id}: expected a question and answer")
-        yield {"id": card_id, "kind": "theorem", "front": pair[0], "back": pair[1]}
+        if not isinstance(pair, list) or len(pair) not in (2, 3) or len(pair) == 3 and not two(pair[2]) or not all(map(_text, pair[:2])):
+            raise ValueError(f"{card_id}: expected a question and answer, then perhaps two wrong answers")
+        yield {"id": card_id, "kind": "theorem", "front": pair[0], "back": pair[1], **({"wrong": pair[2]} if len(pair) == 3 else {})}
+
+
+def two(wrong):
+    """Whether a card has two wrong answers."""
+    return isinstance(wrong, list) and len(wrong) == 2 and all(map(_text, wrong))
 
 
 def validate_review(uid, review):
@@ -179,7 +184,7 @@ def validate_unit(key, unit, position=0):
         raise ValueError(f"{prefix}: provide short plain-text answers")
     yield from _cards(unit["cards"], prefix, 2)
     visible = [*[unit[k] for k in _TEXT - {"source"}],
-               *answers, *(side for pair in unit["cards"] for side in pair)]
+               *answers, *(text for front, back, *wrong in unit["cards"] for text in (front, back, *sum(wrong, [])))]
     if any(LINK.search(text) for text in visible):
         raise ValueError(f"{prefix}: links belong in the source field only")
 

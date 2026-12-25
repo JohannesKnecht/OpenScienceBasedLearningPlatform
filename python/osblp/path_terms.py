@@ -67,7 +67,7 @@ def path_blocks(doc):
         graph[key] = list(dict.fromkeys(skill_node[p] for p in lesson["prerequisiteSkillIds"]))
         for i, definition in enumerate(lesson["definitions"], 1):
             add(key, f"definition.{i}", definition["term"] + " — " + definition["meaning"], True)
-            add(key, f"recall.{i}", [definition.get("question"), definition.get("answer")])
+            add(key, f"recall.{i}", [definition.get("question"), definition.get("answer"), definition.get("wrong")])
         add(key, "steps", list(lesson.get("teaches", {}).values()), True)
         add(key, "explanation", [section["body"] for section in lesson["sections"]], True)
         add(key, "example", lesson["workedExamples"])
@@ -86,7 +86,7 @@ def path_blocks(doc):
         key = "card:" + card["id"]
         graph[key] = [skill_node.get(x, "card:" + x) for x in card["prerequisites"]]
         owners[key] = next((owners[p] for p in graph[key] if p in owners), "shared")
-        add(key, "flashcard", [card["front"], card["back"]])
+        add(key, "flashcard", [card["front"], card["back"], card.get("wrong")])
     for course in doc.get("degreeModules", []):
         base = course["id"]
         parents = ["foundation:" + x if x in paths else x for x in course["requires"]]
@@ -230,7 +230,8 @@ def audit_paths(doc, policy, *, records=None, nlp=None, require_coverage=False, 
         if not isinstance(spec.get("aliases", []), list):
             raise ValueError(f"{node}: expected alias list for {label}")
         index, offset = matches[0]
-        passage = token_line(blocks[index].text)
+        # The sentence of a small lesson belongs to one word, so it can also write this word as code or in a formula.
+        passage = blocks[index].text if blocks[index].field.startswith("steps.") else token_line(blocks[index].text)
         if not any(offset <= match.start() and match.end() <= offset + len(quote)
                    for alias in [label, *spec.get("aliases", [])]
                    for match in exact(alias).finditer(passage)):

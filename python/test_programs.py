@@ -97,7 +97,9 @@ class Programs(unittest.TestCase):
             self.compile()
 
     def test_atomic_cards_use_one_based_ids_and_shared_cues(self):
-        for bad in (None, "QA", ["Q?"], ["Q?", " "], ["Q?", "A", "B"],
+        self.banks["a.json"][0]["cards"][1] = ["Q?", "A", ["B", "C"]]
+        self.assertEqual(["Q?", "A", ["B", "C"]], self.compile()["degreeModules"][0]["cards"][1])
+        for bad in (None, "QA", ["Q?"], ["Q?", " "], ["Q?", "A", "B"], ["Q?", "A", ["B"]], ["Q?", "A", ["B", ""]],
                     ["Q? Why?", "A"], ["Q?", "A. B."], ["What " * 24 + "now?", "A"],
                     ["Q?", "word " * 19], [unit()["cards"][0][0].upper(), "B"]):
             with self.subTest(card=bad), self.assertRaisesRegex(ValueError, "module:field-rates:2"):

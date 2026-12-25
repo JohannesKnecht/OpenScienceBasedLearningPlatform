@@ -86,7 +86,7 @@ def problem(row, name):
         yield f"{name}: the task has {words(row['task'])} words. Use at most 60"
 
 
-def cards(rows, old=False):
+def cards(rows):
     """A card asks for one fact. The app checks the answer, so it is typed or it stands between wrong ones."""
     shown = [{"id": f"card {i}", "kind": "theorem", "front": row[0], "back": row[1]} for i, row in enumerate(rows, 1)]
     for flag in recall_flags([], shown):
@@ -101,7 +101,7 @@ def cards(rows, old=False):
             yield f"{card['id']}: a yes-or-no question can be guessed. Ask for the thing itself"
         if match := VAGUE.search(front):
             yield f"{card['id']}: “{match[0]}” means nothing on a card. Name the thing"
-    for i, (_, answer, *more) in enumerate([] if old else rows, 1):
+    for i, (_, answer, *more) in enumerate(rows, 1):
         wrong = more[0] if more else []
         if not wrong and not typed(answer):
             yield f"card {i}: nobody types “{answer}” on a phone. Give two wrong answers as a third entry"
@@ -160,10 +160,10 @@ def lesson(row, old=False):
     if sum("choices" in r for r in reviews) > 1:
         found.append("only one review can have `choices`")
     if old:
-        # Learners know these cards and problems. Only what nobody can answer on a phone gets clearer words.
+        # Learners know these problems and cards. Only what nobody can answer on a phone gets clearer words.
         found += [f"{name}: {x}" for name, task in [*([("task", row)] if "task" in row else []), *asked(row)] if "other choices" not in task
                   for x in questions.faults({"answers": task["answers"]}, agrees)]
-        found += cards(row.get("cards", []), old)
+        found += cards(row.get("cards", []))
     else:
         if not 1 <= words(row["title"]) <= 9:
             found.append("the title needs at most 7 words")
@@ -204,7 +204,7 @@ def places(row):
     rows = [(str(i), step) for i, step in enumerate(row["screens"], 1)]
     rows += [("task", main(row))] if "task" in row else []
     rows += [(f"review {i}", r) for i, r in enumerate(row["reviews"], 1)]
-    for i, (question, answer, *wrong) in enumerate([] if row.get("old") else row.get("cards", []), 1):
+    for i, (question, answer, *wrong) in enumerate(row.get("cards", []), 1):
         rows.append((f"card {i}", {"task": question, **({"choices": [[x, ""] for x in [answer, *wrong[0]]]} if wrong else {"answers": [answer]})}))
     for name, step in rows:
         yield name, step, mixed(questions.parts(step), [row["id"], int(name) if name.isdigit() else name])

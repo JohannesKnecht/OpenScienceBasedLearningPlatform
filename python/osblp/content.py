@@ -234,6 +234,7 @@ def validate_course(rows, *, minimum_practice=3, require_question_ids=False, div
                     check.text(definition, "question", where)
                 if "answer" in definition:
                     check.text(definition, "answer", where)
+                wrong_answers(check, definition, where)
                 if _text(definition.get("term")):
                     term = _canonical_text(definition["term"]).strip().casefold()
                     if term in terms:
@@ -267,6 +268,13 @@ def validate_course(rows, *, minimum_practice=3, require_question_ids=False, div
     check.finish()
 
 
+def wrong_answers(check, card, location):
+    """With two wrong answers the app checks a card itself."""
+    wrong = card.get("wrong")
+    if "wrong" in card and not (isinstance(wrong, list) and len(wrong) == 2 and all(map(_text, wrong))):
+        check.add("wrong-answers", f"{location}.wrong", "Expected two wrong answers.")
+
+
 def validate_flashcards(bank, *, prerequisite_ids=()):
     """Validate a schemaVersion 1.0 bank or raw flashcard rows.
 
@@ -296,6 +304,7 @@ def validate_flashcards(bank, *, prerequisite_ids=()):
                       "Expected definition, theorem or translation.")
         check.text(row, "front", location)
         check.text(row, "back", location)
+        wrong_answers(check, row, location)
         check.source(row, location)
         if kind == "translation":
             source, target = row.get("sourceLanguage"), row.get("targetLanguage")

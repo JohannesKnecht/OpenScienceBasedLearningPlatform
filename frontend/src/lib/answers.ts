@@ -73,3 +73,13 @@ export function misspelled(answers: string[], input: string) {
     return long - start - end === 1
   })
 }
+
+/** Whether the answer of a card can be typed without a doubt about its form: a number, a sign or one word. */
+export function canType(answer: string) {
+  const plain = answer
+    .trim()
+    .replace(/^\$|\$$/g, '')
+    .replace(/\.$/, '')
+    .trim()
+  return /^(?:[+−-]?\d+(?:[.,/]\d+)?|\p{L}{2,24}|[^\s\\]{1,2})$/u.test(plain) && plain
+}

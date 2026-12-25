@@ -467,8 +467,8 @@ class Run(Mending):
         found, cues, shapes = {m["id"]: [] for m in modules}, {}, {}
         for module, draft in zip(modules, drafts):
             add = found[module["id"]].append
-            rows = [(u["id"], q) for u in draft["units"] for q, _ in u["cards"]]
-            rows += [(k, q) for k, r in draft.get("revise", {}).items() for q, _ in r.get("cards", [])]
+            rows = [(u["id"], q) for u in draft["units"] for q, *_ in u["cards"]]
+            rows += [(k, q) for k, r in draft.get("revise", {}).items() for q, *_ in r.get("cards", [])]
             for key, front in rows:
                 cue = " ".join(front.casefold().replace("`", "").split())
                 if cue in cues:
@@ -553,16 +553,16 @@ class Run(Mending):
         def cue(text):
             return " ".join(text.casefold().replace("`", "").split())
         catalog = Workspace(self.scope["workspace"]).compile()
-        taken = {cue(q) for m in catalog["degreeModules"] for u in [*m["units"], m] for q, _ in u["cards"]}
+        taken = {cue(q) for m in catalog["degreeModules"] for u in [*m["units"], m] for q, *_ in u["cards"]}
         taken |= {cue(c["front"]) for c in catalog["flashcards"]}
         rows = [(u["id"], u, i) for u in [*draft["units"], *({**r, "id": k, "cards": r["cards"]} for k, r in draft["revise"].items() if r.get("cards"))]
-                for i, (q, _) in enumerate(u["cards"]) if cue(q) in taken]
+                for i, (q, *_) in enumerate(u["cards"]) if cue(q) in taken]
         if not rows:
             return
-        used = taken | {cue(q) for u in [*draft["units"], *draft["revise"].values()] for q, _ in u.get("cards", [])}
+        used = taken | {cue(q) for u in [*draft["units"], *draft["revise"].values()] for q, *_ in u.get("cards", [])}
         titles = {r["id"]: r["title"] for r in self.rows}
         data = [{"number": n, "lesson": titles[key], "question": u["cards"][i][0], "answer": u["cards"][i][1],
-                 "others": [q for j, (q, _) in enumerate(u["cards"]) if j != i]} for n, (key, u, i) in enumerate(rows, 1)]
+                 "others": [q for j, (q, *_) in enumerate(u["cards"]) if j != i]} for n, (key, u, i) in enumerate(rows, 1)]
 
         def check(reply):
             if list(reply) != [str(r["number"]) for r in data]:
@@ -1037,7 +1037,7 @@ def begin(root, workspace, course, size=None):
     titles = {m["id"]: m["title"] for m in catalog["degreeModules"]}
     entry = {titles[k]: v for k, v in facts["earlierCourses"].items()}
     shared = [x["title"] for x in catalog["lessons"] if x["id"] in facts["earlierSharedLessons"]]
-    cues = {" ".join(q.casefold().split()) for m in catalog["degreeModules"] for u in [*m["units"], m] for q, _ in u["cards"]}
+    cues = {" ".join(q.casefold().split()) for m in catalog["degreeModules"] for u in [*m["units"], m] for q, *_ in u["cards"]}
     cues |= {" ".join(c["front"].casefold().split()) for c in catalog["flashcards"]}
     audience = f"An average adult. The learner {ENTRY}, but has completed the earlier lessons listed below."
     scope = {"course": course, "workspace": str(Path(workspace).resolve()), "audience": audience,
@@ -1344,8 +1344,8 @@ def look(root):
 def work(roots, command, jobs, more=None):
     """Keep all jobs busy over several courses. Earlier courses go first, and a stuck course does not stop the others.
 
-    A file named "stop" in a run folder lets the running requests of that course finish and starts no new ones.
-    `more` names further runs as soon as there is room for them."""
+    A file named "stop" in a run folder lets the running requests of that course finish and starts no new ones. A file named
+    "first" that holds a number stops a course of small lessons after so many packets. `more` names further runs as soon as there is room for them."""
     left, flying, reading, stuck, tried = {Path(r): [] for r in roots}, {}, {}, {}, {}
     seen, changed = set(left), set(left)
 
@@ -1393,7 +1393,7 @@ def work(roots, command, jobs, more=None):
                         # Some of these got their reply while the course was read.
                         left[root] = [p for p in waiting if p not in flying.values() and not replied(p)]
                     else:
-                        print(f"{root.name}: the draft is ready", flush=True)
+                        print(f"{root.name}: the {'draft is' if (root / 'draft.json').exists() else 'first packets are'} ready", flush=True)
                         del left[root]
                     continue
                 path = flying.pop(item)

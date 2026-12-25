@@ -3,15 +3,23 @@ import BackupControl from './BackupControl.vue'
 import SensorLab from './SensorLab.vue'
 import ThresholdLab from './ThresholdLab.vue'
 import { authoredCards, contentLoader, curriculumIndex, untranslated } from './content'
-import { browserFlashcardPersistence, definitionCards, degreeCards } from '../lib/flashcardEngine'
+import {
+  browserFlashcardPersistence,
+  checkedCard,
+  definitionCards,
+  degreeCards,
+} from '../lib/flashcardEngine'
 import { browserLearningPersistence } from '../lib/learningEngine'
 import { stepCardIds } from '../lib/smallLessons'
 import type { LearningWorkspaceOptions } from '../lib/workspace'
 import ProgrammingIntro from './ProgrammingIntro.vue'
 import { t } from '../lib/language'
 
+const lessonOfSkill = new Map(
+  curriculumIndex.lessons.flatMap((lesson) => lesson.skillIds.map((id) => [id, lesson])),
+)
 const flashcards = [
-  ...authoredCards,
+  ...authoredCards.map((card) => checkedCard(card, lessonOfSkill.get(card.prerequisites[0]!))),
   ...definitionCards(curriculumIndex.lessons),
   ...degreeCards(curriculumIndex.degreeModules ?? []),
 ]

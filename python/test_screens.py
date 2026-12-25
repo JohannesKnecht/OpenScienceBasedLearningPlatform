@@ -70,8 +70,10 @@ class ScreenTests(TestCase):
 
     def test_a_sound_lesson_passes(self):
         self.assertEqual([], self.faults(small("sum")))
-        row = {**old("sum"), "title": "Sums", "task": "What is 1 + 1?", "answers": ["2"], "solution": "Count both.\nIt is 2.", "cards": [["What is a sum?", "The result of adding."]]}
+        row = {**old("sum"), "title": "Sums", "task": "What is 1 + 1?", "answers": ["2"], "solution": "Count both.\nIt is 2.", "cards": [["What is a sum?", "The result of adding.", ["One of the added numbers.", "The larger of two numbers."]]]}
         self.assertEqual([], self.faults(row, True))
+        # The app checks the cards of a published lesson too.
+        self.assertRegex(self.faults({**row, "cards": [["What is a sum?", "The result of adding."]]}, True)[0], "two wrong answers")
 
     def test_each_screen_asks_one_thing_that_somebody_can_answer_on_a_phone(self):
         good = small("sum")["screens"][0]
