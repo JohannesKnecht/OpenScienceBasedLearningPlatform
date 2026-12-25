@@ -89,6 +89,12 @@ class PathTerms(unittest.TestCase):
         self.assertEqual(["first:early", "first:soon"], errors({"first:early": {"terms": [{**quote, "from": "first:meaning"}]}}))
         self.assertEqual(["first:early", "first:soon"], errors({"first:early": {"terms": [{**quote, "quote": "Old."}]}}))
 
+    def test_one_word_for_two_terms_is_named(self):
+        self.bank["units"].append(lesson("trial", "A trial tests a new idea."))
+        self.policy["concepts"].append(dict(term="trial", aliases=["Tries"], introducedBy="first:trial", evidence="A trial tests a new idea."))
+        with self.assertRaisesRegex(ValueError, r"first: one word stands for two terms: tries \(trie and trial\)"):
+            audit_paths(workspace(self.bank), self.policy)
+
     def test_checks_every_operative_part_even_when_collapsed_in_reader(self):
         early = lesson("early", "Retries are unrelated.", task="Use a trie.", answers=["trie"],
                        cards=[["Which trie?", "Two tries."]], solution="Store a trie.",

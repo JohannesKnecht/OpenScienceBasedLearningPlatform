@@ -209,9 +209,10 @@ class RunTests(TestCase):
         request = (self.root / "requests/x.md").resolve()
         request.write_text("Text.")
         run = lambda root: type("Run", (), {"waiting": [request]})()
-        with mock.patch.object(course_run, "advance", run), redirect_stdout(io.StringIO()):
+        with mock.patch.object(course_run, "advance", run), redirect_stdout(io.StringIO()) as out:
             stuck = course_run.work([self.root], "echo limit >&2; false", 2)
         self.assertIn("limit", stuck[self.root])
+        self.assertIn(f"{self.root.name} needs a look", out.getvalue())
 
     def test_a_stop_file_pauses_one_course(self):
         (self.root / "stop").touch()
@@ -420,6 +421,10 @@ class RunTests(TestCase):
                               item("bowl", [], "A bowl holds some soup.")]}]
         course_run.distinct(rows, [{"term": "vessel", "aliases": ["mug", "bowl"]}])
         self.assertEqual([[("agree on", ["agrees on"])], [("agree", ["agreeing"])]], [[(c["term"], c["aliases"]) for c in r["concepts"]] for r in rows])
+        rows = [{"concepts": [item("z-score", ["z"], "A z-score counts standard deviations.")]},
+                {"concepts": [item("standard value", ["Z"], "A standard value has the mean 0.")]}]
+        course_run.distinct(rows, [])  # The audit of the paths reads z and Z as one word.
+        self.assertEqual([["z"], []], [r["concepts"][0]["aliases"] for r in rows])
 
     def test_a_missing_explanation_leaves_a_table_whole(self):
         table = "| cup | saucer |\n| 1 | 2 |\n"

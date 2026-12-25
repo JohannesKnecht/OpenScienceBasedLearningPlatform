@@ -33,7 +33,7 @@ from .audit import digest
 from .course_builder import identifier
 from .course_extend import CARDS, TEXT, Workspace, brief, correct, dump, install, similar
 from .graph import prerequisite_closure
-from .path_terms import audit_paths, phrase, token_line
+from .path_terms import audit_paths, normalize, phrase, token_line
 from .course_mend import Mending
 from .course_text import CODE, TABLE, fail, style, tables, texts, tidy, without_longer, words
 from .programs import prompt_shape, recall_flags, validate_review, validate_tutorial, validate_unit
@@ -974,13 +974,13 @@ def settle(lessons, node, row, known):
 
 
 def distinct(rows, taken):
-    """Within a course each word names one concept. A term beats an alias, and the first alias beats a later one."""
-    owner = {name: spec["term"] for spec in taken for name in [spec["term"], *spec.get("aliases", [])]}
+    """Within a course each word names one concept, so z and Z are one word. A term beats an alias, and a first alias a later one."""
+    owner = {normalize(name): spec["term"] for spec in taken for name in [spec["term"], *spec.get("aliases", [])]}
     for row in rows:
-        row["concepts"] = [c for c in row["concepts"] if owner.setdefault(c["term"], c["term"]) == c["term"]]
+        row["concepts"] = [c for c in row["concepts"] if owner.setdefault(normalize(c["term"]), c["term"]) == c["term"]]
     for row in rows:
         for item in row["concepts"]:
-            item["aliases"] = [a for a in item.get("aliases", []) if owner.setdefault(a, item["term"]) == item["term"]]
+            item["aliases"] = [a for a in item.get("aliases", []) if owner.setdefault(normalize(a), item["term"]) == item["term"]]
         row["concepts"] = [c for c in row["concepts"] if teaches({**c, "sentence": c["evidence"]})]
 
 
@@ -1246,6 +1246,13 @@ def work(roots, command, jobs, more=None):
     `more` names further runs as soon as there is room for them."""
     left, flying, stuck, tried = {Path(r): [] for r in roots}, {}, {}, {}
     seen, changed = set(left), set(left)
+
+    def give_up(root, reason):
+        # A line of courses runs for days, so nobody should have to wait for its end to hear of this.
+        print(f"{root.name} needs a look: {reason}", flush=True)
+        stuck[root] = reason
+        left.pop(root, None)
+
     with ThreadPoolExecutor(jobs) as pool:
         while True:
             fresh = more(left, seen) if more else []
@@ -1271,8 +1278,7 @@ def work(roots, command, jobs, more=None):
                     try:
                         waiting = advance(root).waiting
                     except (OSError, KeyError, TypeError, ValueError) as error:
-                        stuck[root] = f"{type(error).__name__}: {error}"
-                        del left[root]
+                        give_up(root, f"{type(error).__name__}: {error}")
                         break
                     if not waiting:
                         print(f"{root.name}: the draft is ready", flush=True)
@@ -1292,8 +1298,7 @@ def work(roots, command, jobs, more=None):
                 changed.add(root)
                 tried[path] = tried.get(path, 0) + bool(error)
                 if tried[path] > 2:
-                    stuck[root] = str(error)
-                    left.pop(root, None)
+                    give_up(root, str(error))
     return stuck
 
 
@@ -1337,8 +1342,7 @@ def main(argv=None):
             return
         if args.action in {"run", "line"}:
             more = supply(args.names, args.dir, args.workspace, args.courses) if args.action == "line" else None
-            for root, reason in work(getattr(args, "dirs", []), args.agent, args.jobs, more).items():
-                print(f"{root.name} needs a look: {reason}")
+            work(getattr(args, "dirs", []), args.agent, args.jobs, more)
             return
         run = advance(args.dir)
     except (OSError, KeyError, TypeError, ValueError) as error:
