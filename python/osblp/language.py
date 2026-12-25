@@ -9,6 +9,8 @@ SPACY_VERSION = '3.8.21'
 MODEL = 'de_core_news_sm'
 MODEL_VERSION = '3.8.0'
 ENGLISH_MODEL = 'en_core_web_sm'
+# Every place in a text where a term can start: a whole word or a single symbol.
+START = re.compile(r"(?<!\w)(?:\w+|[^\w\s])")
 
 
 @lru_cache(maxsize=2)

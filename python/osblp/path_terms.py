@@ -10,7 +10,7 @@ import re
 from .audit import digest, mask, task_verb
 from .curriculum import compile_file
 from .graph import prerequisite_closure
-from .language import load_nlp, parse_texts
+from .language import START, load_nlp, parse_texts
 from .vocabulary import is_common_noun
 
 
@@ -116,7 +116,24 @@ def phrase(alias):
     return literal if alias.isupper() else f"(?i:{literal})"
 
 
-@lru_cache(4096)
+class Phrases:
+    """Find the terms of a course, the longest first. Only terms that start with the word at a place are tested there,
+    because one long list of alternatives tests every term at every letter of the course."""
+    def __init__(self, names):
+        rows = defaultdict(list)
+        for name in sorted(names, key=len, reverse=True):
+            rows[START.match(name.strip())[0].casefold()].append(phrase(name))
+        self.rows = {word: re.compile("(?:" + "|".join(forms) + r")(?!\w)") for word, forms in rows.items()}
+
+    def finditer(self, text):
+        end = 0
+        for start in START.finditer(text):
+            row = self.rows.get(start[0].casefold())
+            if row and start.start() >= end and (match := row.match(text, start.start())):
+                end = match.end()
+                yield match
+
+
 @lru_cache(100_000)
 def token_line(text):
     return mask(text, lambda value: value)
@@ -212,12 +229,7 @@ def audit_paths(doc, policy, *, records=None, nlp=None, require_coverage=False, 
         missing = {c["id"] for c in [*doc["courses"], *doc.get("degreeModules", [])]} - introduced
         if missing:
             raise ValueError(f"Missing teaching evidence for courses: {sorted(missing)}")
-    patterns = {}
-    for owner, names in aliases.items():
-        phrases = []
-        for alias in sorted(names, key=len, reverse=True):
-            phrases.append(phrase(alias))
-        patterns[owner] = re.compile(r"(?<!\w)(?:" + "|".join(phrases) + r")(?!\w)")
+    patterns = {owner: Phrases(names) for owner, names in aliases.items()}
     matches, gaps, passed, other = defaultdict(set), [], 0, 0
     by_name = {c: {normalize(a): label for a, label in names.items()} for c, names in aliases.items()}
     for course, names in aliases.items():

@@ -51,6 +51,16 @@ class TermRecordTests(unittest.TestCase):
             self.assertIsNone(self.fault("memory:frame", term=term, quote=quote))
         self.assertIn("does not occur", self.fault("memory:frame", term="[m]", quote=quote))
 
+    def test_the_word_index_misses_no_lesson_that_uses_a_term(self):
+        unit = self.catalog["degreeModules"][0]["units"][1]
+        unit["lesson"] = f"{FRAME} Boxes hold x[n], a page table and PAGES."
+        self.lessons = terms.Lessons(self.catalog)
+        nodes = set(self.lessons.nodes)
+        for row in ({"term": "page"}, {"term": "box"}, {"term": "page table"}, {"term": "x[n]"}, {"term": "slot", "aliases": ["frame"]},
+                    {"term": "PAGE"}, {"term": "age"}):
+            self.assertEqual({n for n in nodes if self.lessons.first_use(n, row)}, self.lessons.users(nodes, row), row)
+        self.assertEqual({"memory:frame"}, self.lessons.users(nodes, {"term": "box"}))
+
     def test_explanations_must_come_first_and_lie_on_the_path(self):
         unit = self.catalog["degreeModules"][0]["units"][1]
         unit["lesson"] = f"Each frame has a number. {FRAME}"

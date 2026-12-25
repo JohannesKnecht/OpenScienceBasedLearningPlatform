@@ -82,7 +82,7 @@ python -m osblp.term_records check content/workspace.json
 3. Read headings, code and formulas yourself. Read symbols aloud, trace a worked solution without filling in missing steps and try every card without the surrounding paragraph.
 4. A clean run means that every recorded term has an explanation in the right place. It does not show that the explanation is good or that the list is complete. Independent review is still needed for scope, depth, facts, notation and applications.
 
-The optional noun scan suggests words that a record may have missed. It never blocks a build. CI attaches its result as `terminology-report`.
+The optional noun scan suggests words that a record may have missed. It reads every lesson with a language model for grammar, so it takes minutes. Run it by hand when a course looks odd.
 
 ```sh
 uv pip install --python python/.venv/bin/python -r python/requirements-nlp.txt

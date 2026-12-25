@@ -101,6 +101,9 @@ async function checkBrowser(engine, width) {
       if (mobile) {
         await page.setViewportSize({ width: 320, height: 844 })
         await page.goto(site + '#/courses/module/cs-algorithms')
+        // The last course stays on the screen until the texts of the next one have arrived.
+        const next = curriculum.degreeModules.find((m) => m.id === 'cs-algorithms')
+        await page.getByRole('heading', { level: 1, name: next.title }).waitFor()
         await page.locator('.chapter').nth(18).waitFor()
         await press(page.getByRole('button', { name: 'Expand all' }))
         await page.locator('.chapter .explanation').nth(18).waitFor()

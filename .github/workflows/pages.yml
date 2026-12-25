@@ -32,7 +32,6 @@ jobs:
         with:
           version: "0.13.9"
       - run: uv sync --locked --project python
-      - run: uv pip install --python python/.venv/bin/python -r python/requirements-nlp.txt
       - name: Require current term records and teaching evidence on each path
         shell: bash
         run: |
@@ -43,14 +42,6 @@ jobs:
           fi
           python/.venv/bin/python -m osblp.term_records check content/workspace.json "${previous[@]}"
           python/.venv/bin/python -m osblp.path_terms content/workspace.json --all-courses
-      - name: Suggest nouns for a manual look
-        run: python/.venv/bin/python -m osblp.path_terms content/workspace.json --nlp --report term-report.json
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: terminology-report
-          path: term-report.json
-          retention-days: 7
 
   check:
     timeout-minutes: 30

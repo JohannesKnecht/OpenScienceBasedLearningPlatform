@@ -1,9 +1,10 @@
 """Regression cases for point-of-use prerequisites, including standalone study paths."""
+import re
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from osblp.path_terms import audit_paths
+from osblp.path_terms import Phrases, audit_paths, phrase
 
 
 def lesson(key, body, **parts):
@@ -119,6 +120,14 @@ class PathTerms(unittest.TestCase):
         self.intro["tutorial"] = {"primer": "Look at a pan. " + self.body, "insight": "", "prompt": "", "steps": [], "check": ""}
         doc = workspace(self.bank)
         self.assertEqual([], [e for e in audit_paths(doc, self.policy)["errors"] if e["node"].endswith(self.intro["id"])])
+
+    def test_the_search_by_first_word_finds_what_one_long_list_finds(self):
+        names = ["pan", "pan lid", "RAM", "x[n]", "√2", "n-gram", "lid"]
+        text = "A pan lid covers the Pan. A ram is no RAM. Read x[n], √2 and an N-gram. Spanned pans need a pan\n lid, not a lid."
+        simple = re.compile(r"(?<!\w)(?:" + "|".join(map(phrase, sorted(names, key=len, reverse=True))) + r")(?!\w)")
+        found = [m[0] for m in Phrases(names).finditer(text)]
+        self.assertEqual([m[0] for m in simple.finditer(text)], found)
+        self.assertEqual(["pan lid", "Pan", "RAM", "x[n]", "√2", "N-gram", "pan\n lid", "lid"], found)
 
     @patch("osblp.path_terms.is_common_noun", return_value=False)
     def test_undeclared_lemmas_are_suggested_without_failing_the_audit(self, _):
