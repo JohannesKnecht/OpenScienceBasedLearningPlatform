@@ -41,6 +41,8 @@ The Mend stage also covers published lessons. Their titles, answers, reviews and
 
 An accepted reply stays accepted if a rule changes later. Its mark lies in `accepted/`. Delete the mark to have the reply checked again.
 
+To correct a draft, a model may print only the changed fields with their places. The request shows a real place of this draft as an example. If a reply names a list that the draft does not have, the ID of the lesson tells where the change belongs. A field that nobody expects goes back to the author, so no repair gets lost.
+
 A reply that breaks a rule goes back with the list of faults, up to five times. Then a step that writes a course stops and asks for a look. A step that only improves a text keeps what fits the rules, leaves the rest as it was and notes the lesson in `open.json`.
 
 ## Stages
@@ -57,7 +59,7 @@ A reply that breaks a rule goes back with the list of faults, up to five times. 
 | Terms | A separate run lists the terms. Rules point to the glossary and to the clearest explanations in earlier lessons. Another run settles the rest and closes the gaps that would stop a reader. A [study](studies/needed-explanations/README.md) shows how few these are. Each term is explained once, where the course first needs it. | The rules for [term records](term-extraction.md) |
 | Names | One run names the step of each lesson that has no new term yet. | A new name, an explaining sentence, no earlier use |
 | Join | The author gives each explanation that stands alone at the end of an introduction its place in the example or in the text. An explanation that the learner already met in an earlier lesson goes. A [study](studies/joined-explanations/README.md) shows why. In a published course another run first names the explanations that this reader does not need, and rules take them out. | Every other sentence of a term, number, formula and program is still there. No word comes before its explanation |
-| Trial | The draft is installed on a copy. The author of a module removes what this shows, such as a word that only a later lesson explains. | Everything that `course_extend check` tests |
+| Trial | The draft is installed on a copy. The author of a module removes what this shows, such as a word that only a later lesson explains. If a repair drops or moves the sentence that explains a term, a rule points the term record to the sentence that explains it now. | Everything that `course_extend check` tests |
 | Proofread | A fresh reader goes through all finished lessons, four at a time, calculates everything and proposes exact corrections. A separate run tries to refute each one. Then the changed lessons are read once more. A [study](studies/last-readers/README.md) compares eight readers. | Each correction fits its text and keeps every rule, or the author gets it. Then the trial follows again |
 | Layout | A rule divides each paragraph of more than 90 words between two sentences near its middle. A phone shows such a paragraph as a wall of words. | No word changes, and a sentence that explains a term stays whole |
 

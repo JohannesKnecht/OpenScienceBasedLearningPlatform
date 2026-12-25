@@ -958,12 +958,12 @@ def agrees(answer, accepted):
 
 @lru_cache(100_000)
 def stem(word):
-    """Match forms such as satisfies and satisfy or child and children. Symbols stay as they are."""
+    """Match forms such as satisfies and satisfy, child and children or tends to and tend to. Symbols stay as they are."""
     word = word.casefold()
     if not re.fullmatch(r"[a-z][a-z' -]*", word):
         return word
-    word = re.sub(r"ies$|ied$", "y", word)
-    return re.sub(r"(?<=[a-z]{3})(ren|ing|ed|es|s|e)$", "", word)
+    word = re.sub(r"(?:ies|ied)\b", "y", word)
+    return re.sub(r"(?<=[a-z]{3})(?:ren|ing|ed|es|s|e)\b", "", word)
 
 
 def settle(lessons, node, row, known):
@@ -1140,13 +1140,22 @@ def load(url):
 
 
 def patch(value, changes):
-    """Apply {"at": "units/lesson-id/cards/0", "value": ...}. A list entry is named by its ID or its position from 0."""
+    """Apply {"at": "units/lesson-id/cards/0", "value": ...}. A list entry is named by its ID or its position from 0.
+
+    An author may name a list that this file does not have. Then the ID of the lesson tells where the change belongs."""
+    def home(name):
+        return next((k for k, v in value.items() if (name in v if isinstance(v, dict) else isinstance(v, list)
+                     and any(isinstance(x, dict) and x.get("id") == name for x in v))), None)
+
     value = deepcopy(value)
     for change in changes:
         if isinstance(value, dict) and change["at"] in value:  # a translation uses the whole way as its key
             value[change["at"]] = change["value"]
             continue
-        box, *steps = [value, *change["at"].strip("/").split("/")]
+        steps = change["at"].strip("/").split("/")
+        if isinstance(value, dict) and len(steps) > 1 and steps[0] not in value:
+            steps = steps[1:] if steps[1] in value else next(([k, *steps[n:]] for n in (1, 0) if (k := home(steps[n]))), steps)
+        box = value
         for n, step in enumerate(steps):
             if isinstance(box, list):
                 named = [i for i, x in enumerate(box) if isinstance(x, dict) and x.get("id") == step]
@@ -1168,10 +1177,22 @@ Think only about what needs a calculation or a decision. Do not draft the reply 
 CHANGES = """You can print only what differs from the file above. Everything else is copied. Then the reply is
 
 ```json
-{"changes": [{"at": "units/lesson-id/lesson", "value": "the complete new value of this field"}]}
+{"changes": [{"at": "PLACE", "value": "the complete new value of this field"}]}
 ```
 
-`at` names the way through the object. A list entry is named by its `id`, or by its position counted from 0 if it has none, for example `units/lesson-id/cards/2/1` or `challenges/0/task`. A field that does not exist yet is added, for example `decisions`."""
+`at` names the way through this file, as the example does. A list entry is named by its `id`, or by its position counted from 0 if it has none. So `cards/2/1` inside a lesson is the answer of its third card. A field that does not exist yet is added, for example `decisions`."""
+
+
+def place(value):
+    """The way to the first text of a file. As an example it shows the real names of its fields."""
+    if isinstance(value, str):
+        return "" if " " in value else None
+    pairs = value.items() if isinstance(value, dict) else enumerate(value) if isinstance(value, list) else ()
+    for key, item in pairs:
+        if (rest := place(item)) is not None:
+            name = item.get("id", key) if isinstance(value, list) and isinstance(item, dict) else key
+            return f"{name}/{rest}".strip("/")
+    return None
 
 
 def replied(path):
@@ -1190,7 +1211,7 @@ def answer(command, path):
             base = json.loads(old)
         except ValueError:
             pass
-        text += f"\n# The file `{Path(source[1]).name}`\n\n```json\n{old.strip()}\n```\n" + (f"\n{CHANGES}\n" if base else "")
+        text += f"\n# The file `{Path(source[1]).name}`\n\n```json\n{old.strip()}\n```\n" + (f"\n{CHANGES.replace('PLACE', place(base) or 'field')}\n" if base else "")
     # One run may answer with files, another one only prints.
     done = subprocess.run(command, shell=True, input=f"{text}\n{ALONE}\n", capture_output=True, text=True,
                           env={**os.environ, "OSBLP_RUN": str(path.parent.parent), "OSBLP_REQUEST": path.stem})

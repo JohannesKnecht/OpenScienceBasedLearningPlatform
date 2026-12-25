@@ -165,6 +165,16 @@ class MendTests(TestCase):
         self.assertIn("decisions must cover the findings 1 to 1", errors[0][0])
         self.assertTrue(any("keep this sentence word for word: Rows stand" in e for e in errors[1]))
 
+    def test_a_repair_in_an_unknown_field_is_not_lost(self):
+        errors = []
+
+        def ask(name, prompt, data, check, draft=None, rest=None):
+            errors.extend(check({**draft, "units": {"second": {"task": "A better task."}}, "decisions": [{"finding": 1, "change": "Better."}]})[0])
+            return {**draft, "decisions": [{"finding": 1, "change": "Nothing."}]}
+        self.run.ask = ask
+        self.run.mend("rows-mend-1", MODULE, deepcopy(REPLY), {k: [] for k in ("first", "second")}, ["second: The task is unclear."])
+        self.assertEqual(["give only lessons, transfer and decisions, not ['units']"], errors)
+
     def test_an_older_fault_elsewhere_does_not_block_a_repair(self):
         reply = deepcopy(REPLY)
         reply["units"][1]["lesson"] = "Too short."
@@ -202,6 +212,7 @@ class MendTests(TestCase):
                 ("cups:first [split] is used before its explanation", ("first:", "“split”", "before the sentence")),
                 ("cups:first primer.1: high input used before introduction (the high input bits)", ("first primer.1", "“high input”")),
                 ("second/example repeats the form of first/example", ("second/example:", "first/example")),
+                ("cups:first [split] quotes a sentence that is not in a teaching passage of cups:first", ("first:", "“split”", "no sentence", "`terms`")),
                 ("compile: unknown", ("compile: unknown",))):
             line = course_mend.say(text, "cups")
             for part in parts:
@@ -235,6 +246,25 @@ class MendTests(TestCase):
         self.assertIn(late, second["note"])
         lessons = term_records.Lessons(catalog)
         self.assertEqual([None, None], [term_records.fault(lessons, "cups:delay", r) for r in rows["cups:delay"]])
+
+    def test_another_sentence_explains_a_word_whose_sentence_is_gone(self):
+        gone, tends = "Values tend to a number when they come close.", "A quantity tends to a number when its values get closer and closer to it."
+        whole, late = "An infinite radius means that the sum exists for every number.", "The radius of this sum is infinite."
+        catalog = workspace(course("cups", lesson("limits", f"{tends} These values tend to five. A ghost value stays away."),
+                                   lesson("radius", f"{whole} {late}", requires=["limits"]), lesson("sums", "The sums tend to ten.", requires=["radius"])))
+        self.run.install = lambda _: SimpleNamespace(compile=lambda: catalog)
+        ghost = {"term": "ghost value", "quote": "A ghost value is a number that never comes near."}
+        rows = {"cups:limits": [{"term": "tend to", "quote": gone}, {"term": "tends to", "quote": tends}, dict(ghost)],
+                "cups:radius": [{"term": "infinite", "quote": late}, {"term": "infinite radius", "quote": whole}],
+                "cups:sums": [{"term": "tend to", "quote": gone, "from": "cups:limits"}]}
+        draft = {"units": [{"id": "limits", "concepts": [{"term": "tend to", "evidence": gone}, {"term": "ghost value", "evidence": ghost["quote"]}]}], "revise": {}}
+        self.run.trim(draft, rows)
+        self.assertEqual({"term": "tend to", "aliases": ["tends to"], "quote": tends}, rows["cups:limits"][0])
+        self.assertEqual({"term": "tend to", "aliases": ["tends to"], "quote": tends, "from": "cups:limits"}, rows["cups:sums"][0])
+        self.assertEqual({"term": "infinite", "quote": whole}, rows["cups:radius"][0])
+        self.assertEqual([{"term": "tend to", "aliases": ["tends to"], "evidence": tends}], draft["units"][0]["concepts"])
+        lessons = term_records.Lessons(catalog)
+        self.assertEqual(["ghost value"], [i["term"] for n in rows for i in term_records.check_rows(lessons, n, rows[n])])
 
     def test_the_trial_repeats_until_the_installation_accepts_the_draft(self):
         draft = {**deepcopy(REPLY), "units": [{**u, "concepts": []} for u in deepcopy(REPLY["units"])]}

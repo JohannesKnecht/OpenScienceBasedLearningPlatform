@@ -29,6 +29,8 @@ SAY = [(re.compile(p), text) for p, text in (
      "If you mean something else here, keep it and add it to `terms` with a note"),
     (r"^(\S+) \[(.+)\] is used before its explanation$",
      "{0}: this lesson uses “{1}” before the sentence that explains it. Move the sentence or use another word before it"),
+    (r"^(\S+) \[(.+)\] quotes a sentence that is not in a teaching passage of \S+$",
+     "{0}: this lesson uses “{1}”, but no sentence explains it any more. Add it to `terms` with the sentence that explains it, or use another word"),
     (r"^(\S+) (\S+): (.+) used before introduction \(([\s\S]*)\)$",
      "{0} {1}: “{2}” is used before a lesson explains it, here: {3}"),
     (r"^(\S+) repeats the form of (\S+)$",
@@ -166,6 +168,8 @@ class Mending:
 
         def check(answer):
             errors = self.weigh(module, reply, taught, before, answer)[2]
+            if odd := set(answer) - {"lessons", "transfer", "decisions"}:
+                errors.append(f"give only lessons, transfer and decisions, not {sorted(odd)}")
             errors += [f"{u['id']}: write the primer and the lesson" for u in reply["units"] if "primer" not in u["tutorial"]
                        and (now := answer["lessons"].get(u["id"], {})) and (not now["primer"].strip() or now["lesson"] == u["lesson"])]
             if [d.get("finding") for d in answer.get("decisions", [])] != list(range(1, len(found) + 1)):
@@ -352,6 +356,41 @@ class Mending:
                 row["aliases"] = [a for a in row["aliases"] if a != name]
                 if "quote" in row and term_records.fault(lessons, node, row) is not None:
                     row["note"] = f"The lesson explains it with the shorter word {name}: {row.pop('quote')}"
+        self.follow(lessons, draft, rows)
+
+    def follow(self, lessons, draft, rows):
+        """An author may drop, move or merge the sentence that a row quotes. Another sentence that explains the word takes its place.
+
+        Every lesson first looks for it in its own text. Then the later lessons follow."""
+        from .course_run import settle, stem  # The run builds on this module.
+
+        def kin(row, other):
+            """One of the two terms must be a name of the other one. Two terms can share a short form such as factor."""
+            mine, names = ([stem(w) for w in [r["term"], *r.get("aliases", [])]] for r in (row, other))
+            return mine[0] in names or names[0] in mine
+        for cited in (False, True):
+            known = [(n, r) for n in rows for r in rows[n] if r.get("quote") and "from" not in r and not term_records.fault(lessons, n, r)]
+            for node, i, row in [(n, i, r) for n in rows for i, r in enumerate(rows[n]) if "quote" in r and ("from" in r) == cited]:
+                if not term_records.fault(lessons, node, row):
+                    continue
+                near = sorted((x for x in known if kin(row, x[1])), key=lambda x, node=node, row=row: (x[0] != node, x[0] != row.get("from")))
+                new = settle(lessons, node, row, near)
+                if new is row:
+                    # The word may stand first in the sentence that explains a longer term.
+                    whole = ({"term": row["term"], "quote": r["quote"]} for n, r in known if n == node)
+                    new = next((r for r in whole if not term_records.fault(lessons, node, r)), row)
+                rows[node][i] = new
+        for key, unit in [*((u["id"], u) for u in draft.get("units", [])), *draft.get("revise", {}).items()]:
+            node, keep = f"{self.course}:{key}", []
+            for spec in unit.get("concepts", []):
+                if lessons.explanation(node, spec["evidence"]) is None:
+                    row = next((r for r in rows.get(node, []) if r["term"] == spec["term"] and "from" not in r), {})
+                    if "quote" not in row or term_records.fault(lessons, node, row):
+                        continue
+                    spec = {**spec, **{k: row[k] for k in ("aliases",) if k in row}, "evidence": row["quote"]}
+                keep.append(spec)
+            if "concepts" in unit:
+                unit["concepts"] = keep
 
     def quotes(self, draft, key, own, taught, shown):
         """Sentences that the word list or a term record needs, although they are not listed as explanations."""
