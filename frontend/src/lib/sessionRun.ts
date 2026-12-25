@@ -58,17 +58,11 @@ export function createSessionRun(defaultLimit = 1) {
     plan(remaining: SessionCounts) {
       state.remaining = { ...remaining }
     },
-    select(label: string, lessonId: string | null = null) {
+    /** The label is for the learner and can stand in any language. */
+    select(phase: SessionPhase | null, label: string, lessonId: string | null = null) {
+      state.phase = phase
       state.label = label
       state.lessonId = lessonId
-      state.phase =
-        label === 'Daily card'
-          ? 'newCards'
-          : ['Card review', 'Review', 'Problem review'].includes(label)
-            ? 'review'
-            : label === 'Session complete'
-              ? null
-              : 'lesson'
     },
     record,
     complete() {

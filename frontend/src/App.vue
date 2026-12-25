@@ -23,11 +23,14 @@ const showSession = computed(
     session.state.active &&
     route.name !== 'graph' &&
     route.name !== 'method' &&
+    route.name !== 'play' &&
     !(route.name === 'learn' && route.query.session !== 'active'),
 )
+/** A small lesson has the page for itself. */
+const focused = computed(() => route.name === 'play')
 const english = computed(() => {
-  const { id, courseId } = route.params
-  const course = route.name === 'module' ? id : route.name === 'course' ? courseId : ''
+  const { id, courseId, course: played } = route.params
+  const course = { module: id, course: courseId, play: played }[String(route.name)]
   return typeof course === 'string' && !!untranslated?.has(course)
 })
 const phases = [
@@ -47,7 +50,7 @@ const destinations = [
     to: '/courses',
     title: t('Courses'),
     icon: 'M3 4h5v16H3zM8 4h5v16H8zM14 5l4-1 4 15-4 1zM4 8h3m2 8h3',
-    names: ['courses', 'module', 'course'],
+    names: ['courses', 'module', 'course', 'play'],
   },
   {
     to: '/graph',
@@ -80,7 +83,7 @@ const topbarTitle = computed(() => {
 </script>
 
 <template>
-  <div class="workspace">
+  <div class="workspace" :class="{ focused }">
     <a
       class="skip-link"
       href="#workspace-content"
@@ -92,7 +95,7 @@ const topbarTitle = computed(() => {
       "
       >{{ t('Skip to content') }}</a
     >
-    <aside class="workspace-sidebar">
+    <aside v-if="!focused" class="workspace-sidebar">
       <RouterLink
         class="workspace-brand"
         to="/learn"
@@ -130,7 +133,7 @@ const topbarTitle = computed(() => {
       </footer>
     </aside>
     <div class="workspace-body" :class="{ 'map-workspace': route.name === 'graph' }">
-      <header class="workspace-topbar">
+      <header v-if="!focused" class="workspace-topbar">
         <RouterLink class="mobile-brand" to="/learn"
           ><img class="brand-mark" src="./assets/osblp.svg" alt="" />{{ shortName }}</RouterLink
         >

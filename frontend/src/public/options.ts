@@ -5,6 +5,7 @@ import ThresholdLab from './ThresholdLab.vue'
 import { authoredCards, contentLoader, curriculumIndex, untranslated } from './content'
 import { browserFlashcardPersistence, definitionCards, degreeCards } from '../lib/flashcardEngine'
 import { browserLearningPersistence } from '../lib/learningEngine'
+import { stepCardIds } from '../lib/smallLessons'
 import type { LearningWorkspaceOptions } from '../lib/workspace'
 import ProgrammingIntro from './ProgrammingIntro.vue'
 import { t } from '../lib/language'
@@ -22,7 +23,10 @@ export const publicOptions: LearningWorkspaceOptions = {
     : contentLoader,
   untranslated,
   learning: browserLearningPersistence(),
-  flashcards: { cards: flashcards, persistence: browserFlashcardPersistence(flashcards) },
+  flashcards: {
+    cards: flashcards,
+    persistence: browserFlashcardPersistence(stepCardIds(curriculumIndex, flashcards)),
+  },
   branding: {
     shortName: 'OSBLP',
     projectUrl: 'https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform',

@@ -5,6 +5,7 @@ import type { CurriculumDocument } from '../content/model'
 import type { ContentLoader } from './contentLoader'
 import type { Flashcard, FlashcardPersistence } from './flashcardEngine'
 import { createLearningProgress, type LearningPersistence } from './learningEngine'
+import { stepCard } from './smallLessons'
 
 export interface LearningWorkspaceOptions {
   curriculum: CurriculumDocument
@@ -32,6 +33,7 @@ export interface LearningWorkspaceOptions {
 
 export function createLearningWorkspace(options: LearningWorkspaceOptions) {
   const catalog = createCurriculumCatalog(options.curriculum, { validated: !!options.content })
+  let deckIndex: { cards: readonly Flashcard[]; byId: Map<string, Flashcard> } | undefined
   if (options.flashcards) {
     const ids = new Set(options.flashcards.cards.map((card) => card.id))
     if (ids.size !== options.flashcards.cards.length) throw new Error('Duplicate flashcard IDs')
@@ -49,6 +51,13 @@ export function createLearningWorkspace(options: LearningWorkspaceOptions) {
     session: createSessionRun(),
     progress: createLearningProgress(catalog, options.learning),
     deck: options.flashcards,
+    /** A card of the deck or of a small lesson. */
+    findCard(id: string) {
+      const cards = options.flashcards?.cards ?? []
+      if (deckIndex?.cards !== cards)
+        deckIndex = { cards, byId: new Map(cards.map((card) => [card.id, card])) }
+      return deckIndex.byId.get(id) ?? stepCard(catalog, id)
+    },
     projectName: options.curriculum.metadata.projectName,
     shortName: options.branding?.shortName ?? options.curriculum.metadata.projectName,
     projectUrl: options.branding?.projectUrl,

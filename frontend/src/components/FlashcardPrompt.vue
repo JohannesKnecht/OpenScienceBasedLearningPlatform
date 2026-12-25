@@ -37,7 +37,7 @@ async function reveal() {
 <template>
   <section class="panel study-card flashcard" :aria-label="t('Current flashcard')">
     <div>
-      <p class="eyebrow">{{ labels[card.kind] }}</p>
+      <p class="eyebrow">{{ card.label ?? labels[card.kind] }}</p>
       <h2 class="card-prompt"><StudyText :text="card.front" /></h2>
     </div>
     <button v-if="!revealed" type="button" class="ui-button primary reveal-button" @click="reveal">

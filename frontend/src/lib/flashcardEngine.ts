@@ -12,6 +12,8 @@ export type Flashcard = {
   prerequisites: string[]
   preview?: boolean
   moduleId?: string
+  /** Shown in place of the kind. */
+  label?: string
   source?: { label: string; url: string }
 }
 
@@ -71,16 +73,17 @@ function localStore(): Storage | undefined {
 
 export function readFlashcardSchedule(
   storage: StorageReader | undefined,
-  cards: readonly Flashcard[],
+  cards: readonly Flashcard[] | ((id: string) => boolean),
   key = flashcardStorageKey,
 ): FlashcardSchedule {
   try {
     const raw: unknown = JSON.parse(storage?.getItem(key) ?? '{}')
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {}
     const clean: FlashcardSchedule = {}
-    const knownIds = new Set(cards.map((card) => card.id))
+    const ids = typeof cards === 'function' ? undefined : new Set(cards.map((card) => card.id))
+    const known = typeof cards === 'function' ? cards : (id: string) => ids!.has(id)
     for (const [id, value] of Object.entries(raw)) {
-      if (!knownIds.has(id) || !value || typeof value !== 'object') continue
+      if (!known(id) || !value || typeof value !== 'object') continue
       const { streak, dueAt, memory, introduced } = value as Partial<CardSchedule>
       if (
         typeof streak === 'number' &&
@@ -218,8 +221,9 @@ export interface FlashcardPersistence {
   subscribe?(notify: () => void): () => void
 }
 
+/** `cards` can also be a test for the IDs of cards whose texts arrive later. */
 export function browserFlashcardPersistence(
-  cards: readonly Flashcard[],
+  cards: readonly Flashcard[] | ((id: string) => boolean),
   key = flashcardStorageKey,
   storage: () => Storage | undefined = localStore,
 ): FlashcardPersistence {

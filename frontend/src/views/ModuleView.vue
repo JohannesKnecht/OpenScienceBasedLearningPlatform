@@ -10,6 +10,7 @@ import MaterialFlashcards from '../components/MaterialFlashcards.vue'
 import StudyText from '../components/StudyText.vue'
 import SubjectArt, { fieldArt } from '../components/SubjectArt.vue'
 import { degreeCards } from '../lib/flashcardEngine'
+import { playRoute } from '../lib/smallLessons'
 import { useLearningWorkspace } from '../lib/workspace'
 
 const { catalog, progress, session } = useLearningWorkspace()
@@ -27,14 +28,22 @@ const selected = computed(
 )
 const status = computed(() => unit.value && courseStatus(unit.value, progress.progressState))
 const studied = computed(() => status.value?.caseStudied)
+const divided = computed(() => unit.value?.units?.some((row) => row.size))
 const tabs = computed(() => [
-  { id: 'lessons', label: t('Lessons'), count: unit.value?.units?.length },
+  { id: 'lessons', label: t('Lessons'), count: status.value?.total },
   {
     id: 'exercises',
     label: t('Exercises'),
-    count: unit.value?.units?.reduce((n, u) => n + (u.review ? 2 : 1), 0),
+    // The problems and cards of small lessons arrive later, so nobody can count them here.
+    count: divided.value
+      ? undefined
+      : unit.value?.units?.reduce((n, u) => n + (u.review ? 2 : 1), 0),
   },
-  { id: 'flashcards', label: t('Flashcards'), count: cards.value.length },
+  {
+    id: 'flashcards',
+    label: t('Flashcards'),
+    count: divided.value ? undefined : cards.value.length,
+  },
   { id: 'challenges', label: t('Challenges'), count: 1 + (unit.value?.challenges?.length ?? 0) },
 ])
 const view = computed(() => {
@@ -144,7 +153,7 @@ async function finish() {
         <span v-if="unit.units" class="studied">{{
           t('{solved} / {total} solved', {
             solved: status?.solved ?? 0,
-            total: unit.units.length,
+            total: status?.total ?? 0,
           })
         }}</span>
         <span v-if="status?.done" class="studied"
@@ -168,7 +177,17 @@ async function finish() {
       </button>
     </header>
 
-    <p v-if="!inSession && unit.units" class="hint muted">
+    <RouterLink
+      v-if="!inSession && divided && status?.next"
+      class="ui-button primary start"
+      :to="playRoute(unit.id + ':' + status.next.id)"
+      >{{
+        status.solved
+          ? t('Continue with “{title}”', { title: status.next.title })
+          : t('Start with “{title}”', { title: status.next.title })
+      }}</RouterLink
+    >
+    <p v-else-if="!inSession && unit.units" class="hint muted">
       {{
         t(
           'Browse freely. Opening lessons, answers and cards here leaves your study plan and review dates unchanged.',
@@ -348,6 +367,10 @@ async function finish() {
 <style scoped>
 .hint {
   font-size: 14px;
+}
+.start {
+  justify-self: start;
+  min-height: 50px;
 }
 .goal,
 .next p {

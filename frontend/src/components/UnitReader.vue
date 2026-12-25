@@ -3,9 +3,14 @@ import { computed, ref } from 'vue'
 import type { CourseUnit, DegreeModule } from '../content/model'
 import { degreeCards } from '../lib/flashcardEngine'
 import { t } from '../lib/language'
+import { courseStatus } from '../lib/programCourse'
+import { lessonMinutes } from '../lib/screens'
+import { solvedInRow, solvedRows } from '../lib/smallLessons'
 import { useLearningWorkspace } from '../lib/workspace'
 import CourseFilter from './CourseFilter.vue'
 import LessonTopic from './LessonTopic.vue'
+import StepList from './StepList.vue'
+import StepMaterial from './StepMaterial.vue'
 import StudyText from './StudyText.vue'
 import WorkedExample from './WorkedExample.vue'
 import CourseExercise from './CourseExercise.vue'
@@ -19,12 +24,14 @@ const cards = computed(() => degreeCards([props.course]))
 const headings = computed(
   () => new Map((props.course.sections ?? []).map((row) => [row.from, row.title])),
 )
+const records = computed(() => solvedRows(progress.progressState.solvedUnits))
 const units = computed(() =>
   (props.course.units ?? [])
     .map((unit, index) => ({
       ...unit,
       index,
-      solved: progress.progressState.solvedUnits?.includes(props.course.id + ':' + unit.id),
+      solved: records.value.get(props.course.id + ':' + unit.id)?.whole,
+      count: solvedInRow(unit, records.value.get(props.course.id + ':' + unit.id)),
       cards: cards.value.filter((card) =>
         card.id.startsWith('unit:' + props.course.id + ':' + unit.id + ':'),
       ),
@@ -33,7 +40,10 @@ const units = computed(() =>
     .filter((row) => !props.activeUnit || row.id === props.activeUnit.id),
 )
 const search = ref('')
-const expanded = ref(new Set<string>())
+/** The topic with the next small lesson is open from the start. */
+const next = courseStatus(props.course, progress.progressState).next?.id.split('/')[0]
+const divided = props.view === 'lessons' && props.course.units?.some((u) => u.id === next && u.size)
+const expanded = ref(new Set<string>(divided ? [next!] : []))
 const query = computed(() => search.value.trim().toLowerCase())
 const caseCards = computed(() => cards.value.filter((card) => card.id.startsWith('module:')))
 function cardMatches(items: typeof cards.value) {
@@ -42,6 +52,7 @@ function cardMatches(items: typeof cards.value) {
 const visible = computed(() =>
   units.value.filter((row) => {
     if (!query.value || row.title.toLowerCase().includes(query.value)) return true
+    if (row.steps?.some((step) => step.title.toLowerCase().includes(query.value))) return true
     if (props.view === 'flashcards') return cardMatches(row.cards)
     const text =
       props.view === 'exercises'
@@ -74,15 +85,6 @@ function toggle(id: string) {
   if (expanded.value.has(id)) expanded.value.delete(id)
   else expanded.value.add(id)
 }
-// These are planning estimates, based on reading, recall, reasoning steps and a first attempt.
-function minutes(unit: CourseUnit) {
-  const guide = unit.tutorial
-  const words = [unit.lesson, guide?.primer, guide?.insight, guide?.prompt, unit.task]
-    .filter(Boolean)
-    .join(' ')
-    .split(/\s+/).length
-  return Math.ceil(words / 120 + unit.cards.length / 2 + (guide?.steps.length ?? 0) + 2)
-}
 </script>
 <template>
   <section class="units" :aria-label="t('Course material')">
@@ -114,18 +116,33 @@ function minutes(unit: CourseUnit) {
                 expanded: expanded.has(row.id),
                 badge:
                   view === 'lessons'
-                    ? t('~{n} min', { n: minutes(row.unit) })
-                    : view === 'flashcards'
-                      ? row.cards.length
-                      : row.review
-                        ? 2
-                        : 1,
+                    ? row.size
+                      ? row.count + ' / ' + row.size
+                      : t('~{n} min', { n: lessonMinutes(row.unit) })
+                    : row.size
+                      ? ''
+                      : view === 'flashcards'
+                        ? row.cards.length
+                        : row.review
+                          ? 2
+                          : 1,
               }
         "
         @toggle="toggle(row.id)"
       >
         <h2 v-if="activeUnit">{{ row.title }}</h2>
-        <MaterialFlashcards v-if="view === 'flashcards'" :cards="row.cards" />
+        <StepList v-if="row.size && view === 'lessons'" :course-id="course.id" :row="row.unit" />
+        <StepMaterial
+          v-else-if="row.size"
+          :course-id="course.id"
+          :row="row.unit"
+          :view="view"
+          :cards="row.cards"
+        >
+          <CourseExercise :unit="row.unit" :active="false" />
+          <CourseExercise v-if="row.review" :unit="row.review" :active="false" alternate />
+        </StepMaterial>
+        <MaterialFlashcards v-else-if="view === 'flashcards'" :cards="row.cards" />
         <div v-else class="material">
           <section v-if="view === 'lessons' && !attempting" class="explanation">
             <h3 class="eyebrow">{{ t('The idea') }}</h3>

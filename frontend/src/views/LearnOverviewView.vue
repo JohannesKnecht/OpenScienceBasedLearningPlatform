@@ -15,7 +15,8 @@ import FlashcardPrompt from '../components/FlashcardPrompt.vue'
 import InlineReview from '../components/InlineReview.vue'
 import { rateFlashcard, type CardRating } from '../lib/flashcardEngine'
 import { ratingLabels } from '../lib/ratingLabels'
-import { selectStudyStep, stepCourse, studyPlan, type StudyStep } from '../lib/studySession'
+import { playRoute, rowKey } from '../lib/smallLessons'
+import { selectStudyStep, stepTexts, studyPlan, type StudyStep } from '../lib/studySession'
 import { useLearningWorkspace } from '../lib/workspace'
 
 const workspace = useLearningWorkspace()
@@ -30,9 +31,9 @@ onMounted(() => {
   timer = window.setInterval(() => {
     clock.value = Date.now()
   }, 15000)
-  const course = stepCourse(workspace, selectStudyStep(workspace, schedule.value, clock.value))
+  const texts = stepTexts(workspace, selectStudyStep(workspace, schedule.value, clock.value))
   const next = today.value.nextModule?.id
-  workspace.content?.warm([course, next].filter((id) => id !== undefined))
+  workspace.content?.warm(next ? [...texts, next] : texts)
   unsubscribe = deck?.persistence.subscribe?.(() => {
     if (!saveFailed.value) schedule.value = deck.persistence.load()
   })
@@ -41,7 +42,10 @@ onUnmounted(() => {
   window.clearInterval(timer)
   unsubscribe?.()
 })
-const today = computed(() => studyPlan(workspace, schedule.value, clock.value))
+const today = computed(() => {
+  void workspace.content?.state.loaded // Small lessons and their cards arrive with the texts of their course.
+  return studyPlan(workspace, schedule.value, clock.value)
+})
 const nextTitle = computed(() => {
   void workspace.content?.state.loaded // The title of a lesson arrives with the texts of its course.
   const course = today.value.nextModule
@@ -147,14 +151,18 @@ async function advance() {
     clock.value = Date.now()
     session.start(today.value.daily.remaining)
     warmupChecked.value = false
-    const next = selectStudyStep(workspace, schedule.value, clock.value)
-    if (workspace.content) {
-      const course = stepCourse(workspace, next)
-      if (course) await workspace.content.load([course])
+    let next = selectStudyStep(workspace, schedule.value, clock.value)
+    // The texts of a course can name an earlier small lesson or cards that the learner has not seen.
+    for (let texts = ''; workspace.content;) {
+      const needed = stepTexts(workspace, next)
+      if (needed.join() === texts) break
+      texts = needed.join()
+      await workspace.content.load(needed)
       // The learner may have left while a slow connection was loading.
       if (route.name !== 'learn' || route.query.session !== 'active') return
+      next = selectStudyStep(workspace, schedule.value, clock.value)
     }
-    if (next.kind === 'module' || next.kind === 'lesson') {
+    if (next.kind === 'module' || next.kind === 'lesson' || next.kind === 'small') {
       const key = today.value.key
       if (key) progress.startDailyLesson(key, clock.value, today.value.replacePinned)
     }
@@ -164,19 +172,28 @@ async function advance() {
         next.kind === 'done' ? 0 : plan.nextLesson || plan.nextModule ? plan.daily.remaining : 0,
       review: plan.reviewCount,
       newCards:
-        next.kind === 'lesson' || next.kind === 'module'
+        next.kind === 'lesson' || next.kind === 'module' || next.kind === 'small'
           ? plan.plannedFresh.length
           : plan.taughtFresh.length,
     })
     step.value = next
-    if (next.kind === 'done') session.select(t('Session complete'))
-    if (next.kind === 'exercise') session.select(t('Problem review'))
-    if (next.kind === 'review') session.select(t('Review'))
-    if (next.kind === 'card') session.select(next.newCard ? t('Daily card') : t('Card review'))
+    if (next.kind === 'done') session.select(null, t('Session complete'))
+    if (next.kind === 'exercise') session.select('review', t('Problem review'))
+    if (next.kind === 'review') session.select('review', t('Review'))
+    if (next.kind === 'card') {
+      if (next.newCard) session.select('newCards', t('Daily card'))
+      else session.select('review', t('Card review'))
+    }
+    if (next.kind === 'small') {
+      session.select('lesson', t('Lesson'), 'play:' + rowKey(next.key))
+      await router.replace(playRoute(next.key, true))
+      return
+    }
     if (next.kind === 'lesson')
-      session.select(next.warmup ? t('Warm-up') : t('Lesson'), next.lesson.id)
+      session.select('lesson', next.warmup ? t('Warm-up') : t('Lesson'), next.lesson.id)
     if (next.kind === 'module') {
       session.select(
+        'lesson',
         next.module.units ? t('Course lesson') : t('Case study'),
         'module:' + next.module.id,
       )
@@ -210,7 +227,7 @@ function grade(rating: CardRating) {
     void advance()
     return
   }
-  schedule.value = rateFlashcard(schedule.value, active.card.id, rating, Date.now(), deck.cards)
+  schedule.value = rateFlashcard(schedule.value, active.card.id, rating, Date.now(), [active.card])
   saveFailed.value = !deck.persistence.save(schedule.value)
   if (!saveFailed.value) {
     progress.recordCardRating(clock.value)

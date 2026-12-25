@@ -305,7 +305,7 @@ it('shows module cards immediately in preview and after a prediction in a sessio
   expect(router.currentRoute.value.fullPath).toBe(path)
   expect(el.querySelector<HTMLTextAreaElement>('#prediction')?.required).toBe(false)
   workspace.session.start()
-  workspace.session.select('Case study', 'module:ee-estimation')
+  workspace.session.select('lesson', 'Case study', 'module:ee-estimation')
   await router.push(path + '?session=active')
   await settle()
   expect(el.querySelector('.cards')).toBeNull()

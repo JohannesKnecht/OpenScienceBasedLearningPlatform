@@ -94,6 +94,10 @@ The second part of the entry holds the screens for the lesson itself. Its title,
 
 The [factory](course-run.md#small-lessons) writes these banks. `checked` is a digest of everything that a learner sees. If somebody changes a text afterwards, the build stops until the lesson was tested again. The compiled curriculum holds only the titles and what each small lesson teaches. The app adds the screens in files of their own.
 
+The page `/play/course/lesson/step` fills the phone with one small lesson. A screen opens when the learner has solved the one before. The reply to a wrong choice says what was mixed up. After the last screen comes the problem without help, and only this problem counts as progress. A learner who knows a topic can solve the problem of its last lesson and skip the row. The open tab keeps the current screen, so nothing is lost when a phone drops the page.
+
+`node frontend/scripts/check-figures.ts FILE...` draws each figure as the app does. It reports labels that cover each other, leave the picture or do not fit into their box. `npm run check` runs it over all banks.
+
 ## Compiled document
 
 The compiler emits `schemaVersion: "1.1"`. See [the TypeScript types](../frontend/src/content/model.ts) for the full contract.

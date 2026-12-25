@@ -7,44 +7,68 @@ import MaterialReader from '../components/MaterialReader.vue'
 import StudyText from '../components/StudyText.vue'
 import SubjectArt from '../components/SubjectArt.vue'
 import LessonTopic from '../components/LessonTopic.vue'
+import type { Lesson } from '../content/model'
 import CourseTabs from '../components/CourseTabs.vue'
 import CourseFilter from '../components/CourseFilter.vue'
+import StepList from '../components/StepList.vue'
+import StepMaterial from '../components/StepMaterial.vue'
 import { useLearningWorkspace } from '../lib/workspace'
 import { courseContents } from '../lib/courseContents'
 import { t } from '../lib/language'
+import { nextInRow, playRoute, solvedInRow, solvedRows } from '../lib/smallLessons'
 
 const workspace = useLearningWorkspace()
-const { catalog } = workspace
+const { catalog, progress } = workspace
 const route = useRoute()
 const course = computed(() => catalog.getCourse(String(route.params.courseId)))
 const rows = computed(() => (course.value ? courseContents(workspace, course.value.id) : []))
-const views = computed(() =>
-  [
-    { id: 'lessons', label: t('Lessons'), count: rows.value.length },
+const divided = computed(() => rows.value.some((row) => row.lesson.size))
+const views = computed(() => {
+  // The problems and cards of small lessons arrive later, so nobody can count them here.
+  const count = (n: number) => (divided.value && n ? undefined : n)
+  return [
+    {
+      id: 'lessons',
+      label: t('Lessons'),
+      count: rows.value.reduce((n, r) => n + (r.lesson.size ?? 1), 0),
+    },
     {
       id: 'exercises',
       label: t('Exercises'),
-      count: rows.value.reduce((n, r) => n + r.questions.length, 0),
+      count: count(rows.value.reduce((n, r) => n + r.questions.length, 0)),
     },
     {
       id: 'flashcards',
       label: t('Flashcards'),
-      count: rows.value.reduce((n, r) => n + r.cards.length, 0),
+      count: count(rows.value.reduce((n, r) => n + r.cards.length, 0)),
     },
     { id: 'challenges', label: t('Challenges'), count: course.value?.challenges?.length ?? 0 },
-  ].filter((v) => v.count),
-)
+  ].filter((v) => v.count !== 0)
+})
+/** The first lesson of the course that the learner has not solved. */
+const records = computed(() => solvedRows(progress.progressState.solvedUnits))
+const next = computed(() => {
+  const row = rows.value.find((r) => progress.getLessonState(r.lesson.id) !== 'mastered')?.lesson
+  if (!row?.size || !course.value) return undefined
+  const lesson = nextInRow(row, records.value.get(course.value.id + ':' + row.id))
+  return { row: row.id, title: lesson.title, key: course.value.id + ':' + lesson.id }
+})
+function solvedOf(lesson: Lesson) {
+  if (progress.getLessonState(lesson.id) === 'mastered') return lesson.size
+  return solvedInRow(lesson, records.value.get(course.value!.id + ':' + lesson.id))
+}
 const mode = computed(() => views.value.find((v) => v.id === route.query.view)?.id ?? 'lessons')
 const search = ref('')
 const selected = computed(() => rows.value.find((r) => r.lesson.id === route.query.lesson))
 const visible = computed(() => {
   const term = search.value.toLowerCase().trim()
   return rows.value.filter((r) => {
-    if (mode.value === 'flashcards' && !r.cards.length) return false
-    if (mode.value === 'exercises' && !r.questions.length) return false
+    if (mode.value === 'flashcards' && !r.cards.length && !r.lesson.size) return false
+    if (mode.value === 'exercises' && !r.questions.length && !r.lesson.size) return false
     if (!term) return true
     if (catalog.getModule(r.lesson.moduleId)?.title.toLowerCase().includes(term)) return true
     if (r.lesson.title.toLowerCase().includes(term)) return true
+    if (r.lesson.steps?.some((step) => step.title.toLowerCase().includes(term))) return true
     const text =
       mode.value === 'flashcards'
         ? r.cards.flatMap((c) => [c.front, c.back])
@@ -76,7 +100,8 @@ watch(
   () => route.fullPath,
   () => {
     search.value = ''
-    opened.value = new Set(selected.value ? [selected.value.lesson.id] : [])
+    const open = selected.value?.lesson.id ?? (mode.value === 'lessons' && next.value?.row)
+    opened.value = new Set(open ? [open] : [])
   },
   { immediate: true },
 )
@@ -99,7 +124,12 @@ const field = computed(() => catalog.allTracks.find((track) => track.id === rout
       </div>
       <SubjectArt :subject="course.id" />
     </header>
-    <p class="hint">
+    <RouterLink v-if="next" class="ui-button primary start" :to="playRoute(next.key)">{{
+      records.size
+        ? t('Continue with “{title}”', { title: next.title })
+        : t('Start with “{title}”', { title: next.title })
+    }}</RouterLink>
+    <p v-else class="hint">
       {{
         t(
           'Browse freely. Opening lessons, answers and cards here leaves your study plan and review dates unchanged.',
@@ -157,14 +187,29 @@ const field = computed(() => catalog.allTracks.find((track) => track.id === rout
           :expanded="opened.has(lesson.id)"
           :badge="
             mode === 'lessons'
-              ? t('{n} min', { n: lesson.estimatedMinutes })
-              : mode === 'exercises'
-                ? questions.length
-                : cards.length
+              ? lesson.size
+                ? solvedOf(lesson) + ' / ' + lesson.size
+                : t('{n} min', { n: lesson.estimatedMinutes })
+              : lesson.size
+                ? ''
+                : mode === 'exercises'
+                  ? questions.length
+                  : cards.length
           "
+          :solved="!!lesson.size && solvedOf(lesson) === lesson.size"
           @toggle="toggle(lesson.id)"
         >
-          <MaterialReader v-if="mode === 'lessons'" :lesson="lesson" :cards="cards" />
+          <StepList v-if="lesson.size && mode === 'lessons'" :course-id="course.id" :row="lesson" />
+          <StepMaterial
+            v-else-if="lesson.size"
+            :course-id="course.id"
+            :row="lesson"
+            :view="mode"
+            :cards="cards"
+          >
+            <MaterialQuestions :questions="questions" />
+          </StepMaterial>
+          <MaterialReader v-else-if="mode === 'lessons'" :lesson="lesson" :cards="cards" />
           <MaterialQuestions v-else-if="mode === 'exercises'" :questions="questions" />
           <MaterialFlashcards v-else-if="mode === 'flashcards'" :cards="cards" />
         </LessonTopic>
@@ -234,6 +279,10 @@ header h1 {
 }
 .hint {
   color: var(--color-text-soft);
+}
+.start {
+  justify-self: start;
+  min-height: 50px;
 }
 .group {
   gap: 9px;

@@ -8,6 +8,7 @@ import type {
   Skill,
   Track,
 } from './model'
+import { rowsOf } from './steps'
 import { validateCurriculum } from './validate'
 
 export interface LessonGraphNode {
@@ -41,6 +42,7 @@ export function createCurriculumCatalog(
     curriculum.assessments.map((assessment) => [assessment.id, assessment]),
   )
   const reviewMap = new Map(curriculum.reviews.map((review) => [review.id, review]))
+  const rowMap = new Map(rowsOf(curriculum))
 
   const allTracks = curriculum.tracks
   const allCourses = curriculum.courses
@@ -76,6 +78,11 @@ export function createCurriculumCatalog(
 
   function getLesson(lessonId: string): Lesson | undefined {
     return lessonMap.get(lessonId)
+  }
+
+  /** A published lesson of any course by its key `course:lesson`. */
+  function getRow(key: string) {
+    return rowMap.get(key)
   }
 
   function getAssessment(assessmentId: string): Assessment | undefined {
@@ -324,6 +331,7 @@ export function createCurriculumCatalog(
     getModule,
     getSkill,
     getLesson,
+    getRow,
     getAssessment,
     getReview,
     getEntryAssessmentForCourse,

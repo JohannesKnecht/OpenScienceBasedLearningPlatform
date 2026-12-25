@@ -117,7 +117,7 @@ describe('personal lesson goal', () => {
     expect(studyPlan(w, {}, now).daily).toMatchObject({ completed: 1, remaining: 0 })
     w.progress.setDailyLessonGoal(2)
     expect(studyPlan(w, {}, now).daily.remaining).toBe(1)
-    for (const dailyLessonGoal of [-1, 0.5, 11, Number.NaN]) {
+    for (const dailyLessonGoal of [-1, 0.5, 31, Number.NaN]) {
       expect(() => w.progress.setDailyLessonGoal(dailyLessonGoal)).toThrow(RangeError)
       expect(() => parseBackup(save({ ...w.progress.progressState, dailyLessonGoal }))).toThrow(
         ZodError,
@@ -127,7 +127,7 @@ describe('personal lesson goal', () => {
       parseBackup(
         save({
           ...w.progress.progressState,
-          dailyLesson: { date: '2026-09-29', key: 'lesson:program', completedBefore: 10 },
+          dailyLesson: { date: '2026-09-29', key: 'lesson:program', completedBefore: 30 },
         }),
       ),
     ).toThrow(ZodError)

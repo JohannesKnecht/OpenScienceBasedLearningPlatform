@@ -3,9 +3,11 @@ import { renderToString } from 'katex'
 import 'katex/dist/katex.min.css'
 import { computed } from 'vue'
 import { autoMath } from '../lib/autoMath'
+import { explained } from '../lib/screens'
 import StudySegments, { type Segment } from './StudySegments.vue'
 
-const props = defineProps<{ text: string }>()
+const props = defineProps<{ text: string; words?: Record<string, string> }>()
+defineEmits<{ word: [word: string] }>()
 
 function equation(tex: string, display: boolean, fallback: string): Segment {
   // Only KaTeX-generated markup reaches v-html. Keep errors and source text in Vue text nodes.
@@ -28,12 +30,20 @@ function equation(tex: string, display: boolean, fallback: string): Segment {
   return { kind: 'text', value: fallback }
 }
 
-function inline(source: string) {
+function inline(source: string, seen: Set<string>) {
   const result: Segment[] = []
   function prose(text: string) {
     if (!text) return
     for (const { value, math } of autoMath(text)) {
-      result.push(math ? equation(value, false, value) : { kind: 'text', value })
+      if (math) result.push(equation(value, false, value))
+      else if (props.words)
+        for (const part of explained(value, props.words, seen))
+          result.push(
+            part.word === undefined
+              ? { kind: 'text', value: part.text }
+              : { kind: 'word', value: part.text, word: part.word },
+          )
+      else result.push({ kind: 'text', value })
     }
   }
 
@@ -54,14 +64,14 @@ function inline(source: string) {
 }
 
 /** Lines that start and end with | form a small table. Its first line is the header. */
-function table(source: string) {
+function table(source: string, seen: Set<string>) {
   const rows = source
     .trim()
     .split('\n')
     .map((line) => line.trim().slice(1, -1).split('|'))
     .filter((row) => !row.every((cell) => /^\s*:?-+:?\s*$/.test(cell)))
   const even = rows.length > 1 && rows.every((row) => row.length === rows[0]!.length)
-  return even ? rows.map((row) => row.map((cell) => inline(cell.trim()))) : undefined
+  return even ? rows.map((row) => row.map((cell) => inline(cell.trim(), seen))) : undefined
 }
 
 type Block = { rows?: Segment[][][]; code?: string; segments: Segment[] }
@@ -71,18 +81,19 @@ const LAID_OUT = /^```\w*\n([\s\S]*?)\n```[ ]*(?:\n|$)|(?:^\|.*\|[ ]*(?:\n|$)){2
 
 const blocks = computed(() => {
   const result: Block[] = []
+  const seen = new Set<string>()
   let from = 0
   for (const match of props.text.matchAll(LAID_OUT)) {
     const code = match[1]
-    const rows = code === undefined ? table(match[0]) : undefined
+    const rows = code === undefined ? table(match[0], seen) : undefined
     if (code === undefined && !rows) continue
     const before = props.text.slice(from, match.index).replace(/\n+$/, '')
-    if (before) result.push({ segments: inline(before) })
+    if (before) result.push({ segments: inline(before, seen) })
     result.push({ rows, code, segments: [] })
     from = match.index + match[0].length
   }
   const rest = from ? props.text.slice(from).replace(/^\n+/, '') : props.text
-  if (rest || !result.length) result.push({ segments: inline(rest) })
+  if (rest || !result.length) result.push({ segments: inline(rest, seen) })
   return result
 })
 </script>
@@ -93,11 +104,13 @@ const blocks = computed(() => {
         ><span role="table"
           ><span v-for="(row, y) in block.rows" :key="y" role="row"
             ><span v-for="(cell, x) in row" :key="x" :role="y ? 'cell' : 'columnheader'"
-              ><StudySegments :segments="cell" /></span></span></span></span
+              ><StudySegments
+                :segments="cell"
+                @word="$emit('word', $event)" /></span></span></span></span
       ><code v-else-if="block.code !== undefined" class="study-code" tabindex="0">{{
         block.code
       }}</code
-      ><StudySegments v-else :segments="block.segments" /></template
+      ><StudySegments v-else :segments="block.segments" @word="$emit('word', $event)" /></template
   ></span>
 </template>
 <style scoped>
