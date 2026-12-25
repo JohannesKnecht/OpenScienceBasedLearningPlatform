@@ -181,12 +181,14 @@ def _entries(rows, check, field):
     return enumerate(rows)
 
 
-def validate_course(rows, *, minimum_practice=3, require_question_ids=False):
+def validate_course(rows, *, minimum_practice=3, require_question_ids=False, divided=()):
     """Validate a combined array of lesson records; return None if it passes.
 
     Include all participating courses in one call so cross-course dependencies
     are checked. Choice order is authored with the correct option first. In
-    consumers, shuffle or rotate choices only after validation.
+    consumers, shuffle or rotate choices only after validation. ``divided``
+    holds the lessons whose explanation stands in small steps of their own.
+    They keep one sentence in ``lesson``.
     """
     if type(minimum_practice) is not int or minimum_practice < 1:
         raise ValueError("minimum_practice must be a positive integer.")
@@ -200,7 +202,8 @@ def validate_course(rows, *, minimum_practice=3, require_question_ids=False):
         if isinstance(key, str) and _ID.fullmatch(key):
             location = f"lessons[{i}] ({key})"
         check.record_node(row, location)
-        for field in ("title", "objective", "introduction"):
+        small = key in divided
+        for field in ("title", "objective", "lesson" if small else "introduction"):
             check.text(row, field, location)
         check.source(row, location)
         if "project" in row and not _valid_source(row["project"]):
@@ -212,7 +215,8 @@ def validate_course(rows, *, minimum_practice=3, require_question_ids=False):
         minutes = row.get("estimatedMinutes", 5)
         if type(minutes) is not int or minutes < 1:
             check.add("duration", f"{location}.estimatedMinutes", "Expected a positive whole number.")
-        check.texts(row, "explanation", location, 1)
+        if not small:
+            check.texts(row, "explanation", location, 1)
         definitions = row.get("definitions")
         if not isinstance(definitions, list):
             check.add("definitions", f"{location}.definitions",
@@ -236,7 +240,10 @@ def validate_course(rows, *, minimum_practice=3, require_question_ids=False):
                         check.add("duplicate-definition", where, "Term is already introduced here.")
                     terms.add(term)
         example = row.get("example")
-        if not isinstance(example, Mapping):
+        if small:
+            for field in {"introduction", "explanation", "example"} & row.keys():
+                check.add("divided", f"{location}.{field}", "This lesson has small steps instead.")
+        elif not isinstance(example, Mapping):
             check.add("example", f"{location}.example", "Expected a worked example.")
         else:
             check.text(example, "prompt", f"{location}.example")

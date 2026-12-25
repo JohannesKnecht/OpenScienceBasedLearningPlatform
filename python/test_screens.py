@@ -1,0 +1,125 @@
+"""The fixed rules for small screens and their figures. Each broken version stands for a fault that a model made."""
+from copy import deepcopy
+from unittest import TestCase
+
+from osblp import figures, screens
+from test_course_steps import old, small
+
+FIGURES = {
+    "line": {"from": 0, "to": 10, "step": 2, "unit": "km", "ranges": [[2, 5, "walk"]], "points": [[7, "shop"]]},
+    "bars": {"bars": [["Mon", 3], ["Tue", 0]], "unit": "cups"},
+    "cells": {"rows": [["food", ["tea", "rice"]], ["packs", ["2", ""]]], "below": ["left", ""]},
+    "grid": {"rows": 2, "columns": 5, "fill": [["eaten", 3], ["left", 2]]},
+    "graph": {"edges": [["A", "B", "bus"], ["B", "C"]], "nodes": ["D"], "arrows": True},
+    "time": {"to": 10, "unit": "hours", "rows": [["program", [[0, 10]]], ["water", [[7, 8]]]]},
+    "wave": {"to": 4, "rows": [["door", [[0, 0], [1, 1], [3, 0]]]], "levels": ["shut", "open"], "points": [[1, "bell"]]},
+    "plot": {"x": ["hours", 0, 4], "y": ["price", 0, 20], "curves": [["2x + b", "rent"]], "points": [[1, 5, "P"]], "slider": ["b", 0, 10, 1, 2]},
+    "draw": {"points": {"A": [0, 0], "B": [4, 0], "_c": [4, 3]}, "lines": [["A", "B", "4 m"], ["B", "_c"]], "circles": [["A", 1]], "angles": [["A", "B", "_c", "90°"]]},
+    "lines": {"lines": ["SOAP", "RINSE", "DRY"]},
+}
+
+
+def changed(value, path, new):
+    """A copy with another value at a path such as `rows/0/1`."""
+    out = deepcopy(value)
+    *way, last = path.split("/")
+    place = out
+    for part in way:
+        place = place[int(part) if isinstance(place, list) else part]
+    place[int(last) if isinstance(place, list) else last] = new
+    return out
+
+
+class FigureTests(TestCase):
+    def test_each_kind_has_a_sound_example(self):
+        self.assertEqual(set(figures.KEYS), set(FIGURES))
+        for kind, figure in FIGURES.items():
+            self.assertEqual([], figures.faults({"kind": kind, **figure}), kind)
+
+    def test_a_figure_that_the_app_cannot_draw_is_found(self):
+        cases = [("line", "to", 0, "is empty"), ("line", "step", 0.1, "too many"), ("line", "points/0/0", 11, "not on the line"), ("line", "ranges/0/1", 12, "leaves the picture"),
+                 ("bars", "bars/0/1", -1, "negative"), ("bars", "bars/0/0", "a name that is too long", "too long"), ("bars", "bars/0/1", "3", "another form"),
+                 ("cells", "below", ["left"], "`below` needs 2"), ("cells", "rows/0/1", ["x"] * 13, "13 boxes"), ("cells", "rows/0/1", ["passenger", *"abcde"], "at most 6 characters"),
+                 ("cells", "rows/0/1/0", "$x$", "without $"), ("grid", "fill/0/1", 9, "more squares"), ("grid", "fill/0/1", 1.5, "whole squares"), ("grid", "rows", 40, "1 to 12 rows"),
+                 ("graph", "edges/0/1", "A", "connected with itself"), ("graph", "edges/0", ["A"], "another form"), ("time", "rows/1/1/0/1", 12, "leaves the picture"),
+                 ("wave", "rows/0/1/1/0", 9, "rising moments"), ("wave", "rows/0/1/1/1", 2, "`levels` names"), ("wave", "points/0/0", 5, "not on the axis"),
+                 ("plot", "curves/0/0", "2q", "cannot read the formula"), ("plot", "curves/0/0", "900 + x", "leaves the picture"), ("plot", "points/0/1", 30, "leaves the picture"),
+                 ("plot", "slider/0", "e", "one small letter"), ("plot", "slider/4", 11, "starts outside"), ("draw", "lines/0/1", "Z", "are no points"),
+                 ("draw", "points/B", [0, 0], "has no length"), ("draw", "circles/0/1", 0, "needs a radius"), ("lines", "lines/0", "x" * 61, "too long")]
+        for kind, path, new, reason in cases:
+            found = figures.faults(changed({"kind": kind, **FIGURES[kind]}, path, new))
+            self.assertTrue(any(reason in x for x in found), (kind, path, new, found))
+        self.assertIn("unknown kind", figures.faults({"kind": "photo"})[0])
+        self.assertIn("missing ['to']", figures.faults({"kind": "line", "from": 1})[0])
+        self.assertIn("unknown ['color']", figures.faults({"kind": "bars", **FIGURES["bars"], "color": "red"})[0])
+        self.assertIn("“Sun” is marked", figures.faults({"kind": "bars", **FIGURES["bars"], "mark": ["Sun"]})[0])
+
+    def test_a_formula_reads_as_the_app_reads_it(self):
+        for text, x, value in (("2x^2 - sqrt(x)", 4, 30), ("-x^2", 3, -9), ("2(x + 1)/4", 1, 1), ("x·2 − 1", 2, 3), ("2 sin(x)", 0, 0), ("2^-x", 1, .5)):
+            self.assertAlmostEqual(value, figures.formula(text)({"x": x}), msg=text)
+        for text in ("2 +", "(x", "x)", "sin x", "2..5", ""):
+            with self.assertRaises((ValueError, KeyError), msg=text):
+                figures.formula(text)({"x": 1})
+
+
+class ScreenTests(TestCase):
+    def faults(self, row, is_old=False):
+        return screens.lesson(row, is_old)
+
+    def test_a_sound_lesson_passes(self):
+        self.assertEqual([], self.faults(small("sum")))
+        row = {**old("sum"), "title": "Sums", "task": "What is 1 + 1?", "answers": ["2"], "solution": "It is 2.", "cards": [["What is a sum?", "The result of adding."]]}
+        self.assertEqual([], self.faults(row, True))
+
+    def test_each_screen_asks_one_thing_that_somebody_can_answer_on_a_phone(self):
+        good = small("sum")["screens"][0]
+        figure = {"kind": "cells", "rows": [["food", ["tea", "rice", "tea"]]]}
+        tap = {"figure": figure, "ask": "Which food is white?", "tap": "rice", "why": "Rice is white."}
+        cases = [({**good, "answers": ["2"]}, "exactly one of"), ({**good, "ask": " "}, "needs `ask`"), ({**good, "hint": "x"}, "unknown ['hint']"),
+                 ({k: v for k, v in good.items() if k != "text"}, "show a text or a figure"), ({**good, "text": "cup " * 49}, "the text has 49 words"),
+                 ({**good, "ask": "cup " * 31}, "the question has 31 words"), ({**good, "choices": good["choices"][:1]}, "two to four"),
+                 ({**good, "choices": [["Drink", "Yes, well done."], ["Wait", "Then it is cold."]]}, "judges with “Yes”"),
+                 ({**good, "choices": [["Drink", "The cup is full."], ["Wait", "Sorry, that is wrong."]]}, "judges with “Sorry”"),
+                 ({**good, "choices": [["Drink", ""], ["Wait", "Then it is cold."]]}, "a text and a feedback"),
+                 ({"text": "One cup.", "ask": "How many?", "answers": ["1"]}, "give the reason"),
+                 ({"text": "One cup.", "ask": "How many?", "answers": ["the only cup that stands on the brown table"], "why": "One."}, "nobody types"),
+                 ({"text": "Cups.", "ask": "Sort them.", "order": ["a", "b"], "why": "So."}, "three to five"),
+                 ({"text": "Cups.", "ask": "Match.", "pairs": [["a", "1"], ["b", "1"]], "why": "So."}, "without a repeated half"),
+                 ({**tap, "tap": "tea"}, "has to stand once"), ({**tap, "tap": "salt"}, "has to stand once"), ({**tap, "figure": {**figure, "mark": ["rice"]}}, "gives the answer away"),
+                 ({k: v for k, v in {**tap, "text": "Food."}.items() if k != "figure"}, "needs a figure")]
+        self.assertEqual([], list(screens.screen(good)))
+        self.assertEqual([], list(screens.screen(tap)))
+        for screen, reason in cases:
+            found = list(screens.screen(screen))
+            self.assertTrue(any(reason in x for x in found), (reason, found))
+        # A table is not a text that somebody reads word by word.
+        self.assertEqual([], list(screens.screen({**good, "text": "Look at the cups.\n| a | b |\n| - | - |\n" + "| cup | cup |\n" * 30})))
+
+    def test_a_lesson_stays_small_and_shows_every_new_word(self):
+        row = small("sum", "tray row")
+        self.assertEqual([], self.faults(row))
+        cases = [({"screens": row["screens"][:3]}, "3 screens"), ({"screens": [row["screens"][0]] * 5}, "two kinds of questions"), ({"lesson": "cup " * 43}, "`lesson` has 43 words"),
+                 ({"can": "cup " * 16}, "`can` has 16 words"), ({"teaches": {"tray row": "Nobody shows this."}}, "is on no screen"),
+                 ({"teaches": dict.fromkeys("abcd", row["screens"][1]["text"])}, "4 new words"), ({"words": {"saucer": "A small plate."}}, "no screen uses “saucer”"),
+                 ({"reviews": row["reviews"][:2]}, "2 reviews"), ({"cards": row["cards"][:2]}, "2 cards"), ({"title": "cup " * 10}, "at most 7 words"),
+                 ({"reviews": [*row["reviews"][:2], {k: row[k] for k in ("task", "answers", "solution")}]}, "the same problem stands twice"),
+                 ({"cards": [*row["cards"][:2], ["Is a cup round?", "Yes."]]}, "yes-or-no"), ({"cards": [*row["cards"][:2], ["What stands on the tray in this picture?", "A cup."]]}, "means nothing on a card"),
+                 ({"cards": [*row["cards"][:2], ["What is a tray?", "cup " * 15]]}, "the answer has 15 words")]
+        for change, reason in cases:
+            found = self.faults({**row, **change})
+            self.assertTrue(any(reason in x for x in found), (reason, found))
+        for card in (["Does a cup or a tray hold tea?", "A cup."], ["Why does soap stay on the car?", "No line told the machine to rinse."]):
+            self.assertEqual([], [x for x in self.faults({**row, "cards": [*row["cards"][:2], card]}) if "yes-or-no" in x])
+
+    def test_a_solver_gets_no_key_and_mixed_choices(self):
+        row = small("sum")
+        view, right = screens.blind(row), screens.key(row)
+        shown = str(view)
+        for secret in (row["solution"], row["screens"][0]["choices"][0][1], row["screens"][2]["why"]):
+            self.assertNotIn(secret, shown)
+        self.assertEqual(row["screens"][0]["choices"][0][0], view["screens"][0]["choices"][right["1"][0]])
+        agrees = lambda given, accepted: given in accepted
+        replies = {place: accepted[0] for place, accepted in right.items()}
+        self.assertEqual([], list(screens.differences(row, replies, agrees)))
+        self.assertEqual([{"where": "task", "key": row["answers"][0], "given": "7"}], list(screens.differences(row, {**replies, "task": "7"}, agrees)))
+        self.assertTrue(all(screens.mixed(n, k) != list(range(n)) and sorted(screens.mixed(n, k)) == list(range(n)) for n in range(2, 6) for k in range(50)))

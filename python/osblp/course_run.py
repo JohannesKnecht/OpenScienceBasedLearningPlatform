@@ -24,6 +24,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from urllib.error import HTTPError
 from urllib.parse import unquote, urlencode
@@ -45,7 +46,7 @@ ATTEMPTS, ROUNDS, TERM_ROUNDS, NEAR = 5, 3, 7, 60
 READERS = max(1, (os.cpu_count() or 2) // 2)  # So many courses are read at once. The other half of the computer stays free.
 # A correction needs the rules and the last reply. These parts would only make it dearer.
 WIDE = {"What the learner knew before the course", "Outline of the whole course", "Earlier lessons of the course"}
-ENTRY = "reads everyday English and can add, subtract and multiply small numbers"
+ENTRY = "reads everyday English and remembers nothing from school"
 UNIT = {"id", "title", "source", "lesson", "cards", "task", "answers", "solution", "tutorial", "review", "checks"}
 CHANGE = {"cards", "tutorial", "review", "checks", "corrections"}
 LIMITS = {"shorten or split the question": ". It may have 24 words", "keep one answer and move examples into the lesson":
@@ -154,6 +155,8 @@ class Run(Mending):
         published = [u["id"] for u in self.scope["published"]]
         data = {"Course": self.scope["about"], "What the learner already knows": self.scope["entry"],
                 "Published lessons": [{k: u[k] for k in ("id", "title", "lesson", "task")} for u in self.scope["published"]]}
+        if self.scope.get("aims"):
+            data["How the course ends"] = self.scope["ending"]
         size = self.scope.get("size")
         if size:
             data["Size"] = f"About {size} lessons."
@@ -833,7 +836,9 @@ class Run(Mending):
                         insert(draft, home.split(":")[-1], r)
                         row["quote"] = r["gap"]
                         if home != node:
-                            rows[home] = [x for x in rows.get(home, []) if x["term"].casefold() != row["term"].casefold()] + [dict(row)]
+                            # A lesson that did not change until now still has its rows in the bank.
+                            have = rows[home] if home in rows else deepcopy(records.get(home, {}).get("terms", []))
+                            rows[home] = [x for x in have if x["term"].casefold() != row["term"].casefold()] + [dict(row)]
                             row["from"] = home
                     rows[node] = [x for x in rows[node] if x["term"].casefold() != row["term"].casefold()] + [row]
                     if "note" in r:
@@ -931,11 +936,13 @@ class Run(Mending):
             final = self.final(modules, drafts)
             drafts, glossary = self.clear(modules, drafts, glossary, final)
         draft = self.assemble(modules, drafts, glossary, final)
+        from .course_ending import reword  # These steps build on this module.
+        from .course_join import close, join
+        reword(self, draft, glossary)
         self.renew(draft)
         rows = self.terms(modules, draft, glossary)
         self.concepts(draft, rows)
         self.anchors(draft, rows)
-        from .course_join import close, join  # It builds on this module.
         join(self, draft, rows)
         close(self, modules, [len(d["challenges"]) for d in drafts], draft, rows)
         (self.root / "draft.json").write_text(dump(draft), encoding="utf-8")
@@ -1022,6 +1029,7 @@ def insert(draft, key, row):
 
 def begin(root, workspace, course, size=None):
     """Freeze the published state, so a run does not change its inputs halfway."""
+    from .course_ending import published as ending  # It builds on this module.
     space = Workspace(workspace)
     facts = brief(space, course)
     catalog = space.compile()
@@ -1042,12 +1050,13 @@ def begin(root, workspace, course, size=None):
     shared = [x["title"] for x in catalog["lessons"] if x["id"] in facts["earlierSharedLessons"]]
     cues = {" ".join(q.casefold().split()) for m in catalog["degreeModules"] for u in [*m["units"], m] for q, _ in u["cards"]}
     cues |= {" ".join(c["front"].casefold().split()) for c in catalog["flashcards"]}
-    audience = f"Motivated beginners in this subject. The learner {ENTRY} and has completed the earlier lessons listed below."
+    audience = f"An average adult. The learner {ENTRY}, but has completed the earlier lessons listed below."
     scope = {"course": course, "workspace": str(Path(workspace).resolve()), "audience": audience,
              "about": {"title": row["title"], "outcome": row["outcome"], "audience": audience},
              "entry": {"foundations": shared, "earlier courses": entry}, "terms": sorted(terms, key=str.casefold),
-             "published": published, "final": bool(row.get("challenges")), "cues": sorted(cues),
-             "tidy": True, "tested": True, "short": True, "facts": True, **({"size": size} if size else {})}
+             "published": published, "final": bool(row.get("challenges")), "cues": sorted(cues), "ending": ending(space, row),
+             # The planner sees the ending. A run without this mark began earlier and keeps its plan.
+             "aims": True, "tidy": True, "tested": True, "short": True, "facts": True, **({"size": size} if size else {})}
     root = Path(root)
     for name in ("requests", "replies"):
         (root / name).mkdir(parents=True, exist_ok=True)
@@ -1081,6 +1090,9 @@ def advance(root):
     if "join" in run.scope:
         from .course_join import Joining
         run = Joining(root)
+    if "steps" in run.scope:
+        from .course_steps import Steps
+        run = Steps(root)
     try:
         run.advance()
     except Pending:
@@ -1201,6 +1213,29 @@ def replied(path):
     return target if target.exists() else None
 
 
+def mended(text):
+    """A model can leave a stray word or one comma too many between the parts of a JSON text. A new reply would cost as much
+    as the first, so drop it. No word inside of a string changes."""
+    given = text
+    for _ in range(20):
+        try:
+            json.loads(text)
+        except json.JSONDecodeError as error:
+            at = error.pos
+            if stray := error.msg.startswith("Expecting ',' delimiter") and re.compile(r'[^\s,:"\[\]{}]+').match(text, at):
+                text = text[:at] + text[stray.end():]
+            # The message and the place of this fault differ between the versions of Python.
+            elif (comma := re.compile(r",\s*[\]}]").match(text, max(0, text.rfind(",", 0, at + 1)))) and comma.end() > at:
+                text = text[:comma.start()] + text[comma.start() + 1:]
+            elif error.msg.startswith("Invalid \\escape"):
+                text = text[:at] + "\\" + text[at:]
+            else:
+                return given
+        else:
+            return text
+    return given
+
+
 def answer(command, path):
     """The command reads the request from standard input and writes the reply file or prints the JSON."""
     target = path.parent.parent / "replies" / f"{path.stem}.json"
@@ -1212,6 +1247,8 @@ def answer(command, path):
         except ValueError:
             pass
         text += f"\n# The file `{Path(source[1]).name}`\n\n```json\n{old.strip()}\n```\n" + (f"\n{CHANGES.replace('PLACE', place(base) or 'field')}\n" if base else "")
+        if base and "changes" in base:
+            text += "\nThe fields of your last reply stand in a list named `changes` too. So `changes/0/new/ask` is a text in its first entry.\n"
     # One run may answer with files, another one only prints.
     done = subprocess.run(command, shell=True, input=f"{text}\n{ALONE}\n", capture_output=True, text=True,
                           env={**os.environ, "OSBLP_RUN": str(path.parent.parent), "OSBLP_REQUEST": path.stem})
@@ -1220,10 +1257,10 @@ def answer(command, path):
     body = re.search(r"\{.*\}", done.stdout, re.S)
     if done.returncode or not body:
         raise ValueError(f"{path.name}: no reply. {(done.stderr or done.stdout)[-300:]}")
-    out = body[0]
+    out = mended(body[0])
     try:
         value = json.loads(out)
-        if base and "changes" in value and "changes" not in base:
+        if base and "changes" in value and ("changes" not in base or all(set(c) == {"at", "value"} for c in value["changes"])):
             out = dump(patch(base, value["changes"]))
     except (ValueError, KeyError, TypeError, IndexError):
         pass  # The next check names the fault and asks again.
@@ -1237,23 +1274,30 @@ def snapshot(workspace, folder):
     name = hashlib.sha256(b"".join(hashlib.sha256(p.read_bytes()).digest() for p in files)).hexdigest()[:10]
     target = Path(folder).resolve() / "banks" / name
     if not target.exists():
-        part = target.with_name(f"{name}.part")
-        shutil.rmtree(part, ignore_errors=True)
+        # Two runs may start at the same moment. Each makes its own copy, and the first one stays.
+        target.parent.mkdir(parents=True, exist_ok=True)
+        part = Path(tempfile.mkdtemp(prefix=f"{name}.", dir=target.parent))
         shutil.copytree(source, part / source.name)
-        part.rename(target)
+        try:
+            part.rename(target)
+        except OSError:
+            if not target.exists():
+                raise
+            shutil.rmtree(part, ignore_errors=True)
     return target / source.name / Path(workspace).name
 
 
 def supply(names, folder, workspace, count):
     """Return a function that names the next runs, so that `count` courses are under way.
 
-    Each line of the file `names` holds a course and, if wanted, its size, the word `de` for a translation or `join` for
-    better introductions. The file is read again each time, so it can change at any moment. A finished draft is skipped."""
+    Each line of the file `names` holds a course and, if wanted, its size, the word `steps` for small lessons, `de` for a
+    translation or `join` for better introductions. The file is read again each time, so it can change at any moment. A
+    finished draft is skipped."""
     def more(left, seen):
         found = []
         for row in names.read_text(encoding="utf-8").splitlines():
             course, *extra = row.split("#")[0].split() or [None]
-            kind = extra[0] if extra in (["de"], ["join"]) else ""
+            kind = extra[0] if extra in (["de"], ["join"], ["steps"]) else ""
             root = folder / (f"{course}-{kind}" if kind else str(course))
             if not course or root in seen or (root / "draft.json").exists():
                 continue
@@ -1268,6 +1312,9 @@ def supply(names, folder, workspace, count):
                     elif kind == "join":
                         from .course_join import start
                         start(root, banks, course)
+                    elif kind == "steps":
+                        from .course_steps import begin as divide
+                        divide(root, banks, course)
                     else:
                         begin(root, banks, course, int(extra[0]) if extra else None)
                 except (OSError, KeyError, TypeError, ValueError, StopIteration) as error:

@@ -4,9 +4,9 @@
 
 | Request | Role |
 | --- | --- |
-| plan, plan-review, plan-final, glossary, write, repair, final | [author](author.md) |
-| solve, final-review | [solver](solver.md) |
+| plan, plan-review, plan-final, glossary, write, repair, final, ending, steps, steps-review, screens, walk, amend | [author](author.md) |
+| solve, final-review, ending-review, try | [solver](solver.md) |
 | terms | [extractor](extractor.md) |
 | settle | [settler](settler.md) |
 
-The run that reviewed a plan must not write its final version. The author of a module must not solve it. Extraction and settling of the same terms belong to different runs.
+The run that reviewed a plan must not write its final version. The author of a module must not solve it, and the author of small lessons must not read them strictly. Extraction and settling of the same terms belong to different runs.

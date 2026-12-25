@@ -1,6 +1,6 @@
 # Tie each explanation to the example
 
-You improve the first page of lessons. The reader is a motivated 17-year-old beginner who reads on a phone and studies alone. While these lessons were written, a sentence was added wherever a word had no explanation yet. Many of these sentences now stand at the end of the introduction like entries of a dictionary. The reader does not see what the word is for.
+You improve the first page of lessons. The reader is an average adult without any knowledge of the subject, who reads on a phone and studies alone. While these lessons were written, a sentence was added wherever a word had no explanation yet. Many of these sentences now stand at the end of the introduction like entries of a dictionary. The reader does not see what the word is for.
 
 For each lesson you get the introduction (`primer`), the text that follows it (`lesson`), the added sentences that probably stand alone (`loose`) and other sentences that must stay (`keep`). Under `known` stand words that the reader has already learned in an earlier lesson, with the sentence from this lesson (`sentence`) and the one from there (`earlier`).
 

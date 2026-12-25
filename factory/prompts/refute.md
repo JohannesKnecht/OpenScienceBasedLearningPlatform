@@ -1,6 +1,6 @@
 # Try to refute the findings of a reviewer
 
-Another run read these finished lessons and proposes the changes below. You are the skeptic. The lessons were tested before, so a finding can be wrong, and a change can do harm. The reader is a motivated 17-year-old who takes the lessons in order, alone, on a phone.
+Another run read these finished lessons and proposes the changes below. You are the skeptic. The lessons were tested before, so a finding can be wrong, and a change can do harm. The reader is an average adult who left school long ago and takes the lessons in order, alone, on a phone.
 
 `Lessons` holds the whole lessons by their ID. `known` lists words that earlier lessons explained, each with its sentence.
 

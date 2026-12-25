@@ -582,6 +582,14 @@ class RunTests(TestCase):
         self.assertIn("About 40 lessons.", path.read_text())
         self.assertIn("the plan has 3 lessons. Plan about 40", path.read_text())
 
+    def test_the_planner_sees_how_the_course_ends_unless_the_run_began_earlier(self):
+        self.run.scope["ending"] = {"task": "Fill a tray for a party of nine."}
+        for mark, seen in ((True, 1), (False, 0)):
+            self.run.scope["aims"] = mark
+            with self.assertRaises(course_run.Pending):
+                self.run.plan()
+            self.assertEqual(seen, self.run.waiting.pop().read_text().count("Fill a tray for a party of nine."))
+
     def test_only_nearby_lessons_show_their_new_step(self):
         self.run.scope["short"] = True
         rows = [{"id": f"l{n}", "title": f"T{n}", "new": "step"} for n in range(200)]
@@ -622,3 +630,37 @@ class SectionTests(TestCase):
                      [{"title": "One", "from": "a"}, {"title": "Two", "from": "c"}, {"title": "Three", "from": "b"}]):
             with self.subTest(rows), self.assertRaises(ValueError):
                 programs.validate_sections("c", {**course, "sections": rows})
+
+
+class Mended(TestCase):
+    def test_a_stray_word_between_two_parts_costs_no_new_reply(self):
+        whole = {"choices": [["Ten packs", "Each pack is one ten."], ["One pack", "That is a tenth."]]}
+        text = json.dumps(whole)
+        for broken in (text.replace('ten."]', 'ten.".replace]'), text.replace("]]}", "],]}"), text.replace("]]}", "], ] , }")):
+            self.assertRaises(ValueError, json.loads, broken)
+            self.assertEqual(json.loads(course_run.mended(broken)), whole)
+        self.assertEqual(json.loads(course_run.mended('{"a": "$\\sqrt{2}$"}')), {"a": "$\\sqrt{2}$"})
+
+    def test_a_text_with_another_fault_stays_as_it_is(self):
+        for text in ('{"a": "one "two" three"}', '{"a": 1', "no reply", '{"a": "x,]" "b": 1}'):
+            self.assertEqual(course_run.mended(text), text)
+
+
+class Copies(TestCase):
+    def test_runs_that_start_at_the_same_moment_share_one_copy_of_the_banks(self):
+        with TemporaryDirectory() as folder:
+            source = Path(folder) / "content"
+            source.mkdir()
+            (source / "workspace.json").write_text("{}")
+            (source / "bank.json").write_text("[1]")
+            meet, places = threading.Barrier(4), []
+
+            def copy():
+                meet.wait()
+                places.append(course_run.snapshot(source / "workspace.json", Path(folder) / "runs"))
+            crowd = [threading.Thread(target=copy) for _ in range(4)]
+            [t.start() for t in crowd]
+            [t.join() for t in crowd]
+            self.assertEqual((4, 1), (len(places), len(set(map(str, places)))))
+            self.assertEqual("[1]", (Path(places[0]).parent / "bank.json").read_text())
+            self.assertEqual(1, len(list((Path(folder) / "runs/banks").iterdir())))

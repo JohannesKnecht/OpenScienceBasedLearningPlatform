@@ -8,6 +8,8 @@ from statistics import median
 
 from .programs import prompt_shape
 from .intro_depth import inspect_intro
+from .screens import COUNT as CARDS
+from .steps import keys
 from .curriculum import compile_file
 from .path_terms import audit_paths, stored_records
 
@@ -34,24 +36,26 @@ def inspect(catalog, policy, records=None):
             uid = unit["id"]
             if terms[f"{key}:{uid}"]:
                 anchored.add(uid)
-            if variant := unit.get("review"):
+            if "steps" in unit:
+                independent.add(uid)
+            elif variant := unit.get("review"):
                 if prompt_shape(variant["task"]) == prompt_shape(unit["task"]):
                     numbered.add(uid)
                 else:
                     independent.add(uid)
-        ids = [u["id"] for u in lessons]
+        ids, small = [k for u in lessons for k in keys(u)], sum(len(u.get("steps", [])) for u in lessons)
         courses.append({
             "field": course["fieldId"], "id": key, "title": course["title"],
             "outcome": course.get("outcome"), "requires": course["requires"],
-            "lessonIds": ids, "lessons": len(ids), "cards": len(course["cards"]) + sum(len(u["cards"]) for u in lessons),
-            "guidedLessons": sum("tutorial" in u for u in lessons),
-            "missingTutorial": [u["id"] for u in lessons if "tutorial" not in u],
-            "anchoredLessons": len(anchored), "reviewVariants": len(independent),
-            "transferTasks": len(exercises), "targetedLessons": len(targets),
-            "missingAnchor": [i for i in ids if i not in anchored],
-            "missingVariant": [i for i in ids if i not in independent],
+            "lessonIds": ids, "lessons": len(ids), "cards": len(course["cards"]) + sum(len(u["cards"]) for u in lessons) + CARDS * small,
+            "guidedLessons": small + sum("tutorial" in u or "steps" in u for u in lessons),
+            "missingTutorial": [u["id"] for u in lessons if "tutorial" not in u and "steps" not in u],
+            "anchoredLessons": small + len(anchored), "reviewVariants": small + len(independent),
+            "transferTasks": len(exercises), "targetedLessons": small + len(targets),
+            "missingAnchor": [u["id"] for u in lessons if u["id"] not in anchored and "steps" not in u],
+            "missingVariant": [u["id"] for u in lessons if u["id"] not in independent],
             "sameQuestionShape": sorted(numbered),
-            "outsideTransfer": [i for i in ids if i not in targets],
+            "outsideTransfer": [u["id"] for u in lessons if u["id"] not in targets],
         })
     return courses + inspect_intro(catalog, policy)
 

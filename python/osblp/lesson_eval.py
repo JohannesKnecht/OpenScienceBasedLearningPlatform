@@ -17,7 +17,7 @@ from .curriculum import compile_file
 from .graph import prerequisite_closure
 from .path_terms import path_blocks
 
-ENTRY = "Read ordinary English, count, add, subtract and recall the small multiplication tables."
+ENTRY = "Read ordinary English. No knowledge from school counts, neither a rule of calculation nor a symbol."
 RUBRIC = {
     "prerequisites": "Find the earliest unexplained term, symbol or operation. Check the first card before later prose. A title, later step or unselected sibling cannot teach it.",
     "load": "Identify the largest leap in the example or the first independent attempt. Give the shortest missing intermediate action. Do not equate sentence length with difficulty.",

@@ -46,7 +46,7 @@ The [check of first uses](course-quality.md#check-each-first-use) reads these ro
 
 ```text
 Read the lessons in the packet in order. Do not open other project files and do not write a script that finds terms.
-Audience: a motivated beginner who reads plain everyday English and can add, subtract and multiply small numbers.
+Audience: an average adult who reads plain everyday English and remembers nothing from school.
 List every technical term: a word or phrase this learner may not know, or may misread because the subject gives a familiar word a special meaning. Include multiword terms, verbs, adjectives, units and names of symbols. Leave out everyday words and incidental objects. Use the form that occurs in the lesson, in the singular if it occurs.
 For each term copy the sentence that tells the learner what it means, word for word. It must come from a passage not marked "not an explanation" and start no later than the first use. Merely using a term does not explain it. Leave the quote empty if there is none. Do not assume that the learner knows a term from elsewhere.
 Return JSON: {"<lesson id>": [{"term": "...", "quote": "..."}, {"term": "...", "quote": ""}]}. List a term only once per course, at the first lesson in the packet where it occurs. Leave out bare formula symbols.

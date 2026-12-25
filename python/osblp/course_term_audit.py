@@ -60,13 +60,17 @@ def audit_course_terms(courses, course_id, concepts, *, nlp=None):
                 if key in definition:
                     scan(row, f"definitions:{i + 1}.{key}", definition[key], known | local)
             known.update(local)
-        scan(row, "introduction", row["introduction"], known)
-        for i, line in enumerate(row["explanation"]):
+        example = row.get("example", {"steps": []})
+        for field, text in (("introduction", row.get("introduction")), ("lesson", row.get("lesson"))):
+            if text:
+                scan(row, field, text, known)
+        for i, line in enumerate(row.get("explanation", [])):
             scan(row, f"explanation:{i + 1}", line, known)
-        scan(row, "example", row["example"]["prompt"], known)
-        for i, step in enumerate(row["example"]["steps"]):
+        if "prompt" in example:
+            scan(row, "example", example["prompt"], known)
+        for i, step in enumerate(example["steps"]):
             scan(row, f"example:step:{i + 1}", step, known)
-        for i, frame in enumerate(row["example"].get("trace", []), 1):
+        for i, frame in enumerate(example.get("trace", []), 1):
             for field in ("instruction", "label", "result", "alternative"):
                 scan(row, f"example:trace:{i}.{field}", frame[field], known)
         for key, item in lesson_items(row).items():

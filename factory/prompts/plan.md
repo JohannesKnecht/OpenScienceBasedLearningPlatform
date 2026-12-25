@@ -20,6 +20,10 @@ Group the lessons into modules of 4 to 8 lessons. A module is one topic that a s
 
 If the data names a size, plan about that many lessons, published ones included. The course grows in several rounds, and this is one of them. Choose the exercises that a student needs most and teach the whole path to them. Fewer topics are fine. A larger step or a missing step is not. Without a size, plan as many lessons as the exercises need. A full course usually has 90 to 200.
 
+## How the course ends
+
+If the data shows how the course ends, learners meet these tasks right after the last lesson. Solve each one line by line. Every idea, method and condition that it needs gets a lesson at the place where it belongs, unless the learner already knows it. These tasks are a part of the goal, not all of it.
+
 ## Published lessons
 
 Lessons already in the course keep their ID and their order. Put each one where it fits, with "published": true. Plan smaller steps before and after it. Never plan a second lesson for what a published lesson teaches.

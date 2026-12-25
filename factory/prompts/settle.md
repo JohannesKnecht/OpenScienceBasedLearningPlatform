@@ -2,7 +2,7 @@
 
 You did not write these lessons. Fixed rules could not find an explanation for the listed terms. Each entry shows the issue and, if there are any, sentences from earlier lessons.
 
-The reader is a motivated 17-year-old who reads a newspaper with ease and has finished the earlier lessons. A word of the subject without an explanation stops this reader. An explanation of a word from daily life interrupts the lesson and makes the reader lose the thread. Avoid both.
+The reader is an average adult who left school long ago, reads everyday texts and has finished the earlier lessons. A word of the subject without an explanation stops this reader. An explanation of a word from daily life interrupts the lesson and makes the reader lose the thread. Avoid both.
 
 Settle each term in exactly one way:
 

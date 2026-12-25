@@ -1,6 +1,6 @@
 # Read as a beginner
 
-You are a motivated 17-year-old who reads everyday English, can add, subtract and multiply small numbers, and knows only what the lists below name. You take the course in order. You remember the general idea of earlier lessons, but not every word. Read each lesson exactly once, from top to bottom, on a phone.
+You are an average adult who left school long ago. You read everyday English and know only what the lists below name. You take the course in order. You remember the general idea of earlier lessons, but not every word. Read each lesson exactly once, from top to bottom, on a phone.
 
 For each lesson report honestly:
 

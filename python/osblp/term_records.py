@@ -34,6 +34,9 @@ class Lessons:
         self.plain = {n: "\n".join(lowered(b.text) for b in rows) for n, rows in self.blocks.items()}
         self.nodes = [n for n, rows in self.blocks.items() if any(b.teaches for b in rows)]
         self.stamps = {n: digest([[b.field, b.text] for b in self.blocks[n]])[:12] for n in self.nodes}
+        # In small steps each new word has its own screen, and a strict reader has met every other word. Only later lessons quote them.
+        self.divided = {lesson["id"] for lesson in catalog["lessons"] if "steps" in lesson} | {
+            f"{course['id']}:{unit['id']}" for course in catalog.get("degreeModules", []) for unit in course.get("units", []) if "steps" in unit}
 
     @cached_property
     def index(self):
@@ -135,10 +138,18 @@ def search(words, text, line):
     return min([*places, *first], default=None)
 
 
+def named(row, text):
+    """Whether a sentence names a term, also inside of code or of a formula."""
+    return locate(row, text) is not None or bool(names(row).search(text))
+
+
 def fault(lessons, node, row):
     """Explain why a row does not settle its term. None means that it does."""
     if not isinstance(row, dict) or set(row) - ROW or not str(row.get("term", "")).strip():
         return "needs a term and only known fields"
+    if node in lessons.divided:
+        quote = row.get("quote", "")
+        return None if quote and named(row, quote) and lessons.explanation(node, quote) else "needs a sentence that a screen of this lesson teaches"
     use = lessons.first_use(node, row)
     if use is None:
         return "does not occur in the lesson"
@@ -209,7 +220,7 @@ def audit(catalog, records, legacy, previous=None, only=None):
 
     listed = {n: {w for r in row["terms"] for w in forms(r)} for n, row in records.items()}
     for node, row in records.items():
-        if node not in lessons.stamps or only is not None and course[node] not in only:
+        if node not in lessons.stamps or node in lessons.divided or only is not None and course[node] not in only:
             continue
         early = {n for n in lessons.known[node] & records.keys() if course[n] == course[node]}
         for term in row["terms"]:

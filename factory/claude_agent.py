@@ -4,7 +4,7 @@ The run has no tools and no project context, so it costs little more than the re
 Use it as `course_run run DIR --agent 'python factory/claude_agent.py'`. Every call adds a line to
 usage.jsonl in the run folder. FACTORY_MODEL names the model, FACTORY_MODEL_<STAGE> one for a stage,
 for example FACTORY_MODEL_TERMS. FACTORY_MODEL_FIX answers requests that correct an earlier reply, but not
-those of a plan or a glossary. FACTORY_EFFORT works the same way. A usage limit only pauses the call.
+those of a plan, a glossary or the steps of a course. FACTORY_EFFORT works the same way. A usage limit only pauses the call.
 A file named "pace" next to the run folders holds the dollars per hour that all these runs may spend together.
 You can change it at any time. With 0 all of them wait. With the word "limits" they follow the usage limits of
 the account instead. The CLI reports these with every reply, and limits.json next to "pace" keeps the last report.
@@ -20,8 +20,8 @@ import time
 
 SYSTEM = "You are an experienced university teacher and a careful author. You answer with one JSON object and nothing else."
 # A request for one module ends with its stage. A module can have a name such as join-tables, so this rule comes first.
-MODULE = re.compile(r"^(?!plan-|glossary-|final-|(?:settle|proofread|refute)-\d).+-(write|review|mend|last|read|clear|solve|repair|check)(?:-\d+)?-[0-9a-f]{10}(?:-\d)?$")
-WHOLE = re.compile(r"(plan|glossary|final|terms|settle|anchors|cards|prune|join|proofread|refute|words|part)-")
+MODULE = re.compile(r"^(?!plan-|glossary-|final-|(?:settle|proofread|refute|ending-review|ending-repair|steps-review|try|amend)-\d).+-(write|review|mend|last|read|clear|solve|repair|check)(?:-\d+)?-[0-9a-f]{10}(?:-\d)?$")
+WHOLE = re.compile(r"(plan|glossary|final|ending|terms|settle|anchors|cards|prune|join|proofread|refute|words|part|steps|screens|try|walk|amend)-")
 FIX = re.compile(r"-[0-9a-f]{10}-\d$")
 # Length of a usage limit in seconds, the share that may be gone at its start and the share that may be gone at its end.
 # The short one is spread evenly, so that something is left for other work at any time.
@@ -75,7 +75,7 @@ def main():
     request, text = os.environ.get("OSBLP_REQUEST", "request"), sys.stdin.read()
     found = MODULE.match(request) or WHOLE.match(request)
     stage = found[1] if found else "request"
-    fix = FIX.search(request) and stage not in {"plan", "glossary"}
+    fix = FIX.search(request) and stage not in {"plan", "glossary", "steps"}
     model, effort = setting("FACTORY_MODEL", stage, fix, "opus"), setting("FACTORY_EFFORT", stage, fix, "")
     command = ["claude", "-p", "--model", model, "--tools", "", "--strict-mcp-config", "--setting-sources", "",
                "--system-prompt", SYSTEM, "--output-format", "stream-json", "--verbose", "--no-session-persistence",

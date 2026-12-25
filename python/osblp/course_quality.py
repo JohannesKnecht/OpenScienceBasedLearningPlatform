@@ -57,18 +57,19 @@ def _plain(text):
 
 def _section_flags(row):
     """Check observable omissions, without guessing whether an argument is true."""
-    example = row["example"]
+    example, small = row.get("example", {"steps": []}), "example" not in row
     definitions = row["definitions"]
-    borrowed = [row["objective"], row["introduction"], example["prompt"], *example["steps"]]
-    borrowed.extend(d["meaning"] for d in definitions)
-    unique = set(_statements(row["explanation"])) - set(_statements(borrowed))
-    if len(unique) < 2:
-        yield "explanation", "teach at least two distinct statements before the worked example"
+    if not small:
+        borrowed = [row["objective"], row["introduction"], example["prompt"], *example["steps"]]
+        borrowed.extend(d["meaning"] for d in definitions)
+        unique = set(_statements(row["explanation"])) - set(_statements(borrowed))
+        if len(unique) < 2:
+            yield "explanation", "teach at least two distinct statements before the worked example"
 
     # Review-only lessons can introduce no terms. An explicit naming statement
     # with no definitions, however, leaves the new vocabulary out of retrieval.
     if not definitions and any(re.search(r"\b(?:is called|is defined as|we call)\b", line, re.I)
-                               for line in row["explanation"]):
+                               for line in row.get("explanation", [])):
         yield "definitions", "add a recall card for explicitly introduced vocabulary"
     for i, definition in enumerate(definitions, 1):
         term = _plain(definition["term"]).casefold()
@@ -102,16 +103,17 @@ def teaching_flags(rows):
         key = row["id"]
         for field, check in _section_flags(row):
             yield {"lesson": key, "field": field, "check": check}
-        if not row["example"].get("trace"):
+        # A lesson in small steps asks for a prediction on every screen.
+        if "example" in row and not row["example"].get("trace"):
             yield {"lesson": key, "check": "no guided prediction in worked example"}
         if "application" not in row:
             yield {"lesson": key, "check": "missing written application"}
         # Match a complete objective repeated as the opening of a teaching paragraph.
         objective = words(row["objective"])
-        for i, line in enumerate(row["explanation"], 1):
+        for i, line in enumerate(row.get("explanation", []), 1):
             if len(objective) >= 6 and words(line)[:len(objective)] == objective:
                 yield {"lesson": key, "field": f"explanation:{i}", "check": "restates objective"}
-        for role, item in {"example": row["example"], **lesson_items(row)}.items():
+        for role, item in {**({"example": row["example"]} if "example" in row else {}), **lesson_items(row)}.items():
             shape = tuple(prompt_shape(item["prompt"]))
             if "#" not in shape or len(shape) < 8:
                 continue
@@ -203,7 +205,8 @@ def audit_workspace(path, *, nlp=None, require_facts=False):
         result["courseUnits"] = len(units)
         variants = _load_under(root, manifest["reviewProblems"]) if manifest.get("reviewProblems") else {}
         result["reviewVariants"] = len(variants)
-        result["guidedUnits"] = sum("tutorial" in u for u in units)
+        small = {f"{key}:{unit}" for key, file in manifest.get("steps", {}).items() for unit in _load_under(root, file)}
+        result["guidedUnits"] = sum("tutorial" in u or u["id"] in small for u in units)
         flags.extend(delayed_practice_flags(units, variants))
         flags.extend(table_flags(units))
         modules.extend(units)
@@ -260,7 +263,7 @@ def audit_workspace(path, *, nlp=None, require_facts=False):
         result["courses"][cid] = {
             "lessons": len(bank), "onTaskPaths": len(own & reached),
             "edges": sum(len(row["prerequisites"]) for row in bank),
-            "predictions": sum(len(row["example"].get("trace", [])) for row in bank),
+            "predictions": sum(len(row.get("example", {}).get("trace", [])) for row in bank),
             "written": sum("application" in row for row in bank),
             "questions": sum(len(lesson_items(row)) for row in bank),
             "challenges": summaries,
