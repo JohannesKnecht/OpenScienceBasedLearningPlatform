@@ -65,6 +65,29 @@ A judge got both versions of the same lessons from economics and operating syste
 
 Finding a good first case, fair wrong choices and a step that nobody misses takes thought. The author keeps high effort.
 
+## A trial of the whole line
+
+Since the first trial the app has learned more kinds of questions. Learners build a formula from tiles, fill in a table or tap every part that fits. Before all courses go through the factory, the first parts of four base courses went through every stage. A reader who had never seen the 61 new lessons then judged them as somebody without school knowledge. Points go from 1 to 10.
+
+| | Lessons | Easy to follow | Joy | Stays | Findings |
+| --- | --- | --- | --- | --- | --- |
+| Measurement | 17 | 8.5 | 7.0 | 7.8 | 13 |
+| Society | 10 | 8.6 | 6.9 | 7.8 | 6 |
+| Geometry | 11 | 8.5 | 6.9 | 7.9 | 6 |
+| Discrete mathematics | 23 | 8.2 | 7.0 | 7.7 | 9 |
+
+One of the 34 findings was serious. A review said that a silent car fits an empty tank as well as an empty battery, but an empty tank does not make the engine silent. The others show what the first rules had missed. Each of them became a rule for [the author](../../../factory/prompts/screens.md) or [the readers](../../../factory/prompts/walk.md).
+
+| Findings | Example | New rule |
+| --- | --- | --- |
+| 11 answers without understanding | Three dishes go and three stay, so whoever counts the wrong ones is right | The usual mistake leads to another answer |
+| | All wrong lines contain “must be” | The parts that fit share no word that the others lack |
+| 13 places to stop, 5 of them on cards | “the clue left of the last door” reads like a clue next to a door | Words that a text talks about stand in quotation marks |
+| 5 dull places | The task asks for the same move as the last screen with other names | The task differs in what the learner has to think |
+| 5 wrong statements | “Two of these four are missing” in a table with six places | The solver without the key also reports statements that contradict another screen |
+
+No kind of question stands out. Tapping had 9 findings on 153 screens, choices 6 on 161, typed answers 6 on 109, tables 3 on 40 and tiles 2 on 12. Sorting and matching had none on 35. We have not measured yet what the new rules change.
+
 ## Decision
 
 The large model plans, writes and reads strictly, always with high effort. The medium model solves without the key. The [stage for small lessons](../../course-run.md#small-lessons) follows version 3.
