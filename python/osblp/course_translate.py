@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 import shutil
 
-from . import lesson_texts, steps
+from . import figures, lesson_texts, steps
 from .course_run import PROMPTS, Run
 from .course_steps import builds_on
 from .course_text import PROGRAM, fail, programs, tables
@@ -240,7 +240,10 @@ class Translation(Run):
             def check(reply):
                 errors = [f"unknown or missing text: {x}" for x in sorted(set(reply) ^ set(english))]
                 errors = errors or [x for n in english for x in compare(n, english[n], reply[n])[0]]
-                return fail(errors or [f"{x} ({k})" for k, old, new in zip(keys, group, lesson_texts.told(group, reply)) for x in lesson_texts.faults(old, new)])
+                if not errors:
+                    new = lesson_texts.told(group, reply)
+                    errors = [f"{x} ({k})" for k, *pair in zip(keys, group, new) for x in lesson_texts.faults(*pair)] or unread(keys, group, new)
+                return fail(errors)
             german = dict(self.ask(f"part-small-{at:03}", "translate-steps", data, check))
             noted = [x for n in english for x in compare(n, english[n], german[n])[1]]
 
@@ -260,6 +263,15 @@ class Translation(Run):
         result = {"terms": {t: terms[t] for t in names}, "texts": texts, "small": lessons}
         (self.root / "draft.json").write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         (self.root / "open.json").write_text(json.dumps(self.open, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def unread(keys, english, german):
+    """Names that nobody could read in a German picture although the English picture is clear."""
+    def spots(rows):
+        found = figures.drawn([{"id": k, **row} for k, row in zip(keys, rows)])
+        return {(k, x.rsplit(": ", 1)[0]): x for k, points in found.items() for x in points}
+    have = spots(english)
+    return [f"{x}. Use shorter names ({k})" for (k, spot), x in spots(german).items() if (k, spot) not in have]
 
 
 def packets(small):

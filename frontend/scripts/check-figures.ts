@@ -2,6 +2,7 @@
  * Draw every figure in these JSON files as the app does and report each label that a learner could not read:
  * node scripts/check-figures.ts FILE... prints one line per fault and ends with an error if there is one.
  * The files can be banks of small lessons, drafts or replies of the course factory. Without a name it checks all banks.
+ * With --json it prints the faults of each lesson instead, and the course factory sends them back to the author.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -56,16 +57,44 @@ export function faults(figure: Parameters<typeof draw>[0]) {
         found.push(`“${text.text}” is wider than its box`)
     }
   })
-  return found
+  if (figure.kind === 'graph')
+    for (const box of shapes)
+      if (box.type === 'box' && shapes.some((shape) => shape.type === 'path' && runs(shape.d, box)))
+        found.push(`a line runs through “${box.name}”`)
+  return [...new Set(found)]
 }
 
-function* figures(value: unknown, path: string): Generator<[string, Parameters<typeof draw>[0]]> {
+/** Whether a straight line or a curve leads through a box. Its own ends lie on the border of a box. */
+function runs(d: string, box: Extract<Shape, { type: 'box' }>) {
+  const [x0, y0, ...rest] = d.match(/-?[\d.]+/g)!.map(Number) as [number, number, ...number[]]
+  // The head of an arrow has three points and touches its box.
+  if (rest.length !== 2 && !d.includes('Q')) return false
+  const [x2, y2] = rest.slice(-2) as [number, number]
+  const [x1, y1] = d.includes('Q') ? (rest as [number, number]) : [(x0 + x2) / 2, (y0 + y2) / 2]
+  return Array.from({ length: 39 }, (_, i) => (i + 1) / 40).some((t) => {
+    const at = (a: number, b: number, c: number) =>
+      (1 - t) ** 2 * a + 2 * t * (1 - t) * b + t ** 2 * c
+    const [x, y] = [at(x0, x1, x2) - box.x, at(y0, y1, y2) - box.y]
+    return x > 3 && x < box.w - 3 && y > 3 && y < box.h - 3
+  })
+}
+
+type Place = [lesson: string, spot: string, figure: Parameters<typeof draw>[0]]
+/** Each figure with its lesson and the place where it stands. A figure without a place belongs to the last task. */
+function* figures(value: unknown, lesson = '', spot = 'task'): Generator<Place> {
   if (!value || typeof value !== 'object') return
-  const { figure, id } = value as { figure?: { kind?: string }; id?: string }
-  const here = id ?? path
-  if (figure?.kind) yield [here, figure as Parameters<typeof draw>[0]]
-  for (const [key, part] of Object.entries(value))
-    if (key !== 'figure') yield* figures(part, Array.isArray(value) ? `${here} ${+key + 1}` : here)
+  const { figure, id } = value as { figure?: Place[2]; id?: string }
+  if (figure?.kind) yield [id ?? lesson, spot, figure]
+  for (const [key, part] of Object.entries(value)) {
+    if (key === 'figure') continue
+    if (Array.isArray(part))
+      for (const [i, row] of part.entries()) {
+        const place = { screens: `screen ${i + 1}`, reviews: `review ${i + 1}` }[key]
+        yield* figures(row, id ?? lesson, place ?? spot)
+      }
+    // In a bank the published lesson has no id of its own. It stands under its key.
+    else yield* figures(part, id ?? (Array.isArray(value) ? lesson : key), spot)
+  }
 }
 
 if (process.argv[1]?.endsWith('check-figures.ts')) {
@@ -76,11 +105,12 @@ if (process.argv[1]?.endsWith('check-figures.ts')) {
       existsSync(folder) ? readdirSync(folder).map((name) => join(folder, name)) : [],
     )
     .filter((name) => name.endsWith('.json'))
-  const given = process.argv.slice(2)
+  const given = process.argv.slice(2).filter((name) => name !== '--json')
+  const report: Record<string, string[]> = {}
   let count = 0
   let bad = 0
   for (const file of given.length ? given : all)
-    for (const [place, figure] of figures(JSON.parse(readFileSync(file, 'utf8')), '')) {
+    for (const [lesson, spot, figure] of figures(JSON.parse(readFileSync(file, 'utf8')))) {
       count++
       let found: string[]
       try {
@@ -89,8 +119,13 @@ if (process.argv[1]?.endsWith('check-figures.ts')) {
         found = [String(error)]
       }
       if (found.length) bad++
-      for (const fault of new Set(found)) console.log(`${place}: ${figure.kind}: ${fault}`)
+      for (const fault of found) (report[lesson] ??= []).push(`${spot}: ${figure.kind}: ${fault}`)
     }
-  console.log(`${count} figures, ${bad} with a fault`)
-  if (bad) process.exitCode = 1
+  if (process.argv.includes('--json')) console.log(JSON.stringify(report))
+  else {
+    for (const [lesson, found] of Object.entries(report))
+      for (const fault of found) console.log(`${lesson}, ${fault}`)
+    console.log(`${count} figures, ${bad} with a fault`)
+    if (bad) process.exitCode = 1
+  }
 }

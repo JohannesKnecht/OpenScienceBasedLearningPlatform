@@ -204,14 +204,32 @@ export function formula(source: string): (values: Values) => number {
   return result
 }
 
+/** Names above or below a line stand on two levels in turns. Where two of them would meet, one goes further out. */
+function spread(names: [at: number, text: string][]) {
+  const placed: { half: number; middle: number; level: number }[] = []
+  names.forEach(([at, text], i) => {
+    const half = textWidth(text, 12) / 2
+    const middle = Math.min(WIDTH - half - 2, Math.max(half + 2, at))
+    const meets = (level: number) =>
+      placed.some(
+        (other) => other.level === level && Math.abs(other.middle - middle) < other.half + half + 4,
+      )
+    const level = [i % 2, 1 - (i % 2), 2, 3].find((place) => !meets(place)) ?? 3
+    placed.push({ half, middle, level })
+  })
+  return placed
+}
+
 function drawLine(figure: Extract<Figure, { kind: 'line' }>, marker?: number[]): Scene {
   const { from, to, unit = '', ranges = [], points = [], mark = [] } = figure
   const [left, right] = [22, WIDTH - 22]
   const x = (value: number) => left + ((value - from) / (to - from)) * (right - left)
   const width = (a: number, b: number) => Math.max(6, x(b) - x(a))
-  // A name that is wider than its range stands below the numbers, in turns on two levels.
+  // A name that is wider than its range stands below the numbers.
   const outside = ranges.filter(([a, b, name]) => textWidth(name, 12) > width(a, b) - 6)
-  const base = points.length ? 74 : 20
+  const under = spread(outside.map(([a, b, name]) => [x(a) + width(a, b) / 2, name]))
+  const over = spread(points.map(([value, name]) => [x(value), name]))
+  const base = points.length ? 44 + 15 * Math.max(2, ...over.map(({ level }) => level + 1)) : 20
   const shapes: Shape[] = [
     line(
       [
@@ -242,20 +260,18 @@ function drawLine(figure: Extract<Figure, { kind: 'line' }>, marker?: number[]):
     const w = width(a, b)
     const tone = mark.includes(name) ? 'mark' : TONES[i % TONES.length]!
     shapes.push({ type: 'box', x: round(x(a)), y: base - 13, w: round(w), h: 26, r: 6, tone, name })
-    const place = outside.findIndex((row) => row[2] === name)
-    const half = textWidth(name, 12) / 2
-    const middle = Math.min(WIDTH - half - 2, Math.max(half + 2, x(a) + w / 2))
-    const y = place < 0 ? base + 4 : base + 47 + 16 * (place % 2)
-    shapes.push(label(name, middle, y, { size: 12, bold: true }))
+    const place = under[outside.findIndex((row) => row[2] === name)]
+    const y = place ? base + 47 + 16 * place.level : base + 4
+    shapes.push(label(name, place?.middle ?? x(a) + w / 2, y, { size: 12, bold: true }))
   })
-  const below = outside.length ? (outside.length > 1 ? 32 : 16) : 0
+  const below = 16 * Math.max(0, ...under.map(({ level }) => level + 1))
   if (unit)
     shapes.push(
       label(unit, WIDTH - 4, base + 47 + below, { size: 12, tone: 'soft', anchor: 'end' }),
     )
   points.forEach(([value, name], i) => {
-    const half = textWidth(name, 12) / 2
-    const high = 18 + 15 * (i % 2)
+    const { middle, level } = over[i]!
+    const high = 18 + 15 * level
     shapes.push(
       line(
         [
@@ -267,11 +283,7 @@ function drawLine(figure: Extract<Figure, { kind: 'line' }>, marker?: number[]):
         true,
       ),
       { type: 'dot', x: round(x(value)), y: base, r: 7, tone: 'mark', name },
-      label(name, Math.min(WIDTH - half - 2, Math.max(half + 2, x(value))), base - high - 13, {
-        size: 12,
-        bold: true,
-        halo: true,
-      }),
+      label(name, middle, base - high - 13, { size: 12, bold: true, halo: true }),
     )
   })
   if (marker) shapes.push({ type: 'dot', x: round(x(marker[0]!)), y: base, r: 9, tone: 'ink' })
@@ -325,6 +337,10 @@ function drawCells(figure: Extract<Figure, { kind: 'cells' }>): Scene {
   const start = above ? 2 : names + 2
   const w = Math.min(Math.max(34, widest + 14), (WIDTH - 2 - start) / longest)
   const size = Math.max(9, Math.min(14, (14 * (w - 6)) / Math.max(1, widest)))
+  const width = Math.min(
+    WIDTH,
+    round(Math.max(start + longest * w + 2, ...rows.map(([name]) => textWidth(name, 12) + 4))),
+  )
   const shapes: Shape[] = []
   let y = 2
   for (const [name, cells] of rows) {
@@ -371,18 +387,17 @@ function drawCells(figure: Extract<Figure, { kind: 'cells' }>): Scene {
   if (below) {
     below.forEach((text, i) => {
       if (!text) return
+      const size = Math.min(12, (12 * (w * 1.6)) / Math.max(w * 1.6, textWidth(text, 12)))
+      const half = textWidth(text, size) / 2
+      const middle = start + (i + 0.5) * w
       shapes.push(
-        label('↑', start + (i + 0.5) * w, y + 8, { size: 13, tone: 'soft' }),
-        label(text, start + (i + 0.5) * w, y + 22, {
-          size: Math.min(12, (12 * (w * 1.6)) / Math.max(w * 1.6, textWidth(text, 12))),
-          tone: 'soft',
-        }),
+        label('↑', middle, y + 8, { size: 13, tone: 'soft' }),
+        label(text, Math.min(width - half, Math.max(half, middle)), y + 22, { size, tone: 'soft' }),
       )
     })
     y += 28
   }
-  const width = Math.max(start + longest * w + 2, ...rows.map(([name]) => textWidth(name, 12) + 4))
-  return { width: Math.min(WIDTH, round(width)), height: y, shapes }
+  return { width, height: y, shapes }
 }
 
 function drawGrid(figure: Extract<Figure, { kind: 'grid' }>, on?: boolean[]): Scene {
@@ -517,41 +532,93 @@ function drawGraph(figure: Extract<Figure, { kind: 'graph' }>): Scene {
     })
     height = 36 + 2 * radius
   }
-  const lines: Shape[] = []
-  const texts: Shape[] = []
-  for (const [a, b, text] of edges) {
+  /** The way of an edge. With a bend it is a curve. */
+  const route = (a: string, b: string, bend: number) => {
     const [from, to] = [place.get(a)!, place.get(b)!]
-    const both = arrows && pairs.some(([x, y]) => x === b && y === a)
-    const skips = level && Math.abs(level.get(a)! - level.get(b)!) > 1 && from[0] === to[0]
-    // Two arrows between the same nodes and an edge that jumps over a node take a curved way.
-    const bend = both ? 16 : skips ? 52 : 0
     const long = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1
-    const middle: [number, number] = [
+    const middle: Point = [
       (from[0] + to[0]) / 2 - ((to[1] - from[1]) / long) * bend,
       (from[1] + to[1]) / 2 + ((to[0] - from[0]) / long) * bend,
     ]
     const start = border(from, wide(a), high, bend ? middle : to)
     const end = border(to, wide(b), high, bend ? middle : from)
+    const via: Point = bend ? middle : [(start[0] + end[0]) / 2, (start[1] + end[1]) / 2]
+    const on = (t: number, i: 0 | 1) =>
+      (1 - t) ** 2 * start[i] + 2 * t * (1 - t) * via[i] + t ** 2 * end[i]
+    const points = Array.from({ length: 21 }, (_, i): Point => [on(i / 20, 0), on(i / 20, 1)])
+    return { from, to, start, via, end, on, points }
+  }
+  // Two arrows between the same nodes take curved ways, and so does an edge that would run through another node.
+  const bends: number[] = []
+  const curved: Point[] = []
+  for (const [a, b] of pairs) {
+    const both = arrows && pairs.some(([x, y]) => x === b && y === a)
+    const boxes = nodes.flatMap((node) => {
+      const [x, y] = place.get(node)!
+      return node === a || node === b ? [] : [{ x, y, w: wide(node) / 2 + 4, h: high / 2 + 4 }]
+    })
+    const cost = (bend: number) =>
+      route(a, b, bend).points.reduce(
+        (sum, [px, py], i) => {
+          const hit = boxes.some(({ x, y, w, h }) => Math.abs(px - x) < w && Math.abs(py - y) < h)
+          const out = px < 4 || px > WIDTH - 4
+          // A straight way stays straight. Of two curves each needs a place of its own.
+          const inner = bend && i > 3 && i < 17
+          const near = inner && curved.some(([x, y]) => Math.hypot(px - x, py - y) < 14)
+          return sum + (hit ? 9 : 0) + (out ? 9 : 0) + (near ? 1 : 0)
+        },
+        Math.abs(bend) / 1000,
+      )
+    const ways = both ? [16, 52, 70, 90] : [0, 52, -52, 70, -70, 90, -90, 120, -120]
+    const bend = ways.reduce((best, way) => (cost(way) < cost(best) ? way : best))
+    bends.push(bend)
+    if (bend) curved.push(...route(a, b, bend).points)
+  }
+  const reach = pairs.flatMap(([a, b], i) => (bends[i] ? route(a, b, bends[i]!).points : []))
+  const top = Math.min(0, ...reach.map(([, y]) => y - 22))
+  for (const spot of place.values()) spot[1] -= top
+  height = Math.max(height, ...reach.map(([, y]) => y + 22)) - top
+
+  const lines: Shape[] = []
+  const names: { text: string; spots: Spot[]; edge: number }[] = []
+  const ways: Point[][] = []
+  edges.forEach(([a, b, text], i) => {
+    const bend = bends[i]!
+    const { from, to, start, via, end, on, points } = route(a, b, bend)
     if (bend) {
-      const d = `M${round(start[0])} ${round(start[1])}Q${round(middle[0])} ${round(middle[1])} ${round(end[0])} ${round(end[1])}`
+      const d = `M${round(start[0])} ${round(start[1])}Q${round(via[0])} ${round(via[1])} ${round(end[0])} ${round(end[1])}`
       lines.push({ type: 'path', d, tone: 'soft', width: 1.8 })
     } else lines.push(line([start, end], 'soft', 1.8))
-    if (arrows) lines.push(head(bend ? middle : start, end, 'soft'))
+    if (arrows) lines.push(head(bend ? via : start, end, 'soft'))
+    ways.push(points)
     if (text) {
-      const at: [number, number] = bend
-        ? [(start[0] + 2 * middle[0] + end[0]) / 4, (start[1] + 2 * middle[1] + end[1]) / 4]
-        : [(start[0] + end[0]) / 2, (start[1] + end[1]) / 2]
       const flat = Math.abs(end[1] - start[1]) < 12
+      const half = textWidth(text, 12) / 2 + 5
       // Beside a curved arrow the text stands on the outer side, so two texts never meet.
-      const out = bend
-        ? (textWidth(text, 12) / 2 + 5) * Math.sign(at[0] - (from[0] + to[0]) / 2)
-        : 0
-      const down = flat ? (bend ? (at[1] > from[1] ? 16 : -7) : -6) : 4
-      texts.push(
-        label(text, at[0] + (flat ? 0 : out), at[1] + down, { size: 12, bold: true, halo: true }),
+      const out = bend && !flat ? half * Math.sign(on(0.5, 0) - (from[0] + to[0]) / 2) : 0
+      const down = flat ? (bend ? (on(0.5, 1) > from[1] ? 12 : -11) : -10) : 0
+      // The middle is the best place for a name. Near another name it moves along its line or stands beside it.
+      const spots = [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78].map((t) => ({
+        x: on(t, 0) + out,
+        y: on(t, 1) + down,
+      }))
+      const beside = [0.5, 0.35, 0.65].flatMap((t) =>
+        flat || bend ? [] : [-half, half].map((x) => ({ x: on(t, 0) + x, y: on(t, 1) })),
       )
+      names.push({ text, spots: [...spots, ...beside], edge: i })
     }
-  }
+  })
+  const taken = nodes.map((node): [Spot, Spot] => {
+    const [x, y] = place.get(node)!
+    return [
+      { x, y },
+      { x: wide(node) / 2, y: high / 2 },
+    ]
+  })
+  const texts = names.map(({ text, spots, edge }) => {
+    const { x, y } = settle(text, spots, ways.filter((_, i) => i !== edge).flat(), taken)
+    return label(text, x, y + 4, { size: 12, bold: true, halo: true })
+  })
   const boxes = nodes.flatMap((node): Shape[] => {
     const [x, y] = place.get(node)!
     const w = wide(node)

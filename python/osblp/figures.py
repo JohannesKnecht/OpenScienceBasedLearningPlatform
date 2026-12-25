@@ -5,10 +5,15 @@ should tap has to exist once.
 """
 from collections import Counter
 from itertools import product
+import json
 import math
+from pathlib import Path
 import re
+import subprocess
+from tempfile import TemporaryDirectory
 
 NAME, LINE = 14, 60
+DRAW = Path(__file__).resolve().parents[2] / "frontend/scripts/check-figures.ts"
 KEYS = {
     "line": {"from", "to", "step", "unit", "ranges", "points"},
     "bars": {"bars", "unit"},
@@ -142,6 +147,20 @@ def faults(figure):
         return [*found, f"figure {kind}: its data has another form ({type(error).__name__}: {error})"]
     found += [f"figure {kind}: “{m}” is marked but not in the picture" for m in figure.get("mark", []) if str(m) not in parts]
     return found
+
+
+def drawn(lessons):
+    """What nobody could read in the pictures of these lessons, by lesson. The code of the app draws them for a phone.
+
+    It needs Node and the app next to this package. Without them the result is empty, and `npm run check` draws all banks later.
+    """
+    with TemporaryDirectory() as folder:
+        file = Path(folder) / "lessons.json"
+        file.write_text(json.dumps(lessons), encoding="utf-8")
+        try:
+            return json.loads(subprocess.run(["node", str(DRAW), "--json", str(file)], capture_output=True, encoding="utf-8").stdout)
+        except (OSError, ValueError):
+            return {}
 
 
 def _number(value):

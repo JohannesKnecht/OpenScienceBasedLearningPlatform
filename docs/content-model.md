@@ -112,7 +112,7 @@ Each screen, `task` and review has one kind of question:
 
 The page `/play/course/lesson/step` fills the phone with one small lesson. A screen opens when the learner has solved the one before. After the last screen comes the problem without help, and only this problem counts as progress. The first try decides when it returns. After that the learner may still repair the answer or see the way. A learner who knows a topic can solve the problem of its last lesson and skip the row. The browser keeps the current screen for a week, so nobody has to finish a lesson in one go.
 
-`node frontend/scripts/check-figures.ts FILE...` draws each figure as the app does. It reports labels that cover each other, leave the picture or do not fit into their box. `npm run check` runs it over all banks.
+`node frontend/scripts/check-figures.ts FILE...` draws each figure as the app does. It reports labels that cover each other, leave the picture or do not fit into their box. In a graph it also reports a line that runs through a box. `npm run check` runs it over all banks. The course factory draws the pictures of each finished course as well and sends such a place back to the author.
 
 ## Compiled document
 

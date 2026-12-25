@@ -32,11 +32,13 @@ def validate_prompt(kind, question, *, source_language=None, target_language=Non
     elif kind in ("definition", "theorem"):
         # Put the hypothesis on the card. Otherwise a formula can depend on
         # a convention or theorem condition only visible in the lesson.
-        interrogative = r"(?:what|how|which|on which|when|where|why)\s+"
-        direct = re.match(interrogative, q, re.IGNORECASE)
+        interrogative = r"(?:(?:at|by|for|from|in|into|on|to|with)\s+)?(?:what|how|which|when|where|who|why)\s+"
+        # A sentence before the question may set the scene.
+        asked = re.split(r"(?<=[.!])\s+", q)[-1]
+        direct = re.match(interrogative, asked, re.IGNORECASE)
         conditional = re.match(
             r"(?:for|in|if|when)\s+[^?\n]+,\s+(?:exactly\s+)?" + interrogative,
-            q, re.IGNORECASE)
+            asked, re.IGNORECASE)
         if not (direct or conditional) or q.count("?") != 1 or not q.endswith("?"):
             raise ValueError("Use a direct definition or theorem question")
     else:

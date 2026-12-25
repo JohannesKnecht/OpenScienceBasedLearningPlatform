@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
-from unittest import TestCase
+from unittest import TestCase, skipUnless
 from unittest.mock import patch
 
 from osblp import course_run, course_steps, screens, steps
@@ -193,6 +193,18 @@ class StepsTests(TestCase):
         one["words"] = {"row": "a line of cups"}
         self.assertNotIn("it uses “row”, which the later lesson two explains", run.across([one, two])["one"])
         self.assertEqual({"two": [f"the lesson one asks the same problem: {one['task']}"]}, run.across([{**one, "cards": []}, {**small("two"), "task": one["task"]}]))
+
+    @skipUnless(shutil.which("node"), "the code of the app draws the pictures")
+    def test_the_author_hears_of_a_picture_that_nobody_can_read(self):
+        run = course_steps.Steps(self.root)
+        run.old = {r["id"]: r for r in run.scope["lessons"]}
+        run.place, run.path = {k: i for i, k in enumerate(run.old)}, [{"id": k, "steps": []} for k in run.old]
+        clear, full = small("clear"), small("full")
+        clear["screens"][2]["figure"] = {"kind": "cells", "rows": [["", ["tea", "milk", "sugar"]]]}
+        full["screens"][2]["figure"] = {"kind": "cells", "rows": [["", [f"fourteen signs{i}"[-14:] for i in range(5)]]]}
+        found = run.across([clear, full])
+        self.assertEqual(["full"], list(found))
+        self.assertIn("screen 3: cells: “ourteen signs0” is wider than its box. Nobody could read that on a phone, so use shorter names or fewer parts", found["full"])
 
     def test_an_article_is_no_sign_and_a_common_word_is_asked_about_three_times(self):
         run = course_steps.Steps(self.root)
@@ -473,7 +485,11 @@ class InstallTests(TestCase):
         tasks = [{**deepcopy(t), "task": f"New task {i}."} for i, t in enumerate(given["tasks"])]
         lesson["published"] |= {"cards": cards, "tasks": tasks}
         terms = [d["term"] for d in unit["definitions"]]
+        # A card that asked for a German word gets a question about the idea.
+        fact = next(c for c in course_steps.facts_of(space) if c["prerequisites"][0] == key)
+        fact |= {"kind": "translation", "sourceLanguage": "en", "targetLanguage": "de"}
         course_steps.install(space, rows[0])
+        self.assertEqual((f"New question {len(terms)}?", "definition", False), (fact["front"], fact["kind"], "sourceLanguage" in fact or "targetLanguage" in fact))
         self.assertEqual((terms, "New question 0?"), ([d["term"] for d in unit["definitions"]], unit["definitions"][0]["question"]))
         self.assertEqual("New task 0.", unit["practice"][0]["prompt"])
         self.assertFalse({"introduction", "explanation", "example"} & unit.keys())

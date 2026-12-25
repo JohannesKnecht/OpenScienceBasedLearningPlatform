@@ -23,7 +23,7 @@ import shutil
 import subprocess
 import sys
 
-from . import answer_checks, screens, term_records
+from . import answer_checks, figures, screens, term_records
 from .course_extend import CHECKS, COMPACT, Workspace, dump, refresh
 from .course_run import Pending, PROMPTS, Run
 from .course_text import fail
@@ -586,8 +586,10 @@ class Steps(Run):
         return parts
 
     def across(self, lessons):
-        """What only the whole course shows: repeated tasks and cards, and words that come before their explanation."""
+        """What only the whole course shows: repeated tasks and cards, and words that come before their explanation. The pictures are drawn once as well."""
         found, tasks, cards, home = defaultdict(list), {}, {}, {}
+        for key, points in figures.drawn(lessons).items():
+            found[key] += [f"{x}. Nobody could read that on a phone, so use shorter names or fewer parts" for x in points]
         plain = lambda text: " ".join(text.casefold().split())
         for i, x in enumerate(lessons):
             for word in x["teaches"]:
@@ -692,6 +694,11 @@ def install(space, draft):
                 card.update(question=question, answer=answer, **({"wrong": wrong[0]} if wrong else {}))
             for card, (question, answer, *wrong) in zip([c for c in facts_of(space) if c["prerequisites"][0] == key], cards[len(unit["definitions"]):]):
                 card.update(front=question, back=answer, **({"wrong": wrong[0]} if wrong else {}))
+                if card["kind"] == "translation":
+                    # Its new question asks for the idea. The app gives the German words itself.
+                    card["kind"] = "definition"
+                    for name in ("sourceLanguage", "targetLanguage"):
+                        card.pop(name, None)
         if tasks := texts.get("tasks"):
             asked = [*unit["practice"], unit["review"], unit["diagnostic"]]
             for problem, task in zip(asked, tasks):
