@@ -26,7 +26,7 @@ class MendTests(TestCase):
         """Each reply is a function of the draft that the request shows."""
         left = list(replies)
 
-        def ask(name, prompt, data, check, draft=None):
+        def ask(name, prompt, data, check, draft=None, rest=None):
             reply = left.pop(0)(deepcopy(draft))
             hard, _ = check(reply)
             self.assertEqual([], hard, name)
@@ -92,7 +92,7 @@ class MendTests(TestCase):
             unit["lesson"] = "All rows hold the same number of cups, so multiply. Add a shorter row alone."
         seen = []
 
-        def ask(name, prompt, data, check, draft=None):
+        def ask(name, prompt, data, check, draft=None, rest=None):
             answers = {t: a[0] for t, a in self.run.keys(MODULE, reply).items()}
             if prompt == "review":
                 seen.extend(check({"answers": answers, "faults": [], "better": {"first": texts["first"], "second": {"lesson": "x"}}})[0])
@@ -111,7 +111,7 @@ class MendTests(TestCase):
         primer = reply["units"][0]["tutorial"].pop("primer")
         errors = []
 
-        def ask(name, prompt, data, check, draft=None):
+        def ask(name, prompt, data, check, draft=None, rest=None):
             draft = deepcopy(draft)
             for text in ("", primer):
                 draft["lessons"]["first"]["primer"] = text
@@ -154,7 +154,7 @@ class MendTests(TestCase):
         taught = self.run.taught(MODULE, REPLY, GLOSSARY)
         errors = []
 
-        def ask(name, prompt, data, check, draft=None):
+        def ask(name, prompt, data, check, draft=None, rest=None):
             errors.append(check({**draft, "decisions": []})[0])
             broken = deepcopy(draft)
             broken["lessons"]["first"]["primer"] = "A tray row is a line of cups. Count it from left to right."

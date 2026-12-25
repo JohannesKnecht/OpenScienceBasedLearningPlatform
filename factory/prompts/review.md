@@ -18,8 +18,11 @@ Give a new `primer` and a new `lesson` under `better` for every lesson without a
 2. Follow one thread. Each sentence picks up something from the one before it. Introduce one new word at a time and use it at once in the case. Take out a sentence that no later sentence, step, card or task needs.
 3. The `lesson` states the rule and refers back to the case. One thought per sentence. A calculation or derivation shows every step, one operation at a time and each step on its own line. Numbers come before letters, and one letter has one meaning.
 4. Look at both tasks before you write. Every kind of step that they need is shown before, with other numbers, or an earlier lesson taught it. If a task needs $e^{-\ln 2}=\frac12$, show such a step for another number. If the review turns the rule around, show that too. Never give away the answer of a task.
-5. Short sentences with everyday verbs. Say "each customer number appears once", not "uniqueness of the identifier is given".
-6. Aim at 70 to 140 words for the `primer` and 50 to 150 for the `lesson`. Two short paragraphs separated by an empty line read better than one block. Change the `insight` and the guided example only where this reader would get lost.
+5. A rule names every condition that it needs, such as the same chance of success in every attempt. Before you write *always*, *never*, *only* or *every*, look for a counterexample.
+6. One thing keeps one name in the texts, the example, the cards and the tasks. Say what each letter stands for where the lesson first uses it. If an earlier lesson used a word for something else, say what it means here.
+7. Before you calculate, say what is asked. Finish each case that you start. A second case begins with the reason why it comes now. Each *it* and *they* points to one thing only.
+8. Short sentences with everyday verbs. Say "each customer number appears once", not "uniqueness of the identifier is given".
+9. Aim at 70 to 140 words for the `primer` and 50 to 150 for the `lesson`. Two short paragraphs separated by an empty line read better than one block. Change the `insight` and the guided example only where this reader would get lost.
 
 What stays fixed:
 

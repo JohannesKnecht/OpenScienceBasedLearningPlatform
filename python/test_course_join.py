@@ -47,6 +47,16 @@ class JoinTests(TestCase):
             self.assertTrue(any(word in x for x in found), (word, found))
         self.assertEqual(["give primer and lesson"], list(course_join.faults(row, {"primer": "x"})))
 
+    def test_two_sentences_may_explain_one_word(self):
+        more = "Two rows are equal if they hold the same number of cups."
+        row = {"primer": f"{CASE}{LONG}One holds 3 cups. {more} {ROW}", "lesson": RULE, "loose": [more, ROW], "keep": [], "known": [],
+               "terms": [{"term": "rows", "aliases": ["row"], "quote": more}, *terms("row")]}
+        for first, second in ((ROW, more), (more, ROW)):
+            text = f"Cups stand on a tray in two lines. {first} {second} {LONG}One row holds 3 cups."
+            self.assertEqual([], list(course_join.faults(row, {"primer": text, "lesson": RULE})))
+        late = {"primer": f"Take the first row. {ROW} {more} {LONG}It holds 3 cups.", "lesson": RULE}
+        self.assertIn("before the sentence", "".join(course_join.faults(row, late)))
+
     def test_a_known_explanation_may_go_unless_it_also_explains_another_word(self):
         row = {"primer": f"{CASE}{LONG}One of them holds 3 cups. {ROW} {RIM}", "lesson": RULE, "loose": [ROW, RIM], "keep": [],
                "known": [{"term": "row", "sentence": ROW, "earlier": "A row is a line.", "from": "seats:one"}], "terms": terms("row", "rim")}
@@ -101,8 +111,11 @@ class JoinTests(TestCase):
         short = {"primer": new["primer"].replace(f"{ROW} ", ""), "lesson": RULE, "drop": ["row"]}
         asked = []
 
-        def ask(name, prompt, data, check, _=None):
+        def ask(name, prompt, data, check, rest):
             asked.append([r["id"] for r in data["Lessons"]])
+            # If the author fails for one lesson, the others still get their better text.
+            self.assertEqual({"lessons": {"l0": new}}, rest({"lessons": {"l0": new, "l2": {"primer": "x"}, "l3": new}}))
+            self.assertEqual({"lessons": {}}, rest({}))
             self.assertEqual([[], [{"term": "row", "sentence": ROW, "earlier": "A row is a line."}], []], [r["known"] for r in data["Lessons"]])
             reply = {"lessons": {k: short if k == "l1" else new for k in asked[-1]}}
             self.assertEqual(([], []), check(reply))
@@ -144,8 +157,9 @@ class JoinTests(TestCase):
         draft = {"course": "cups", "units": [], "revise": {}, "challenges": []}
         why, asked = "Everyone drinks from cups.", []
 
-        def ask(name, prompt, data, check):
+        def ask(name, prompt, data, check, rest):
             asked.extend((r["id"], r["words"]) for r in data["Lessons"])
+            self.assertEqual({"lessons": {"l0": {"cup": why}}}, rest({"lessons": {"l0": {"cup": why, "row": why}}}))
             self.assertIn("three or more words", check({"lessons": {"l0": {"cup": "earlier"}}})[0][0])
             self.assertIn("not one of its words", check({"lessons": {"l0": {"row": why}}})[0][0])
             self.assertIn("not in the list", check({"lessons": {"l2": {}}})[0][0])

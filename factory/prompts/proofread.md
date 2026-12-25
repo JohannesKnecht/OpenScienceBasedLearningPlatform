@@ -10,7 +10,7 @@ Go through each lesson in this order.
 
 1. Calculate the guided example, the task, the review, every table and every card yourself before you look at the given result. Compare every statement with what you know about the subject. Look for statements that are only true under a condition that is not named.
 2. Read the introduction (`primer`) as the beginner. Look for a word that nobody explained, a jump in the reasoning, a sentence that only defines something and has no connection to its neighbours, and a case that starts but is never used.
-3. Try to misunderstand the task. Report it if a second answer can be defended or if `answers` lacks a correct answer that a learner would type. No text before the task may give its answer away.
+3. Try to misunderstand the task. Report it if a second answer can be defended or if `answers` lacks a correct answer that a learner would type. The app ignores case, outer spaces and trailing zeros, and it takes a decimal comma for a point. So `0,3` needs no entry next to `0.3`. No text before the task may give its answer away.
 4. Compare the parts of the lesson with each other. Look for contradictions and for one thing under two names.
 
 Report only what makes a learner learn something wrong, fail a task without own fault or stumble clearly. Matters of taste do not count. A lesson without a finding is a good result.
