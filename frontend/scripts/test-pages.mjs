@@ -3,9 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { chromium, webkit } from 'playwright-core'
 import { preview } from 'vite'
 import { checkOffline, checkStandalone } from './test-offline.mjs'
-import { retainPreviousBuilds } from './prepare-pages.mjs'
 
-const oldDocuments = retainPreviousBuilds()
 const base = '/OpenScienceBasedLearningPlatform/'
 const server = await preview({ base, preview: { host: '127.0.0.1', port: 4177, strictPort: true } })
 const site = 'http://127.0.0.1:4177' + base
@@ -77,18 +75,6 @@ async function checkBrowser(engine, width) {
   }
   try {
     // Serve each earlier catalog document with only files from the proposed Pages artifact.
-    for (const html of oldDocuments) {
-      const old = await tab()
-      await old.route(site, (route) => route.fulfill({ contentType: 'text/html', body: html }), {
-        times: 1,
-      })
-      await old.goto(site + '#/courses')
-      const script = await old.locator('script[type=module]').getAttribute('src')
-      assert(script && html.includes(script), 'Expected to boot the previous release')
-      await browse(old, 'computer-science')
-      await old.close()
-    }
-
     await checkCatalog(async (page) => {
       const search = page.getByRole('searchbox', { name: 'Search courses and topics' })
       for (const term of ['CNN', 'RNN', 'LSTM', 'Transformer', 'Forget gate']) {
@@ -339,7 +325,7 @@ async function checkBrowser(engine, width) {
       width,
       'passed',
       curriculum.courses.length,
-      'courses, old tabs, simulated deployment and stale entry recovery',
+      'courses, simulated deployment and stale entry recovery',
     )
   } finally {
     await browser.close()

@@ -1,7 +1,7 @@
 """Ordered study graphs and explicit prerequisite checks."""
 from collections.abc import Mapping
 import re
-import yaml
+
 
 def resolve(plan, folder, legacy):
     seen = set()
@@ -27,15 +27,16 @@ def resolve(plan, folder, legacy):
     return order
 
 
-class UniqueLoader(yaml.SafeLoader):
-    def construct_mapping(self, node, deep=False):
-        result = super().construct_mapping(node, deep)
-        if len(result) != len(node.value):
-            raise ValueError(f"Duplicate YAML key near {node.start_mark}")
-        return result
-
-
 def read_yaml(path):
+    import yaml  # The curriculum compiler shares this module and needs no package
+
+    class UniqueLoader(yaml.SafeLoader):
+        def construct_mapping(self, node, deep=False):
+            result = super().construct_mapping(node, deep)
+            if len(result) != len(node.value):
+                raise ValueError(f"Duplicate YAML key near {node.start_mark}")
+            return result
+
     return yaml.load(path.read_text(encoding="utf-8"), Loader=UniqueLoader)
 
 

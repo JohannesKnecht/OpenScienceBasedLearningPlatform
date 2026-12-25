@@ -5,13 +5,13 @@ Use Python 3.12 and run these commands from the repository root. For a standalon
 ## Compile and audit a workspace
 
 ```sh
-python -m osblp.curriculum content/workspace.json --learner --out frontend/src/content/curriculum.json --check
+python -m osblp.curriculum content/workspace.json --learner --out frontend/src/content/curriculum.json
 python -m osblp.course_quality content/workspace.json --strict --markdown
 python -m osblp.course_quality content/workspace.json --impact ee-divider
 python -m unittest discover -s python
 ```
 
-The first command verifies the committed output. Omit `--check` to regenerate it. CI checks the public banks using exact glossary matching. The [quality guide](../docs/course-quality.md) covers the optional spaCy audit, blind packets and separate author keys. A fresh [school workspace](../examples/school/) can use just the compiler. See [the integration guide](../docs/platform-core.md) for installing and mounting it. Paths must stay inside the manifest directory.
+The first command compiles the courses for the browser. Add `--check` to compare an existing file without writing it. CI checks the public banks using exact glossary matching. The [quality guide](../docs/course-quality.md) covers the optional spaCy audit, blind packets and separate author keys. A fresh [school workspace](../examples/school/) can use just the compiler. See [the integration guide](../docs/platform-core.md) for installing and mounting it. Paths must stay inside the manifest directory.
 
 To compare wording locally with a reference you may use, run `python -m osblp.course_overlap content --reference /outside/reference.txt --min-words 8`. Keep private files and reports outside the repository. This optional comparison [cannot establish originality](../docs/source-guide.md#optional-offline-wording-check).
 

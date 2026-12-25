@@ -1,6 +1,6 @@
 # How course data reaches the browser
 
-Edit the [workspace manifest](../content/workspace.json) and its source banks. The [Python compiler](../python/osblp/curriculum.py) builds [curriculum.json](../frontend/src/content/curriculum.json). The `--learner` build includes authored flashcards in that document. It omits source and project links from lessons, cards and university modules. Keep verification details in the authoring banks for the quality checks.
+Edit the [workspace manifest](../content/workspace.json) and its source banks. The [Python compiler](../python/osblp/curriculum.py) builds `frontend/src/content/curriculum.json`, which Git ignores. The `--learner` build includes authored flashcards in that document. It omits source and project links from lessons, cards and university modules. Keep verification details in the authoring banks for the quality checks.
 
 ## Source files
 
@@ -91,4 +91,4 @@ The compiler emits `schemaVersion: "1.1"`. See [the TypeScript types](../fronten
 
 The [browser validator](../frontend/src/content/validate.ts) checks IDs, references and prerequisite cycles. The public [course audit](course-quality.md) also checks recall prompts, terminology and whether skills lead to transfer tasks. An [external workspace](platform-core.md) can omit the public extensions.
 
-After editing the sources, [regenerate and test](README.md#build-and-check-a-course). Commit the generated curriculum alongside its source changes.
+After editing the sources, [regenerate and test](README.md#build-and-check-a-course).

@@ -13,8 +13,8 @@ import re
 
 from .course_run import Run
 from .course_text import PROGRAM, fail, programs, tables
+from .curriculum import compile_file, encode_curriculum
 
-CURRICULUM = "frontend/src/content/curriculum.json"
 # Every field that a learner reads. All others hold IDs, links or numbers.
 TEXT = {"title", "caseTitle", "shortTitle", "tagline", "description", "entry", "summary", "objective", "outcome", "lesson", "task",
         "solution", "primer", "insight", "prompt", "check", "checks", "steps", "cards", "term", "meaning", "question", "answer", "body",
@@ -30,6 +30,11 @@ COMMENT = re.compile(r"[ ]*(?:#|//|--).*")
 
 def digest(value):
     return hashlib.sha256((value if isinstance(value, str) else "\n".join(value)).encode()).hexdigest()[:8]
+
+
+def load(repo):
+    """All courses with the texts that a learner reads."""
+    return json.loads(encode_curriculum(compile_file(repo / "content/workspace.json", learner=True)))
 
 
 def walk(value, path, key=""):
@@ -220,7 +225,7 @@ def missing(document, folder, course):
 
 
 def begin(root, repo, course):
-    document = json.loads((repo / CURRICULUM).read_text(encoding="utf-8"))
+    document = load(repo)
     folder = repo / "content/de"
     row = next((r for key in ("degreeModules", "courses") for r in document[key] if r["id"] == course), None)
     if course == CATALOG:
@@ -246,7 +251,7 @@ def apply(root, repo):
     scope, draft = (json.loads((root / f"{n}.json").read_text(encoding="utf-8")) for n in ("scope", "draft"))
     folder = repo / "content/de"
     folder.mkdir(exist_ok=True)
-    document = json.loads((repo / CURRICULUM).read_text(encoding="utf-8"))
+    document = load(repo)
     live = {p: digest(t) for p, t, _ in owned(document, scope["course"])}
     rows = {**stored(folder, scope["course"]), **draft["texts"]}
     write(folder / f"{scope['course']}.json", {p: rows[p] for p in live if p in rows and rows[p][0] == live[p]})
@@ -275,7 +280,7 @@ def main(argv=None):
     elif args.action == "apply":
         apply(args.dir, args.repository)
     else:
-        document = json.loads((args.repository / CURRICULUM).read_text(encoding="utf-8"))
+        document = load(args.repository)
         for row in [{"id": CATALOG}, *document["courses"], *document["degreeModules"]]:
             total, left = len(list(owned(document, row["id"]))), len(missing(document, args.repository / "content/de", row["id"]))
             print(f"{row['id']}\t{total - left} of {total} texts")

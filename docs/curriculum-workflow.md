@@ -66,4 +66,4 @@ Add a course entry in [challenges.json](../content/challenges.json) with `entry`
 
 In **Courses → Final problem**, a learner can reveal each solution and check their reasoning. This self-assessment resets on close. For a larger assignment, add a `project` link, a reproducible specification, tests and a scoring rubric. Assess project work separately from quiz mastery.
 
-Run the [quality checks](course-quality.md) and [build and test commands](README.md#build-and-check-a-course). Commit the source banks and regenerated curriculum together. Keep drafts, reviewer submissions, private content and learner data outside public assets.
+Run the [quality checks](course-quality.md) and [build and test commands](README.md#build-and-check-a-course). Commit the source banks. The compiled curriculum stays out of Git. Keep drafts, reviewer submissions, private content and learner data outside public assets.
