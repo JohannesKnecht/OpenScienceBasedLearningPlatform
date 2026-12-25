@@ -140,6 +140,15 @@ class RunTests(TestCase):
             with self.subTest(text):
                 self.assertIn(text, broken(change))
 
+    def test_an_author_who_notes_only_facts_writes_no_introduction(self):
+        facts, reply = self.run.check_module(MODULE, GLOSSARY, (10, 80), facts=True), deepcopy(REPLY)
+        self.assertIn("first: give no primer", facts(reply)[0][0])
+        for unit in reply["units"]:
+            unit["lesson"] = "Count the cups of one row and multiply by the number of rows. This works because all rows are equal."
+            del unit["tutorial"]["primer"]
+        self.assertEqual([], facts(reply)[0])
+        self.assertIn("first: give a primer", self.run.check_module(MODULE, GLOSSARY)(reply)[0][0])
+
     def test_a_blind_request_shows_no_answer(self):
         data = json.dumps(self.run.blind(MODULE, REPLY, GLOSSARY, []))
         self.assertIn("How many cups are there?", data)

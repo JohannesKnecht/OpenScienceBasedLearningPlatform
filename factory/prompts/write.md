@@ -4,17 +4,16 @@ Write the listed lessons as original teaching material in English. The plan and 
 
 ## How a lesson teaches
 
-1. The `primer` is an easy introduction of 70 to 140 words. It starts with a tiny concrete case, such as two rows of a table, two numbers or a short everyday story, says what happens there and only then names it. It contains the glossary sentences of this lesson word for word, each before the first use of its term. It introduces one new word at a time and uses it at once in the case. Each sentence picks up something from the one before it. If two sentences could be swapped without harm, the text is still a list. Leave out what the lesson does not need.
-2. The `lesson` states the rule or the idea in 50 to 150 words and refers back to the case. It says why it holds, when it applies and where it fails. One thought per sentence. A calculation or derivation shows every step, one operation at a time and each step on its own line. Numbers come before letters, and one letter has one meaning.
-3. The `insight` gives a mental picture or an everyday comparison that explains why the idea works.
-4. The guided example (`prompt`, `steps`, `check`) shows the new step on a concrete case. Give 2 to 5 steps. Each step is a pair of an action with its result and the reason for it. A learner predicts each step before opening it, so a step must follow from the text before it. The `check` tests the result in another way.
-5. The practice `task` needs the same step in a different situation. It is not the example with new numbers: change what is given or what is asked. The learner solves it without the example. It asks for one short answer that can be typed.
-6. The `review` comes days later. Its task asks for a different decision, for example the reverse question, a missing value, an error to find or a special case. It is not the practice task with new numbers.
-7. The 3 `cards` ask for the idea. One asks for the central definition or rule, one for a condition or a reason, one for a use or a typical mistake.
+Somebody else writes the introduction and the explanation from your material, once your tasks have passed a test. You decide what the lesson is about.
 
-Before you reply, solve both tasks only with what the lesson shows. Every kind of step in their solutions must stand in the rule or the example or come from an earlier lesson. If a task needs $e^{-\ln 2}=\frac12$, show such a step for another number.
+1. The `lesson` holds the facts for that text in 20 to 60 words: the rule or the idea, why it holds, when it applies and where it fails. Plain statements are enough. One letter has one meaning in the whole lesson.
+2. The `insight` gives a mental picture or an everyday comparison that explains why the idea works.
+3. The guided example (`prompt`, `steps`, `check`) shows the new step on a concrete case. Give 2 to 5 steps. Each step is a pair of an action with its result and the reason for it. A learner predicts each step before opening it, so a step must follow from the rule and from the steps before it. The `check` tests the result in another way.
+4. The practice `task` needs the same step in a different situation. It is not the example with new numbers: change what is given or what is asked. The learner solves it without the example. It asks for one short answer that can be typed.
+5. The `review` comes days later. Its task asks for a different decision, for example the reverse question, a missing value, an error to find or a special case. It is not the practice task with new numbers.
+6. The 3 `cards` ask for the idea. One asks for the central definition or rule, one for a condition or a reason, one for a use or a typical mistake.
 
-Use only terms from the list of known terms, from the glossary of this lesson or from everyday language. Describe a thing such as a capacitor in one sentence before you give its law. Use only skills from earlier lessons. Vary the settings within the module. Write in short, plain sentences without semicolons, dashes and filler.
+Use only terms from the list of known terms, from the glossary of this lesson or from everyday language. Use only skills from earlier lessons. Vary the settings within the module. Write in short, plain sentences without semicolons, dashes and filler.
 
 ## Fixed rules
 
@@ -36,7 +35,7 @@ Write one or two transfer tasks for the module. Each combines at least two of it
 {"units": [{"id": "...", "title": "...", "source": "https://en.wikipedia.org/wiki/...", "lesson": "...",
   "cards": [["question?", "answer."], ["question?", "answer."], ["question?", "answer."]],
   "task": "...", "answers": ["..."], "solution": "...",
-  "tutorial": {"primer": "...", "insight": "...", "prompt": "...", "steps": [["action with result", "reason"]], "check": "..."},
+  "tutorial": {"insight": "...", "prompt": "...", "steps": [["action with result", "reason"]], "check": "..."},
   "review": {"task": "...", "answers": ["..."], "solution": "..."},
   "checks": {"practice": "...", "review": "..."}}],
  "revise": {},
@@ -45,4 +44,4 @@ Write one or two transfer tasks for the module. Each combines at least two of it
 
 `units` holds only the new lessons, in their order.
 
-A published lesson of the module keeps its text. Its `missing` list says what to add under `revise`, for example `{"lesson-id": {"cards": [["question?", "answer."]], "review": {"task": "...", "answers": ["..."], "solution": "..."}, "checks": {"practice": "...", "review": "..."}}}`. Give exactly the missing parts and the checks. New cards ask for something that the published cards do not ask. If `transfer` is missing, a transfer task must target the lesson.
+A published lesson of the module keeps its text. Its `missing` list says what to add under `revise`, for example `{"lesson-id": {"cards": [["question?", "answer."]], "review": {"task": "...", "answers": ["..."], "solution": "..."}, "checks": {"practice": "...", "review": "..."}}}`. Give exactly the missing parts and the checks. Only a missing `tutorial` also has a `primer`: an easy introduction of 70 to 140 words that starts with a tiny concrete case and contains the glossary sentences of the lesson word for word. New cards ask for something that the published cards do not ask. If `transfer` is missing, a transfer task must target the lesson.

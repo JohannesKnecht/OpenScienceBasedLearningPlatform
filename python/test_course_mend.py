@@ -84,6 +84,48 @@ class MendTests(TestCase):
         self.assertEqual(sentence, taught["first"][0]["sentence"])
         self.assertEqual(REPLY["units"][0]["task"], new["units"][0]["task"])
 
+    def test_the_first_reader_writes_every_text_that_is_still_missing(self):
+        self.run.scope["facts"] = True
+        reply, texts = deepcopy(REPLY), {}
+        for unit in reply["units"]:
+            texts[unit["id"]] = {"primer": unit["tutorial"].pop("primer"), "lesson": unit["lesson"]}
+            unit["lesson"] = "All rows hold the same number of cups, so multiply. Add a shorter row alone."
+        seen = []
+
+        def ask(name, prompt, data, check, draft=None):
+            answers = {t: a[0] for t, a in self.run.keys(MODULE, reply).items()}
+            if prompt == "review":
+                seen.extend(check({"answers": answers, "faults": [], "better": {"first": texts["first"], "second": {"lesson": "x"}}})[0])
+            answer = {"answers": answers, "faults": [], **({"better": texts} if prompt == "review" else {})}
+            self.assertEqual([], check(answer)[0], name)
+            return answer
+        self.run.ask = ask
+        new, _ = self.improve(reply)
+        self.assertEqual(["better needs a primer and a lesson for ['second']"], seen)
+        self.assertEqual([texts["first"], texts["second"]],
+                         [{"primer": u["tutorial"]["primer"], "lesson": u["lesson"]} for u in new["units"]])
+
+    def test_the_author_may_not_leave_a_new_lesson_without_its_texts(self):
+        self.run.scope["facts"] = True
+        reply = deepcopy(REPLY)
+        primer = reply["units"][0]["tutorial"].pop("primer")
+        errors = []
+
+        def ask(name, prompt, data, check, draft=None):
+            draft = deepcopy(draft)
+            for text in ("", primer):
+                draft["lessons"]["first"]["primer"] = text
+                errors.append(check({**draft, "decisions": []})[0])
+            draft["lessons"]["first"]["lesson"] += " Look at each row again."
+            errors.append(check({**draft, "decisions": []})[0])
+            return {**draft, "decisions": []}
+        self.run.ask = ask
+        new, *_ = self.run.mend("x", MODULE, reply, self.run.taught(MODULE, reply, GLOSSARY), [], {"first": CLEAR})
+        for found in errors[:2]:
+            self.assertIn("first: write the primer and the lesson", found)
+        self.assertEqual([], errors[2])
+        self.assertEqual(primer, new["units"][0]["tutorial"]["primer"])
+
     def test_a_clearer_text_that_breaks_a_rule_goes_to_the_author_with_the_reason(self):
         broken = {"first": {"primer": "Look at the tray; it holds six lines of cups. Each line has three cups."}}
 

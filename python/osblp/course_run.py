@@ -233,7 +233,8 @@ class Run(Mending):
 
     # Stage 3: write, solve and repair each module
 
-    def check_module(self, module, glossary, limits=(40, 170)):
+    def check_module(self, module, glossary, limits=(40, 170), facts=False):
+        """With `facts` the author only notes what a new lesson says. Its texts follow after the first test."""
         old = {u["id"]: u for u in self.scope["published"]}
         fresh = [r["id"] for r in module["lessons"] if r["id"] not in old]
         repair = {r["id"]: old[r["id"]]["gaps"] for r in module["lessons"] if r["id"] in old}
@@ -273,8 +274,8 @@ class Run(Mending):
                 try:
                     core = {k: unit[k] for k in UNIT - {"review", "checks"}}
                     list(validate_unit(self.course, core))
-                    if set(unit["checks"]) != {"practice", "review"} or "primer" not in unit["tutorial"]:
-                        raise ValueError(f"{at}: give a primer and checks for practice and review")
+                    if set(unit["checks"]) != {"practice", "review"} or ("primer" in unit["tutorial"]) == facts:
+                        raise ValueError(f"{at}: give {'no' if facts else 'a'} primer and checks for practice and review")
                     errors += problems(at, core, unit["tutorial"], unit["review"], unit["checks"])
                 except ValueError as error:
                     errors.append(str(error))
@@ -283,7 +284,7 @@ class Run(Mending):
                     errors.append(f"{at}: give exactly {CARDS} cards")
                 errors += cards(at, unit["cards"], 1)
                 errors += [f"{at}: {x}" for x in style({k: v for k, v in unit.items() if k != "answers"})]
-                for item in glossary[at]:
+                for item in [] if facts else glossary[at]:
                     found = unit["tutorial"]["primer"].find(item["sentence"])
                     use = term_records.locate(item, without_longer(item, glossary[at], unit["tutorial"]["primer"]))
                     if found < 0 or unit["tutorial"]["primer"].count(item["sentence"]) != 1:
@@ -909,7 +910,8 @@ class Run(Mending):
         self.rows = [row for m in modules for row in m["lessons"]]
         self.order = [row["id"] for row in self.rows]
         self.words = glossary = self.glossary(modules)
-        first = self.each(modules, lambda m: self.ask(f"{m['id']}-write", "write", self.module(m, glossary), self.check_module(m, glossary)))
+        facts = {"limits": (10, 80), "facts": True} if self.scope.get("facts") else {}
+        first = self.each(modules, lambda m: self.ask(f"{m['id']}-write", "write", self.module(m, glossary), self.check_module(m, glossary, **facts)))
         crossed = self.crossings(modules, first, glossary)
         pairs = list(zip(modules, first))
         if self.scope.get("tested"):
@@ -1035,7 +1037,7 @@ def begin(root, workspace, course, size=None):
              "about": {"title": row["title"], "outcome": row["outcome"], "audience": audience},
              "entry": {"foundations": shared, "earlier courses": entry}, "terms": sorted(terms, key=str.casefold),
              "published": published, "final": bool(row.get("challenges")), "cues": sorted(cues),
-             "tidy": True, "tested": True, "short": True, **({"size": size} if size else {})}
+             "tidy": True, "tested": True, "short": True, "facts": True, **({"size": size} if size else {})}
     root = Path(root)
     for name in ("requests", "replies"):
         (root / name).mkdir(parents=True, exist_ok=True)
@@ -1150,7 +1152,9 @@ def patch(value, changes):
 
 ALONE = """# You have no tools
 
-You cannot read or write files. Every file you need is printed here. Print the JSON reply itself and nothing else. The first character is `{` and the last one is `}`. Double each backslash inside a JSON string."""
+You cannot read or write files. Every file you need is printed here. Print the JSON reply itself and nothing else. The first character is `{` and the last one is `}`. Double each backslash inside a JSON string.
+
+Think only about what needs a calculation or a decision. Do not draft the reply beforehand, because a draft costs as much as the reply itself."""
 CHANGES = """You can print only what differs from the file above. Everything else is copied. Then the reply is
 
 ```json
