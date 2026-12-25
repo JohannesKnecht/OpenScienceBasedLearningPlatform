@@ -535,6 +535,33 @@ class Run(Mending):
         distinct([row for row in [*units, *revise.values()] if row.get("concepts")], taken)
         return draft
 
+    def renew(self, draft):
+        """Another course may have published the same card question since this run began. The author asks in another way."""
+        def cue(text):
+            return " ".join(text.casefold().replace("`", "").split())
+        catalog = Workspace(self.scope["workspace"]).compile()
+        taken = {cue(q) for m in catalog["degreeModules"] for u in [*m["units"], m] for q, _ in u["cards"]}
+        taken |= {cue(c["front"]) for c in catalog["flashcards"]}
+        rows = [(u["id"], u, i) for u in [*draft["units"], *({**r, "id": k, "cards": r["cards"]} for k, r in draft["revise"].items() if r.get("cards"))]
+                for i, (q, _) in enumerate(u["cards"]) if cue(q) in taken]
+        if not rows:
+            return
+        used = taken | {cue(q) for u in [*draft["units"], *draft["revise"].values()] for q, _ in u.get("cards", [])}
+        titles = {r["id"]: r["title"] for r in self.rows}
+        data = [{"number": n, "lesson": titles[key], "question": u["cards"][i][0], "answer": u["cards"][i][1],
+                 "others": [q for j, (q, _) in enumerate(u["cards"]) if j != i]} for n, (key, u, i) in enumerate(rows, 1)]
+
+        def check(reply):
+            if list(reply) != [str(r["number"]) for r in data]:
+                return fail(["give every number once and in order"])
+            shown = [{"id": f"card {n}", "kind": "theorem", "front": q, "back": a} for n, (q, a) in reply.items()]
+            return fail([f"{f['card']}: {f['check']}{LIMITS.get(f['check'], '')}" for f in recall_flags([], shown)]
+                        + [f"{c['id']}: the question already gives the answer" for c in shown if _leak(c["front"], c["back"])]
+                        + [f"{c['id']}: another card asks the same question" for c in shown if cue(c["front"]) in used]
+                        + [f"{c['id']}: {x}" for c in shown for x in style(c)])
+        for (_, unit, i), card in zip(rows, self.ask("cards", "cards", {"Course": self.scope["about"], "Cards": data}, check).values()):
+            unit["cards"][i] = card
+
     def install(self, draft):
         space = Workspace(self.scope["workspace"])
         install(space, draft)
@@ -849,7 +876,7 @@ class Run(Mending):
 
     def disputes(self, lessons, rows, records, legacy, todo):
         """Terms without a valid row, then terms used before a later lesson explains them."""
-        asked = {n: v for n, v in term_records.look_up(lessons, rows).items()}
+        asked = {n: v for n, v in term_records.look_up(lessons, rows, records).items()}
         if asked:
             return asked
         kept, left = deepcopy(records), dict(lessons.stamps)
@@ -894,6 +921,7 @@ class Run(Mending):
             final = self.final(modules, drafts)
             drafts, glossary = self.clear(modules, drafts, glossary, final)
         draft = self.assemble(modules, drafts, glossary, final)
+        self.renew(draft)
         rows = self.terms(modules, draft, glossary)
         self.concepts(draft, rows)
         self.anchors(draft, rows)

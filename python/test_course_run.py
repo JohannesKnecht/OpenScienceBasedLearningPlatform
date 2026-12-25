@@ -343,6 +343,32 @@ class RunTests(TestCase):
                                      row("e", "cs", sections=[1])]}
         self.assertEqual(["b", "c", "d", "a"], [r[0] for r in course_run.queue(catalog, ["cs"])])
 
+    def test_a_question_that_another_course_published_meanwhile_gets_a_new_form(self):
+        """Such a card once stopped a finished run, because the library refuses two equal questions."""
+        first, second = lesson("first"), lesson("second", **SECOND)
+        draft = {"units": [first], "revise": {"second": {"cards": deepcopy(second["cards"])}, "third": {"opening": "x"}}}
+        catalog = {"degreeModules": [{"units": [{"cards": [["What is a `tray` row?", "A line."]]}], "cards": [["Why count a short row  alone?", "x"]]}],
+                   "flashcards": [{"front": "What is a mug?"}]}
+        with mock.patch.object(course_run, "Workspace") as space:
+            space.return_value.compile.return_value = catalog
+            with self.assertRaises(course_run.Pending):
+                self.run.renew(draft)
+            request = self.run.waiting[0].read_text()
+            self.assertIn("When may you multiply rows by cups?", request)
+            self.assertNotIn("What does an empty row add?\"\n  \"answer", request)
+            good = ["Which line on a tray holds its cups side by side?", "A tray row."]
+            self.reply({"1": good, "2": ["What is a mug?", "A tall cup."]})
+            with self.assertRaises(course_run.Pending):
+                self.run.renew(draft)
+            self.assertIn("card 2: another card asks the same question", self.run.waiting[0].read_text())
+            self.reply({"1": good, "2": ["What breaks the equal pattern of a tray?", "A short row."]})
+            self.run.renew(draft)
+            self.assertEqual(good, draft["units"][0]["cards"][0])
+            self.assertEqual(["What breaks the equal pattern of a tray?", "A short row."], draft["revise"]["second"]["cards"][1])
+            self.assertEqual(lesson("first")["cards"][1:], draft["units"][0]["cards"][1:])
+            self.run.renew(draft)
+        self.assertEqual([], self.run.waiting)
+
     def test_repeated_cards_and_number_variants_across_modules_are_found(self):
         other = {"units": [lesson("third")]}
         found = self.run.crossings([MODULE, {"id": "more"}], [REPLY, other], GLOSSARY)

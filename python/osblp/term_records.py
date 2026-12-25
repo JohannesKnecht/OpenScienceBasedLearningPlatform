@@ -225,7 +225,37 @@ def packet(lessons, nodes):
     return "\n".join(out)
 
 
-def look_up(lessons, proposed):
+VERB = r"(?:(?:is|are|means|describes|measures|tells|counts|says|names)\b|—)"
+LINK = r"(?:,? (?:of|in|for|from|to|on|or|also|such|written|called|between|that)\b[^.;]{0,70}?)?"
+
+
+def evidence(lessons, node, row, records=None):
+    """Sentences of earlier lessons that name the term. Definitions come first, mere mentions last."""
+    term, found, seen, words = names(row).pattern, [], set(), (row["term"], *row.get("aliases", []))
+    entry = re.compile(rf"^\W*(?:an? |the |to )?{term}\s+—", re.I)
+    # A sentence such as "The average of some numbers is ..." or "This part is called the exponent."
+    defining = re.compile(rf"^\W*(?:an? |the )?{term}{LINK}\W+{VERB}|^\W*to {term}\b[^.;]{{0,90}}?\bmeans\b"
+                          rf"|\b(?:called|known as) (?:an? |the )?{term}", re.I)
+    forms = {w.casefold() for w in words}
+    course = node.split(":")[0] if ":" in node else None
+    for source in sorted(lessons.known[node]):
+        if source not in lessons.plain or not mentioned(words, lessons.plain[source]):
+            continue
+        taught = {r["quote"] for r in (records or {}).get(source, {}).get("terms", []) if r.get("quote") and "from" not in r
+                  and forms & {w.casefold() for w in [r["term"], *r.get("aliases", [])]}}
+        for block in lessons.blocks[source]:
+            if not block.teaches or not mentioned(words, lowered(block.text)):
+                continue
+            for quote, line in sentences(block.text):
+                if not names(row).search(line) or quote in seen:
+                    continue
+                seen.add(quote)
+                rank = 0 if quote in taught or entry.search(line) else 1 if defining.search(line) else 2
+                found.append((rank, source.split(":")[0] != course, {"from": source, "quote": quote}))
+    return [(rank, item) for rank, _, item in sorted(found, key=lambda x: x[:2])]
+
+
+def look_up(lessons, proposed, records=None):
     """Search earlier lessons for terms without a valid quote. Only exact finds count as evidence."""
     out = {}
     for node, rows in proposed.items():
@@ -233,16 +263,7 @@ def look_up(lessons, proposed):
             reason = fault(lessons, node, row)
             if not reason:
                 continue
-            pattern, found, words = names(row), [], (row["term"], *row.get("aliases", []))
-            for source in sorted(lessons.known[node]):
-                if source not in lessons.plain or not mentioned(words, lessons.plain[source]):
-                    continue
-                for block in lessons.blocks[source]:
-                    if block.teaches and mentioned(words, lowered(block.text)):
-                        found.extend({"from": source, "quote": s} for s, line in sentences(block.text) if pattern.search(line))
-            defining = re.compile(r"^\W*(?:an? |the )?(?:" + pattern.pattern + r")\W+(?:is|are|means|describes|measures|—)\b"
-                                  r"|called (?:an? |the )?(?:" + pattern.pattern + ")", re.I)
-            found.sort(key=lambda item: not defining.search(token_line(item["quote"])))
+            found = [item for _, item in evidence(lessons, node, row, records)]
             out.setdefault(node, []).append({"term": row["term"], "issue": reason, "earlier": found[:3]})
     return out
 

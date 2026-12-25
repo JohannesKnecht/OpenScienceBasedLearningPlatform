@@ -45,7 +45,25 @@ The new versions held no error. One old version did, because it left out the lin
 
 The step runs in every course after the terms are settled. The courses that are already published get it as well with the word `join` in a [line](../../course-run.md#a-line-of-courses). Rules check that no sentence of a term, no number, no formula and no program gets lost.
 
+## Words that the learner already knows
+
+The judges of finished courses also named definitions of basic words that several earlier lessons had explained, such as product, exponent or variable. About 12 of 100 sentences that a run added explained such a word again.
+
+**Cause.** For each open term the settling run sees three sentences from earlier lessons. The rules took the first three mentions in alphabetical order of the lessons, so a definition often did not show up. Now a sentence that explains the term comes before every mere mention. Some basic words, such as average, formula, rate or positive number, had no explanation on the path at all. Thirteen lessons of school mathematics now explain them for all courses.
+
+**Repair in the step Join.** The author also gets the explanations that an earlier lesson already gave, with the sentence from there, and may leave them out if the meaning is the same. The term record then points to the earlier lesson.
+
+A judge per subject compared both ways for the lessons with the most repeated words, blind and in random order.
+
+| | Operating systems, all kept | Operating systems, known ones out | Computer organisation, all kept | Computer organisation, known ones out |
+| --- | --- | --- | --- | --- |
+| Better version | 2 | **9** | 4 | **6** |
+| Clear, 1 to 10 | 6.8 | **7.7** | 7.4 | **7.8** |
+| Places where a beginner gets stuck, per lesson | 3.1 | **2.0** | 1.7 | **1.3** |
+
+One pair of the 22 was equal. The author left out 31 of 44 sentences and kept those with another meaning, such as the state of a process. A repeated definition distracted when it interrupted a rule. It helped when the next step needed the word at once. The prompt therefore asks for a short reminder inside the example in this case. This last sentence of the prompt came after the comparison and has not been compared yet.
+
 ## Limits
 
-- 24 pairs in two subjects are a small sample, and the judges belong to the same model family as the author.
+- 24 and 22 pairs in a few subjects are a small sample, and the judges belong to the same model family as the author.
 - Nobody has tested the texts with learners yet.

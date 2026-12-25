@@ -119,6 +119,18 @@ class TermRecordTests(unittest.TestCase):
         self.assertEqual([{"from": "memory:page", "quote": PAGE}], found["memory:frame"][0]["earlier"])
         self.assertEqual([], found["other:use"][0]["earlier"])
 
+    def test_a_definition_comes_before_mere_mentions(self):
+        """Three mentions once hid the definition, so the lesson explained a known word again."""
+        catalog = workspace(course("memory", lesson("a", "A page fault costs time. The page law counts them. Each page waits."),
+                                   lesson("b", "Page — A fixed group of bytes."), lesson("c", "The page of a file is its smallest part."),
+                                   lesson("d", "We call this part a sheet. To page something means to move it."), lesson("use", "A page is copied.")))
+        lessons, row = terms.Lessons(catalog), {"term": "page", "quote": ""}
+        found = terms.look_up(lessons, {"memory:use": [row]})["memory:use"][0]["earlier"]
+        self.assertEqual(["memory:b", "memory:c", "memory:d"], [x["from"] for x in found])
+        # A sentence that a record already uses for this word is a sure explanation.
+        records = {"memory:a": {"terms": [{"term": "pages", "aliases": ["page"], "quote": "Each page waits."}]}}
+        self.assertEqual((0, "Each page waits."), (lambda x: (x[0], x[1]["quote"]))(terms.evidence(lessons, "memory:use", row, records)[0]))
+
     def test_the_published_records_pass(self):
         from osblp.curriculum import compile_file
         records, legacy = (json.loads((CONTENT / n).read_text()) for n in (terms.RECORDS, terms.LEGACY))

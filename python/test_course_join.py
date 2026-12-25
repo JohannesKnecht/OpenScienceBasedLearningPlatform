@@ -1,4 +1,5 @@
 """An explanation that stands alone gets a place in the lesson, and nothing else gets lost."""
+from contextlib import ExitStack
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -28,7 +29,8 @@ class JoinTests(TestCase):
         self.assertEqual([RIM, CUP], course_join.loose(f"{ROW} {CASE}{RIM} {CUP}", [ROW, RIM, CUP]))
 
     def test_the_new_texts_keep_sentences_numbers_formulas_and_order(self):
-        row = {"primer": f"{CASE}{LONG}One holds 3 cups. {ROW} {RIM}", "lesson": RULE, "loose": [ROW, RIM], "keep": [], "terms": terms("row", "rim")}
+        row = {"primer": f"{CASE}{LONG}One holds 3 cups. {ROW} {RIM}", "lesson": RULE, "loose": [ROW, RIM], "keep": [], "known": [],
+               "terms": terms("row", "rim")}
         good = {"primer": f"Cups stand on a tray in two lines. {ROW} {LONG}One row holds 3 cups.", "lesson": f"{RIM} {RULE}"}
         self.assertEqual([], list(course_join.faults(row, good)))
         # A formula may stand in a longer one.
@@ -45,6 +47,19 @@ class JoinTests(TestCase):
             self.assertTrue(any(word in x for x in found), (word, found))
         self.assertEqual(["give primer and lesson"], list(course_join.faults(row, {"primer": "x"})))
 
+    def test_a_known_explanation_may_go_unless_it_also_explains_another_word(self):
+        row = {"primer": f"{CASE}{LONG}One of them holds 3 cups. {ROW} {RIM}", "lesson": RULE, "loose": [ROW, RIM], "keep": [],
+               "known": [{"term": "row", "sentence": ROW, "earlier": "A row is a line.", "from": "seats:one"}], "terms": terms("row", "rim")}
+        new = {"primer": f"{CASE}{LONG}One of them holds 3 cups.", "lesson": f"{RIM} {RULE}", "drop": ["row"]}
+        self.assertEqual([], list(course_join.faults(row, new)))
+        self.assertEqual({ROW: {"quote": "A row is a line.", "from": "seats:one"}}, course_join.dropped(row, new))
+        self.assertIn("word for word", next(course_join.faults(row, {**new, "drop": []})))
+        self.assertIn("listed under known", next(course_join.faults(row, {**new, "drop": ["row", "rim"]})))
+        # The author named the word but kept the sentence. Then it still explains the word here.
+        self.assertEqual({}, course_join.dropped(row, {**new, "primer": f"{new['primer']} {ROW}"}))
+        both = {**row, "terms": [*row["terms"], {"term": "line", "quote": ROW}]}
+        self.assertIn("word for word", next(course_join.faults(both, new)))
+
     def lessons(self, *primers):
         return {"id": "cups", "units": [{"id": f"l{i}", "title": "T", "lesson": RULE, "tutorial": {"primer": p}} for i, p in enumerate(primers)]}
 
@@ -57,11 +72,13 @@ class JoinTests(TestCase):
         module = self.lessons(old, old, old, f"{ROW} {CASE}")
         draft = {"course": "cups", "units": [deepcopy(u) for u in module["units"][:1]], "revise": {"l1": {"opening": "x"}}}
         new = {"primer": f"Cups stand in two lines on a big tray. {ROW} {CASE}{LONG}", "lesson": RULE}
+        short = {"primer": new["primer"].replace(f"{ROW} ", ""), "lesson": RULE, "drop": ["row"]}
         asked = []
 
         def ask(name, prompt, data, check, _=None):
             asked.append([r["id"] for r in data["Lessons"]])
-            reply = {"lessons": {k: new for k in asked[-1]}}
+            self.assertEqual([[], [{"term": "row", "sentence": ROW, "earlier": "A row is a line."}], []], [r["known"] for r in data["Lessons"]])
+            reply = {"lessons": {k: short if k == "l1" else new for k in asked[-1]}}
             self.assertEqual(([], []), check(reply))
             self.assertIn("not in the list", check({"lessons": {"l3": new}})[0][0])
             # Another lesson quotes this sentence of l1.
@@ -74,13 +91,20 @@ class JoinTests(TestCase):
                               unexplained=lambda d, r: [{"node": "cups:l2", "term": "tray"}] if "l2" in d["revise"] else [])
         cited = {"term": "tray", "quote": "Two rows of cups stand on a tray.", "from": "cups:l1"}
         gone = {"term": "guest", "note": "Everyday sense."}
-        rows = {"cups:l0": [*terms("row"), gone], "cups:l3": [*terms("row"), cited]}
-        with mock.patch.object(course_join.term_records, "Lessons") as book, mock.patch.object(course_join.term_records, "check_rows", return_value=[]):
+        rows = {"cups:l0": [*terms("row"), gone], "cups:l3": [*terms("row"), cited, {"term": "line", "quote": ROW, "from": "cups:l1"}]}
+        with ExitStack() as stack, mock.patch.object(course_join.term_records, "Lessons") as book, mock.patch.object(course_join.term_records, "check_rows", return_value=[]):
             book.return_value.first_use = lambda node, row: None if row["term"] == "guest" else (0, 0)
+            met = {"cups:l1": [(1, {"from": "seats:one", "quote": "A row is a line."})], "cups:l0": [(2, {"from": "seats:one", "quote": "Take a row."})]}
+            stack.enter_context(mock.patch.object(course_join.term_records, "fault", return_value=None))
+            stack.enter_context(mock.patch.object(course_join.term_records, "evidence", lambda lessons, node, row, records: met.get(node, [])))
             course_join.join(run, draft, rows)
         self.assertEqual([["l0", "l1", "l2"]], asked)
         self.assertEqual((new["primer"], RULE), (draft["units"][0]["tutorial"]["primer"], draft["units"][0]["lesson"]))
-        self.assertEqual({"l1": {"text": new}}, draft["revise"])
+        self.assertEqual({"l1": {"text": {"primer": short["primer"], "lesson": RULE}}}, draft["revise"])
+        # The learner knows the word already. Every row that quoted the sentence now points to the earlier lesson.
+        there = {"quote": "A row is a line.", "from": "seats:one"}
+        self.assertEqual([{"term": "row", **there}], rows["cups:l1"])
+        self.assertEqual([*terms("row"), cited, {"term": "line", **there}], rows["cups:l3"])
         self.assertEqual({"cups:l0", "cups:l1", "cups:l3"}, set(rows))
         self.assertEqual(terms("row"), rows["cups:l0"])
         self.assertEqual(1, len(run.open))

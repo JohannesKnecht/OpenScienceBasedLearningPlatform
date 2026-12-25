@@ -18,7 +18,7 @@ import tempfile
 import time
 
 SYSTEM = "You are an experienced university teacher and a careful author. You answer with one JSON object and nothing else."
-STAGE = re.compile(r"(plan|glossary|write|review|mend|last|read|clear|solve|repair|final|terms|settle|anchors|join|words|part|check)(?=-|$)")
+STAGE = re.compile(r"(plan|glossary|write|review|mend|last|read|clear|solve|repair|final|terms|settle|anchors|cards|join|words|part|check)(?=-|$)")
 FIX = re.compile(r"-[0-9a-f]{10}-\d$")
 
 
@@ -41,7 +41,7 @@ def ahead(runs, minutes=20):
 
 def main():
     request, text = os.environ.get("OSBLP_REQUEST", "request"), sys.stdin.read()
-    prefix = re.match(r"(terms|settle|anchors|join|plan|glossary|final)(?=-)", request)
+    prefix = re.match(r"(terms|settle|anchors|cards|join|plan|glossary|final)(?=-)", request)
     stage = prefix[1] if prefix else (STAGE.findall(request) or ["request"])[-1]
     fix = FIX.search(request) and stage not in {"plan", "glossary"}
     model, effort = setting("FACTORY_MODEL", stage, fix, "opus"), setting("FACTORY_EFFORT", stage, fix, "")
