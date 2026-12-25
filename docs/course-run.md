@@ -14,7 +14,23 @@ python -m osblp.course_run next /outside/cs-databases
 python -m osblp.course_run run /outside/cs-os /outside/ee-logic --agent 'python factory/claude_agent.py' --jobs 16
 ```
 
-One call can build several courses. Free places go to whichever course has open requests. An empty file named `stop` in a run folder pauses that course after its running requests. [claude_agent.py](../factory/claude_agent.py) asks the `claude` command without any tools, waits when a usage limit is reached and writes time and cost of each request to `usage.jsonl`. `FACTORY_MODEL` and `FACTORY_EFFORT` choose the model and its effort. `FACTORY_MODEL_WRITE` does so for one stage and `FACTORY_MODEL_FIX` for requests that only correct a refused reply. A study shows [which model suits which stage](studies/first-reader/README.md#which-model-for-which-stage).
+One call can build several courses. Free places go to the first course that has open requests. An empty file named `stop` in a run folder pauses that course after its running requests. [claude_agent.py](../factory/claude_agent.py) asks the `claude` command without any tools, waits when a usage limit is reached and writes time and cost of each request to `usage.jsonl`. A file `pace` next to the run folders spreads the cost. With `50` in it, all runs together spend about 50 dollars per hour. `FACTORY_MODEL` and `FACTORY_EFFORT` choose the model and its effort. `FACTORY_MODEL_WRITE` does so for one stage and `FACTORY_MODEL_FIX` for requests that only correct a refused reply. A study shows [which model suits which stage](studies/first-reader/README.md#which-model-for-which-stage).
+
+### A line of courses
+
+```sh
+python -m osblp.course_run line /outside/list.txt /outside/runs content/workspace.json \
+  --agent 'python factory/claude_agent.py' --courses 8 --jobs 10
+```
+
+`line` works through a list without you. Each line names a course and, if you want, its size or the word `de` for a translation:
+
+```
+cs-automata 60
+cs-os de
+```
+
+It keeps the given number of courses under way and starts the next one as soon as another is ready. You can change the list at any time. After an interruption the same command goes on where it stood. Each run gets its own copy of the banks under `runs/banks/`, so you can install finished courses meanwhile. A finished run is skipped, so move its folder away to order the course again.
 
 Keep the run folder outside the repository. A stopped run continues where it stood. A changed input gets a new request, and everything that depends on it follows. The run keeps the prompts of its first day in `prompts/`, so several courses can run while the factory improves.
 

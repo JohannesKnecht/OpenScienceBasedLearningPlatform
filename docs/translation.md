@@ -14,7 +14,7 @@ python -m osblp.course_translate apply /outside/de-cs-os .
 npm --prefix frontend run build
 ```
 
-`start` collects every text that a learner reads and that has no current translation. After a course has grown, only new and changed texts go to the model. The pseudo-course `catalog` holds the names of all fields, courses and modules and the single flashcards. Translate it again after a change of the catalog.
+A [line of courses](course-run.md#a-line-of-courses) does the same for many courses. `start` collects every text that a learner reads and that has no current translation. After a course has grown, only new and changed texts go to the model. The pseudo-course `catalog` holds the names of all fields, courses and modules and the single flashcards. Translate it again after a change of the catalog.
 
 | Stage | Who | What the rules check |
 | --- | --- | --- |

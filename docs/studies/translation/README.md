@@ -37,6 +37,12 @@ The serious errors change what a learner takes away. One version turned an estim
 
 The large model translates and compares. The next cheaper way saves a quarter of the money and leaves three times as many errors.
 
+## Numbers instead of long names
+
+At first a reply repeated the name of each text, such as `degreeModules/cs-algorithms/units/quicksort/tutorial/steps/0/0`. These names took 9 to 15 percent of a reply and 34 percent in a course of many short questions. Now the request numbers its texts and the reply uses the numbers.
+
+The same run of 240 lessons on algorithms showed one repeated fault. In 137 texts the model wrote 1; 2 and 5 where a sentence needs commas. German uses the semicolon only between decimal numbers and in formulas. The prompt now says so, and a rule corrects the rest.
+
 ## Limits
 
 - Six parts of two courses are a small sample. Subjects with more running text, such as psychology, may give other numbers.

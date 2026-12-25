@@ -1,6 +1,6 @@
 # Compare a German translation with the original
 
-Somebody else translated these lessons. You decide whether a German beginner learns exactly the same from them. Read each pair completely.
+Somebody else translated these lessons. You decide whether a German beginner learns exactly the same from them. Each entry of "Texts" has a number, its place in the course, the English text and the German text. Read each pair completely.
 
 Report a text only if something is wrong or hard to understand:
 
@@ -12,12 +12,12 @@ Report a text only if something is wrong or hard to understand:
 - a word is left in English without a reason
 - `answers` lacks a German spelling that a learner would type and that is right, or accepts a wrong one
 
-Do not report matters of taste. Correct each fault yourself. `better` holds the complete new text of this key, not only the changed part. If one fault touches several keys, report each of them.
+Do not report matters of taste. Correct each fault yourself. `at` is the number of the text. `better` holds its complete new German text, not only the changed part. If one fault touches several texts, report each of them.
 
 ## Reply
 
 ```json
-{"faults": [{"at": "units/y/task", "problem": "...", "better": "..."}]}
+{"faults": [{"at": "12", "problem": "...", "better": "..."}]}
 ```
 
 If everything is right, reply `{"faults": []}`. For a list `better` is a list.

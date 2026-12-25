@@ -10,8 +10,9 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
 
-from .course_run import Run
+from .course_run import PROMPTS, Run
 from .course_text import PROGRAM, fail, programs, tables
 from .curriculum import compile_file, encode_curriculum
 
@@ -26,6 +27,8 @@ SIZE = 24_000
 CATALOG = "catalog"  # Everything that a list of courses shows, and the single cards
 HEAD = {"degreeModules": ("title", "outcome", "caseTitle"), "courses": ("title", "tagline", "description"), "modules": ("title", "summary")}
 COMMENT = re.compile(r"[ ]*(?:#|//|--).*")
+FIXED = re.compile(r"(```.*?```|`[^`\n]*`|\$[^$]*\$|^\|[^\n]*\|[ ]*$)", re.S | re.M)
+SERIES = re.compile(r"(?<![\w,./])(?<!; )(\d+(?:\.\d{3})*(?:; \d+(?:\.\d{3})*)+ (?:und|oder) \d+(?:\.\d{3})*)(?![\w/]|[,.]\d|; \d)")
 
 
 def digest(value):
@@ -163,6 +166,14 @@ def compare(path, old, new):
     return hard, soft
 
 
+def series(text):
+    """Whole numbers in a sentence keep their commas, as in 1, 2 und 5 Euro. Formulas, code, tables and decimal numbers stay."""
+    if isinstance(text, list):
+        return text
+    parts = FIXED.split(text)
+    return "".join(part if n % 2 else SERIES.sub(lambda m: m[0].replace(";", ","), part) for n, part in enumerate(parts))
+
+
 class Translation(Run):
     """Terms first, then all lessons at the same time, then an independent comparison."""
 
@@ -179,31 +190,35 @@ class Translation(Run):
 
         def one(item):
             at, part = item
-            # Every way starts with the same words, so a request leaves them out.
-            short = {path.removeprefix(f"degreeModules/{self.course}/"): path for path in part}
-            part = {key: part[path] for key, path in short.items()}
+            # A reply repeats only the number of a text. The whole way made up to a third of a reply.
+            ways = {str(n): path for n, path in enumerate(part, 1)}
+            part = {n: part[path] for n, path in ways.items()}
+            places = {n: path.removeprefix(f"degreeModules/{self.course}/") for n, path in ways.items()}
             shown = json.dumps(part, ensure_ascii=False).casefold()
-            data = {**about, "Fixed words": {k: v for k, v in terms.items() if k.casefold() in shown}, "Texts": part}
+            data = {**about, "Fixed words": {k: v for k, v in terms.items() if k.casefold() in shown},
+                    "Texts": {n: [places[n], text] for n, text in part.items()}}
 
             def check(reply):
                 errors = [f"unknown or missing text: {x}" for x in sorted(set(reply) ^ set(part))]
-                return fail(errors + [x for path in part.keys() & reply.keys() for x in compare(path, part[path], reply[path])[0]])
+                return fail(errors + [x for n in part.keys() & reply.keys() for x in compare(n, part[n], reply[n])[0]])
             german = dict(self.ask(f"part-{at:03}", "translate", data, check))
             # The reviewer looks at these points. A second translation of the whole part would cost far more.
-            noted = [x for path in part for x in compare(path, part[path], german[path])[1]]
+            noted = [x for n in part for x in compare(n, part[n], german[n])[1]]
 
             def reviewed(reply):
+                for f in reply["faults"]:
+                    f["at"] = str(f["at"])
                 bad = [f"unknown text: {f['at']}" for f in reply["faults"] if f["at"] not in part]
                 for f in reply["faults"]:
                     if f["at"] in part:
                         bad += compare(f["at"], part[f["at"]], f["better"])[0]
                 return fail(bad)
-            pairs = {k: {"en": part[k], "de": german[k]} for k in part}
+            pairs = {n: [places[n], part[n], german[n]] for n in part}
             found = self.ask(f"part-{at:03}-check", "translate-check", {
                 **about, "Fixed words": data["Fixed words"], "Points that a program noticed": noted or "none", "Texts": pairs}, reviewed)["faults"]
             for f in found:
-                german[f["at"]] = f["better"]
-            return {short[key]: text for key, text in german.items()}
+                german[str(f["at"])] = f["better"]
+            return {ways[n]: series(text) for n, text in german.items()}
         done = self.each(list(enumerate(groups(rows))), one)
         merged = {k: v for part in done for k, v in part.items()}
         # An option and the correct answer are the same words. They got one translation, so the app can compare them.
@@ -242,6 +257,8 @@ def begin(root, repo, course):
     terms = sorted({c["term"] for c in policy if c["introducedBy"].split(":")[0] in own} - set(known))
     for name in ("requests", "replies"):
         (root / name).mkdir(parents=True, exist_ok=True)
+    # A better prompt must not order finished parts again.
+    shutil.copytree(PROMPTS, root / "prompts", dirs_exist_ok=True, ignore=lambda _, names: [n for n in names if not n.startswith("translate")])
     (root / "scope.json").write_text(json.dumps({
         "course": course, "language": "de", "title": row["title"], "texts": texts, "terms": terms,
         "known": {k: v for k, v in known.items() if k.casefold() in shown}}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

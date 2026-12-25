@@ -5,6 +5,7 @@ next DIR                     check the new replies and write every request that 
 queue WORKSPACE              list the courses that still need a run, foundations first
 links DIR                    check that the source articles in draft.json exist
 run DIR... --agent CMD       repeat `next` for one or more courses and answer the requests with a command
+line LIST RUNS WORKSPACE     the same for a list of courses. The next one starts when another is ready
 
 A request is a complete Markdown prompt. It names the file for its reply. Its name carries a digest of
 the input, so a stopped run resumes and a changed prompt or draft asks again. `next` ends with
@@ -15,6 +16,7 @@ from collections import Counter
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from copy import deepcopy
 from functools import lru_cache
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -1153,51 +1155,108 @@ def answer(command, path):
     target.write_text(out, encoding="utf-8")
 
 
-def work(roots, command, jobs):
-    """Keep all jobs busy over several courses. One stuck course does not stop the others.
+def snapshot(workspace, folder):
+    """Copy the banks, because a run must not see courses that are installed while it works."""
+    source = Path(workspace).resolve().parent
+    files = sorted(p for p in source.rglob("*") if p.is_file())
+    name = hashlib.sha256(b"".join(hashlib.sha256(p.read_bytes()).digest() for p in files)).hexdigest()[:10]
+    target = Path(folder).resolve() / "banks" / name
+    if not target.exists():
+        part = target.with_name(f"{name}.part")
+        shutil.rmtree(part, ignore_errors=True)
+        shutil.copytree(source, part / source.name)
+        part.rename(target)
+    return target / source.name / Path(workspace).name
 
-    A file named "stop" in a run folder lets the running requests of that course finish and starts no new ones."""
-    left, flying, stuck, tried = {Path(r): None for r in roots}, {}, {}, {}
+
+def supply(names, folder, workspace, count):
+    """Return a function that names the next runs, so that `count` courses are under way.
+
+    Each line of the file `names` holds a course and, if wanted, its size or the word `de` for a translation. The file is
+    read again each time, so it can change at any moment. A course with a finished draft is skipped."""
+    def more(left, seen):
+        found = []
+        for row in names.read_text(encoding="utf-8").splitlines():
+            course, *extra = row.split("#")[0].split() or [None]
+            german = extra == ["de"]
+            root = folder / (f"{course}-de" if german else str(course))
+            if not course or root in seen or (root / "draft.json").exists():
+                continue
+            if len(left) + len(found) >= count:
+                break
+            if not (root / "scope.json").exists():
+                banks = snapshot(workspace, folder)
+                try:
+                    if german:
+                        from .course_translate import begin as translate
+                        translate(root, banks.parents[1], course)
+                    else:
+                        begin(root, banks, course, int(extra[0]) if extra else None)
+                except (OSError, KeyError, TypeError, ValueError, StopIteration) as error:
+                    print(f"{root.name}: cannot start. {type(error).__name__}: {error}", flush=True)
+                    seen.add(root)
+                    continue
+                print(f"{root.name}: started", flush=True)
+            found.append(root)
+        return found
+    return more
+
+
+def work(roots, command, jobs, more=None):
+    """Keep all jobs busy over several courses. Earlier courses go first, and a stuck course does not stop the others.
+
+    A file named "stop" in a run folder lets the running requests of that course finish and starts no new ones.
+    `more` names further runs as soon as there is room for them."""
+    left, flying, stuck, tried = {Path(r): [] for r in roots}, {}, {}, {}
+    seen, changed = set(left), set(left)
     with ThreadPoolExecutor(jobs) as pool:
-        while left:
-            for root, run in list(left.items()):
+        while True:
+            fresh = more(left, seen) if more else []
+            left.update({root: [] for root in fresh})
+            seen.update(fresh)
+            changed.update(fresh)
+            if not left:
+                break
+            for root in list(left):
                 if (root / "stop").exists():
-                    for item in [f for f, p in flying.items() if p.parent.parent == root.resolve() and f.cancel()]:
-                        del flying[item]
                     if not any(p.parent.parent == root.resolve() for p in flying.values()):
                         print(f"{root.name}: stopped", flush=True)
                         (root / "stop").unlink()
                         del left[root]
                     continue
-                # Reading a course again takes seconds. Do it only when a job would be idle otherwise.
-                if run is None and len(flying) < jobs:
+                while len(flying) < jobs and (left[root] or root in changed):
+                    if left[root]:
+                        path = left[root].pop(0)
+                        flying[pool.submit(answer, command, path)] = path
+                        continue
+                    # Reading a course again takes seconds. Do it only when all known requests have started.
+                    changed.discard(root)
                     try:
-                        run = left[root] = advance(root)
+                        waiting = advance(root).waiting
                     except (OSError, KeyError, TypeError, ValueError) as error:
                         stuck[root] = f"{type(error).__name__}: {error}"
                         del left[root]
-                        continue
-                    if not run.waiting:
+                        break
+                    if not waiting:
                         print(f"{root.name}: the draft is ready", flush=True)
                         del left[root]
-                        continue
-                    for path in run.waiting:
-                        if path not in flying.values():
-                            flying[pool.submit(answer, command, path)] = path
+                        break
+                    left[root] = [p for p in waiting if p not in flying.values()]
             if not flying:
-                break
+                if left:
+                    break
+                continue
             done, _ = wait(flying, return_when=FIRST_COMPLETED)
-            for item in [f for f in done if f in flying]:
+            for item in done:
                 path = flying.pop(item)
-                root = next(r for r in roots if Path(r).resolve() == path.parent.parent)
+                root = next(r for r in seen if r.resolve() == path.parent.parent)
                 error = item.exception()
-                print(f"{Path(root).name} {path.stem}: {error or 'answered'}", flush=True)
+                print(f"{root.name} {path.stem}: {error or 'answered'}", flush=True)
+                changed.add(root)
                 tried[path] = tried.get(path, 0) + bool(error)
                 if tried[path] > 2:
-                    stuck[Path(root)] = str(error)
-                    left.pop(Path(root), None)
-                elif Path(root) in left:
-                    left[Path(root)] = None
+                    stuck[root] = str(error)
+                    left.pop(root, None)
     return stuck
 
 
@@ -1220,6 +1279,13 @@ def main(argv=None):
     loop.add_argument("dirs", type=Path, nargs="+")
     loop.add_argument("--agent", required=True)
     loop.add_argument("--jobs", type=int, default=4)
+    row = sub.add_parser("line", help="Work through a list of courses, one after the other or several at once")
+    row.add_argument("names", type=Path, help="A file with one course per line and, if wanted, its size or de for a translation")
+    row.add_argument("dir", type=Path, help="The folder that holds the run folders")
+    row.add_argument("workspace", type=Path)
+    row.add_argument("--agent", required=True)
+    row.add_argument("--jobs", type=int, default=4)
+    row.add_argument("--courses", type=int, default=4, help="How many courses are under way at once")
     args = cli.parse_args(argv)
     try:
         if args.action == "queue":
@@ -1232,8 +1298,9 @@ def main(argv=None):
             units = json.loads((args.dir / "draft.json").read_text(encoding="utf-8"))["units"]
             print("\n".join(absent(units, fetch)) or "Every article exists.")
             return
-        if args.action == "run":
-            for root, reason in work(args.dirs, args.agent, args.jobs).items():
+        if args.action in {"run", "line"}:
+            more = supply(args.names, args.dir, args.workspace, args.courses) if args.action == "line" else None
+            for root, reason in work(getattr(args, "dirs", []), args.agent, args.jobs, more).items():
                 print(f"{root.name} needs a look: {reason}")
             return
         run = advance(args.dir)

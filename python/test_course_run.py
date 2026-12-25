@@ -221,6 +221,62 @@ class RunTests(TestCase):
         self.assertIn("stopped", out.getvalue())
         self.assertFalse((self.root / "stop").exists())
 
+    def test_the_first_course_gets_the_free_places(self):
+        roots, order = [self.root / name for name in ("first", "second")], []
+
+        def step(root):
+            """Each course has two requests, then a third one after them."""
+            replies = {p.stem for p in (root / "replies").iterdir()}
+            names = ["a", "b"] if not {"a", "b"} <= replies else ["c"]
+            return type("Run", (), {"waiting": [(root / f"requests/{n}.md").resolve() for n in names if n not in replies]})()
+
+        def reply(command, path):
+            order.append(f"{path.parent.parent.name} {path.stem}")
+            (path.parent.parent / f"replies/{path.stem}.json").write_text("{}")
+
+        for root in roots:
+            (root / "replies").mkdir(parents=True)
+        with (mock.patch.object(course_run, "advance", step), mock.patch.object(course_run, "answer", reply), redirect_stdout(io.StringIO())):
+            self.assertEqual({}, course_run.work(roots, "", 1))
+        self.assertEqual([f"{c} {n}" for c in ("first", "second") for n in "abc"], order)
+
+    def test_a_line_starts_the_next_course_when_another_is_ready(self):
+        """Two places, four courses. One cannot start, one is a translation, and the list grows meanwhile."""
+        folder, banks = self.root / "runs", self.root / "repo/content/workspace.json"
+        banks.parent.mkdir(parents=True)
+        banks.write_text("{}")
+        (folder / "done").mkdir(parents=True)
+        (folder / "done/draft.json").write_text("{}")
+        names, began, most = self.root / "list.txt", [], []
+        names.write_text("done\none 60  # small\nunknown\ntwo de\nthree\n")
+
+        def begin(root, workspace, course, size=None):
+            if course == "unknown":
+                raise ValueError("Unknown study module unknown")
+            began.append((root.name, size))
+            (root / "requests").mkdir(parents=True)
+            (root / "replies").mkdir()
+            (root / "scope.json").write_text("{}")
+            self.assertEqual("{}", Path(workspace, *(["content/workspace.json"] if course == "two" else [])).read_text())
+
+        def step(root):
+            most.append(sum((p / "scope.json").exists() and not (p / "replies/x.json").exists() for p in folder.iterdir()))
+            path = (root / "requests/x.md").resolve()
+            path.write_text("Text.")
+            ready = (root / "replies/x.json").exists()
+            if ready and root.name == "one":
+                names.write_text(names.read_text() + "four\n")
+            return type("Run", (), {"waiting": [] if ready else [path]})()
+
+        with (mock.patch.object(course_run, "begin", begin), mock.patch.object(course_run, "advance", step),
+              mock.patch("osblp.course_translate.begin", begin), redirect_stdout(io.StringIO()) as out):
+            stuck = course_run.work([], "echo '{}'", 3, course_run.supply(names, folder, banks, 2))
+        self.assertEqual({}, stuck)
+        self.assertEqual([("one", 60), ("two-de", None), ("three", None), ("four", None)], began)
+        self.assertLessEqual(max(most), 2)
+        self.assertIn("unknown: cannot start", out.getvalue())
+        self.assertEqual(1, len(list((folder / "banks").iterdir())))
+
     def test_a_term_is_explained_once_where_the_course_first_uses_it(self):
         self.run.course = "cups"
         ask = {"cups": [{"term": "rows"}, {"term": "lid"}], "cups:third": [{"term": "satisfies"}], "cups:first": [{"term": "row"}, {"term": "satisfy"}]}

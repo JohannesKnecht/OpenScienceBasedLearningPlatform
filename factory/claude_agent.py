@@ -5,6 +5,8 @@ Use it as `course_run run DIR --agent 'python factory/claude_agent.py'`. Every c
 usage.jsonl in the run folder. FACTORY_MODEL names the model, FACTORY_MODEL_<STAGE> one for a stage,
 for example FACTORY_MODEL_TERMS. FACTORY_MODEL_FIX answers requests that correct an earlier reply, but not
 those of a plan or a glossary. FACTORY_EFFORT works the same way. A usage limit only pauses the call.
+A file named "pace" next to the run folders holds the dollars per hour that all these runs may spend together.
+You can change it at any time.
 """
 import json
 import os
@@ -25,6 +27,18 @@ def setting(name, stage, fix, default):
     return next((os.environ[n] for n in names if os.environ.get(n)), default)
 
 
+def ahead(runs, minutes=20):
+    """Tell whether the runs in this folder spent more in the last minutes than their pace allows."""
+    try:
+        pace = float((runs / "pace").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    since = time.time() - minutes * 60
+    files = [f for f in runs.glob("*/usage.jsonl") if f.stat().st_mtime > since]
+    rows = [json.loads(line) for f in files for line in f.read_text(encoding="utf-8").splitlines()]
+    return sum(r["cost"] for r in rows if r.get("at", 0) > since) > pace * minutes / 60
+
+
 def main():
     request, text = os.environ.get("OSBLP_REQUEST", "request"), sys.stdin.read()
     prefix = re.match(r"(terms|settle|anchors|plan|glossary|final)(?=-)", request)
@@ -34,11 +48,13 @@ def main():
     command = ["claude", "-p", "--model", model, "--tools", "", "--strict-mcp-config", "--setting-sources", "",
                "--system-prompt", SYSTEM, "--output-format", "json", "--no-session-persistence",
                *(["--effort", effort] if effort else [])]
-    start = time.time()
-    with tempfile.TemporaryDirectory() as folder:
+    folder, start = os.environ.get("OSBLP_RUN"), time.time()
+    while folder and ahead(Path(folder).resolve().parent):
+        time.sleep(30)
+    with tempfile.TemporaryDirectory() as empty:
         for _ in range(60):
             began = time.time()
-            done = subprocess.run(command, input=text, capture_output=True, text=True, cwd=folder,
+            done = subprocess.run(command, input=text, capture_output=True, text=True, cwd=empty,
                                   env={**os.environ, "DISABLE_PROMPT_CACHING": "1"})  # one turn never reads its own cache
             try:
                 reply = json.loads(done.stdout)
@@ -48,11 +64,11 @@ def main():
                 break
             time.sleep(600 if "limit" in str(reply["result"]).lower() else 60)
     used = reply.get("usage", {})
-    row = {"request": request, "stage": stage, "model": model, "effort": effort, "seconds": round(time.time() - began),
+    row = {"at": round(time.time()), "request": request, "stage": stage, "model": model, "effort": effort, "seconds": round(time.time() - began),
            "waited": round(began - start), "input": used.get("input_tokens", 0) + used.get("cache_creation_input_tokens", 0),
            "cached": used.get("cache_read_input_tokens", 0), "output": used.get("output_tokens", 0),
            "cost": round(reply.get("total_cost_usd", 0), 4), "error": bool(reply.get("is_error"))}
-    if folder := os.environ.get("OSBLP_RUN"):
+    if folder:
         with (Path(folder) / "usage.jsonl").open("a", encoding="utf-8") as file:
             file.write(json.dumps(row) + "\n")
     if reply.get("is_error"):
