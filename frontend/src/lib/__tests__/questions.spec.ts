@@ -4,7 +4,8 @@ import { tex } from '../questions'
 
 const drawn = (tile: string) =>
   katex.renderToString(tex(tile).slice(1, -1), { output: 'html', throwOnError: true })
-const shown = (tile: string) => drawn(tile).replace(/<[^>]*>/g, '')
+const shown = (tile: string) =>
+  new DOMParser().parseFromString(drawn(tile), 'text/html').body.textContent ?? ''
 
 describe('a tile of a formula', () => {
   it.each([
@@ -12,7 +13,7 @@ describe('a tile of a formula', () => {
     ['2 * 3', '2×3'],
     ['2,5', '2,5'],
     ['20%', '20%'],
-    ['#1 & 2', '#1&amp;2'],
+    ['#1 & 2', '#1&2'],
     ['{a}', '{a}'],
     ['x^(12)', 'x12'],
   ])('shows %s', (tile, text) => {
