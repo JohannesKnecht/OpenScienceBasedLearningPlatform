@@ -120,8 +120,18 @@ class PathTerms(unittest.TestCase):
     def test_cannot_drop_a_whole_course_or_cite_an_unrelated_answer(self):
         with self.assertRaisesRegex(ValueError, "teaching evidence"):
             audit_paths(workspace(self.bank, course("other")), self.policy, require_coverage=True)
+        # Small lessons explain their words themselves. A course of them on known words needs no entry.
+        small = course("other", lesson("known", "Two tries.", steps=[]))
+        self.assertEqual([], audit_paths(workspace(self.bank, small), self.policy, require_coverage=True)["errors"])
         self.intro.update(lesson="A changed paragraph.", solution=self.body)
         with self.assertRaisesRegex(ValueError, "missing introduction"):
+            audit_paths(workspace(self.bank), self.policy)
+
+    def test_a_short_sentence_can_explain_a_word(self):
+        self.intro["lesson"] = self.spec["evidence"] = "Tries store words."
+        self.assertEqual([], audit_paths(workspace(self.bank), self.policy)["errors"])
+        self.intro["lesson"] = self.spec["evidence"] = "Tries store."
+        with self.assertRaisesRegex(ValueError, "teaching passage"):
             audit_paths(workspace(self.bank), self.policy)
 
     def test_a_repeated_explanation_counts_where_it_stands_first(self):

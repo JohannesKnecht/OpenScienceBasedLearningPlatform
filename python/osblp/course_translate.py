@@ -375,6 +375,14 @@ def apply(root, repo):
         write(folder / f"steps/{scope['course']}.json", {k: rows[k] for k, row in lessons.items() if rows.get(k, {}).get("of") == row["checked"]})
 
 
+def shelve(workspace, root):
+    """Put a finished translation into the workspace and say how many places need a look."""
+    apply(root, workspace.parents[1])
+    left = root / "open.json"
+    (root / "installed").touch()
+    return f"installed with {len(json.loads(left.read_text(encoding='utf-8'))) if left.exists() else 0} open points"
+
+
 def write(path, value):
     """One entry per line keeps the files small and their changes readable."""
     lines = ",\n".join(f"{json.dumps(k, ensure_ascii=False)}: {json.dumps(v, ensure_ascii=False)}" for k, v in value.items())

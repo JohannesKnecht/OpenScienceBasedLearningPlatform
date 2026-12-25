@@ -394,7 +394,8 @@ test(`${engine.name()}: switch to German, solve a lesson and switch back`, async
     await press(chapter.getByRole('button', { name: 'Antwort prüfen' }))
     await chapter.getByText(text(`units/${unit.id}/solution`), { exact: true }).waitFor()
     await press(chapter.getByRole('button', { name: 'Erneut versuchen' }))
-    await answer.fill(unit.answers[0])
+    // Capital letters, spaces and a full stop say nothing about the matter.
+    await answer.fill(' ' + unit.answers[0].toLowerCase() + '. ')
     await press(chapter.getByRole('button', { name: 'Antwort prüfen' }))
     await press(chapter.getByRole('button', { name: 'Speichern und weiter' }))
     const card = page.getByRole('region', { name: 'Aktuelle Karteikarte' })
