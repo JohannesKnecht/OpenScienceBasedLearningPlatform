@@ -54,6 +54,9 @@ class ClaudeAgentTest(unittest.TestCase):
     def test_the_name_of_a_module_does_not_hide_the_stage(self):
         for request, stage in (("join-tables-write-0123456789", "write"), ("sorting-mend-2-0123456789-3", "mend"), ("sorting-clear-solve-0123456789", "solve"),
                                ("plan-review-0123456789", "plan"), ("glossary-0123456789", "glossary"), ("settle-2-dirty-read-0123456789", "settle"), ("final-review-1-0123456789", "final"),
+                               ("ending-0123456789", "ending"), ("ending-review-1-0123456789", "ending"), ("ending-behaviour-write-0123456789", "write"),
+                               ("steps-1-0123456789", "steps"), ("steps-review-2-0123456789", "steps"), ("screens-3-0123456789-2", "screens"),
+                               ("try-3-last-amend-2-0123456789", "try"), ("walk-3-0123456789", "walk"), ("amend-3-last-1-0123456789", "amend"),
                                ("prune-first-lesson-0123456789", "prune"), ("proofread-1-first-lesson-0123456789", "proofread"),
                                ("refute-1-first-lesson-0123456789", "refute"), ("part-007-0123456789", "part"), ("part-029-check-0123456789", "check")):
             self.assertEqual("own", self.ask(request, FACTORY_MODEL="other", **{f"FACTORY_MODEL_{stage.upper()}": "own"}), request)

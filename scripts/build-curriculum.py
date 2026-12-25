@@ -23,8 +23,8 @@ def check(catalog):
     # Everything added after the compact catalog must have an explanation,
     # worked reasoning and a check. Retire each legacy entry as it is expanded.
     compact = json.loads((BANKS.parent / "compact-lessons.json").read_text())
-    actual = {m["id"]: sorted(u["id"] for u in m["units"] if "tutorial" not in u)
-              for m in catalog["degreeModules"] if any("tutorial" not in u for u in m["units"])}
+    actual = {m["id"]: rows for m in catalog["degreeModules"]
+              if (rows := sorted(u["id"] for u in m["units"] if "tutorial" not in u and "steps" not in u))}
     expected = {key: sorted(ids) for key, ids in compact.items()}
     if expected != actual:
         changed = sorted(key for key in expected.keys() | actual.keys() if expected.get(key) != actual.get(key))

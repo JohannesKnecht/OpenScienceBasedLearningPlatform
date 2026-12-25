@@ -31,7 +31,7 @@ cs-os de
 cs-os join
 ```
 
-`join` improves a course that is already published. It takes out explanations that nobody needs, gives the others their place and lets the last readers go through all lessons. Install its draft like every other one and translate the course again.
+`join` improves a course that is already published. It puts the ending into the words of the course, takes out explanations that nobody needs, gives the others their place and lets the last readers go through all lessons. Install its draft like every other one and translate the course again.
 
 It keeps the given number of courses under way and starts the next one as soon as another is ready. You can change the list at any time. After an interruption the same command goes on where it stood. Each run gets its own copy of the banks under `runs/banks/`, so you can install finished courses meanwhile. A finished run is skipped, so move its folder away to order the course again.
 
@@ -49,12 +49,13 @@ A reply that breaks a rule goes back with the list of faults, up to five times. 
 
 | Stage | Who | What the rules check |
 | --- | --- | --- |
-| Plan | A planner works backwards from exercises. A separate reviewer looks for missing steps, then the planner corrects the plan. | Known prerequisites, module size, order of the published lessons |
+| Plan | A planner works backwards from exercises and from the tasks at the end of the course. A separate reviewer looks for missing steps, then the planner corrects the plan. | Known prerequisites, module size, order of the published lessons |
 | Glossary | One run fixes each term, its sentence and its first lesson. | One explanation per term, order of the terms |
 | Write | One run per module, all at the same time. It writes the tasks, the guided example and the cards. For the explanation it only notes the facts. | Format, cards, recalculated answers, repeated tasks, transfer tasks |
 | Review | A separate run per module gets the lessons without answers. It solves all tasks and looks for errors. Then it writes the introduction and the explanation for a beginner. A [study](studies/facts-first/README.md) shows why the author does not do this. | Its answers against the key. Every new lesson has its texts. They keep every rule for texts, or the author gets them with the reason |
 | Mend | The author gets the disputed answers, the errors and the texts that broke a rule, decides each finding and changes only these passages. Changed lessons are solved again, up to three rounds. | Glossary sentences before the first use, a decision per finding, kept terms and quoted sentences, the rules for writing |
 | Final | One run writes the closing problem and a separate one checks it. | Four parts, known lessons |
+| Ending | Learners meet the case study and the published tasks right after the last lesson. Most of them are older than the lessons. One run puts them into the words of the course. A separate one compares both versions and solves every task again. A [study](studies/course-ending/README.md) shows the effect. | Every text and card at its old place, all numbers of the tasks. A text that stays disputed gets its old words back |
 | Cards | Another course may have published the same card question while this one was written. The author then asks for the same fact in another way. | No question stands twice in the library |
 | Terms | A separate run lists the terms. Rules point to the glossary and to the clearest explanations in earlier lessons. Another run settles the rest and closes the gaps that would stop a reader. A [study](studies/needed-explanations/README.md) shows how few these are. Each term is explained once, where the course first needs it. | The rules for [term records](term-extraction.md) |
 | Names | One run names the step of each lesson that has no new term yet. | A new name, an explaining sentence, no earlier use |
@@ -66,6 +67,32 @@ A reply that breaks a rule goes back with the list of faults, up to five times. 
 `python -m osblp.course_run links DIR` checks that the source article of each new lesson exists. Models recall such titles from memory.
 
 A point that stays open after the last round lands in `open.json`, and `proofread.json` lists what the last readers found. Read both files and a few lessons before you install the draft with the printed `course_extend apply` command.
+
+## Small lessons
+
+A published lesson asks for several new things at once. `course_steps` puts a row of small lessons in front of it. Each of them teaches one new thing on five to seven screens. On every screen the learner decides or works something out and then reads why. The published lesson stays the last one of its row. There the learner puts the new things together. It keeps its ID, its task and its cards, so all saved progress goes on. A [study](studies/small-lessons/README.md) explains the form and compares two versions and two writers.
+
+```sh
+python -m osblp.course_steps start /outside/steps/computer-science content/workspace.json computer-science
+python -m osblp.course_run run /outside/steps/computer-science --agent 'python factory/claude_agent.py' --jobs 8
+python -m osblp.course_steps check content/workspace.json /outside/steps/computer-science/draft.json
+python -m osblp.course_steps apply content/workspace.json /outside/steps/computer-science/draft.json
+```
+
+In the list of a line the word `steps` after a course does the same. `check` and `apply` take several drafts at once.
+
+| Stage | Who | What the rules check |
+| --- | --- | --- |
+| Steps | One run works backwards from the tasks of each lesson until it reaches something from daily life or from an earlier lesson. Another run reads this plan as a person from the street and as an expert and replaces the rows that have a gap. | New IDs. Each word that the tasks or a later course need gets a step. A lesson of another course is on offer only if it comes earlier |
+| Screens | Several authors write about twelve lessons each at the same time. | One question per screen, short texts, a reason for every answer, at least two kinds of questions, figures that fit a phone, answers that somebody can type, cards with one small fact |
+| Try | A run without the key answers every screen, task and review. | Its answers against the key |
+| Walk | A strict reader takes the part of the learner and repairs each place where this person would stop. It also decides what the rules and the solver found. | The same rules again. Every changed question is solved again |
+| Amend | The author repairs what is left, up to three rounds. | The same rules. What stays open lands in `open.json` |
+| Whole course | No run | No card question stands twice. No lesson uses a new word before its explanation |
+
+The screens show their words, choices and figures as data. [screens.md](../factory/prompts/screens.md) describes every part, and [screens.py](../python/osblp/screens.py) and [figures.py](../python/osblp/figures.py) hold the rules.
+
+Divide a course after the courses that it builds on. Its planner sees what their small lessons teach. An old explanation that no task and no card needs disappears with the long text. If a later course quoted it, the term record of that course gets a note until this course has small lessons too.
 
 ## German
 

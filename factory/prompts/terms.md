@@ -2,7 +2,7 @@
 
 Read the lessons in the packet in order. Do not write a script that finds terms.
 
-The audience is a motivated beginner who reads plain everyday English and can add, subtract and multiply small numbers.
+The audience is an average adult who reads plain everyday English and remembers nothing from school.
 
 List every technical term: a word or phrase this learner may not know, or may misread because the subject gives a familiar word a special meaning. Include multiword terms, verbs, adjectives, units and names of symbols. Leave out everyday words, incidental objects and bare formula symbols. Use the form that occurs in the lesson, in the singular if it occurs.
 

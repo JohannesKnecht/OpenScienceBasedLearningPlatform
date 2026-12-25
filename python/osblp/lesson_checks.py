@@ -21,6 +21,7 @@ class _Case:
     examples: list
     attempts: list
     definitions: list
+    divided: bool = False  # Small steps in front of the lesson explain and demonstrate everything.
 
 
 def _cases(doc):
@@ -47,7 +48,7 @@ def _cases(doc):
         yield _Case(
             owners[row["moduleId"]], row["id"],
             list(prose([s["body"] for s in row["sections"]])), examples,
-            [x for skill in row["skillIds"] for x in exercises[skill]], row["definitions"],
+            [x for skill in row["skillIds"] for x in exercises[skill]], row["definitions"], "steps" in row,
         )
     for course in doc.get("degreeModules", []):
         cid = course["id"]
@@ -63,7 +64,7 @@ def _cases(doc):
                 attempts.append(("review", review["task"], review["solution"]))
             yield _Case(cid, cid + ":" + unit["id"],
                         [guide.get("primer", ""), unit["lesson"], guide.get("insight", "")],
-                        examples, attempts, [])
+                        examples, attempts, [], "steps" in unit)
 
 
 def _short(text, limit=120):
@@ -361,6 +362,9 @@ def inspect(doc, policy):
 
     findings = []
     for case in cases:
+        if case.divided:
+            continue
+
         def emit(rule, evidence, repair):
             findings.append(dict(course=case.course, node=case.node, rule=rule, evidence=evidence, repair=repair))
 

@@ -1,6 +1,6 @@
 # Leave out explanations that the reader does not need
 
-The reader is a motivated 17-year-old who reads a newspaper with ease and studies alone, one lesson after the other. While these lessons were written, a sentence was added wherever a word had no explanation yet. Many of them explain what the reader knows. They interrupt the lesson, and the reader loses the thread.
+The reader is an average adult who reads everyday texts and studies alone, one lesson after the other. While these lessons were written, a sentence was added wherever a word had no explanation yet. Many of them explain what the reader knows. They interrupt the lesson, and the reader loses the thread.
 
 For each lesson you get its introduction (`primer`), the text that follows it (`lesson`) and some explained words (`words`). Each word has the `sentence` that explains it. `use` is the first other place of the lesson that needs the word. This can be a step of the example or a task that you do not see here. If an earlier lesson explained the word, its sentence stands there as `earlier`.
 

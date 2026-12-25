@@ -9,7 +9,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 
-from . import answer_checks, course_audit, course_inventory, term_records
+from . import answer_checks, course_audit, course_inventory, steps, term_records
 from .audit import digest
 from .course_quality import delayed_practice_flags
 from .curriculum import compile_workspace
@@ -21,7 +21,8 @@ CARDS = 3
 UNIT = {"id", "title", "source", "lesson", "cards", "task", "answers", "solution", "tutorial"}
 NEW = UNIT | {"review", "concepts", "checks"}
 CHANGE = {"text", "cards", "tutorial", "review", "concepts", "checks", "note", "opening", "corrections"}
-DRAFT = {"course", "units", "revise", "challenges", "final", "goals", "sections"}
+DRAFT = {"course", "units", "revise", "challenges", "final", "ending", "goals", "sections"}
+ENDING = {"lesson", "cards", "task", "solution", "challenges"}
 CHECKS = "answer-checks.json"
 COMPACT = "compact-lessons.json"
 
@@ -69,12 +70,13 @@ class Workspace:
     def save(self):
         changed = []
         for name, data in self.banks.items():
-            text = compact_text(data) if name == COMPACT else (
+            text = compact_text(data) if name == COMPACT else steps.encode(data) if name in self.manifest.get("steps", {}).values() else (
                 term_records.encode(data) if name in (term_records.RECORDS, term_records.LEGACY) else dump(data))
             if self.raw[name] and json.loads(self.raw[name]) == data:
                 continue
             if not self.raw[name] and not data:
                 continue
+            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             (self.root / name).write_text(text, encoding="utf-8")
             changed.append(name)
         return changed
@@ -163,7 +165,7 @@ def install(space, draft):
     """Merge the draft in memory. Existing text and card positions stay as published."""
     fields(draft, DRAFT, {"course"}, "draft")
     course = draft["course"]
-    _, bank = space.locate(course)
+    field, bank = space.locate(course)
     reviews = space.read(space.manifest["reviewProblems"])
     checks = space.read(CHECKS)
     compact = space.read(COMPACT)
@@ -250,6 +252,16 @@ def install(space, draft):
         verify(node, unit, row.get("checks", {}))
     if "sections" in draft:
         bank["sections"] = deepcopy(draft["sections"])
+    if ending := draft.get("ending"):
+        # The case study and the published tasks in clearer words. Their titles, targets and places stay.
+        fields(ending, ENDING, ENDING, f"{course}: ending")
+        tasks = space.exams(course).get(course, [])
+        if [set(new) for new in ending["challenges"]] != [set(old) - {"title", "targets"} for old in tasks]:
+            raise ValueError(f"{course}: the ending needs a text for each published task")
+        case = next(r for r in space.read(space.manifest["programs"][field]) if r["id"] == course)
+        case.update({k: deepcopy(v) for k, v in ending.items() if k != "challenges"})
+        for old, new in zip(tasks, ending["challenges"]):
+            old.update(deepcopy(new))
     if draft.get("challenges") or draft.get("final"):
         exams = space.exams(course)
         rows = exams.setdefault(course, [])
@@ -284,11 +296,10 @@ def findings(old, new, course, bank, policy):
     errors, review = [], []
     published = {u["id"]: u for u in old["units"]}
     current = {u["id"]: u for u in new["units"]}
-    for key, unit in published.items():
-        cards = current.get(key, {}).get("cards", [])
+    for key, before, after in [*((k, u, current.get(k, {})) for k, u in published.items()), ("ending", old, new)]:
+        was, cards = before.get("cards", []), after.get("cards", [])
         # A clearer wording stays in its place.
-        if len(cards) < len(unit["cards"]) or any(new != card and (card in cards or new in unit["cards"])
-                                                  for card, new in zip(unit["cards"], cards)):
+        if len(cards) < len(was) or any(now != card and (card in cards or now in was) for card, now in zip(was, cards)):
             errors.append(f"{key}: a published card changed position")
     for key, lack in gaps(new, {course: new.get("challenges", [])}, policy).items():
         (review if key in published else errors).append(f"{key}: missing {', '.join(lack)}")

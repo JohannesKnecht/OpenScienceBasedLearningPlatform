@@ -68,6 +68,7 @@ def path_blocks(doc):
         for i, definition in enumerate(lesson["definitions"], 1):
             add(key, f"definition.{i}", definition["term"] + " — " + definition["meaning"], True)
             add(key, f"recall.{i}", [definition.get("question"), definition.get("answer")])
+        add(key, "steps", list(lesson.get("teaches", {}).values()), True)
         add(key, "explanation", [section["body"] for section in lesson["sections"]], True)
         add(key, "example", lesson["workedExamples"])
     for bank in doc["assessments"]:
@@ -93,6 +94,7 @@ def path_blocks(doc):
             key = base if item is course else base + ":" + item["id"]
             graph[key], owners[key] = parents, base
             parents = [key]
+            add(key, "steps", list(item.get("teaches", {}).values()), True)
             add(key, "primer", item.get("tutorial", {}).get("primer"), True)
             add(key, "lesson", item["lesson"], True)
             if guide := item.get("tutorial"):
@@ -190,6 +192,9 @@ def audit_paths(doc, policy, *, records=None, nlp=None, require_coverage=False, 
     """
     graph, blocks = path_blocks(doc)
     paths = {key: set(value) for key, value in prerequisite_closure(graph).items()}
+    # A strict reader has met every word of a lesson in small steps. Such a lesson only gives evidence for later ones.
+    divided = {row["id"] for row in doc["lessons"] if "steps" in row} | {
+        f"{course['id']}:{unit['id']}" for course in doc.get("degreeModules", []) for unit in course.get("units", []) if "steps" in unit}
     by_node = defaultdict(list)
     for i, block in enumerate(blocks):
         by_node[block.node].append(i)
@@ -253,7 +258,7 @@ def audit_paths(doc, policy, *, records=None, nlp=None, require_coverage=False, 
         sources[key].append(place)
     texts = [token_line(block.text) if nlp or block.owner in patterns else "" for block in blocks]
     for i, block in enumerate(blocks):
-        if block.owner not in patterns:
+        if block.owner not in patterns or block.node in divided:
             continue
         for match in patterns[block.owner].finditer(texts[i]):
             label = by_name[block.owner][normalize(match[0])]

@@ -82,6 +82,22 @@ class ExtensionTests(TestCase):
         extend.install(self.space, {"course": COURSE, "revise": {key: {"tutorial": guide, "text": {"primer": "A coin falls."}}}})
         self.assertEqual({**guide, "primer": "A coin falls."}, self.units[0]["tutorial"])
 
+    def test_a_clearer_ending_keeps_the_titles_the_targets_and_the_other_tasks(self):
+        tasks = self.space.exams(COURSE)[COURSE]
+        case = next(r for r in self.space.read("programs/math.json") if r["id"] == COURSE)
+        old, was = deepcopy(tasks), deepcopy(case)
+        ending = {**{k: deepcopy(case[k]) for k in ("lesson", "cards", "solution")}, "task": "Count the coins.",
+                  "challenges": [{k: deepcopy(v) for k, v in t.items() if k not in ("title", "targets")} for t in old]}
+        ending["challenges"][0]["checks"][0] = "Three coins give eight results."
+        more = {"title": "New", "targets": [self.before[0]["id"]], "task": "Plan a game.", "checks": ["It is fair.", "It ends."]}
+        extend.install(self.space, {"course": COURSE, "ending": ending, "challenges": [more]})
+        self.assertEqual({**was, "task": "Count the coins."}, case)
+        first = {**old[0], "checks": ["Three coins give eight results.", *old[0]["checks"][1:]]}
+        self.assertEqual([first, *old[1:-1], more, old[-1]], tasks)
+        for wrong in ({**ending, "challenges": ending["challenges"][:-1]}, {**ending, "title": "x"}, {"task": "x"}):
+            with self.subTest(wrong), self.assertRaises(ValueError):
+                extend.install(self.space, {"course": COURSE, "ending": wrong})
+
     def test_reject_replacing_published_material(self):
         key = self.before[0]["id"]
         for draft in ({"units": [unit(key)]}, {"revise": {"nowhere": {}}},
@@ -110,6 +126,10 @@ class ExtensionTests(TestCase):
         self.assertIn("two: state the assumptions in the delayed problem itself", report["errors"])
         clearer = {**unit("one"), "cards": [["A clearer question?", back] for _, back in unit("one")["cards"]]}
         self.assertFalse(any("changed position" in e for e in extend.findings(old, {"id": "count", "units": [clearer]}, "count", {}, {"concepts": []})["errors"]))
+        pairs = [["What is a row?", "A line."], ["What is a tray?", "A plate."]]
+        for cards, wrong in (([["What do you call a line of cups?", "A row."], pairs[1]], False), (pairs[::-1], True), (pairs[:1], True)):
+            errors = extend.findings({**old, "cards": pairs}, {**old, "cards": cards}, "count", {}, {"concepts": []})["errors"]
+            self.assertEqual(wrong, "ending: a published card changed position" in errors)
 
     def test_a_correction_reaches_a_card_and_prefers_the_whole_field(self):
         old = {**unit("one"), "lesson": "Ten. Ten is a number.", "cards": [["How many?", "Ten."]], "solution": "Count them."}

@@ -77,6 +77,23 @@ The optional `primer` appears before the main explanation. The insight and worke
 
 The optional `reviewProblems` bank supplies an alternative problem with a task, accepted answers and solution, keyed by `<module>:<unit>`. Without one, the same task returns without its example. Each `programExams` file maps a module to worked applications and a final problem. Its targets are local lesson IDs. These are open practice problems with self-checks. The [authoring guide](course-quality.md#check-each-first-use) explains the separate terminology policy.
 
+### Small lessons
+
+A lesson can have a row of small lessons in front of it. The manifest's `steps` field maps a course to their bank, for example `steps/computer-science.json`. The bank has one entry for each divided lesson of the course.
+
+```json
+{"program": {"steps": [
+    {"id": "one-instruction", "title": "One button, one action", "can": "Pick the instruction that makes a machine do one action.",
+     "teaches": {"instruction": "Something that tells a machine to do one action is called an instruction."}, "words": {},
+     "screens": [{"text": "...", "figure": {"kind": "cells", "rows": []}, "ask": "...?", "choices": [["right", "reason"], ["other", "what was mixed up"]]}],
+     "lesson": "The idea to keep.", "task": "...", "answers": ["..."], "solution": "...", "reviews": [], "cards": [], "checked": "..."}
+  ], "can": "...", "teaches": {}, "words": {}, "screens": [], "reviews": [], "checked": "..."}}
+```
+
+The second part of the entry holds the screens for the lesson itself. Its title, task and cards stay in the bank of the course. `lesson` there keeps one or two sentences to remember, and the long explanation goes. A small lesson has the key `course:lesson/step`. `teaches` names each new word with the sentence on a screen that explains it, and the [term records](term-extraction.md) point to these sentences.
+
+The [factory](course-run.md#small-lessons) writes these banks. `checked` is a digest of everything that a learner sees. If somebody changes a text afterwards, the build stops until the lesson was tested again. The compiled curriculum holds only the titles and what each small lesson teaches. The app adds the screens in files of their own.
+
 ## Compiled document
 
 The compiler emits `schemaVersion: "1.1"`. See [the TypeScript types](../frontend/src/content/model.ts) for the full contract.

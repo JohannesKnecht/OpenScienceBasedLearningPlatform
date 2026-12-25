@@ -41,6 +41,8 @@ The [course inventory](docs/lesson-evaluation.md#check-breadth-on-every-release)
 
 ## Teach before demonstrating
 
+Divide every lesson into [small ones](docs/course-run.md#small-lessons). A small lesson teaches one new thing on five to seven screens, and the learner acts on each of them. Never edit a tested screen by hand. For a lesson that has no small ones yet, the following rules hold.
+
 Write the actual lesson first. Ask the learner to reason about a new example using two to five small moves with a reason for each move. Finish with an independent check. Every new study unit needs a [guided example](docs/content-model.md#guided-examples). Retire IDs from `content/compact-lessons.json` as you expand them. Never add a new lesson to that backlog. Confirm that the first explanation also covers the terms in the primer and intermediate steps. Read the lesson on a phone and try the delayed exercise with the example hidden.
 
 ## Learn from defects

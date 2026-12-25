@@ -115,7 +115,7 @@ def audit_loaded(courses, course, concepts, nlp=None):
     rows = courses[course]
     flags = []
     for row in rows:
-        seen = [("example", prompt_shape(row["example"]["prompt"]))]
+        seen = [("example", prompt_shape(row["example"]["prompt"]))] if "example" in row else []
         for key, q in questions([row]):
             shape = prompt_shape(q["prompt"])
             for earlier, old in seen:

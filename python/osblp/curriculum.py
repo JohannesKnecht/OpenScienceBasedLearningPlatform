@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 from zlib import crc32
 
+from . import steps
 from .content import validate_course, validate_flashcards
 from .graph import prerequisite_closure
 from .programs import compile_programs
@@ -172,7 +173,11 @@ def compile_workspace(manifest, read, *, learner=False):
     diagnostics = []
     seen = set()
     authored = [row for c in courses for m in c["modules"] for row in banks[m["file"]]]
-    validate_course(authored)
+    # Lessons in small steps. Their screens stay in a bank per course, and the catalog only learns what each step teaches.
+    divided = {key: read(name) for key, name in manifest.get("steps", {}).items()}
+    validate_course(authored, divided={key for c in course_ids for key in divided.get(c, {})})
+    for course in courses:
+        steps.check(course["id"], {row["id"]: row for m in course["modules"] for row in banks[m["file"]]}, divided.get(course["id"], {}))
     # A later lesson in geometry can use division while a later arithmetic
     # lesson uses a grid. Check the lesson DAG, independent of course order.
     order = prerequisite_closure({row["id"]: row["prerequisites"] for row in authored})
@@ -184,7 +189,7 @@ def compile_workspace(manifest, read, *, learner=False):
             or any(type(value) is not int or value not in range(3) for value in offsets.values())):
         raise ValueError("legacyChoiceOffsets must map existing lesson IDs to 0, 1 or 2")
     for row in authored:
-        example = row["example"]
+        example = row.get("example", {})
         if "trace" not in example:
             continue
         trace = example["trace"]
@@ -207,6 +212,7 @@ def compile_workspace(manifest, read, *, learner=False):
             module_ids=module_ids, lessons=authored, cards=cards, bachelor=manifest.get("bachelor"),
             exams=manifest.get("programExams"),
             problems=read(manifest["reviewProblems"]) if manifest.get("reviewProblems") else None,
+            divided={key: bank for key, bank in divided.items() if key not in course_ids},
         )
         # Plans with explicit terms must schedule every required course before
         # its dependent module. Older hosts may still omit a suggested schedule.
@@ -220,7 +226,7 @@ def compile_workspace(manifest, read, *, learner=False):
                     raise ValueError(f"{unit['id']}: schedule {key} in an earlier semester of {unit['fieldId']}")
     prompts = {normalize_prompt(question["prompt"]) for row in authored
                for question in [*row["practice"], row["review"], row["diagnostic"]]}
-    prompts.update(normalize_prompt(row["example"]["prompt"]) for row in authored)
+    prompts.update(normalize_prompt(row["example"]["prompt"]) for row in authored if "example" in row)
     tasks = {}
     if manifest.get("challenges"):
         challenges = read(manifest["challenges"])
@@ -267,11 +273,13 @@ def compile_workspace(manifest, read, *, learner=False):
                     "estimatedMinutes": row.get("estimatedMinutes", 5),
                     "skillIds": [key], "prerequisiteSkillIds": parents,
                     "definitions": row["definitions"],
-                    "sections": [
-                        {"id": f"{key}-intro", "title": "Introduction", "body": [row["introduction"]]},
-                        {"id": f"{key}-lesson", "title": "How it works", "body": row["explanation"]},
-                    ],
-                    "workedExamples": [{"id": f"{key}-example", **row["example"]}],
+                    **({"sections": [{"id": f"{key}-lesson", "title": "How it works", "body": [row["lesson"]]}], "workedExamples": [],
+                        **steps.outline(divided[course_id][key])} if key in divided.get(course_id, {}) else {
+                        "sections": [
+                            {"id": f"{key}-intro", "title": "Introduction", "body": [row["introduction"]]},
+                            {"id": f"{key}-lesson", "title": "How it works", "body": row["explanation"]},
+                        ],
+                        "workedExamples": [{"id": f"{key}-example", **row["example"]}]}),
                     "assessmentId": check_id,
                     "metadata": {"author": "OSBLP", "status": "introductory", "source": row["source"]},
                 })

@@ -42,7 +42,7 @@ class JoinTests(TestCase):
                 ({"primer": good["primer"].replace("holds 3", "holds three"), "lesson": good["lesson"].replace("3", "x")}, "numbers"),
                 ({"primer": "Take the rim. " + good["primer"]}, "before the sentence"),
                 ({"primer": good["primer"] + " And so on;"}, "semicolon"),
-                ({"primer": good["primer"] + " more" * 240}, "words outside")):
+                ({"primer": good["primer"] + " more" * 240}, "words (30 to 240) and lesson has")):
             found = list(course_join.faults(row, {**good, **change}))
             self.assertTrue(any(word in x for x in found), (word, found))
         self.assertEqual(["give primer and lesson"], list(course_join.faults(row, {"primer": "x"})))

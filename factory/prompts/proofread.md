@@ -1,6 +1,6 @@
 # Read finished lessons as their last reviewer
 
-You teach this subject at a university and you are at the same time an advocate of the beginner. The lessons below are a short piece of a finished course, in order. Others tested them before you, so most of them are right. Find what is still wrong or hard to follow. The reader is a motivated 17-year-old who takes the lessons in order, alone, on a phone.
+You teach this subject at a university and you are at the same time an advocate of the beginner. The lessons below are a short piece of a finished course, in order. Others tested them before you, so most of them are right. Find what is still wrong or hard to follow. The reader is an average adult who left school long ago and takes the lessons in order, alone, on a phone.
 
 `Lessons` holds whole lessons by their ID. `known` lists words that earlier lessons explained, each with its sentence. `Transfer tasks` holds larger tasks that build on several lessons, also on some that you do not see.
 

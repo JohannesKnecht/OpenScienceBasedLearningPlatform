@@ -7,6 +7,8 @@ only as a prerequisite does not receive transfer credit.
 from collections import defaultdict
 
 from .programs import prompt_shape
+from .screens import COUNT as CARDS
+from .steps import keys
 
 
 def _guided(lesson):
@@ -63,8 +65,8 @@ def inspect_intro(catalog, policy):
         outside = sorted({lesson_by_skill[k] for row in lessons for k in row["prerequisiteSkillIds"]} - set(ids))
         tasks = course.get("challenges", [])
         targets = {lesson_by_skill[k] for task in tasks for k in task["targets"]}
-        guided = {row["id"] for row in lessons if _guided(row)}
-        numbered, varied = set(), set()
+        guided = {row["id"] for row in lessons if "steps" in row or _guided(row)}
+        numbered, varied, small = set(), set(), sum(len(row.get("steps", [])) for row in lessons)
         for row in lessons:
             lid = row["id"]
             items = prompts[lid]
@@ -79,15 +81,15 @@ def inspect_intro(catalog, policy):
         result.append({
             "field": "shared courses", "id": cid, "title": course["title"],
             "outcome": course["description"], "requires": outside,
-            "lessonIds": ids, "lessons": len(ids),
-            "cards": sum(len(row["definitions"]) for row in lessons)
+            "lessonIds": [k for row in lessons for k in keys(row)], "lessons": len(ids) + small,
+            "cards": CARDS * small + sum(len(row["definitions"]) for row in lessons)
                      + len({card for lid in ids for card in facts[lid]}),
-            "guidedLessons": len(guided),
+            "guidedLessons": small + len(guided),
             "missingTutorial": [lid for lid in ids if lid not in guided],
-            "anchoredLessons": len(anchors.intersection(ids)),
-            "reviewVariants": len(varied), "transferTasks": len(tasks),
-            "targetedLessons": len(targets.intersection(ids)),
-            "missingAnchor": [lid for lid in ids if lid not in anchors],
+            "anchoredLessons": small + len(anchors.intersection(ids)),
+            "reviewVariants": small + len(varied), "transferTasks": len(tasks),
+            "targetedLessons": small + len(targets.intersection(ids)),
+            "missingAnchor": [row["id"] for row in lessons if row["id"] not in anchors and "steps" not in row],
             "missingVariant": [lid for lid in ids if lid not in varied],
             "sameQuestionShape": sorted(numbered),
             "outsideTransfer": [lid for lid in ids if lid not in targets],

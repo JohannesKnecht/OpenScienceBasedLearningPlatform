@@ -3,6 +3,7 @@ from functools import lru_cache
 import re
 from urllib.parse import urlsplit
 
+from . import steps
 
 _TEXT = {"id", "title", "source", "lesson", "task", "solution"}
 _KEYS = _TEXT | {"semester", "requires", "cards"}
@@ -218,8 +219,8 @@ def exam_tasks(course, tasks):
         yield {**task, "checks": task.get("checks", [])}
 
 
-def compile_programs(programs, read, *, track_ids, course_ids, module_ids, lessons, cards, bachelor=None, exams=None, problems=None):
-    """Keep author order, resolving prerequisites by semester within each field."""
+def compile_programs(programs, read, *, track_ids, course_ids, module_ids, lessons, cards, bachelor=None, exams=None, problems=None, divided=None):
+    """Keep author order, resolving prerequisites by semester within each field. `divided` holds the lessons in small steps."""
     if not isinstance(programs, dict):
         raise ValueError("programs must map track IDs to banks")
     if bachelor is None:
@@ -228,7 +229,7 @@ def compile_programs(programs, read, *, track_ids, course_ids, module_ids, lesso
         raise ValueError("bachelor must map programme fields to course banks")
     if problems is not None and not isinstance(problems, dict):
         raise ValueError("reviewProblems must be indexed by course:unit")
-    reviews = dict(problems or {})
+    reviews, divided = dict(problems or {}), dict(divided or {})
     seen = {}
     exam_bank = {}
     for file in exams or []:
@@ -264,7 +265,8 @@ def compile_programs(programs, read, *, track_ids, course_ids, module_ids, lesso
             if key in courses:
                 course = courses[key]
                 recall.extend(course_cards(key, course))
-                taught = []
+                small, taught = divided.pop(key, {}), []
+                steps.check(key, {unit["id"]: unit for unit in course["units"]}, small)
                 for unit in course["units"]:
                     location = f'{key}/{unit["id"]}'
                     for part in ("lesson", "task", "solution"):
@@ -289,6 +291,8 @@ def compile_programs(programs, read, *, track_ids, course_ids, module_ids, lesso
                             if (part, text) in seen:
                                 raise ValueError(f"{uid}: repeated tutorial {part} from {seen[part, text]}")
                             seen[part, text] = uid
+                    if unit["id"] in small:
+                        unit = {**unit, **steps.outline(small[unit["id"]])}
                     taught.append(unit)
                 item.update(course, units=taught, caseTitle=row["title"])
                 if key in exam_bank:
@@ -309,6 +313,8 @@ def compile_programs(programs, read, *, track_ids, course_ids, module_ids, lesso
         raise ValueError(f"Unknown review keys: {sorted(reviews)}")
     if exam_bank:
         raise ValueError(f"Unknown exam courses: {sorted(exam_bank)}")
+    if divided:
+        raise ValueError(f"Small lessons for unknown courses: {sorted(divided)}")
     # Compare against existing cues, leaving legacy lesson quality checks to the CLI.
     module_cards = {card["id"] for card in recall}
     for flag in recall_flags(lessons, [*cards, *recall]):

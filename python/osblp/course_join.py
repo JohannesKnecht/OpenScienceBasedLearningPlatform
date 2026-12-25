@@ -159,10 +159,12 @@ def faults(row, new):
         yield f"this formula or code is missing: {part}"
     if numbers := sorted(set(NUMBER.findall(before)) - set(NUMBER.findall(after))):
         yield f"these numbers are missing: {', '.join(numbers)}"
-    for field, (low, high) in SIZE.items():
-        size = words(TABLE.sub(" ", new[field]))
-        if not low <= size <= max(high, words(TABLE.sub(" ", row[field]))):
-            yield f"{field} has {size} words outside of tables. Use {low} to {high}"
+    size, most = ({f: words(TABLE.sub(" ", r[f])) for f in SIZE} for r in (new, row))
+    most = {f: max(high, most[f]) for f, (_, high) in SIZE.items()}
+    if any(not SIZE[f][0] <= size[f] <= most[f] for f in SIZE):
+        # Both limits at once. Otherwise the author only moves the words from one text to the other.
+        yield "outside of tables " + " and ".join(f"{f} has {size[f]} words (30 to {most[f]})" for f in SIZE)
+    for field in SIZE:
         yield from tables(new[field])
     yield from style(new)
     terms = [t for t in row["terms"] if t.get("quote") and "from" not in t and t["quote"] in after]
@@ -317,8 +319,22 @@ def finish(run, draft, rows):
 class Joining(Run):
     """The same step for a course that is already published."""
 
+    def reword(self, draft, rows):
+        """Put its ending into the words of its lessons. The changed ending then gets a new term record."""
+        if not self.scope.get("ending"):
+            return
+        from .course_ending import reword  # It builds on this module.
+        self.order = [u["id"] for u in self.scope["published"]]
+        words = {k: [{**{f: r[f] for f in ("term", "aliases") if f in r}, "sentence": r["quote"]}
+                     for r in self.bank.records.get(f"{self.course}:{k}", {}).get("terms", []) if "quote" in r and "from" not in r]
+                 for k in self.order}
+        reword(self, draft, words)
+        if "ending" in draft:
+            rows.update(self.terms([], draft, words))
+
     def advance(self):
         draft, rows = {"course": self.course, "units": [], "revise": {}, "challenges": []}, {}
+        self.reword(draft, rows)
         prune(self, draft, rows)
         join(self, draft, rows)
         finish(self, draft, rows)

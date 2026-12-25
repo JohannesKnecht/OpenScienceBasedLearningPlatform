@@ -10,7 +10,7 @@ You get the lessons of one module in order. Somebody else wrote the tasks, the g
 
 ## Then write the texts
 
-Your reader is a motivated 17-year-old who reads everyday English, can add, subtract and multiply small numbers, and knows only what the lists below name. The reader remembers the general idea of earlier lessons, but not every word. They read your text once, from top to bottom, on a phone. Then they follow the guided example and solve both tasks alone. Learning success comes first.
+Your reader is an average adult who left school long ago, reads everyday English and knows only what the lists below name. The reader remembers the general idea of earlier lessons, but not every word. They read your text once, from top to bottom, on a phone. Then they follow the guided example and solve both tasks alone. Learning success comes first.
 
 Give a new `primer` and a new `lesson` under `better` for every lesson without a primer. Where a primer already stands, give better texts only if this reader would get lost, and only the fields that you improve.
 

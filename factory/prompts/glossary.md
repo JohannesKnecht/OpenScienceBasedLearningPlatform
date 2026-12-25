@@ -2,7 +2,7 @@
 
 Several authors will write the modules at the same time. They all rely on one glossary, so each term is explained once, at the right place and with the same meaning.
 
-Go through the plan lesson by lesson. For each lesson list every technical term that its explanation, example or tasks will need and that no earlier lesson has introduced. A technical term is a word or phrase that a motivated beginner may not know or may misread because the subject gives a familiar word a special meaning. Units, symbols with a name, verbs with a special meaning and names of methods count. The audience reads everyday English and can add, subtract and multiply small numbers. Do not assume anything else unless it is in the list of earlier terms.
+Go through the plan lesson by lesson. For each lesson list every technical term that its explanation, example or tasks will need and that no earlier lesson has introduced. A technical term is a word or phrase that an average adult may not know or may misread because the subject gives a familiar word a special meaning. Units, symbols with a name, verbs with a special meaning and names of methods count. The audience reads everyday English and remembers nothing from school. Do not assume anything else unless it is in the list of earlier terms.
 
 For each term write one plain sentence of at most 22 words that explains it.
 
