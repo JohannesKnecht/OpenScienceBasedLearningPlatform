@@ -107,6 +107,61 @@ def programs(text):
             yield f"a program has at most 16 lines of 48 characters: {lines[0][:40]}"
 
 
+# A line of a program: a name gets a value, a block opens, something is called or a query begins.
+STATEMENT = re.compile(r"""[A-Za-z_]\w*(?:\[[^\]]*\])*(?:\s*,\s*[A-Za-z_]\w*)*\s*[-+*/]?=(?!=)\s*\S.*
+    |(?:for|while|if|elif|def|with|class|else|try|except|finally)\b[^:]*:.*
+    |(?:return|import|from|assert|break|continue|pass|raise)\b.*
+    |[A-Za-z_]\w*(?:\.\w+)*\(.*""", re.X)
+QUERY = re.compile(r"(?:SELECT|FROM|WHERE|GROUP BY|ORDER BY|HAVING|(?:LEFT |INNER )?JOIN|INSERT INTO|VALUES|UPDATE|SET|DELETE FROM|CREATE TABLE)\b.*[^.?!:]")
+INSIDE = re.compile(r"""["'\[\]{}()\d].*|[A-Za-z_]\w*\s*[,:)\]}].*""")  # The next line of a list or a dictionary.
+RESERVED = set("and as assert break class continue def del elif else except finally for from global if import in is lambda not or pass raise "
+               "return try while with yield".split())
+# A line such as `a = 3` can stand in every lesson about numbers. These words or signs show that it belongs to a program.
+CODED = re.compile(r"\b(?:program|Python|code|function|loop|script|SELECT|INSERT|UPDATE|DELETE|CREATE)\b|[\[\]{}\"`]|\w\(|:\s*$", re.M)
+
+
+def sentence(line):
+    """Code never has two names in a row and never ends like a sentence."""
+    bare = re.sub(r"\"[^\"]*\"|'[^']*'|#.*", "0", line).rstrip()
+    parts = re.findall(r"[\w.]+|\S", bare)
+    return bare[-1:] in ".?!" or any(re.match(r"\w", a) and re.match(r"\w", b) and not {a, b} & RESERVED for a, b in zip(parts, parts[1:]))
+
+
+def statement(line, inside=False):
+    """The line as a part of a program, or nothing. A line that stands in backticks as a whole loses them."""
+    number, text = re.fullmatch(r"(\s*(?:\d+[:.]?\s+)?)(.*?)\s*", line).groups()
+    if len(text) > 2 and text[0] == text[-1] == "`" and "`" not in text[1:-1]:
+        return number + text[1:-1]
+    if QUERY.fullmatch(text):
+        return number + text
+    if "`" in text or "$" in text or sentence(text):
+        return None
+    return number + text if STATEMENT.fullmatch(text) or inside and INSIDE.fullmatch(text) else None
+
+
+def laid_out(text):
+    """The text with each program between two lines of three backticks. So the app keeps its lines, its spaces and its signs."""
+    if "\n" not in text or "```" in text or not CODED.search(text):
+        return text
+    out, block = [], []
+    for line in [*text.split("\n"), None]:
+        open_ = "".join(block)
+        found = line and statement(line, sum(map(open_.count, "([{")) > sum(map(open_.count, ")]}")))
+        if found or block and line == "":
+            block.append(found or "")
+            continue
+        if block:
+            while not block[-1]:
+                block.pop()
+            while out and not out[-1].strip():
+                out.pop()
+            out += ["```", *block, "```"]
+            block = []
+        if line is not None:
+            out.append(line)
+    return "\n".join(out)
+
+
 def style(value):
     """Only prose. Code, formulas, accepted answers and the aliases of a term keep their characters."""
     for text in texts(value, ("source", "checks", "id", "answers", "aliases")):

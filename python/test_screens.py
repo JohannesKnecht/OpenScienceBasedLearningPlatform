@@ -131,6 +131,27 @@ class ScreenTests(TestCase):
         row["reviews"][1]["solution"] = f"The number {row['reviews'][1]['answers'][0]}0 is too large.\nCount them."
         self.assertEqual([f"screen 3: a learner who missed it sees the first line of the reason as help, and it holds the answer “{number}”"], list(screens.notes(row)))
 
+    def test_a_program_in_a_text_keeps_its_lines(self):
+        block = lambda *lines: "\n".join(["```", *lines, "```"])
+        for before, after in (
+            ("What does this program show?\nx = 4\nif x > 3:\n    x = x + 1\nprint(x)", f"What does this program show?\n{block('x = 4', 'if x > 3:', '    x = x + 1', 'print(x)')}"),
+            # The question may follow, an empty line can stand between, and a wrong line belongs to the program too.
+            ("This line should show 12:\n\nprint(21\n\nWhat is missing?", f"This line should show 12:\n{block('print(21')}\nWhat is missing?"),
+            ('Python runs this.\nd = {"tea": 2,\n     "milk": 3}\nprint(d["tea"])\nWhat appears?', f"Python runs this.\n{block('d = {{"tea": 2,'.replace('{{', '{'), '     "milk": 3}', 'print(d["tea"])')}\nWhat appears?"),
+            ("Which line shows 7?\n1. `x = 7`\n2. `print(x)`", f"Which line shows 7?\n{block('1. x = 7', '2. print(x)')}"),
+            ("What does the query give?\nSELECT name\nFROM shop\nWHERE price > 3", f"What does the query give?\n{block('SELECT name', 'FROM shop', 'WHERE price > 3')}"),
+        ):
+            row = small("one", text=before)
+            self.assertEqual(after, screens.laid_out(before))
+            self.assertEqual(after, screens.complete({**row, "task": before})["task"])
+        for text in ("x = 4", "Two shops sell tea.\na = 3\nb = 5", "One of these fits.\nA: `x > 5`\nB: `x < 5`", "Look at the note.\nfor each guest:\n    set a plate",
+                     "Python runs `x = 4`.\nx = 4 gives the name a value.", "The file holds two lines.\ncap\ncoat", f"It is laid out already.\n{block('x = 4')}", "$x = 4$\n$y = 5$"):
+            self.assertEqual(text, screens.laid_out(text))
+        # The task of an old lesson is published, so only its new screens and reviews change.
+        program = "What does this program show?\nprint(3)"
+        published = screens.complete({**old("two"), "old": True, "task": program})
+        self.assertEqual(program, published["task"])
+
     def test_a_solver_gets_no_key_and_mixed_choices(self):
         row = small("sum")
         view, right = screens.blind(row), screens.key(row)
