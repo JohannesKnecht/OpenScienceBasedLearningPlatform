@@ -10,7 +10,7 @@ Go screen by screen, then through `lesson`, `task`, `solution`, `reviews` and `c
 
 1. **Words.** Is there a word, symbol, unit or sign that this learner cannot know yet? A word that only looks familiar counts too, if the subject gives it another meaning. An explanation that uses an unknown word explains nothing. Do two words mean the same without a hint?
 2. **Step.** Does it follow from what came before, or does the learner have to work out something that nobody showed? Does one screen bring two new things? Look at the reviews with special care, since they often need a case that no screen has shown.
-3. **Question.** Can the learner decide it from what has been taught so far? Is exactly one answer right? Is it a real thought, or can it be guessed from the form, copied from the line above or solved without the idea? Is every natural spelling of a typed answer accepted?
+3. **Question.** Can the learner decide it from what has been taught so far? Is exactly one answer right? Is it a real thought, or can it be guessed from the form, copied from the line above or solved without the idea? Does the usual mistake lead to another answer? Is every natural spelling of a typed answer accepted?
 4. **Feedback.** Would somebody who picked this choice now see what was mixed up? Is each reply true for the mistake it names, and does the first line of `why` and `solution` help somebody who is stuck?
 5. **Picture.** Does it show what the text says, and does it differ from what the learner should find out?
 6. **Truth.** Is it right, also for a strict expert, within the simple words?

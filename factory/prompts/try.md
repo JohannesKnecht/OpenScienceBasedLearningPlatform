@@ -23,6 +23,7 @@ Report a doubt when a careful person could stumble over a question:
 - The question cannot be decided from what the learner has seen.
 - The right answer can be typed in clearly different ways, or the learner cannot know which unit or form is wanted.
 - A statement, a number or a picture is false or contradicts another screen.
+- A wrong way that suggests itself leads to the right answer too, such as counting the wrong things and getting the same number.
 - The right choice of a question or a card can be told from its form, without knowing the matter.
 
 A doubt needs one or two exact sentences. Report no matters of taste.
