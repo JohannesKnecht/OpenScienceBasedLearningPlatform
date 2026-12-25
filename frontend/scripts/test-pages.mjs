@@ -91,7 +91,11 @@ async function checkBrowser(engine, width) {
         const next = curriculum.degreeModules.find((m) => m.id === 'cs-algorithms')
         await page.getByRole('heading', { level: 1, name: next.title }).waitFor()
         await page.locator('.chapter').nth(18).waitFor()
-        await press(page.getByRole('button', { name: 'Expand all' }))
+        // So many open topics would freeze a phone. After a search the button is there.
+        const expand = page.getByRole('button', { name: 'Expand all' })
+        assert.equal(await expand.count(), 0)
+        await page.getByRole('searchbox', { name: 'Search lessons' }).fill('path')
+        await press(expand)
         await page.locator('.chapter .explanation').nth(18).waitFor()
         await page.evaluate(() => document.fonts.ready)
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
@@ -258,10 +262,16 @@ async function checkBrowser(engine, width) {
           await press(units.first().getByRole('button', { name: 'I don’t know yet' }).first())
           await page.locator('.reasoning').waitFor()
           await press(tabs.getByRole('link', { name: /^Flashcards/ }))
-          await press(page.getByRole('button', { name: 'Expand all' }))
+          // A long course opens one topic at a time, because so many open ones would freeze a phone.
+          const short = course.units.length < 40
+          const expand = page.getByRole('button', { name: 'Expand all' })
+          assert.equal(await expand.count(), Number(short), course.id)
+          await press(short ? expand : units.last().locator('.topic-title'))
           assert.equal(
             await page.locator('.units .card').count(),
-            course.cards.length + course.units.reduce((n, u) => n + u.cards.length, 0),
+            short
+              ? course.cards.length + course.units.reduce((n, u) => n + u.cards.length, 0)
+              : course.units.at(-1).cards.length,
           )
           await press(page.locator('.units .card summary').last())
           await page.locator('.units .card .answer').last().waitFor()
