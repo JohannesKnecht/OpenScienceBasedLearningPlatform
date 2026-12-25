@@ -251,6 +251,27 @@ class RunTests(TestCase):
         course_run.answer("""grep -q '"n": 1' && echo 'Here: {"changes": [{"at": "units/b/n", "value": 2}]}'""", request)
         self.assertEqual(2, json.loads((self.root / "replies/fix.json").read_text())["units"][1]["n"])
 
+    def test_a_change_reaches_its_lesson_although_the_author_names_the_wrong_list(self):
+        old = {"lessons": {"a": {"title": "Cups", "primer": "One cup."}, "b": {"title": "Rows", "primer": "One row."}},
+               "transfer": [{"id": "tray", "task": "Count it."}]}
+        new = course_run.patch(old, [{"at": "units/b/primer", "value": "Two rows."}, {"at": "a/primer", "value": "Two cups."},
+                                     {"at": "challenges/tray/task", "value": "Count them."}, {"at": "decisions", "value": []}])
+        self.assertEqual({"lessons": {"a": {"title": "Cups", "primer": "Two cups."}, "b": {"title": "Rows", "primer": "Two rows."}},
+                          "transfer": [{"id": "tray", "task": "Count them."}], "decisions": []}, new)
+        self.assertEqual({"b": {"primer": "Two rows."}}, course_run.patch({"b": {"primer": "One row."}}, [{"at": "lessons/b/primer", "value": "Two rows."}]))
+
+    def test_the_example_of_a_change_names_a_place_in_the_file(self):
+        self.assertEqual("lessons/b/title", course_run.place({"lessons": {"b": {"published": True, "title": "Many rows"}}, "transfer": []}))
+        self.assertEqual("units/a/cards/0/0", course_run.place({"units": [{"id": "a", "cards": [["What is it?", "x"]]}]}))
+        self.assertEqual("terms/0/sentence", course_run.place({"terms": [{"term": "row", "sentence": "A row is a line."}]}))
+        self.assertEqual("units/rows/task", course_run.place({"units/rows/task": "Give a row."}))
+        draft = self.root / "requests/d.json"
+        draft.write_text(json.dumps({"lessons": {"b": {"title": "Many rows"}}}))
+        request = self.root / "requests/last.md"
+        request.write_text(f"The current draft is in `{draft}`.")
+        course_run.answer("""grep -q '"at": "lessons/b/title"' && echo '{"changes": []}'""", request)
+        self.assertTrue((self.root / "replies/last.json").exists())
+
     def test_a_failing_command_stops_after_three_tries_and_names_the_course(self):
         request = (self.root / "requests/x.md").resolve()
         request.write_text("Text.")
