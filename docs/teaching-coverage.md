@@ -1,6 +1,6 @@
 # Teaching coverage
 
-**329 of 458 courses have fewer than 10 lessons.** Those courses need at least 1,775 additional lessons in total. 380 courses have fewer than 10 lessons with all four teaching components.
+**329 of 458 courses have fewer than 10 lessons.** Those courses need at least 1,775 additional lessons in total. 379 courses have fewer than 10 lessons with all four teaching components.
 
 The minimum sets a first milestone. A broad course needs its own independent list of learning goals and unfamiliar problems.
 
@@ -8,7 +8,7 @@ A structural inventory and review suggestions. A clean row does not establish ac
 
 | Lessons in a course | Under 10 | 10–24 | 25–49 | 50–99 | 100–149 | 150–199 | 200+ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Courses | 329 | 100 | 15 | 6 | 2 | 2 | 4 |
+| Courses | 329 | 99 | 15 | 6 | 2 | 2 | 5 |
 
 A lesson counts in the last column when it has a recorded introduction, a guided example, a separate review and an explicit application target. The target still requires a reader to verify the reasoning.
 
@@ -17,7 +17,7 @@ A lesson counts in the last column when it has a recorded introduction, a guided
 | bio | 31 | 26 | 155 | 240 | 4 | 4–84 | 118 |
 | chem | 31 | 27 | 162 | 163 | 4 | 4–20 | 35 |
 | civil | 31 | 24 | 144 | 178 | 4 | 4–22 | 63 |
-| cs | 40 | 7 | 21 | 1444 | 10 | 7–240 | 1141 |
+| cs | 40 | 7 | 21 | 1705 | 10 | 7–271 | 1412 |
 | data | 27 | 23 | 92 | 196 | 6 | 6–28 | 33 |
 | economics | 32 | 28 | 149 | 184 | 5 | 4–23 | 30 |
 | ee | 31 | 25 | 137 | 732 | 5 | 4–261 | 609 |
@@ -29,7 +29,7 @@ A lesson counts in the last column when it has a recorded introduction, a guided
 | psychology | 32 | 25 | 136 | 200 | 5 | 4–25 | 64 |
 | school | 13 | 0 | 0 | 179 | 14 | 12–16 | 12 |
 | shared courses | 27 | 10 | 34 | 493 | 14 | 6–59 | 258 |
-| All | 458 | 329 | 1775 | 5269 | 5 | 4–261 | 2929 |
+| All | 458 | 329 | 1775 | 5530 | 5 | 4–271 | 3200 |
 
 The final three columns count review suggestions. Inspect the specific evidence and proposed repair in the JSON report. A compact course may omit topics entirely. Compare its independent learning goals before assessing readiness.
 
@@ -151,7 +151,7 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Memory Hierarchy and Cache Organization | 26 | 0 | 26 | 4 | 56 | 4 | 0 | 17 |
 | Machine Learning and Statistical Modeling | 10 | 10 | 10 | 0 | 24 | 0 | 0 | 1 |
 | Probabilistic Graphical and Sequential Models | 10 | 10 | 10 | 10 | 37 | 0 | 0 | 0 |
-| Computer Networks and Internet Protocols | 10 | 0 | 0 | 0 | 24 | 0 | 0 | 1 |
+| Computer Networks and Internet Protocols | 271 | 271 | 271 | 271 | 817 | 0 | 0 | 138 |
 | Number Systems and Digital Representation | 178 | 178 | 178 | 178 | 538 | 1 | 0 | 144 |
 | Operating Systems and Resource Management | 231 | 231 | 231 | 231 | 697 | 4 | 0 | 197 |
 | Parallel Algorithm Design and Performance | 7 | 0 | 0 | 0 | 18 | 2 | 0 | 1 |
