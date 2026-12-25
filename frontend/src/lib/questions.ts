@@ -82,12 +82,12 @@ export function fitting(question: Question, placed: string[]) {
 /** A tile of a formula as TeX, such as `(4 + 2)`, `x^2` or `2,5`. */
 export function tex(tile: string) {
   const source = tile
+    .replace(/[\\{}$%#&]/g, '\\$&')
     .replace(/\*/g, '×')
     .replace(/(\d),(?=\d)/g, '$1{,}')
     .replace(/\^\(([^()]+)\)/g, '^{$1}')
     .replace(/\^(-?\w+)/g, '^{$1}')
     .replace(/sqrt\(([^()]+)\)/g, '\\sqrt{$1}')
-    .replace(/[%#&]/g, '\\$&')
   return '$' + source + '$'
 }
 
