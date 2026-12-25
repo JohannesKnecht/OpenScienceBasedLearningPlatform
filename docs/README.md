@@ -25,7 +25,7 @@ Open the URL Vite prints. The Vue and TypeScript app runs entirely in the browse
 | [Study selection](../frontend/src/lib/studySession.ts) | The same eligibility rules drive the daily plan and the next step |
 | [Flashcards](../frontend/src/lib/flashcardEngine.ts) and [skills](../frontend/src/lib/learningEngine.ts) | FSRS ratings and a separate assessment-based review schedule |
 | [Workspace manifest](../content/workspace.json) | Public course order, lesson banks, flashcards, written applications and challenges |
-| [Compiler](../scripts/build-curriculum.py) | Builds the [generated browser curriculum](../frontend/src/content/curriculum.json) from source |
+| [Compiler](../scripts/build-curriculum.py) | Builds `frontend/src/content/curriculum.json` from the source banks. Git ignores this file |
 | [German texts](../content/de/) | One [translation file](translation.md) per course and the German words for technical terms |
 | [Python package](../python/) | Prerequisite analysis, course checks, research tools and Anki rendering |
 | [Examples](../examples/) | [Study log](../examples/task-log/), [campus transit](../examples/transit/), [engineering](../examples/engineering/) and [external workspace](../examples/school/) |
@@ -46,7 +46,7 @@ python -m osblp.course_quality content/workspace.json --impact ee-divider
 npm --prefix frontend run content:generate
 ```
 
-Commit the generated curriculum with the source changes. CI runs the strict audit with exact glossary matching and checks that the generated document is current. The [Python README](../python/README.md) covers standalone use.
+`content:generate` compiles the courses for the browser. `npm run dev` and `npm run build` do this on their own. Commit only the source banks, never the compiled file. It would soon exceed what GitHub accepts. CI compiles it anew and runs the strict audit with exact glossary matching. The [Python README](../python/README.md) covers standalone use.
 
 The [course development loop](topic-to-course.md#measure-a-revision) evaluates author-defined outcomes and compares drafts. CI publishes a course-depth report, checks the example goals and runs the [catalog-wide vocabulary check](course-quality.md#check-each-first-use) with the pinned language model. Both main checks must succeed before deployment.
 
@@ -79,7 +79,7 @@ npm run build:framework
 npm run test:consumer
 ```
 
-- `npm run check` checks curriculum freshness, runs Oxlint and ESLint, type-checks, builds and runs the unit tests.
+- `npm run check` compiles and checks the courses, runs Oxlint and ESLint, type-checks, builds and runs the unit tests.
 - The browser suite uses the production build and a local Chrome executable. Set `CHROME_BIN` if yours is outside `/usr/bin/google-chrome`, for example `CHROME_BIN=/usr/bin/chromium npm run test:browser`.
 - The E2E suite runs independently of the unit and broader browser suites against the compiled app, at its deployed subpath, in isolated phone and desktop browser profiles. It clicks course and program selection (including mixed selection, removal, reset and reload), starts real lessons, answers wrong and correct practice questions, rates flashcards, checks progress and recall navigation, and advances the browser clock to a later study day. It does not seed storage or mock application logic. Both Chromium and WebKit must pass before publishing.
 - The Pages suite clicks **Browse contents** for every course in desktop Chromium and mobile WebKit under the production subpath. It removes access to further scripts and styles after loading the catalog to simulate a deployment. It also checks a cached entry document and an interrupted download. Run this against a fresh production build before pushing.
@@ -124,4 +124,4 @@ The switch at the top right changes the language of the whole app. [German texts
 
 A Pages deployment replaces all files. The public Vite build ships all routes in the initial script and stylesheet. Each open tab keeps its own version until it needs a course text that the deployment has replaced. If a cached document points to a missing entry file, it retries once with a fresh URL and preserves the requested route.
 
-During the transition, the [Pages test](../frontend/scripts/test-pages.mjs) also prepares the publication directory with assets from the last three split builds while those revisions are among the eight most recent commits. The [compatibility step](../frontend/scripts/prepare-pages.mjs) checks each entry filename against its published hash and tests the old documents against the new directory. Remove this step once the three revisions leave the window. An old tab that already failed to import a missing module may need one reload. Keep browser storage intact.
+An old tab that already failed to import a missing module may need one reload. Keep browser storage intact.

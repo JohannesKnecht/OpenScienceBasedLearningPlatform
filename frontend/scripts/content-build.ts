@@ -25,6 +25,7 @@ function readGerman() {
 export function contentBuild(): Plugin {
   const files = new Map<string, string>()
   function build() {
+    if (!existsSync(source)) throw new Error('Compile the courses first: npm run content:generate')
     const document = JSON.parse(readFileSync(source, 'utf8')) as CurriculumDocument
     validateCurriculum(document)
     // Component tests start with every text in place. Loading has its own tests.

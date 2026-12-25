@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 
 from osblp import course_run, course_translate as tr
 
@@ -18,9 +19,11 @@ class TranslationTests(TestCase):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.repo = Path(folder.name)
-        for name in ("content", "frontend/src/content"):
-            (self.repo / name).mkdir(parents=True)
-        (self.repo / tr.CURRICULUM).write_text(json.dumps(DOCUMENT))
+        (self.repo / "content").mkdir()
+        self.document = DOCUMENT
+        source = patch.object(tr, "load", lambda repo: self.document)
+        source.start()
+        self.addCleanup(source.stop)
         (self.repo / "content/terminology.json").write_text(json.dumps({"concepts": [{"term": "row", "introducedBy": "cups:rows", "evidence": "x"}]}))
         self.root = self.repo / "run"
 
@@ -60,9 +63,9 @@ class TranslationTests(TestCase):
             (self.root / "replies" / f"{path.stem}.json").write_text(json.dumps(change))
 
     def test_the_oldest_courses_name_a_term_by_its_skill(self):
-        document = {**DOCUMENT, "courses": [{"id": "start", "title": "Start"}], "modules": [{"id": "first", "courseId": "start", "title": "First"}],
-                    "lessons": [{"id": "loops", "moduleId": "first", "title": "Loops", "skillIds": ["loop"]}], "skills": [{"id": "loop", "title": "Loop"}]}
-        (self.repo / tr.CURRICULUM).write_text(json.dumps(document))
+        self.document = {**DOCUMENT, "courses": [{"id": "start", "title": "Start"}], "modules": [{"id": "first", "courseId": "start", "title": "First"}],
+                         "lessons": [{"id": "loops", "moduleId": "first", "title": "Loops", "skillIds": ["loop"]}],
+                         "skills": [{"id": "loop", "title": "Loop"}]}
         (self.repo / "content/terminology.json").write_text(json.dumps({"concepts": [
             {"term": "loop", "introducedBy": "loop", "evidence": "x"}, {"term": "row", "introducedBy": "cups:rows", "evidence": "x"}]}))
         tr.begin(self.root, self.repo, "start")
