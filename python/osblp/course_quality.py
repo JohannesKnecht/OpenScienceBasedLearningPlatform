@@ -26,7 +26,7 @@ def module_repetitions(modules, nlp):
         key = row["id"]
         for field in ("lesson", "task", "solution"):
             fields[f"module:{key}:{field}"] = row[field]
-        for i, (front, _) in enumerate(row["cards"], 1):
+        for i, (front, *_) in enumerate(row["cards"], 1):
             fields[f"module:{key}:{i}"] = front
     seen = {}
     for field, doc in zip(fields, parse_texts(nlp, fields.values()), strict=True):

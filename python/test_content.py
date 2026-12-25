@@ -137,6 +137,16 @@ class ContentTest(unittest.TestCase):
         self.assertEqual(self.codes(validate_flashcards, [card(kind="exercise")]), {"card-kind"})
         self.assertEqual(self.codes(validate_flashcards, [card()], prerequisite_ids=["note"]), {"duplicate-id"})
 
+    def test_a_card_can_have_two_wrong_answers(self):
+        right, row = {"wrong": ["No.", "Never."]}, lesson("topic")
+        validate_flashcards([card() | right])
+        row["definitions"][0].update(right)
+        validate_course([row])
+        for wrong in ([], ["No."], ["No.", " "], "No", None):
+            row["definitions"][0]["wrong"] = wrong
+            with self.subTest(wrong=wrong):
+                self.assertEqual({"wrong-answers"}, self.codes(validate_course, [row]) & self.codes(validate_flashcards, [card() | {"wrong": wrong}]))
+
     def test_flashcard_reference_cycle_and_duplicate_front(self):
         first = card("first", prerequisites=["second"])
         second = card("second", prerequisites=["first"])

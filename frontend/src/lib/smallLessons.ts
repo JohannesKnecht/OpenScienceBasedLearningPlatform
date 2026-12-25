@@ -4,7 +4,7 @@ import type { CourseProblem, CourseUnit, CurriculumDocument, SmallSteps } from '
 import { rowsOf } from '../content/steps'
 import type { Flashcard } from './flashcardEngine'
 import { t } from './language'
-import { canType } from './questions'
+import { canType } from './answers'
 
 /**
  * A small lesson has the key `course:lesson/step`. The published lesson at the end of its row keeps the key

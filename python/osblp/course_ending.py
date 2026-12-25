@@ -88,7 +88,7 @@ def reword(run, draft, glossary):
              "Lessons": [{"title": u["title"], **({"text": u["lesson"]} if short else {})} for u in course["units"]],
              "Words that the lessons explain": {i["term"]: i["sentence"] for k in run.order for i in glossary.get(k, [])},
              "Words known before the course": ", ".join(run.scope["terms"])}
-    cues = {*run.scope["cues"], *(cue(q) for u in course["units"] for q, _ in u["cards"])} - {cue(q) for q, _ in old["cards"]}
+    cues = {*run.scope["cues"], *(cue(q) for u in course["units"] for q, *_ in u["cards"])} - {cue(q) for q, *_ in old["cards"]}
     text = "\n".join(t for _, t in spots(old))
     quoted = {s["evidence"] for s in space.policy["concepts"] if s["introducedBy"] == run.course}
     quoted |= {r["quote"] for r in (r for row in run.bank.records.values() for r in row["terms"]) if r.get("from") == run.course}

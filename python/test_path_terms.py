@@ -168,6 +168,15 @@ class PathTerms(unittest.TestCase):
             with self.subTest(text=text), self.assertRaisesRegex(ValueError, "must name"):
                 audit_paths(workspace(self.bank), self.policy, require_coverage=True)
 
+    def test_the_sentence_of_a_small_lesson_can_write_its_word_as_code(self):
+        sentence = "`range(stop)` gives the whole numbers from zero on."
+        self.intro.update(steps=[{"id": "zero", "title": "Zero"}], teaches={"range(stop)": sentence})
+        self.spec.update(term="range(stop)", evidence=sentence, aliases=[])
+        self.assertEqual([], audit_paths(workspace(self.bank), self.policy, require_coverage=True)["errors"])
+        self.spec["term"] = "range(start)"
+        with self.assertRaisesRegex(ValueError, "must name"):
+            audit_paths(workspace(self.bank), self.policy, require_coverage=True)
+
     def test_display_math_cannot_swallow_text_between_two_equations(self):
         for text in ("$$a=b.$ Then use the output gate. $c=d.$$", "The result is $$a=b.", "$$$$"):
             self.intro["solution"] = text

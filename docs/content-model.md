@@ -108,7 +108,7 @@ Each screen, `task` and review has one kind of question:
 | `order` | brings steps into their order | `spare` |
 | `pairs` | joins what belongs together | |
 
-`why` and `solution` show the way line by line. After a wrong answer the app shows their first line, after the second one also the next line and a button for the whole way. `replies` holds an answer to a typical mistake, which then comes first. A card has a question and an answer. If nobody could type the answer without a doubt about its form, two wrong answers follow, and the app lets the learner choose. So the learner judges nothing alone.
+`why` and `solution` show the way line by line. After a wrong answer the app shows their first line, after the second one also the next line and a button for the whole way. `replies` holds an answer to a typical mistake, which then comes first. A card has a question and an answer. If nobody could type the answer without a doubt about its form, two wrong answers follow, and the app lets the learner choose. So the learner judges nothing alone. The cards of the published lesson at the end of a row follow the same rule. A definition and a card in the card bank name their wrong answers in `wrong`.
 
 The page `/play/course/lesson/step` fills the phone with one small lesson. A screen opens when the learner has solved the one before. After the last screen comes the problem without help, and only this problem counts as progress. The first try decides when it returns. After that the learner may still repair the answer or see the way. A learner who knows a topic can solve the problem of its last lesson and skip the row. The browser keeps the current screen for a week, so nobody has to finish a lesson in one go.
 

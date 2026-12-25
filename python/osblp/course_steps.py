@@ -25,7 +25,7 @@ import sys
 
 from . import answer_checks, screens, term_records
 from .course_extend import CHECKS, COMPACT, Workspace, dump, refresh
-from .course_run import PROMPTS, Run
+from .course_run import Pending, PROMPTS, Run
 from .course_text import fail
 from .graph import prerequisite_closure, redundant_prerequisites
 from .lesson_texts import QUIET
@@ -58,7 +58,7 @@ def published(space, catalog, course):
     extra = space.read(space.manifest["applications"]) if space.manifest.get("applications") else {}
     facts = defaultdict(list)
     for card in facts_of(space):
-        facts[card["prerequisites"][0]].append([card["front"], card["back"]])
+        facts[card["prerequisites"][0]].append([card["front"], card["back"], *([card["wrong"]] if "wrong" in card else [])])
     for part in next(c for c in space.manifest["courses"] if c["id"] == course)["modules"]:
         for row in space.read(part["file"]):
             asked = [{"task": q["prompt"], "answers": q["choices"][:1], "other choices": q["choices"][1:], "solution": q["explanation"]}
@@ -66,7 +66,7 @@ def published(space, catalog, course):
             if task := extra.get(row["id"]):
                 asked.append({"task": task["prompt"], "answers": task["acceptedAnswers"], "solution": task["explanation"]})
             yield {"id": row["id"], "node": row["id"], "title": row["title"], "tasks": asked,
-                   "cards": [*([d["question"], d.get("answer", d["meaning"])] for d in row["definitions"]), *facts[row["id"]]],
+                   "cards": [*([d["question"], d.get("answer", d["meaning"]), *([d["wrong"]] if "wrong" in d else [])] for d in row["definitions"]), *facts[row["id"]]],
                    **({"text": "\n\n".join([row["introduction"], *row["explanation"]]), "example": {k: row["example"][k] for k in ("prompt", "steps")}}
                       if "example" in row else {"text": row["lesson"]})}
 
@@ -218,8 +218,8 @@ def begin(root, workspace, course):
     for other in catalog["degreeModules"]:
         others |= {node: outside(node, other["title"], u["title"]) for u in other["units"] if (node := f"{other['id']}:{u['id']}") in done}
     cue = lambda question: " ".join(question.casefold().split())
-    mine = {cue(q) for r in rows for q, _ in r["cards"]}
-    cues = {cue(q) for m in catalog["degreeModules"] for u in [*m["units"], m] for q, _ in u["cards"]} | {cue(c["front"]) for c in catalog["flashcards"]}
+    mine = {cue(q) for r in rows for q, *_ in r["cards"]}
+    cues = {cue(q) for m in catalog["degreeModules"] for u in [*m["units"], m] for q, *_ in u["cards"]} | {cue(c["front"]) for c in catalog["flashcards"]}
     scope = {"course": course, "workspace": str(Path(workspace).resolve()), "steps": True, "tidy": True,
              "about": {"title": about["title"], "goal": about.get("outcome") or about["description"]}, "start": sorted(start), "outside": others,
              "lessons": rows, "ending": end, "cues": sorted(cues - mine), "terms": {k: v for k, v in teach.items() if v}}
@@ -358,6 +358,10 @@ class Steps(Run):
         self.place = {key: i for i, key in enumerate(self.old)}
         self.path = self.planned() if "finished" in self.scope else self.plan()
         groups = list(enumerate(shares(self.path, MOST, lambda r: len(r["steps"]) + 1), 1))
+        if (first := self.root / "first").exists():
+            # Somebody wants to read these packets before the others are written.
+            self.each(groups[:int(first.read_text())], lambda item: self.write(*item))
+            raise Pending
         parts = self.unique(self.each(groups, lambda item: self.write(*item)))
         found = self.across([x for part in parts for x in part])
 
@@ -684,14 +688,14 @@ def install(space, draft):
             unit.pop(part, None)
         unit["lesson"] = texts.get("lesson", unit.get("lesson"))
         if cards := texts.get("cards"):
-            for card, (question, answer) in zip(unit["definitions"], cards):
-                card.update(question=question, answer=answer)
-            for card, (question, answer) in zip([c for c in facts_of(space) if c["prerequisites"][0] == key], cards[len(unit["definitions"]):]):
-                card.update(front=question, back=answer)
+            for card, (question, answer, *wrong) in zip(unit["definitions"], cards):
+                card.update(question=question, answer=answer, **({"wrong": wrong[0]} if wrong else {}))
+            for card, (question, answer, *wrong) in zip([c for c in facts_of(space) if c["prerequisites"][0] == key], cards[len(unit["definitions"]):]):
+                card.update(front=question, back=answer, **({"wrong": wrong[0]} if wrong else {}))
         if tasks := texts.get("tasks"):
             asked = [*unit["practice"], unit["review"], unit["diagnostic"]]
             for problem, task in zip(asked, tasks):
-                problem.update(prompt=task["task"], choices=[*task["answers"], *task["other choices"]], explanation=task["solution"])
+                problem.update(prompt=task["task"], choices=[task["answers"][0], *task["other choices"]], explanation=task["solution"])
             for task in tasks[len(asked):]:
                 space.read(space.manifest["applications"])[key].update(prompt=task["task"], acceptedAnswers=task["answers"], explanation=task["solution"])
     # The lessons of the course now form one path, so a word needs only one explanation.
@@ -744,19 +748,25 @@ def verify(space, catalog, courses):
     found += [f"{x['at']}: {x['issue']}" for x in answer_checks.audit(catalog, space.read(CHECKS))["issues"]]
     found += [f"{x['node']} [{x['term']}] {x['issue']}" for x in term_records.audit(catalog, records, space.read(term_records.LEGACY))["issues"]]
     found += [f"{x['node']} {x['field']}: {x['term']} {x['reason']} ({x['context']})" for x in audit_paths(catalog, space.policy, records=records, require_coverage=True)["errors"]]
-    cards = defaultdict(set)
+    cards = defaultdict(dict)
     for course, name in space.manifest["steps"].items():
         for key, entry in space.read(name).items():
             for row in entry["steps"]:
-                for question, *_ in row["cards"]:
-                    cards[" ".join(question.casefold().split())].add(f"{course}:{key}/{row['id']}")
+                for question, answer, *wrong in row["cards"]:
+                    cards[" ".join(question.casefold().split())][f"{course}:{key}/{row['id']}"] = "" if wrong else answer
     for module in catalog["degreeModules"]:
         for unit in [*module["units"], module]:
-            for question, _ in unit["cards"]:
-                cards[" ".join(question.casefold().split())].add(f"{module['id']}:{unit['id']}")
-    found += [f"one question on the cards of {', '.join(sorted(places))}: {question}" for question, places in cards.items()
-              if len(places) > 1 and any(p.split(":")[0] in courses for p in places)]
+            for question, answer, *wrong in unit["cards"]:
+                cards[" ".join(question.casefold().split())][f"{module['id']}:{unit['id']}"] = "" if wrong else answer
+    found += [f"one question on the cards of {', '.join(sorted(places))}: {question}" for question, places in cards.items() if doubtful(places, courses)]
     return found
+
+
+def doubtful(places, courses):
+    """Whether nobody can tell which card is meant. Two courses may ask for the same thing, or offer answers that show what they mean."""
+    homes = [p.split(":")[0] for p in places]
+    typed = [a for a in places.values() if a and screens.typed(a)]
+    return bool(set(homes) & set(courses)) and (len(homes) > len(set(homes)) or any(not answer_checks.agrees(a, typed[:1]) for a in typed[1:]))
 
 
 def divided(workspace, course):

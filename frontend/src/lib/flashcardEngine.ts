@@ -1,5 +1,6 @@
-import type { Card as Pair, DegreeModule, Lesson } from '../content/model'
+import type { Card as Pair, CourseUnit, DegreeModule, Lesson } from '../content/model'
 import { fsrs, createEmptyCard, Rating, type Card } from 'ts-fsrs'
+import { canType } from './answers.ts'
 export type CardKind = 'translation' | 'definition' | 'theorem'
 export type CardFilter = 'all' | CardKind
 export type CardRating = 'again' | 'hard' | 'good' | 'easy'
@@ -245,26 +246,48 @@ export function browserFlashcardPersistence(
   }
 }
 
+/** With its small lessons a published lesson also got cards that the app can check. */
+export function checkedCard(card: Flashcard, row?: Lesson | CourseUnit): Flashcard {
+  if (row?.size)
+    Object.defineProperties(card, {
+      // The texts of a course arrive later than its cards.
+      typed: { get: () => !!canType(card.back ?? ''), enumerable: true },
+      keep: {
+        get: () => ('skillIds' in row ? row.sections?.[0]?.body[0] : row.lesson),
+        enumerable: true,
+      },
+    })
+  return card
+}
+
 // Positions in each authored module are stable IDs for exported schedules.
 export function degreeCards(modules: readonly DegreeModule[]): Flashcard[] {
   return modules.flatMap((course) => {
-    const make = (prefix: string, pairs: readonly Pair[]) =>
-      pairs.map((pair, index): Flashcard => ({
-        id: prefix + ':' + (index + 1),
-        moduleId: course.id,
-        kind: 'theorem',
-        // The texts of a course can arrive after its schedule is known.
-        get front() {
-          return pair[0]
-        },
-        get back() {
-          return pair[1]
-        },
-        prerequisites: [],
-      }))
+    const make = (prefix: string, pairs: readonly Pair[], unit?: CourseUnit) =>
+      pairs.map((pair, index) =>
+        checkedCard(
+          {
+            id: prefix + ':' + (index + 1),
+            moduleId: course.id,
+            kind: 'theorem',
+            // The texts of a course can arrive after its schedule is known.
+            get front() {
+              return pair[0]
+            },
+            get back() {
+              return pair[1]
+            },
+            get wrong() {
+              return pair[2]
+            },
+            prerequisites: [],
+          },
+          unit,
+        ),
+      )
     return [
       ...(course.units ?? []).flatMap((unit) =>
-        make('unit:' + course.id + ':' + unit.id, unit.cards),
+        make('unit:' + course.id + ':' + unit.id, unit.cards, unit),
       ),
       ...make('module:' + course.id, course.cards),
     ]
@@ -277,17 +300,25 @@ export function definitionCards(lessons: readonly Lesson[]): Flashcard[] {
     const common = { prerequisites: lesson.skillIds, preview: true }
     for (const definition of lesson.definitions) {
       const { term } = definition
-      flashcards.push({
-        ...common,
-        id: 'definition:' + lesson.id + ':' + term,
-        kind: 'definition',
-        get front() {
-          return definition.question ?? 'What does “' + term + '” mean?'
-        },
-        get back() {
-          return definition.answer ?? definition.meaning
-        },
-      })
+      flashcards.push(
+        checkedCard(
+          {
+            ...common,
+            id: 'definition:' + lesson.id + ':' + term,
+            kind: 'definition',
+            get front() {
+              return definition.question ?? 'What does “' + term + '” mean?'
+            },
+            get back() {
+              return definition.answer ?? definition.meaning
+            },
+            get wrong() {
+              return definition.wrong
+            },
+          },
+          lesson,
+        ),
+      )
     }
   }
   return flashcards

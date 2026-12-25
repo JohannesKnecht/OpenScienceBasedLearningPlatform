@@ -109,7 +109,13 @@ export interface Lesson extends SmallSteps {
   estimatedMinutes: number
   skillIds: string[]
   prerequisiteSkillIds: string[]
-  definitions: { term: string; meaning: string; question?: string; answer?: string }[]
+  definitions: {
+    term: string
+    meaning: string
+    question?: string
+    answer?: string
+    wrong?: string[]
+  }[]
   sections: LessonSection[]
   workedExamples: WorkedExample[]
   assessmentId: string

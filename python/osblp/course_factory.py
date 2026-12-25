@@ -69,7 +69,7 @@ def cases(draft, exam):
         # prerequisite named "entry" must not shadow the actual entry contract.
         prior = {"prior/" + k: passage(units[k]) for k in ancestors if k in ancestors[name]}
         cards = {f"card.{i}": {"front": front, "back": back}
-                 for i, (front, back) in enumerate(unit["cards"], 1)}
+                 for i, (front, back, *_) in enumerate(unit["cards"], 1)}
         node = draft["plan"]["course"] + ":" + name
         tasks = [("practice", unit), ("review", draft["reviewProblems"][node])]
         if name in exam:

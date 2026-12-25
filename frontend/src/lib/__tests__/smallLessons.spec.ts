@@ -3,7 +3,7 @@ import { curriculum } from '../../content'
 import { fillCurriculum, OUTLINES, splitCurriculum, withOwners } from '../../content/split'
 import { validateCurriculum } from '../../content/validate'
 import type { CourseUnit } from '../../content/model'
-import { definitionCards, degreeCards, rateFlashcard } from '../flashcardEngine'
+import { checkedCard, definitionCards, degreeCards, rateFlashcard } from '../flashcardEngine'
 import type { LearningProgress } from '../learningEngine'
 import { courseStatus } from '../programCourse'
 import {
@@ -80,6 +80,39 @@ describe('texts of small lessons', () => {
       id: 'contract/beta',
       answers: ['3'],
     })
+  })
+
+  it('come with cards of the published lesson that the app can check', () => {
+    const { document, add } = dividedCurriculum()
+    add()
+    const wrong = ['The first one.', 'The last one.']
+    const [unit, other] = document.degreeModules!.find((c) => c.id === 'cs-structures')!.units!
+    const cards = [
+      ['How many are two and one?', '3'],
+      ['Which one counts?', 'The one in between.', wrong],
+    ] as CourseUnit['cards']
+    unit!.cards = other!.cards = cards
+    const lesson = document.lessons.find((row) => row.id === 'program')!
+    lesson.definitions = [{ term: 'program', meaning: '.', answer: 'Instructions.', wrong }]
+
+    // The index knows the cards, and their texts arrive later.
+    const { index, chunks } = splitCurriculum(document)
+    const deck = [...definitionCards(index.lessons), ...degreeCards(index.degreeModules!)]
+    const card = (id: string) => deck.find((row) => row.id === id)!
+    expect(card('unit:cs-structures:contract:1').typed).toBe(false)
+    for (const { part } of JSON.parse(JSON.stringify(chunks))) fillCurriculum(index, part)
+    expect(card('unit:cs-structures:contract:1')).toMatchObject({ typed: true, keep: unit!.lesson })
+    expect(card('unit:cs-structures:contract:2')).toMatchObject({ typed: false, wrong })
+    expect(card('definition:program:program')).toMatchObject({
+      typed: true,
+      wrong,
+      keep: lesson.sections[0]!.body[0],
+    })
+    // Nobody has looked yet whether learners can type the answers of the other lessons.
+    expect(card(`unit:cs-structures:${other!.id}:1`)).not.toHaveProperty('typed')
+    const fact = { id: 'x', kind: 'theorem', front: '?', back: '4', prerequisites: [] } as const
+    expect(checkedCard({ ...fact, prerequisites: [] }, lesson)).toMatchObject({ typed: true })
+    expect(checkedCard({ ...fact, prerequisites: [] })).not.toHaveProperty('typed')
   })
 
   it('must belong to the compiled courses', () => {
