@@ -32,8 +32,12 @@ const lines = computed(() => {
 const list = ref<HTMLElement>()
 async function goOnAt(key?: string) {
   if (!key) return
+  const before = document.activeElement
   await load()
   await nextTick()
+  // The texts can take a while. Whoever has gone on by then stays there.
+  const { activeElement } = document
+  if (activeElement !== before && activeElement?.matches('a, button')) return
   const line = lines.value.findIndex((row) => row.key === key)
   list.value?.children[line]?.querySelector('a')?.focus({ preventScroll: true })
 }

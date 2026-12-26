@@ -135,6 +135,19 @@ async function checkList(page) {
   assert.deepEqual((await learned(page)).ideas, before)
   await page.setViewportSize({ width: 390, height: 800 })
 }
+/** A phone held sideways is low. All tabs fit into the bar at the top there, and the map gets most of the room. */
+async function checkSideways(page) {
+  await page.setViewportSize({ width: 640, height: 360 })
+  await openTab(page, 'What I can do')
+  await checkTabs(page)
+  await openPage(page, 'How topics connect', 'graph')
+  const map = page.getByRole('group', { name: 'Complete knowledge graph' })
+  await map.waitFor()
+  await checkTabs(page)
+  const { y, height } = await map.boundingBox()
+  assert(height > 150 && y + height <= 360, `The map has only ${height}px at ${y}px`)
+  await page.setViewportSize({ width: 390, height: 800 })
+}
 /** Somebody who has learned for months has a long list. A step back leads to the same line. */
 async function checkLongList() {
   const { degreeModules } = JSON.parse(await readFile('src/content/curriculum.json', 'utf8'))
@@ -688,6 +701,7 @@ try {
   await phone.getByRole('button', { name: 'Done for today' }).click()
   await phone.getByRole('heading', { name: 'See you tomorrow.' }).waitFor()
   await checkList(phone)
+  await checkSideways(phone)
   await checkBackupPage(phone)
   const downloading = phone.waitForEvent('download')
   await phone.getByRole('button', { name: 'Save a file' }).click()
