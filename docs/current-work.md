@@ -2,7 +2,7 @@
 
 This page is the to-do list of the project. It tells what is published, what is under way and what comes next, so that another person or another coding agent can take over at any time. The version on `main` counts. [AGENTS.md](../AGENTS.md#take-over-and-hand-over) says how to keep it.
 
-Last change: 26 December 2026, 08:45 UTC.
+Last change: 26 December 2026, 09:40 UTC.
 
 ## What is published
 
@@ -22,8 +22,9 @@ The app and the factory can handle small lessons already. No course with them is
 
 | Work | Where | State | Next step |
 | --- | --- | --- | --- |
-| Introduction to Computer Science as 589 small lessons and School Mathematics as 555 | [#221](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/pull/221), branch `claude/small-lessons` | English is finished and checked. School Mathematics is finished in German too. | Merge #226 first. Then translate Computer Science, run all checks and merge. Both languages come together, because German learners would see English otherwise. |
-| Unit tests of the app on a sample of courses, so a new course never breaks them | [#226](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/pull/226), branch `claude/test-sample` | Complete, the checks are running | Merge |
+| Introduction to Computer Science as 589 small lessons and School Mathematics as 555 | [#221](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/pull/221), branch `claude/small-lessons` | English is finished and checked. School Mathematics is finished in German too. | Translate Computer Science and verify every translation. Reconcile with the separate mathematics release before merging. Both languages come together, because German learners would see English otherwise. |
+| Direct course choice and a shorter catalog | [codex/course-choice](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/tree/codex/course-choice) | In development | Check the first visit and changing courses on a small phone. |
+| Release bilingual School Mathematics from #221 | [codex/school-math](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/tree/codex/school-math) | Checking whether the two courses can ship separately now that [#226](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/pull/226) is merged. | Verify prerequisites, translations and browser journeys before release. |
 | Small lessons for the other 456 courses | Not pushed yet, because no course is finished | A [line of courses](course-run.md#a-line-of-courses) works through them. `school-measurement`, `school-society`, `school-geometry`, `cs-number-systems` and `calculus` have begun. The line pauses until 12:00 UTC on 26 December. | Start the line again and push each course when it is finished |
 
 The runs of unfinished courses lie outside the repository, on the machine of the session that makes them. If that machine is gone, start these courses again. Pushed work is never affected.
