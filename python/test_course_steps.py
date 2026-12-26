@@ -350,8 +350,8 @@ class OrderTests(TestCase):
 
 
 class InstallTests(TestCase):
-    """The whole workspace compiles here, so all questions about one installation share it."""
-    BASE, DEGREE = "school-geometry", "econ-firm"
+    """The whole workspace compiles here, so all questions about one installation share it. These two courses get their small lessons late."""
+    BASE, DEGREE = "psychology", "psych-detection"
 
     @classmethod
     def setUpClass(cls):
@@ -445,23 +445,21 @@ class InstallTests(TestCase):
         self.assertEqual(self.installed.read(f"steps/{self.DEGREE}.json"), again.read(f"steps/{self.DEGREE}.json"))
 
     def test_a_course_that_other_small_lessons_build_on_keeps_their_words(self):
-        """School courses build on each other. No published text needs this word any more, but a small lesson of the other course does."""
-        word, home, user = "equal sign", "school-addition", "shape-scale"
-        drafts, kept = deepcopy(self.drafts), []
+        """No published text needs this word any more, but a small lesson of the later course does."""
+        word, home, row, kept = "top-down processing", "psy1-perception", deepcopy(self.drafts[1]), []
         with TemporaryDirectory() as folder:
             for mention in (False, True):
                 place = Path(folder) / f"{mention}/workspace.json"
                 shutil.copytree(CONTENT, place.parent)
                 space = Workspace(place)
                 if mention:
-                    lesson = drafts[0]["lessons"][user]["entry"]["steps"][0]
-                    lesson["screens"][0]["text"] += f" An {word} stands between them."
+                    lesson = next(iter(row["lessons"].values()))["entry"]["steps"][0]
+                    lesson["screens"][0]["text"] += f" That is {word}."
                     lesson["checked"] = steps.stamp(lesson)
-                for row in drafts:
-                    course_steps.install(space, row)
-                course_steps.settle(space, [self.BASE, self.DEGREE])
+                course_steps.install(space, row)
+                course_steps.settle(space, [self.DEGREE])
                 space.save()
-                course_steps.begin(Path(folder) / f"run-{mention}", place, "school-math")
+                course_steps.begin(Path(folder) / f"run-{mention}", place, self.BASE)
                 scope = json.loads((Path(folder) / f"run-{mention}/scope.json").read_text())
                 kept.append(word in {t["term"] for t in scope["terms"][home]})
                 # The divided course is on offer to later courses with all of its words.
