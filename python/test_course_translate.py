@@ -195,6 +195,17 @@ class TranslationTests(TestCase):
         self.assertEqual({"lessons/rows/title", "assessments/test/items/rows/prompt"}, {path for path, _, _ in scope["texts"]})
         self.assertEqual({"row": "x"}, scope["terms"])
 
+    def test_a_completed_topic_needs_no_more_translation_requests(self):
+        folder = self.repo / "content"
+        (folder / "steps").mkdir()
+        tr.write(folder / "steps/cups.json", {"rows": {"steps": [], "teaches": {}, "checked": "end"}})
+        (folder / "de/steps").mkdir(parents=True)
+        tr.write(folder / "de/steps/cups.json", {"rows": {"of": "end"}})
+        tr.write(folder / "de/cups.json", {p: [tr.digest(t), t] for p, t, _ in tr.owned(DOCUMENT, "cups")})
+        tr.begin(self.root, self.repo, "cups", topic="rows")
+        self.assertFalse(course_run.advance(self.root).waiting)
+        self.assertEqual({"terms": {}, "texts": {}, "small": {}}, json.loads((self.root / "draft.json").read_text()))
+
     def test_topic_requires_an_existing_small_lesson_row_and_cannot_mix_with_a_limit(self):
         for args in (["--topic", "missing"], ["--topic", "rows", "--small", "1"]):
             with self.subTest(args=args), redirect_stderr(StringIO()), self.assertRaises(SystemExit) as error:
