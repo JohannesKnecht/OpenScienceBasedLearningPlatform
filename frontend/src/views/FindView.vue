@@ -10,7 +10,8 @@ import StudyText from '../components/StudyText.vue'
 import type { Assessment, CourseProblem } from '../content/model'
 import { t } from '../lib/language'
 import { rules, search, type Try } from '../lib/placement'
-import { courseOf, neededFor, problemsOf, startAfter, textsOf, topicsAhead } from '../lib/round'
+import { courseOf, neededFor } from '../lib/goals'
+import { problemsOf, startAfter, textsOf, topicsAhead } from '../lib/round'
 import { useLearningWorkspace } from '../lib/workspace'
 
 /**

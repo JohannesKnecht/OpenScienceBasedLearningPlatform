@@ -4,16 +4,15 @@ import { curriculum } from '../../content'
 import type { CurriculumDocument } from '../../content/model'
 import { definitionCards, degreeCards } from '../flashcardEngine'
 import { flashcards } from '../flashcards'
+import { courseOf, neededFor } from '../goals'
 import type { LearningProgress } from '../learningEngine'
 import { morning, rules, type Idea } from '../memory'
 import {
   canFindPlace,
-  courseOf,
   daysToQuestion,
   learnersCourses,
   learnersTexts,
   lessonPage,
-  neededFor,
   nextLesson,
   planRound,
   questionOf,
@@ -804,6 +803,72 @@ describe('the next lesson', () => {
     expect(courseOf(look())).toBe('school-society')
   })
 
+  it('counts every lesson on the way to a course, so that a single look elsewhere changes nothing', () => {
+    const w = published()
+    const pass1 = (key: string) => pass(w, key.split(':')[1]!)
+    const ready = (course: string) => {
+      const lessons = w.catalog.getOrderedCourseLessons(course)
+      return course + ':' + lessons.find(({ id }) => w.progress.getLessonState(id) === 'ready')!.id
+    }
+    pass1(ready('school-physics'))
+    const way: string[] = []
+    while (way.length < 2) {
+      way.push(nextLesson(w)!)
+      pass1(way[way.length - 1]!)
+    }
+    // Physics needs lessons of other subjects here.
+    expect(way.map((key) => neededFor(w, key))).toEqual(['school-physics', 'school-physics'])
+    const next = nextLesson(w)
+    pass1(ready('school-society'))
+    expect(nextLesson(w)).toBe(next)
+  })
+
+  it('changes nothing when somebody goes through an old lesson again', () => {
+    const w = published()
+    const [society, cs] = ['school-society', 'computer-science'].map((course) =>
+      w.catalog.getOrderedCourseLessons(course).map((lesson) => lesson.id),
+    )
+    for (const id of [...society!.slice(0, 4), ...cs!.slice(0, 4)]) pass(w, id)
+    const next = nextLesson(w)
+    expect(next).toBe('computer-science:' + cs![4])
+    for (const id of society!.slice(0, 4)) pass(w, id)
+    expect(nextLesson(w)).toBe(next)
+  })
+
+  it('finds the present course of somebody who comes from an earlier version', () => {
+    const { catalog } = published()
+    const [society, cs] = ['school-society', 'computer-science'].map((course) =>
+      catalog.getOrderedCourseLessons(course).map((lesson) => lesson.id),
+    )
+    const settled = (course: string, lessons: number) => ({ course, lessons })
+    for (const [first, second, homes, look] of [
+      [1, 0, [settled('school-society', 1)], undefined],
+      [4, 2, [settled('school-society', 4)], settled('computer-science', 2)],
+      [4, 3, [settled('school-society', 4), settled('computer-science', 3)], undefined],
+    ] as const) {
+      const { w, reload } = create(curriculum)
+      for (const id of [...society!.slice(0, first), ...cs!.slice(0, second)]) pass(w, id)
+      const { homes: _homes, look: _look, ...older } = w.progress.progressState
+      const copy = published(JSON.parse(JSON.stringify(older)) as LearningProgress)
+      for (const { progress } of [w, copy, reload()]) {
+        expect(progress.progressState.homes).toEqual(homes)
+        expect(progress.progressState.look).toEqual(look)
+      }
+      expect(courseOf(nextLesson(copy)!)).toBe(homes[homes.length - 1]!.course)
+    }
+  })
+
+  it('goes on with the course of the plan after the learner has removed the plan', () => {
+    const w = published()
+    w.progress.toggleSelection(w.catalog.getOrderedCourseLessons('calculus').map(({ id }) => id))
+    for (let n = 0; n < 4; n++) pass(w, nextLesson(w)!.split(':')[1]!)
+    const next = nextLesson(w)!
+    expect(courseOf(next)).not.toBe('calculus')
+    w.progress.clearTargetLessons()
+    expect(nextLesson(w)).toBe(next)
+    expect(neededFor(w, next)).toBe('calculus')
+  })
+
   it('stays in a course until its end, although it shares many topics with other subjects', () => {
     const w = published()
     const math = w.catalog.getOrderedCourseLessons('school-math').map((lesson) => lesson.id)
@@ -1371,6 +1436,7 @@ describe('skipped topics', () => {
     const w = published({ selectedModules: ['cs-structures', 'ee-two-port'] })
     const keys = topicsAhead(w, 'cs-structures')
     w.progress.startAt('cs-structures', keys.slice(0, 4), new Map(), keys[4])
+    expect(neededFor(w, keys[4]!)).toBeUndefined()
     // The learner starts where they wanted to, today and also tomorrow.
     for (const n of [0, 1]) {
       day(n)
@@ -1425,9 +1491,12 @@ describe('skipped topics', () => {
     expect(topicsAhead(w, 'computer-science')[0]).toBe(next)
     expect(canFindPlace(w, next)).toBe(false)
     expect(w.progress.progressState.placed).toEqual(['computer-science'])
+    pass(w, 'social-choice')
+    expect(w.progress.progressState.look).toEqual({ course: 'school-society', lessons: 1 })
     w.progress.resetProgress()
     expect(canFindPlace(w, next)).toBe(true)
-    expect(w.progress.progressState).not.toHaveProperty('start')
+    expect(w.progress.progressState).not.toHaveProperty('homes')
+    expect(w.progress.progressState).not.toHaveProperty('look')
 
     // A subject on the way to another one has its own search.
     w.progress.toggleSelection(order(w, 'calculus').map((key) => key.split(':')[1]!))
@@ -1499,25 +1568,102 @@ describe('skipped topics', () => {
     }
   })
 
+  /** On the next day the learner misses the check, which brings its topic from the start. */
+  function miss(w: Workspace) {
+    day(1)
+    while (w.rounds.open()?.kind !== 'check')
+      if (w.rounds.step()) w.rounds.answer(true)
+      else w.rounds.begin()
+    const { key } = w.rounds.step()!
+    expect(w.rounds.answer(false)).toBe('open')
+    expect(w.rounds.step()).toEqual({ key, kind: 'lesson' })
+    return key
+  }
+
   it('stay in their course when one of them turns out to be new', () => {
-    for (const search of [true, false]) {
+    const w = published()
+    for (const key of order(w).slice(0, 4)) pass(w, key.split(':')[1]!)
+    const keys = order(w, 'school-math').slice(0, 4)
+    w.progress.startAt('school-math', keys.slice(0, 3), new Map(), keys[3])
+    expect(nextLesson(w)).toBe(keys[3])
+    expect(keys.slice(0, 3)).toContain(miss(w))
+    // The end of the round must not say that everything was still there.
+    expect(w.rounds.result()).toMatchObject({ asked: 5, right: 4 })
+  })
+
+  it('leave the learner in the course that builds on them when one turns out to be new', () => {
+    const [cs, structures] = ['computer-science', 'cs-structures']
+    const units = module(structures)!.units!.map((unit) => structures + ':' + unit.id)
+    for (const [skipped, learned] of [
+      [1000, 1],
+      [1000, 2],
+      [1000, 3],
+      [30, 5],
+    ] as const) {
       const w = published()
-      for (const key of order(w).slice(0, 4)) pass(w, key.split(':')[1]!)
-      const keys = order(w, 'school-math').slice(0, 4)
-      const skipped = keys.slice(0, 3)
-      if (search) w.progress.startAt('school-math', skipped, new Map(), keys[3])
-      else for (const key of skipped) w.progress.skipTopics([key])
-      expect(nextLesson(w)).toBe(keys[3])
-      day(1)
-      w.rounds.begin()
-      while (w.rounds.step()!.kind === 'ask') w.rounds.answer(true)
-      const missed = w.rounds.step()!
-      expect(missed.kind).toBe('check')
-      expect(w.rounds.answer(false)).toBe('open')
-      expect(w.rounds.step()).toEqual({ key: missed.key, kind: 'lesson' })
-      // The end of the round must not say that everything was still there.
-      expect(w.rounds.result()).toMatchObject({ asked: 5, right: 4 })
+      const learn = (key: string) => {
+        w.progress.solveUnit(courseOf(key), key.split(':')[1]!)
+        if (courseOf(key) !== structures) pass(w, key.split(':')[1]!)
+      }
+      order(w, 'school-society').slice(0, 4).forEach(learn)
+      const topics = order(w)
+      const place = Math.min(skipped, topics.length)
+      const { key: begin } = startAfter(w, topics, place)
+      w.progress.startAt(cs, topics.slice(0, place), new Map(), begin)
+      if (begin) learn(begin)
+      units.slice(0, learned).forEach(learn)
+      const next = units[learned]
+      expect(nextLesson(w)).toBe(next)
+      const missed = miss(w)
+      expect(courseOf(missed)).toBe(cs)
+      // The page tells what this topic is good for.
+      expect(neededFor(w, missed)).toBe(structures)
+      learn(missed)
+      w.rounds.taught(missed)
+      expect(nextLesson(w)).toBe(next)
+      expect(w.progress.progressState.homes!.pop()!.course).toBe(structures)
       day(0)
+    }
+  })
+
+  it('belong to the course that needs them, together with what has to come before', () => {
+    const [structures, algorithms] = ['cs-structures', 'cs-algorithms']
+    expect(module(algorithms)!.requires).toContain(structures)
+    const { document, add } = dividedCurriculum()
+    add()
+    // This topic of the computer course needs something from another subject.
+    for (const row of [...document.lessons, ...document.skills])
+      if (row.id === 'input-output') row.prerequisiteSkillIds = ['program', 'school-counting']
+    const { w } = create(document)
+    w.progress.startAt('computer-science', order(w).slice(0, 1), new Map(), order(w)[1], structures)
+    expect(nextLesson(w)).toBe('school-math:school-counting')
+    expect(neededFor(w, 'school-math:school-counting')).toBe(structures)
+    expect(neededFor(w, 'school-math:school-addition')).toBeUndefined()
+
+    // A degree course can build on another one too, and its topics have small lessons.
+    const { w: other } = create(document)
+    other.progress.startAt(structures, [topic], new Map(), undefined, algorithms)
+    expect(neededFor(other, topic)).toBeUndefined()
+    other.progress.answerIdea(topic, false)
+    expect(nextLesson(other)).toBe(alpha)
+    expect(neededFor(other, alpha)).toBe(algorithms)
+    for (const id of ['contract/alpha', 'contract/beta', 'contract'])
+      other.progress.solveUnit(structures, id)
+    expect(courseOf(nextLesson(other)!)).toBe(algorithms)
+  })
+
+  it('bring the learner back to the place that they had chosen in another course', () => {
+    // Whoever opens a topic of this course again wants to go back. The topic can also be one that they have skipped.
+    for (const place of [0, 2]) {
+      const w = published()
+      const topics = order(w, 'school-society')
+      w.progress.startAt('school-society', topics.slice(0, 2), new Map(), topics[2])
+      for (const { id } of module('cs-structures')!.units!.slice(0, 3))
+        w.progress.solveUnit('cs-structures', id)
+      expect(courseOf(nextLesson(w)!)).toBe('cs-structures')
+      expect(neededFor(w, topics[place]!)).toBeUndefined()
+      pass(w, topics[place]!.split(':')[1]!)
+      expect(courseOf(nextLesson(w)!)).toBe('school-society')
     }
   })
 

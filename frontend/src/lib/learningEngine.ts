@@ -1,5 +1,6 @@
 import type { FlashcardSchedule } from './flashcardEngine'
 import { computed, reactive, toRaw } from 'vue'
+import { settle, visit, type Home } from './goals'
 import { answered, assumed, known, learned, type Idea, type Ideas } from './memory'
 import type { Round } from './round'
 import { rowKey, solvedRows } from './smallLessons'
@@ -51,8 +52,10 @@ export interface LearningProgress {
   tries?: string
   /** The courses in which the learner has looked for the topic where the new things begin. */
   placed?: string[]
-  /** The course that the latest of these searches was for, and how many lessons the learner had solved or skipped by then. */
-  start?: { course: string; after: number }
+  /** The courses in which a learner without a plan has settled, the present one last. */
+  homes?: Home[]
+  /** The lessons in a row with which they have only looked into another course. */
+  look?: Home
   /**
    * Topics that come before everything else, the latest one first: where the learner wanted to start, and skipped topics that
    * turned out to be new to them.
@@ -427,6 +430,17 @@ export function createLearningProgress(
     () => targetLessonIds.value.length > 0 || selectedModules.value.length > 0,
   )
 
+  const learner = {
+    catalog,
+    progress: {
+      progressState,
+      hasExplicitSelection,
+      selectedPaths,
+      selectedModules,
+      getLessonState,
+    },
+  }
+
   function programSelection(fieldId: string) {
     const field = catalog.getTrack(fieldId)
     if (!field) return { lessons: [], modules: [], total: 0, selected: 0, all: false }
@@ -531,6 +545,7 @@ export function createLearningProgress(
   function remember(key: string, at = Date.now()) {
     const ideas = (progressState.ideas ??= {})
     const idea = ideas[key]
+    if (!idea || idea.assumed) visit(learner, key)
     // Somebody can still learn a topic that they have skipped.
     if (idea?.assumed) delete ideas[key]
     else if (idea?.skipped && isTaught(key)) delete idea.skipped
@@ -616,10 +631,7 @@ export function createLearningProgress(
   ) {
     progressState.placed = [...new Set([...(progressState.placed ?? []), course])]
     skipTopics(skipped, tried)
-    progressState.start = {
-      course: goal,
-      after: Object.keys(progressState.ideas ?? {}).length,
-    }
+    settle(progressState, goal)
     if (topic) comesFirst(topic)
     persist()
   }
@@ -820,7 +832,8 @@ export function createLearningProgress(
     delete progressState.round
     delete progressState.tries
     delete progressState.placed
-    delete progressState.start
+    delete progressState.homes
+    delete progressState.look
     delete progressState.first
     delete progressState.dailyLesson
     delete progressState.dailyLessonGoal

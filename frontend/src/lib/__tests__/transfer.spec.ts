@@ -71,7 +71,8 @@ it('carries the dates of all lessons, the open round and the last answers', asyn
     tries: '0110',
     placed: ['cs'],
     first: ['cs:second'],
-    start: { course: 'cs', after: 2 },
+    homes: [{ course: 'cs', lessons: 2 }],
+    look: { course: 'art', lessons: 1 },
   }
   const raw = JSON.stringify({ ...data, learning })
   expect(await decode(await encode(raw))).toEqual(JSON.parse(raw))
@@ -80,7 +81,8 @@ it('carries the dates of all lessons, the open round and the last answers', asyn
     { ideas: { constructor: { gap: 1, due: 5, last: 1, asked: 2 } } },
     { round: { ...learning.round, steps: [{ key: 'cs:first', kind: 'other' }] } },
     { tries: '012' },
-    { start: { course: 'cs', after: -1 } },
+    { homes: [{ course: 'cs', lessons: -1 }] },
+    { look: { course: 'cs' } },
   ])
     expect(() =>
       parseBackup(JSON.stringify({ ...data, learning: { ...learning, ...change } })),

@@ -9,10 +9,10 @@ import InlineReview from '../components/InlineReview.vue'
 import NewToMe from '../components/NewToMe.vue'
 import RoundEnd from '../components/RoundEnd.vue'
 import StudyText from '../components/StudyText.vue'
+import { courseOf } from '../lib/goals'
 import { t } from '../lib/language'
 import { morning } from '../lib/memory'
 import {
-  courseOf,
   lessonPage,
   lookAgain,
   nextLesson,

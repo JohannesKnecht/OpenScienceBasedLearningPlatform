@@ -6,7 +6,8 @@ import { curriculum } from '../../content'
 import type { Assessment } from '../../content/model'
 import { STORAGE_KEY } from '../../lib/learningEngine'
 import type { Idea } from '../../lib/memory'
-import { courseOf, topicsAhead } from '../../lib/round'
+import { courseOf } from '../../lib/goals'
+import { topicsAhead } from '../../lib/round'
 
 const start = new Date(2026, 8, 7, 18).getTime()
 const DAY = 86_400_000
@@ -118,16 +119,36 @@ describe('the day of a learner', () => {
 
     const course = curriculum.degreeModules!.find((row) => row.id === 'ee-estimation')!
     const keys = course.units!.map((unit) => course.id + ':' + unit.id)
-    const done = await openApp('/learn', {
+    const learned = {
       solvedUnits: keys,
       completedModules: [course.id],
       ideas: Object.fromEntries([...keys, 'module:' + course.id].map((key) => [key, idea(known)])),
-    })
+    }
+    const done = await openApp('/learn', learned)
     const first = done.workspace.catalog.getCourse('computer-science')!
     expect(done.text()).toContain(
       `You have finished “${course.title}”. Now comes “${first.title}”.`,
     )
+    // Before the next subject one of the earlier lessons comes again.
+    done.workspace.progress.progressState.ideas![alpha] = { ...idea(known), again: true }
+    await nextTick()
+    expect(done.workspace.rounds.ahead().lesson).toBe(alpha)
+    expect(done.text()).not.toContain('Now comes')
     done.wrapper.unmount()
+
+    const back = await openApp('/learn', {
+      ...learned,
+      homes: [
+        { course: 'biology', lessons: 3 },
+        { course: course.id, lessons: 9 },
+      ],
+    })
+    // The next lesson belongs to another subject, but the learner goes back to biology.
+    const { title } = back.workspace.catalog.getCourse('biology')!
+    expect(courseOf(back.workspace.rounds.ahead().lesson!)).not.toBe('biology')
+    expect(back.text()).toContain(`You have finished “${course.title}”. Now comes “${title}”.`)
+    expect(back.text()).toContain(`You need this for “${title}”.`)
+    back.wrapper.unmount()
   })
 
   it('names the next subject also after a course that needed topics of others', async () => {
@@ -140,6 +161,34 @@ describe('the day of a learner', () => {
     expect(app.text()).toContain(
       `You have finished “${catalog.getCourse('calculus')!.title}”. Now comes “${title}”.`,
     )
+    app.wrapper.unmount()
+  })
+
+  it('tells which course needs a topic that turned out to be new', async () => {
+    const app = await openApp('/learn')
+    const { catalog, progress } = app.workspace
+    const [cs, key] = ['computer-science', 'computer-science:regression-tests']
+    progress.startAt(cs, topicsAhead(app.workspace, cs), new Map())
+    progress.solveUnit('cs-structures', 'contract')
+    await nextTick()
+    expect(app.text()).not.toContain('You need this for')
+    progress.answerIdea(key, false)
+    await nextTick()
+    const { title } = curriculum.degreeModules!.find((row) => row.id === 'cs-structures')!
+    expect(app.text()).toContain(`You need this for “${title}”.`)
+
+    // The computer course is finished again, but the learner has been in the next one for a while.
+    const bank = catalog.getAssessment(catalog.getLesson('regression-tests')!.assessmentId)!
+    progress.completeAssessment(bank.id, {
+      passed: true,
+      correctCount: bank.items.length,
+      totalCount: bank.items.length,
+      itemResults: bank.items.map(({ id, skillId }) => ({ itemId: id, skillId, correct: true })),
+    })
+    await nextTick()
+    expect(app.text()).toContain(title)
+    expect(app.text()).not.toContain('You need this for')
+    expect(app.text()).not.toContain('Now comes')
     app.wrapper.unmount()
   })
 

@@ -1,6 +1,7 @@
 import type { Assessment, CourseProblem, DegreeModule, Lesson } from '../content/model'
 import { courseContents } from './courseContents'
 import type { Flashcard } from './flashcardEngine'
+import { baseIdOf, courseOf, goalsOf, neededFor, neededTopics } from './goals'
 import { t } from './language'
 import { hasRoom, morning, pick, rules, type Idea } from './memory'
 import { courseStatus } from './programCourse'
@@ -104,7 +105,6 @@ export function questionOf(learning: Learning, { key, kind }: RoundStep): Recall
   return problems[asked ? 1 : 0] ?? problems[0] ?? questions[asked % questions.length]
 }
 
-export const courseOf = (key: string) => key.split(':')[key.startsWith('module:') ? 1 : 0]!
 /** The course and the row whose texts a lesson needs. */
 export const textsOf = (key: string) =>
   key.startsWith('module:') ? [courseOf(key)] : [courseOf(key), rowKey(key)]
@@ -145,142 +145,6 @@ function exists({ catalog }: Learning, key: string) {
   if (course === 'module') return !!catalog.curriculum.degreeModules?.some((row) => row.id === id)
   const row = catalog.getRow(rowKey(key))
   return !!row && (rowKey(key) === key || (row.steps ? !!lessonOf(catalog, key) : !!row.size))
-}
-
-/** The way to a course: its own lessons and all lessons of other courses that it needs. */
-interface Path {
-  courseId: string
-  targets: string[]
-  ids: string[]
-}
-
-interface Goals {
-  paths: Path[]
-  courses: DegreeModule[]
-}
-
-/** The lesson of a base course that has this key. Some lessons of other courses have the same ID. */
-function baseIdOf({ catalog }: Learning, key: string) {
-  const id = rowKey(key).split(':')[1]!
-  return catalog.getLessonModule(id)?.courseId === courseOf(key) ? id : undefined
-}
-
-/** Whether nothing of a course is left. */
-export function isFinished({ catalog, progress }: Learning, id: string) {
-  const course = catalog.curriculum.degreeModules?.find((row) => row.id === id)
-  if (course) return courseStatus(course, progress.progressState).done
-  const lessons = catalog.getOrderedCourseLessons(id)
-  return lessons.every((lesson) => progress.getLessonState(lesson.id) === 'mastered')
-}
-
-function pathTo({ catalog }: Learning, courseId: string): Path {
-  const targets = catalog.getOrderedCourseLessons(courseId).map((lesson) => lesson.id)
-  return { courseId, targets, ids: catalog.getLessonStudyOrder(targets) }
-}
-
-/**
- * The courses in which a learner without a plan has settled, the present one last. At the beginning each lesson decides anew.
- * Later another course takes over after three lessons in a row, or after a single one if the learner has finished the present
- * course or has settled in the other one before. A search for a place decides at once. A lesson that the present course needs
- * from another one is only a detour and changes nothing.
- */
-function homesOf(learning: Learning): string[] {
-  const { ideas = {}, first = [], start } = learning.progress.progressState
-  // The ideas stand in the order in which the learner has solved their lessons.
-  const keys = Object.keys(ideas)
-  const needs = new Map<string, Set<string>>()
-  function isNeeded(key: string, course: string) {
-    if (!needs.has(course)) needs.set(course, new Set(pathTo(learning, course).ids))
-    return needs.get(course)!.has(baseIdOf(learning, key) ?? '')
-  }
-  /** A skipped topic that turned out to be new to the learner has lost its place in the order, but it still counts. */
-  const isLook = (course: string, solved: string[]) =>
-    solved.length + first.filter((key) => courseOf(key) === course).length < 3
-  /** These courses and what the learner has solved there. */
-  const homes = new Map<string, string[]>()
-  let home = ''
-  let look: string[] = []
-  function settle(course: string, solved: string[]) {
-    // A short visit leaves nothing behind, and a course that has only prepared for the new one is no goal of its own.
-    for (const [id, own] of homes)
-      if (id !== course && (isLook(id, own) || own.every((key) => isNeeded(key, course))))
-        homes.delete(id)
-    const own = [...(homes.get(course) ?? []), ...solved]
-    homes.delete(course)
-    homes.set(course, own)
-    home = course
-    look = []
-  }
-  for (const [n, key] of keys.entries()) {
-    if (n === start?.after) settle(start.course, [])
-    const course = courseOf(key)
-    const own = homes.get(home)
-    if (own && course === home) {
-      own.push(key)
-      look = []
-      continue
-    }
-    if (isNeeded(key, home)) continue
-    look = courseOf(look[0] ?? key) === course ? [...look, key] : [key]
-    if (
-      !own ||
-      isLook(home, own) ||
-      homes.has(course) ||
-      !isLook(course, look) ||
-      isFinished(learning, home)
-    )
-      settle(course, look)
-  }
-  if (start && start.after >= keys.length) settle(start.course, [])
-  return [...homes.keys()]
-}
-
-/**
- * The courses that the learner wants to learn. Somebody without a plan stays with their latest course until it is finished, and
- * then goes back to the one before it. Nothing comes back for a learner without a goal.
- */
-function goalsOf(learning: Learning): Goals | undefined {
-  const { catalog, progress } = learning
-  if (progress.hasExplicitSelection.value)
-    return { paths: progress.selectedPaths.value, courses: progress.selectedModules.value }
-  const id = homesOf(learning)
-    .reverse()
-    .find((course) => !isFinished(learning, course))
-  if (!id) return undefined
-  const course = catalog.curriculum.degreeModules?.find((row) => row.id === id)
-  return course ? { paths: [], courses: [course] } : { paths: [pathTo(learning, id)], courses: [] }
-}
-
-/** Tells whether a topic belongs to what the learner wants to learn or to something that this builds on. */
-function neededTopics(learning: Learning): (key: string) => boolean {
-  const goals = goalsOf(learning)
-  if (!goals) return () => true
-  const { catalog } = learning
-  const courses = new Set(goals.courses.map((course) => course.id))
-  // The set grows during the loop, which also visits what was added.
-  for (const id of courses) {
-    const course = catalog.curriculum.degreeModules?.find((row) => row.id === id)
-    for (const need of course?.requires ?? []) courses.add(need)
-  }
-  const lessons = [...courses].flatMap((id) => catalog.getOrderedCourseLessons(id))
-  const ids = new Set([
-    ...goals.paths.flatMap((path) => path.ids),
-    ...catalog.getLessonStudyOrder(lessons.map((lesson) => lesson.id)),
-  ])
-  return (key) => {
-    const id = baseIdOf(learning, key)
-    return id ? ids.has(id) : courses.has(courseOf(key))
-  }
-}
-
-/** The course that needs this lesson, if the lesson comes from another one. */
-export function neededFor(learning: Learning, key: string): string | undefined {
-  const { paths = [], courses = [] } = goalsOf(learning) ?? {}
-  const own = courseOf(key)
-  const id = baseIdOf(learning, key)
-  if (paths.some((path) => path.courseId === own) || courses.some((course) => course.id === own))
-    return undefined
-  return id && paths.find((path) => path.ids.includes(id))?.courseId
 }
 
 /** Everything that builds on a topic waits when a skipped one turns out to be new to the learner. */

@@ -1,7 +1,7 @@
 import { createApp } from 'vue'
 import { createWebHashHistory, type RouterHistory } from 'vue-router'
 import App from './App.vue'
-import { courseOf } from './lib/round'
+import { courseOf } from './lib/goals'
 import { rowKey } from './lib/smallLessons'
 import {
   createLearningWorkspace,

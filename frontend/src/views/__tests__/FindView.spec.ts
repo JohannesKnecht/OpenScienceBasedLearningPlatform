@@ -273,7 +273,7 @@ describe('the search for the place of a learner', () => {
     const ideas = Object.keys(progress.progressState.ideas!)
     expect(ideas.filter((key) => key.startsWith('school-life:'))).toHaveLength(known)
     // The learner wants to learn biology. The search in between was only a detour.
-    expect(progress.progressState.start).toEqual({ course: 'biology', after: ideas.length })
+    expect(progress.progressState.homes!.pop()!.course).toBe('biology')
     app.wrapper.unmount()
   })
 

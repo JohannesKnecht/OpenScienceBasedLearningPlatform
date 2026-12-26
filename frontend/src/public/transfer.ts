@@ -51,6 +51,7 @@ const ideas = z.record(
     assumed: z.literal(true).optional(),
   }),
 )
+const home = z.strictObject({ course: id, lessons: count })
 const round = z.strictObject({
   at: timestamp,
   count,
@@ -94,7 +95,8 @@ const schema = z.strictObject({
       .regex(/^[01]{0,100}$/)
       .optional(),
     placed: z.array(id).optional(),
-    start: z.strictObject({ course: id, after: count }).optional(),
+    homes: z.array(home).max(1_000).optional(),
+    look: home.optional(),
     first: z.array(id).optional(),
     unitReviews: schedule.optional(),
     dailyLessonGoal: goal.optional(),

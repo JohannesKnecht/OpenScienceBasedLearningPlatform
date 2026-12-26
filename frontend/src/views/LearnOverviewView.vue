@@ -6,7 +6,8 @@ import NeededFor from '../components/NeededFor.vue'
 import StudyText from '../components/StudyText.vue'
 import { t } from '../lib/language'
 import { place } from '../lib/place'
-import { canFindPlace, courseOf, daysToQuestion, isFinished, textsOf } from '../lib/round'
+import { courseOf, isFinished } from '../lib/goals'
+import { canFindPlace, daysToQuestion, textsOf } from '../lib/round'
 import { lessonMinutes } from '../lib/screens'
 import { knownRoute, lessonsLearned, rowKey, solvedInRow, solvedRows } from '../lib/smallLessons'
 import { useLearningWorkspace } from '../lib/workspace'
@@ -82,15 +83,14 @@ const fresh = computed(
   () => !learned.value && !Object.keys(progress.progressState.ideas ?? {}).length,
 )
 
-/** Somebody who has chosen nothing gets another subject only after the first one is finished. */
+/** Somebody who has chosen nothing gets another subject only after the present one is finished. */
 const change = computed(() => {
-  const { lesson, needed } = ahead.value
-  const last = Object.keys(progress.progressState.ideas ?? {})
-    .map(courseOf)
-    .pop()
-  if (!lesson || !last || needed || progress.hasExplicitSelection.value) return undefined
-  if (last === courseOf(lesson) || !isFinished(workspace, last)) return undefined
-  return { before: titleOfCourse(last), title: titleOfCourse(courseOf(lesson)) }
+  const { lesson, needed, again } = ahead.value
+  const [present] = progress.progressState.homes?.slice(-1) ?? []
+  if (!lesson || again || !present || progress.hasExplicitSelection.value) return undefined
+  if (!isFinished(workspace, present.course)) return undefined
+  const title = titleOfCourse(needed ?? courseOf(lesson))
+  return { before: titleOfCourse(present.course), title }
 })
 /** The learner may know a part of the course, or what a detour teaches. */
 const mayFind = computed(() => {
