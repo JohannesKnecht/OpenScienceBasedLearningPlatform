@@ -589,6 +589,30 @@ if (smallCS) {
     })
   })
 
+  for (const words of [english, germanWords]) {
+    const de = words === germanWords
+    test(`${engine.name()}: count whole values on a phone in ${de ? 'German' : 'English'}`, async () => {
+      const lessons = opening.filter(
+        (lesson) =>
+          lesson.row === 'value-types' && ['whole-or-with-part', 'type-int'].includes(lesson.id),
+      )
+      assert.equal(lessons.length, 2)
+      await journey(320, async (tools) => {
+        const { page, press } = tools
+        await openLearn(page)
+        if (de) {
+          await press(page.getByRole('button', { name: 'Deutsch' }))
+          // Changing the language reloads the app before we can open a lesson.
+          await page.getByRole('button', { name: 'Deutsch', pressed: true }).waitFor()
+        }
+        for (const lesson of lessons) {
+          await page.goto(`${url}#/play/${lesson.course}/${lesson.row}/${lesson.id}`)
+          await learn(tools, de ? inGerman(lesson) : lesson, { words })
+        }
+      })
+    })
+  }
+
   test(`${engine.name()}: a small lesson and its question on the next day in German`, async () => {
     const lesson = inGerman(opening[0])
     await journey(360, async (tools) => {
