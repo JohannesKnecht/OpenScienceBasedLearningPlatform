@@ -2,11 +2,11 @@
 
 This page is the to-do list of the project. It tells what is published, what is under way and what comes next, so that another person or another coding agent can take over at any time. The version on `main` counts. [AGENTS.md](../AGENTS.md#take-over-and-hand-over) says how to keep it.
 
-Last change: 26 December 2026, 08:00 UTC.
+Last change: 26 December 2026, 08:45 UTC.
 
 ## What is published
 
-**The app.** A learner gets a [round](studies/daily-round/README.md) each day: a few questions about earlier lessons, then one new lesson. Each lesson has one date for its next question. Whoever knows a part of a course [finds the place to start](studies/find-the-place/README.md). A link or a file joins the progress of two devices. Typed answers count by their meaning, not by their spelling. All of it runs in the browser without an account.
+**The app.** It has one start page and three tabs: Today, Subjects and What I can do. Everything else stands in a menu. A learner gets a [round](studies/daily-round/README.md) each day: a few questions about earlier lessons, then one new lesson. Each lesson has one date for its next question. What I can do lists a sentence for each finished lesson. Every one of them can be looked at or practised again. Whoever knows a part of a course [finds the place to start](studies/find-the-place/README.md). A link or a file joins the progress of two devices. Typed answers count by their meaning, not by their spelling. All of it runs in the browser without an account.
 
 **The courses.** The catalog has 458 courses with 5,993 lessons. 329 of these courses have fewer than ten lessons, 17 have fifty or more. All these lessons have the older, long form. The [inventory](teaching-coverage.md) lists them.
 
@@ -22,9 +22,9 @@ The app and the factory can handle small lessons already. No course with them is
 
 | Work | Where | State | Next step |
 | --- | --- | --- | --- |
-| Navigation with three tabs: Today, Subjects, What I can do. Everything else moves into a menu. | [#220](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/pull/220), branch `claude/three-tabs` | Built and tested. A review found faults, which the pull request lists. | Repair them, each with a test, and merge |
-| Introduction to Computer Science as 589 small lessons and School Mathematics as 555 | [#221](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/pull/221), branch `claude/small-lessons`, starts from #220 | English is finished and checked. The German translation is running. | Add the German, run all checks and merge. Both languages come together, because German learners would see English otherwise. |
-| Small lessons for the other 456 courses | Not pushed yet, because no course is finished | A [line of courses](course-run.md#a-line-of-courses) works through them. `school-measurement`, `school-society`, `school-geometry` and `cs-number-systems` have begun. | Push each course when it is finished |
+| Introduction to Computer Science as 589 small lessons and School Mathematics as 555 | [#221](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/pull/221), branch `claude/small-lessons` | English is finished and checked. School Mathematics is finished in German too. | Merge #226 first. Then translate Computer Science, run all checks and merge. Both languages come together, because German learners would see English otherwise. |
+| Unit tests of the app on a sample of courses, so a new course never breaks them | [#226](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/pull/226), branch `claude/test-sample` | Complete, the checks are running | Merge |
+| Small lessons for the other 456 courses | Not pushed yet, because no course is finished | A [line of courses](course-run.md#a-line-of-courses) works through them. `school-measurement`, `school-society`, `school-geometry`, `cs-number-systems` and `calculus` have begun. The line pauses until 12:00 UTC on 26 December. | Start the line again and push each course when it is finished |
 
 The runs of unfinished courses lie outside the repository, on the machine of the session that makes them. If that machine is gone, start these courses again. Pushed work is never affected.
 
