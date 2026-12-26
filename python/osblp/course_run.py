@@ -21,6 +21,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -1462,6 +1463,9 @@ def main(argv=None):
         print("\n".join(map(str, batches(args.dir, run.waiting, count) if count else run.waiting)))
         return
     print(f"The draft is ready with {len(run.open)} open points in {args.dir / 'open.json'}. Inspect them, then install it:")
+    if "language" in run.scope:
+        print(shlex.join(["python", "-m", "osblp.course_translate", "apply", str(args.dir), run.scope.get("repository", ".")]))
+        return
     print(f"python -m osblp.course_extend apply {run.scope['workspace']} {args.dir / 'draft.json'} --terms {args.dir / 'rows.json'}")
 
 
