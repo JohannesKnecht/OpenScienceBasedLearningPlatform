@@ -28,7 +28,7 @@ The prompts are [translate-terms](../factory/prompts/translate-terms.md), [trans
 
 A small lesson is translated as a whole, because what the learner sees, taps and types has to fit together. A request shows each lesson as the learner meets it, with a number in front of each text. The reply gives the German text for each number. A name in a figure has the same number wherever it stands, so the learner always finds the part to tap. Fixed rules send a name back that does not fit its place in the figure, two equal choices, a screen that is too long and an explained word that the German lesson does not use.
 
-The prompts are [translate-steps](../factory/prompts/translate-steps.md) and [translate-steps-check](../factory/prompts/translate-steps-check.md). `node frontend/scripts/check-figures.ts` draws the figures of both languages and reports names that nobody could read. The factory does the same before it accepts a German lesson.
+The prompts are [translate-steps](../factory/prompts/translate-steps.md) and [translate-steps-check](../factory/prompts/translate-steps-check.md). `node frontend/scripts/check-figures.ts` draws the figures and formulas of both languages and reports what nobody could read. The factory does the same before it accepts a German lesson.
 
 ## Where the texts are
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { faults } from '../../../scripts/check-figures'
+import { faults, report } from '../../../scripts/check-figures'
 import { draw, show, textWidth } from '../figure'
 import { marks } from '../screens'
 
@@ -13,6 +13,32 @@ describe('figures of small lessons', () => {
     document.documentElement.lang = 'de'
     expect(show(-2.5)).toBe('−2,5')
     document.documentElement.lang = 'en'
+  })
+
+  it('reports formulas that a learner would see as source code', () => {
+    const steps = [
+      {
+        id: 'half',
+        lesson: 'Half of $4$ is $\\half{4}$.',
+        screens: [
+          { text: 'It costs $5 or 2 $.' },
+          { why: '`$x$` and $□ \\times 4 = 12$' },
+          { choices: [['$\\sqroot{4}$', 'No.']] },
+        ],
+        reviews: [{ solution: 'A single $ sign' }],
+      },
+      { id: 'fine', lesson: '```\nprice = "$"\n```' },
+    ]
+    const bank = { row: { words: { half: 'one of two $\\equal parts$' }, steps } }
+    expect(report(bank)).toEqual({
+      row: ['task: formula: “$\\equal parts$” cannot be drawn'],
+      half: [
+        'task: formula: “$\\half{4}$” cannot be drawn',
+        'screen 3: formula: “$\\sqroot{4}$” cannot be drawn',
+        'review 1: formula: a single $ in “A single $ sign”',
+      ],
+    })
+    expect(report({ lessons: { row: { steps } } })).toHaveProperty('half')
   })
 
   it('makes each box wide enough for its text', () => {

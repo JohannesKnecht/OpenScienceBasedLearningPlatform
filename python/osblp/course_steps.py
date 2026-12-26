@@ -589,7 +589,7 @@ class Steps(Run):
         """What only the whole course shows: repeated tasks and cards, and words that come before their explanation. The pictures are drawn once as well."""
         found, tasks, cards, home = defaultdict(list), {}, {}, {}
         for key, points in figures.drawn(lessons).items():
-            found[key] += [f"{x}. Nobody could read that on a phone, so use shorter names or fewer parts" for x in points]
+            found[key] += [figures.advice(x) for x in points]
         plain = lambda text: " ".join(text.casefold().split())
         for i, x in enumerate(lessons):
             for word in x["teaches"]:

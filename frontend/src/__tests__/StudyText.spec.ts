@@ -41,6 +41,13 @@ describe('study text', () => {
     expect(view.get('math annotation').text()).toBe('\\text{\\$5} + x')
   })
 
+  it('draws the empty box that a learner has to fill', () => {
+    const view = render('Which number fits? $□ \\times 4 = 12$')
+    expect(view.get('.katex-mathml math').text()).toContain('□×4=12')
+    expect(view.get('.katex-html').text()).toContain('□')
+    expect(view.text()).not.toContain('$')
+  })
+
   it('displays rejected input as inert text and continues with subsequent equations', () => {
     const broken = '$\\frac{<img src=x>}{b$'
     const view = render('<b>literal</b> ' + broken + ' then $x^2$.')
