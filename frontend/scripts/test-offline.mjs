@@ -177,10 +177,12 @@ export async function checkOffline(browser) {
     await page.reload()
     await page.getByRole('progressbar', { name: 'This round' }).waitFor()
     assert.deepEqual(await ideas(page), dates)
-    // The next lesson is not saved, but the pages that do not need it show no message about it.
+    await page.getByRole('link', { name: 'Close' }).click()
+    // A course outside of the plan is not saved, but the pages that do not need it show no message about it.
+    await page.getByRole('button', { name: 'Menu', exact: true }).waitFor()
+    await page.goto(site + '#/courses/module/ee-two-port')
     const alert = page.getByRole('alert').filter({ hasText: 'could not be loaded' })
     await alert.waitFor()
-    await page.getByRole('link', { name: 'Close' }).click()
     await openBackup(page)
     assert.equal(await alert.count(), 0)
     // The courses that the plan gained without a connection are not saved yet.
