@@ -8,7 +8,7 @@ A structural inventory and review suggestions. A clean row does not establish ac
 
 | Lessons in a course | Under 10 | 10–24 | 25–49 | 50–99 | 100–149 | 150–199 | 200+ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Courses | 329 | 97 | 15 | 6 | 2 | 2 | 7 |
+| Courses | 329 | 97 | 14 | 6 | 2 | 2 | 8 |
 
 A lesson counts in the last column when it has a recorded introduction, a guided example, a separate review and an explicit application target. The target still requires a reader to verify the reasoning.
 
@@ -28,8 +28,8 @@ A lesson counts in the last column when it has a recorded introduction, a guided
 | physics | 31 | 29 | 157 | 219 | 5 | 4–62 | 81 |
 | psychology | 32 | 25 | 136 | 200 | 5 | 4–25 | 64 |
 | school | 13 | 0 | 0 | 179 | 14 | 12–16 | 12 |
-| shared courses | 27 | 10 | 34 | 493 | 14 | 6–59 | 258 |
-| All | 458 | 329 | 1775 | 5993 | 5 | 4–271 | 3670 |
+| shared courses | 27 | 10 | 34 | 1048 | 14 | 6–595 | 813 |
+| All | 458 | 329 | 1775 | 6548 | 5 | 4–595 | 4225 |
 
 The final three columns count review suggestions. Inspect the specific evidence and proposed repair in the JSON report. A compact course may omit topics entirely. Compare its independent learning goals before assessing readiness.
 
@@ -488,7 +488,7 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Introduction to Psychology | 6 | 6 | 6 | 4 | 30 | 0 | 0 | 0 |
 | School Geometry | 15 | 15 | 15 | 6 | 62 | 0 | 0 | 0 |
 | School Biology | 20 | 20 | 20 | 6 | 79 | 0 | 0 | 0 |
-| School Mathematics | 40 | 40 | 40 | 11 | 148 | 0 | 0 | 5 |
+| School Mathematics | 595 | 595 | 595 | 566 | 1813 | 0 | 0 | 9 |
 | School Chemistry | 15 | 15 | 15 | 4 | 60 | 0 | 0 | 0 |
 | School Measurement and Data | 18 | 18 | 18 | 6 | 71 | 0 | 0 | 1 |
 | School Physics | 19 | 19 | 19 | 6 | 81 | 0 | 0 | 0 |

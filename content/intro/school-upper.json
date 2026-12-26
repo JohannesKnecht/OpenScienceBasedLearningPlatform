@@ -5,9 +5,7 @@
     "shortTitle": "Exponent laws",
     "objective": "Simplify products, quotients and nested powers with a common nonzero base and integer exponents.",
     "prerequisites": [
-      "school-variable",
-      "school-sign-products",
-      "school-fraction-products"
+      "school-line"
     ],
     "estimatedMinutes": 10,
     "source": {
@@ -19,7 +17,11 @@
         "term": "Power",
         "meaning": "A power is a product of equal factors. For example, $2^{3}$ is a power, because $2^{3} = 2 \\times 2 \\times 2 = 8$.",
         "question": "What is a power?",
-        "answer": "A product of equal factors."
+        "answer": "A product of equal factors.",
+        "wrong": [
+          "A sum of equal numbers.",
+          "A product of different factors."
+        ]
       },
       {
         "term": "Base of a power",
@@ -30,38 +32,10 @@
       {
         "term": "Exponent",
         "meaning": "For a positive whole number n, the exponent in $b^{n}$ tells how many factors of b to multiply.",
-        "question": "How many factors of 5 appear when you expand $5^{4}$?",
+        "question": "How many factors of 5 appear when you write out $5^{4}$?",
         "answer": "Four."
       }
     ],
-    "introduction": "A stamp doubles a pattern with every press. Three presses give $2^{3}$ copies of the original. What happens if you press twice more?",
-    "explanation": [
-      "To raise 2 to the third power means to calculate $2^{3} = 2 \\times 2 \\times 2 = 8$. The square of a number is that number times itself, so the square of 3 is $3^{2} = 9$. A power of two is a power with the base 2, such as 4 or 8. A power of ten is a power with the base 10, such as 100. A bit is the smallest piece of computer memory and holds either 0 or 1. Three bits can form $2^{3} = 8$ patterns, such as 010.",
-      "Write $2^{3} \\times 2^{2}$ as three factors of 2 followed by two more. This gives five factors, or $2^{5}$. When you multiply powers with the same base, add the exponents. A power of a power repeats the entire group, so $(2^{3})^{2}$ has two groups of three factors. Multiply those exponents to get $2^{6}$.",
-      "Division cancels matching factors. For a nonzero base, subtract the lower exponent from the upper one. Dividing $3^{2}$ by $3^{2}$ leaves 1, so $3^{0} = 1$. Dividing $3^{2}$ by $3^{4}$ leaves two factors underneath, so $3^{-2} = \\frac{1}{9}$.",
-      "For any nonzero base b, $b^{0} = 1$ and $b^{-n} = \\frac{1}{b^{n}}$ for positive whole n. These rules keep working for negative bases in brackets. A zero base with a negative exponent would require division by zero. We leave $0^{0}$ outside these rules."
-    ],
-    "example": {
-      "prompt": "A miniature printer shrinks a drawing to half its width on each pass. It runs twice, then an enlarger triples the result. What fraction of the original width remains?",
-      "steps": [
-        "Each halving divides by 2. Two passes multiply the width by $2^{-2} = \\frac{1}{4}$.",
-        "Three copies of one quarter make three quarters. The final width is $\\frac{3}{4}$ of the original."
-      ],
-      "trace": [
-        {
-          "instruction": "Express two halvings as one power of 2",
-          "label": "Width factor",
-          "result": "$2^{-2}$",
-          "alternative": "$2^{2}$"
-        },
-        {
-          "instruction": "Apply the enlargement to the shrunken drawing",
-          "label": "Final fraction",
-          "result": "$\\frac{3}{4}$",
-          "alternative": "$\\frac{1}{12}$"
-        }
-      ]
-    },
     "practice": [
       {
         "prompt": "Simplify $x^{3} \\times x^{4}$ for nonzero x.",
@@ -108,7 +82,8 @@
         "$\\frac{1}{6}$"
       ],
       "explanation": "A negative exponent places the power under 1. Three factors of 2 give 8."
-    }
+    },
+    "lesson": "Joining factors adds exponents. Repeating a group multiplies them. Cancelling subtracts them. For a nonzero base, exponent 0 gives 1, and a negative exponent puts the factors below the bar, under a 1."
   },
   {
     "id": "school-binomial",
@@ -116,7 +91,6 @@
     "shortTitle": "Two pairs of terms",
     "objective": "Use distribution twice to multiply two sums, then explain the middle term when a sum is squared.",
     "prerequisites": [
-      "school-distribute",
       "school-powers"
     ],
     "estimatedMinutes": 7,
@@ -135,44 +109,13 @@
         "term": "Square of a sum",
         "meaning": "The square of a sum multiplies the whole sum by itself. Each term multiplies both terms in the other copy.",
         "question": "Which term joins $a^2$ and $b^2$ in the expansion of $(a+b)^2$?",
-        "answer": "$2ab$."
+        "answer": "$2ab$.",
+        "wrong": [
+          "$ab$.",
+          "$a+b$."
+        ]
       }
     ],
-    "introduction": "A board game gives you $x+2$ points in each of $x+2$ rounds. Would counting $x^2+4$ points pay you in full?",
-    "explanation": [
-      "Two sets of brackets side by side mean multiplication. In $(x+2)(x+3)$, think of the second bracket as a single amount. Distribute the first bracket to get $x(x+3)+2(x+3)$. Both parts still multiply the full second amount.",
-      "Now open those brackets too. You get $x^2+3x+2x+6$. Every term on the left has met every term on the right once. Combine the two counts of $x$ to get $x^2+5x+6$.",
-      "To square $a+b$, write two copies. Multiplication gives $a^2+ab+ba+b^2$. The letters side by side mean multiplication, so $ab$ and $ba$ have the same value. Together they give $2ab$. For the game, you get $x^2+4x+4$, including the missing $4x$ points.",
-      "Keep a subtraction sign with its term. For $(x-2)^2$ the two middle products each give $-2x$. The last is $(-2)\\times(-2)=4$, so the result is $x^2-4x+4$."
-    ],
-    "example": {
-      "prompt": "Expand $(x+4)(x-3)$. A friend gets $x^2-12$. How can you check whether any term is missing?",
-      "steps": [
-        "The four must multiply both terms, including negative three. Keep the second bracket intact in both places.",
-        "The terms $-3x$ and $4x$ leave one copy of $x$. The remaining products are $x^2$ and $-12$.",
-        "The brackets give six times negative one. The expansion $x^2+x-12$ gives $4+2-12=-6$ too. Omitting the middle term gives negative eight, so that shortcut fails."
-      ],
-      "trace": [
-        {
-          "instruction": "Multiply each term in the first bracket by the full second bracket.",
-          "label": "First step",
-          "result": "$x(x-3)+4(x-3)$",
-          "alternative": "$x(x-3)+4x$"
-        },
-        {
-          "instruction": "Collect the products containing one copy of the variable.",
-          "label": "Middle term",
-          "result": "$x$",
-          "alternative": "$-7x$"
-        },
-        {
-          "instruction": "Try the value two in the original brackets.",
-          "label": "Check",
-          "result": "$-6$",
-          "alternative": "$-8$"
-        }
-      ]
-    },
     "practice": [
       {
         "prompt": "Which expansion matches $(x+3)^2$?",
@@ -181,7 +124,7 @@
           "$x^2+9$",
           "$x^2+3x+9$"
         ],
-        "explanation": "Each copy of three multiplies the other copy of $x$. The two products add to $6x$."
+        "explanation": "Each copy of three multiplies the other copy of $x$.\nThe two products add to $6x$."
       },
       {
         "prompt": "What is the middle term after expanding $(a-5)^2$?",
@@ -190,7 +133,7 @@
           "$10a$",
           "$-5a$"
         ],
-        "explanation": "Multiply $a$ by negative five in both orders. The two products have the same negative sign."
+        "explanation": "Multiply $a$ by negative five in both orders.\nThe two products have the same negative sign."
       },
       {
         "prompt": "Which expression equals $(t+2)(t+5)$?",
@@ -199,7 +142,7 @@
           "$t^2+10t+7$",
           "$t^2+10$"
         ],
-        "explanation": "The middle products add to seven copies of $t$. The last product is two times five."
+        "explanation": "Multiply every left term by every right term.\nThe middle products add to seven copies of $t$.\nThe last product is two times five."
       }
     ],
     "review": {
@@ -209,7 +152,7 @@
         "$h^2$",
         "$2a+h$"
       ],
-      "explanation": "Both mixed products remain after removing $a^2$. Their sum is $2ah$, and $h^2$ is still present."
+      "explanation": "Both mixed products remain after removing $a^2$.\nTheir sum is $2ah$, and $h^2$ is still present."
     },
     "diagnostic": {
       "prompt": "Someone writes $(x-4)(x+2)=x^2-8$. Which term must be added to the right side?",
@@ -218,8 +161,9 @@
         "$2x$",
         "$-6x$"
       ],
-      "explanation": "Two copies of $x$ and negative four copies combine to negative two copies."
-    }
+      "explanation": "Look for the middle products that are missing.\nTwo copies of $x$ and negative four copies combine to negative two copies."
+    },
+    "lesson": "Multiply every left term by every right term, each with its sign. Then collect the two middle products and test with a number."
   },
   {
     "id": "school-difference-squares",
@@ -239,7 +183,11 @@
         "term": "Difference of squares",
         "meaning": "Subtracting one square from another gives a difference of squares. It has the form $a^2-b^2$.",
         "question": "Which product equals $a^2-b^2$ for all values of $a$ and $b$?",
-        "answer": "$(a-b)(a+b)$."
+        "answer": "$(a-b)(a+b)$.",
+        "wrong": [
+          "$(a-b)(a-b)$.",
+          "$(a+b)(a+b)$."
+        ]
       },
       {
         "term": "Factoring",
@@ -254,41 +202,6 @@
         "answer": "Zero."
       }
     ],
-    "introduction": "Can you multiply nineteen by twenty-one using just twenty times twenty and one subtraction?",
-    "explanation": [
-      "Start with two equal numbers and change them by the same amount in opposite directions. One becomes $a-b$ and the other $a+b$. Multiply the brackets to get $a^2+ab-ba-b^2$. The middle terms add to zero. This leaves $a^2-b^2$.",
-      "Take twenty as the starting number and change it by one each way. The product $19\\times21$ becomes $20^2-1^2=399$. The two changes almost balance. The square of the change tells you exactly how much the product falls below four hundred.",
-      "Read the rule backwards to factor $x^2-9$. Since nine is three squared, the product is $(x-3)(x+3)$. This is different from $(x-3)^2$, where both middle terms have the same sign.",
-      "A fraction may have a whole bracket as a factor. For $\\frac{(x-3)(x+3)}{x-3}$, divide top and bottom by $x-3$ only if that factor is nonzero. The result is $x+3$ for all the allowed values. At three, the original fraction is still undefined because it divides by zero."
-    ],
-    "example": {
-      "prompt": "Simplify $\\frac{t^2-16}{t-4}$ wherever the fraction makes sense. What happens at four?",
-      "steps": [
-        "Sixteen is four squared. Opposite signs give middle terms that add to zero, leaving the required difference.",
-        "Four minus four is zero. At negative four the denominator is negative eight, which is allowed.",
-        "The other bracket is $t+4$. At five the original gives nine divided by one and the new rule gives nine too. This check does not put four back into the original fraction."
-      ],
-      "trace": [
-        {
-          "instruction": "Write the numerator as a product.",
-          "label": "Numerator",
-          "result": "$(t-4)(t+4)$",
-          "alternative": "$(t-4)^2$"
-        },
-        {
-          "instruction": "Name the value that makes the original denominator zero.",
-          "label": "Value left out",
-          "result": "4",
-          "alternative": "$-4$"
-        },
-        {
-          "instruction": "Divide both parts by the common nonzero factor.",
-          "label": "Result on allowed inputs",
-          "result": "$t+4$",
-          "alternative": "$t-4$"
-        }
-      ]
-    },
     "practice": [
       {
         "prompt": "Which product equals $a^2-25$?",
@@ -297,7 +210,7 @@
           "$(a-5)^2$",
           "$(a-25)(a+25)$"
         ],
-        "explanation": "Use five for the second number because its square is twenty-five. The middle products must have opposite signs."
+        "explanation": "5 · 5 = 25, so the number in the brackets is 5.\nThe middle products must add to zero, so the signs are opposite.\nThe product is (a − 5)(a + 5)."
       },
       {
         "prompt": "How far below $30^2$ is the product $28\\times32$?",
@@ -306,36 +219,37 @@
           "2",
           "8"
         ],
-        "explanation": "Each number differs from thirty by two. The product falls short by two squared."
+        "explanation": "28 is 2 below 30, and 32 is 2 above 30.\nThe product falls by the square of this change.\n2 · 2 = 4"
       },
       {
-        "prompt": "For $x$ different from negative two, what is $\\frac{x^2-4}{x+2}$?",
+        "prompt": "For $x$ different from $-2$, what is $\\frac{x^2-4}{x+2}$?",
         "choices": [
           "$x-2$",
           "$x+2$",
           "$x-4$"
         ],
-        "explanation": "Factor the top as $(x-2)(x+2)$. The excluded value keeps the shared factor nonzero."
+        "explanation": "2 · 2 = 4, so the top is (x − 2)(x + 2).\nx + 2 is a factor above and below.\nIt is not zero, because x is not −2. So it cancels.\nx − 2 is left."
       }
     ],
     "review": {
-      "prompt": "A learner cancels $x-6$ from $\\frac{x^2-36}{x-6}$ and says the original equals twelve at six. What went wrong?",
+      "prompt": "Somebody cancels $x-6$ in $\\frac{x^2-36}{x-6}$ and says that the original fraction equals 12 at $x=6$. What went wrong?",
       "choices": [
         "The original divides by zero there",
         "Six squared is twelve",
         "The numerator has no such factor"
       ],
-      "explanation": "The simplified rule gives twelve when fed six. The original fraction cannot accept that input."
+      "explanation": "The top is (x − 6)(x + 6), so the simpler rule is x + 6.\nIt gives 12 at x = 6.\nThe original fraction has 6 − 6 = 0 below.\nSo it cannot take this input."
     },
     "diagnostic": {
-      "prompt": "Which part of $(p-q)(p+q)$ makes the middle terms disappear?",
+      "prompt": "You multiply out $(p-q)(p+q)$. Which part of the result is zero for all values of $p$ and $q$?",
       "choices": [
         "$pq-qp$",
         "$pq+qp$",
         "$p^2-q^2$"
       ],
-      "explanation": "The products $pq$ and $qp$ are equal. Their difference is zero."
-    }
+      "explanation": "The four products are p², pq, −qp and −q².\npq and qp are equal, because the order of factors does not matter.\nSo pq − qp is zero."
+    },
+    "lesson": "Factor $a^2-b^2$ into $(a-b)(a+b)$. Then a shared bracket can cancel wherever it is not zero."
   },
   {
     "id": "school-roots",
@@ -343,7 +257,7 @@
     "shortTitle": "Square roots",
     "objective": "Distinguish the value of a square root symbol from all real numbers whose square is given.",
     "prerequisites": [
-      "school-powers"
+      "school-difference-squares"
     ],
     "estimatedMinutes": 8,
     "source": {
@@ -364,33 +278,6 @@
         "answer": "6."
       }
     ],
-    "introduction": "A square mosaic contains 64 small tiles in equal rows. Could a negative number of tiles fit across one side?",
-    "explanation": [
-      "Both $8 \\times 8$ and $(-8) \\times (-8)$ give 64. A real number is any number on the number line. A real square root is a square root that lies on the number line. A positive number has two of them, one on each side of zero. The symbol √ is called the root sign. With it, $\\sqrt{64}$ gives only 8. So there are eight tiles across the mosaic.",
-      "To find every real value of x with $x^{2} = 64$, keep both signs. The shorthand $x = \\pm 8$ means 8 or $-8$. At zero the two choices coincide. A negative number has no real square root because every real square is at least zero.",
-      "You can locate a root even when it falls between whole numbers. Since $4^{2} = 16$ and $5^{2} = 25$, $\\sqrt{20}$ lies between 4 and 5."
-    ],
-    "example": {
-      "prompt": "A game awards $x^{2}$ points for a signed move x. Which moves earn 121 points, and what is $\\sqrt{121}$?",
-      "steps": [
-        "The product $11 \\times 11$ equals 121, so $\\sqrt{121}$ is 11.",
-        "The product $(-11) \\times (-11)$ also equals 121. The possible moves are 11 and $-11$."
-      ],
-      "trace": [
-        {
-          "instruction": "Find the nonnegative number whose square is 121",
-          "label": "Principal root",
-          "result": "11",
-          "alternative": "$\\pm 11$"
-        },
-        {
-          "instruction": "Test the opposite move in the scoring rule",
-          "label": "All scoring moves",
-          "result": "11 and $-11$",
-          "alternative": "11 only"
-        }
-      ]
-    },
     "practice": [
       {
         "prompt": "Evaluate $\\sqrt{(-9)^{2}}$.",
@@ -437,7 +324,8 @@
         "$-72$ and 72"
       ],
       "explanation": "The products $12 \\times 12$ and $(-12) \\times (-12)$ each give 144."
-    }
+    },
+    "lesson": "A positive number has two real square roots, zero has one and a negative number has none. The root sign names only the root that is not below zero."
   },
   {
     "id": "school-pythagoras",
@@ -446,9 +334,7 @@
     "objective": "Calculate a side in a right triangle and check whether it could be the longest side.",
     "prerequisites": [
       "school-roots",
-      "school-perimeter",
-      "shape-triangle",
-      "school-binomial"
+      "shape-triangle"
     ],
     "estimatedMinutes": 10,
     "source": {
@@ -460,49 +346,23 @@
         "term": "Right triangle",
         "meaning": "A right triangle has one square corner, an angle measuring 90 degrees ($90^\\circ$). Its two sides meeting there are the legs.",
         "question": "What size angle makes a triangle a right triangle?",
-        "answer": "$90^\\circ$."
+        "answer": "$90^\\circ$.",
+        "wrong": [
+          "$45^\\circ$.",
+          "$180^\\circ$."
+        ]
       },
       {
         "term": "Hypotenuse",
         "meaning": "The hypotenuse is the side across from the right angle. It is the longest side.",
         "question": "How do you locate the hypotenuse of a right triangle?",
-        "answer": "Find the side opposite the right angle."
+        "answer": "Find the side opposite the right angle.",
+        "wrong": [
+          "Find a side that touches the right angle.",
+          "Find the side that looks slanted."
+        ]
       }
     ],
-    "introduction": "A gardener wants a straight path between opposite corners of a rectangular plot. Walking along two edges takes a longer route. How much paving will the shortcut need?",
-    "explanation": [
-      "The path cuts the rectangle into two right triangles. Call the legs a and b, and the hypotenuse c. Pythagoras’ theorem gives $a^{2} + b^{2} = c^{2}$. Use the same length unit for all three sides.",
-      "To see why, put four copies of the triangle inside a square of side $a + b$. Place one right angle in each corner with the legs running along the edges. The four slanted sides enclose a square of side c. Each triangle covers half a rectangle of sides a and b. Removing the four triangles leaves $(a + b)^{2}$ − 2ab = $a^{2} + b^{2}$.",
-      "Add the squared legs to find $c^{2}$. To recover a missing leg, subtract the known leg’s square from $c^{2}$. Take the positive root for a length. Check that the hypotenuse is longer than either leg."
-    ],
-    "example": {
-      "prompt": "A triangular garden has a right angle between sides of 8 m and 15 m. How much edging goes around all three sides?",
-      "steps": [
-        "The sloping edge is the hypotenuse. Its squared length is $8^{2} + 15^{2} = 64 + 225 = 289$ square metres.",
-        "Since $17^{2} = 289$, the third side is 17 m. It exceeds both given lengths.",
-        "The perimeter is $8 + 15 + 17 = 40$ metres."
-      ],
-      "trace": [
-        {
-          "instruction": "Add the squared legs",
-          "label": "Square of the longest length",
-          "result": "289 m²",
-          "alternative": "529 m²"
-        },
-        {
-          "instruction": "Take the positive root",
-          "label": "Third side",
-          "result": "17 m",
-          "alternative": "289 m"
-        },
-        {
-          "instruction": "Include every side once",
-          "label": "Total edging",
-          "result": "40 m",
-          "alternative": "23 m"
-        }
-      ]
-    },
     "practice": [
       {
         "prompt": "What is the diagonal length of a rectangle measuring 9 cm by 12 cm?",
@@ -511,45 +371,46 @@
           "21 cm",
           "225 cm"
         ],
-        "explanation": "The squared diagonal is $81 + 144 = 225$ square centimetres. Its length is 15 cm."
+        "explanation": "The diagonal is the hypotenuse, so add the squares.\n$9^2 + 12^2 = 81 + 144 = 225$\n$15 \\cdot 15 = 225$\nSo the diagonal is 15 cm long."
       },
       {
-        "prompt": "A 13 m ladder reaches 12 m up a wall perpendicular to the ground. How far is its foot from the wall?",
+        "prompt": "A 13 m ladder reaches 12 m up a wall. The wall is perpendicular to the ground. How far is the foot of the ladder from the wall?",
         "choices": [
           "5 m",
           "1 m",
           "25 m"
         ],
-        "explanation": "The ladder is the hypotenuse. The ground distance squared is $169 - 144 = 25$ square metres."
+        "explanation": "The ladder is the hypotenuse, so a leg is missing. Subtract.\n$13^2 - 12^2 = 169 - 144 = 25$\n$5 \\cdot 5 = 25$\nSo the foot is 5 m from the wall."
       },
       {
-        "prompt": "Two paths of 6 m and 8 m meet at an unknown angle. What can you conclude about the distance between their free ends?",
+        "prompt": "Two straight paths of 6 m and 8 m start at the same point. The angle between them is unknown. What can you say about the distance between their other ends?",
         "choices": [
           "More information is needed",
           "It must be 10 m",
           "It must be 14 m"
         ],
-        "explanation": "The angle changes the separation. A right angle would give 10 m, but that angle was never specified."
+        "explanation": "The distance changes with the angle.\nA right angle would give 10 m, because $36 + 64 = 100$.\nBut nobody says that the angle is a right angle."
       }
     ],
     "review": {
-      "prompt": "The longest side of a right triangle is 25 cm. One leg is 7 cm. How long is the remaining leg?",
+      "prompt": "The longest side of a right triangle is 25 cm. One leg is 7 cm. How long is the other leg?",
       "choices": [
         "24 cm",
         "18 cm",
         "32 cm"
       ],
-      "explanation": "Subtract 49 from 625 to get 576. The positive root is 24."
+      "explanation": "The longest side is the hypotenuse, so a leg is missing. Subtract.\n$25^2 - 7^2 = 625 - 49 = 576$\n$24 \\cdot 24 = 576$\nSo the other leg is 24 cm long."
     },
     "diagnostic": {
-      "prompt": "A cable runs directly from the top of a vertical 6 m pole to level ground 8 m from the base. Find its length.",
+      "prompt": "A cable runs in a straight line from the top of a vertical 6 m pole to level ground. It ends 8 m from the foot of the pole. How long is the cable?",
       "choices": [
         "10 m",
         "14 m",
         "2 m"
       ],
-      "explanation": "The cable spans the right angle. Its length is $\\sqrt{36 + 64} = 10$ metres."
-    }
+      "explanation": "Pole and ground meet at a right angle. The cable is the hypotenuse, so add.\n$6^2 + 8^2 = 36 + 64 = 100$\n$10 \\cdot 10 = 100$\nSo the cable is 10 m long."
+    },
+    "lesson": "In a right triangle $a^2 + b^2 = c^2$. Find the right angle, name the hypotenuse, then add or subtract the squares and take the positive root."
   },
   {
     "id": "school-similarity",
@@ -557,8 +418,7 @@
     "shortTitle": "Similarity",
     "objective": "Find a missing distance using corresponding sides and test whether a proposed enlargement preserves shape.",
     "prerequisites": [
-      "school-ratio",
-      "school-perimeter"
+      "school-pythagoras"
     ],
     "estimatedMinutes": 10,
     "source": {
@@ -570,60 +430,41 @@
         "term": "Similar figures",
         "meaning": "Similar figures have equal matching angles and a single positive multiplier relating all matching lengths.",
         "question": "What happens to matching angles when a figure is enlarged without changing shape?",
-        "answer": "They stay equal."
+        "answer": "They stay equal.",
+        "wrong": [
+          "They get larger.",
+          "They get smaller."
+        ]
       },
       {
         "term": "Scale factor",
         "meaning": "A scale factor is the ratio of a new length to its matching original length.",
         "question": "Which length goes on top when finding a scale factor from an original to a copy?",
-        "answer": "The length on the copy."
+        "answer": "The length on the copy.",
+        "wrong": [
+          "The length on the original.",
+          "The longer one of the two."
+        ]
       }
     ],
-    "introduction": "A print shop widens a 6 cm by 4 cm photo to 9 cm. What height keeps the people in the photo in proportion?",
-    "explanation": [
-      "Match width with width and height with height. A turn of the paper does not change which edges correspond. The new width is $\\frac{9}{6} = \\frac{3}{2}$ of the old one. Multiply 4 by $\\frac{3}{2}$ for the new height of 6 cm.",
-      "If each side grows by the same factor, their sum grows by that factor too. This lets you use the two perimeters to recover the factor. A copy can also shrink, in which case the factor lies between zero and one.",
-      "Check more than one pair of sides if you can. A 9 cm by 7 cm print would have height factor $\\frac{7}{4}$ and width factor $\\frac{3}{2}$. Those different factors would distort the photo."
-    ],
-    "example": {
-      "prompt": "A triangular flag has sides 5, 6 and 7 cm. A similar flag has perimeter 54 cm. How long is its shortest side?",
-      "steps": [
-        "The original perimeter is $5 + 6 + 7 = 18$ cm. The new perimeter is $\\frac{54}{18} = 3$ times as large.",
-        "A common positive multiplier keeps the shortest side shortest. Its new length is $3 \\times 5 = 15$ cm."
-      ],
-      "trace": [
-        {
-          "instruction": "Compare the two distances around the flags",
-          "label": "Scale factor",
-          "result": "3",
-          "alternative": "9"
-        },
-        {
-          "instruction": "Scale the matching shortest side",
-          "label": "New length",
-          "result": "15 cm",
-          "alternative": "21 cm"
-        }
-      ]
-    },
     "practice": [
       {
-        "prompt": "A model tower is 8 cm tall and 3 cm wide. A similar model is 24 cm tall. Find its width.",
+        "prompt": "A model tower is 8 cm tall and 3 cm wide. A similar model is 24 cm tall. How wide is it?",
         "choices": [
           "9 cm",
           "19 cm",
           "1 cm"
         ],
-        "explanation": "Height triples, so width triples from 3 to 9 cm."
+        "explanation": "The heights match.\nThe scale factor is 24 ÷ 8 = 3.\nThe width gets the same scale factor.\n3 × 3 = 9\nThe similar model is 9 cm wide."
       },
       {
-        "prompt": "A copy has half the original lengths. Its border measures 14 cm. Find the original border length.",
+        "prompt": "A copy has half the original lengths. The perimeter of the copy is 14 cm. How long is the original perimeter?",
         "choices": [
           "28 cm",
           "7 cm",
           "16 cm"
         ],
-        "explanation": "The copy has half the original perimeter. Double 14 cm to undo the reduction."
+        "explanation": "The copy also has half the original perimeter.\nDouble 14 cm to undo this.\n2 × 14 = 28\nThe original perimeter is 28 cm."
       },
       {
         "prompt": "Which rectangle is similar to a 4 by 10 rectangle?",
@@ -632,7 +473,7 @@
           "6 by 12",
           "8 by 15"
         ],
-        "explanation": "Multiply both sides by $\\frac{3}{2}$ to get 6 and 15. The other pairs scale the two sides differently."
+        "explanation": "6 by 15: $\\frac{6}{4} = \\frac{3}{2}$ and $\\frac{15}{10} = \\frac{3}{2}$\n6 by 12: $\\frac{6}{4} = \\frac{3}{2}$ and $\\frac{12}{10} = \\frac{6}{5}$\n8 by 15: $\\frac{8}{4} = 2$ and $\\frac{15}{10} = \\frac{3}{2}$\nOnly 6 by 15 has the same scale factor for both sides."
       }
     ],
     "review": {
@@ -642,17 +483,18 @@
         "$\\frac{5}{2}$",
         "12"
       ],
-      "explanation": "Divide the new width by the old width. The ratio $\\frac{8}{20}$ simplifies to $\\frac{2}{5}$."
+      "explanation": "Divide the new width by the old width.\nNew over old is $\\frac{8}{20}$.\nDivide top and bottom by 4 to get $\\frac{2}{5}$.\nThis is below 1, as it must be for a drawing that shrinks."
     },
     "diagnostic": {
-      "prompt": "In similar triangles, a 7 cm side matches 21 cm. What length matches the original 9 cm side?",
+      "prompt": "Two triangles are similar. A 7 cm side of the first matches a 21 cm side of the second. Another side of the first is 9 cm long. How long is its matching side in the second?",
       "choices": [
         "27 cm",
         "23 cm",
         "3 cm"
       ],
-      "explanation": "The multiplier from the first triangle to the second is $\\frac{21}{7} = 3$. Apply it to 9 cm."
-    }
+      "explanation": "The scale factor from the first to the second is $\\frac{21}{7} = 3$.\nMultiply the 9 cm side by it.\n3 × 9 = 27\nThe matching side is 27 cm long."
+    },
+    "lesson": "In similar figures, all matching lengths and the perimeters share one scale factor. Find it from one matching pair. Then multiply to get the copy or divide to get the original."
   },
   {
     "id": "school-trig",
@@ -660,7 +502,6 @@
     "shortTitle": "Triangle ratios",
     "objective": "Choose the correct pair of sides for an acute angle in a right triangle and use their ratio to find a length.",
     "prerequisites": [
-      "school-pythagoras",
       "school-similarity"
     ],
     "estimatedMinutes": 12,
@@ -673,82 +514,60 @@
         "term": "Sine",
         "meaning": "For an angle between $0^\\circ$ and $90^\\circ$ in a right triangle, sine divides the opposite leg by the hypotenuse.",
         "question": "Which length goes below the opposite leg in the sine ratio?",
-        "answer": "The hypotenuse."
+        "answer": "The hypotenuse.",
+        "wrong": [
+          "The adjacent leg.",
+          "The shorter leg."
+        ]
       },
       {
         "term": "Cosine",
         "meaning": "Cosine of an acute angle in a right triangle is the adjacent leg divided by the hypotenuse.",
         "question": "For an acute angle in a right triangle, which leg goes on top in the cosine ratio?",
-        "answer": "The adjacent leg."
+        "answer": "The adjacent leg.",
+        "wrong": [
+          "The opposite leg.",
+          "The longer leg."
+        ]
       },
       {
         "term": "Tangent ratio",
         "meaning": "The tangent of an acute angle in a right triangle is the opposite leg divided by the adjacent leg.",
         "question": "Which two lengths form the tangent ratio for an acute angle in a right triangle?",
-        "answer": "Opposite leg divided by adjacent leg."
+        "answer": "Opposite leg divided by adjacent leg.",
+        "wrong": [
+          "Opposite leg divided by hypotenuse.",
+          "Adjacent leg divided by hypotenuse."
+        ]
       }
     ],
-    "introduction": "Two skate ramps rise at the same angle. The longer ramp reaches a higher platform. What stays the same?",
-    "explanation": [
-      "Choose the angle A where the ramp meets level ground. It is acute, meaning between $0^\\circ$ and $90^\\circ$. The vertical rise is the leg opposite A. The horizontal run is the adjacent leg, which touches A. The ramp itself is the hypotenuse.",
-      "The two triangles are similar because their angles match. Each side scales by the same factor, so dividing one side by another cancels that factor. Use the names sin A for rise divided by ramp length, cos A for run divided by ramp length, and tan A for rise divided by run.",
-      "For a $30^\\circ$ incline, $\\sin 30^\\circ = \\frac{1}{2}$. A 6 m ramp rises 3 m. If you use a calculator with degrees, select degree mode. If you switch to the other acute angle, the legs trade roles while the hypotenuse stays put."
-    ],
-    "example": {
-      "prompt": "A ramp is 10 m long and rises 6 m. For the angle A at the ground, find sin A, cos A and tan A.",
-      "steps": [
-        "The rise lies opposite A. Divide it by the hypotenuse to get $\\sin A = \\frac{6}{10} = \\frac{3}{5}$.",
-        "The run squared is $10^{2} - 6^{2} = 64$. The run is 8 m, so $\\cos A = \\frac{8}{10} = \\frac{4}{5}$.",
-        "The ramp rises 6 m over a run of 8 m. This gives $\\tan A = \\frac{6}{8} = \\frac{3}{4}$."
-      ],
-      "trace": [
-        {
-          "instruction": "Compare the rise with the sloping length",
-          "label": "Sine",
-          "result": "$\\frac{6}{10}$",
-          "alternative": "$\\frac{10}{6}$"
-        },
-        {
-          "instruction": "Find the horizontal run using Pythagoras",
-          "label": "Adjacent length",
-          "result": "8 m",
-          "alternative": "4 m"
-        },
-        {
-          "instruction": "Divide the opposite leg by the adjacent one",
-          "label": "Tangent",
-          "result": "$\\frac{3}{4}$",
-          "alternative": "$\\frac{4}{3}$"
-        }
-      ]
-    },
     "practice": [
       {
-        "prompt": "A path climbs at $30^\\circ$ to level ground. The distance along the path is 14 m. Given $\\sin 30^\\circ = \\frac{1}{2}$, how high does it climb?",
+        "prompt": "A straight path climbs at $30^\\circ$ to level ground. The distance along the path is 14 m. Given $\\sin 30^\\circ = \\frac{1}{2}$, how high does it climb?",
         "choices": [
           "7 m",
           "28 m",
           "14 m"
         ],
-        "explanation": "The ratio of rise to path length is $\\frac{1}{2}$. Multiply 14 m by one half."
+        "explanation": "The height is the opposite leg, and the path is the hypotenuse.\nThe ratio of height to path length is $\\frac{1}{2}$.\nOne half of 14 m is 7 m."
       },
       {
-        "prompt": "A right triangle has hypotenuse 15 cm and $\\cos A = \\frac{4}{5}$. Find the leg touching the acute angle A.",
+        "prompt": "A right triangle has a hypotenuse of 15 cm and $\\cos A = \\frac{4}{5}$. How long is the leg that touches the acute angle A?",
         "choices": [
           "12 cm",
           "9 cm",
           "13 cm"
         ],
-        "explanation": "The adjacent leg is $\\frac{4}{5}$ of 15 cm. The 9 cm side is opposite A."
+        "explanation": "The leg that touches A is the adjacent leg.\nIt is $\\frac{4}{5}$ of 15 cm.\nOne fifth is 15 ÷ 5 = 3 cm.\nFour fifths are 4 · 3 = 12 cm.\nThe other leg is 9 cm long. It is opposite A."
       },
       {
-        "prompt": "A roof rises 2 m for a horizontal run of 5 m. What is the tangent of its angle to the horizontal?",
+        "prompt": "A straight roof rises 2 m while it covers 5 m horizontally. What is the tangent of its angle to the horizontal?",
         "choices": [
           "$\\frac{2}{5}$",
           "$\\frac{5}{2}$",
           "$\\frac{2}{7}$"
         ],
-        "explanation": "The rise is opposite the angle and the run is adjacent. Their ratio in this order is $\\frac{2}{5}$."
+        "explanation": "The rise is opposite the angle: 2 m.\nThe horizontal distance is the adjacent leg: 5 m.\nThe tangent is the opposite leg divided by the adjacent leg.\nThis is $\\frac{2}{5}$."
       }
     ],
     "review": {
@@ -758,17 +577,18 @@
         "$\\frac{12}{13}$",
         "$\\frac{13}{5}$"
       ],
-      "explanation": "The side opposite the first angle touches the second. Both ratios divide that length by the same hypotenuse."
+      "explanation": "The leg opposite the first angle touches the second angle.\nSo it is on top in both ratios.\nBoth ratios divide it by the same hypotenuse.\nThe cosine is $\\frac{5}{13}$."
     },
     "diagnostic": {
-      "prompt": "A cable makes angle B with level ground. Its horizontal reach is 12 m and $\\cos B = \\frac{3}{4}$. Find its length.",
+      "prompt": "A straight cable makes angle B with level ground. It covers 12 m horizontally, and $\\cos B = \\frac{3}{4}$. How long is the cable?",
       "choices": [
         "16 m",
         "9 m",
         "15 m"
       ],
-      "explanation": "The horizontal reach is three quarters of the cable length. Divide 12 by 3 and multiply by 4."
-    }
+      "explanation": "The horizontal distance is the adjacent leg. It is three quarters of the cable.\nOne quarter is 12 ÷ 3 = 4 m.\nFour quarters are 4 · 4 = 16 m."
+    },
+    "lesson": "Choose the angle first and name the sides from there. Then the known and the wanted side show which ratio you need."
   },
   {
     "id": "school-function",
@@ -776,8 +596,7 @@
     "shortTitle": "Function notation",
     "objective": "Read a function rule, substitute a whole expression and check whether a list of points describes a function.",
     "prerequisites": [
-      "school-line",
-      "school-powers"
+      "school-trig"
     ],
     "estimatedMinutes": 10,
     "source": {
@@ -789,55 +608,33 @@
         "term": "Function",
         "meaning": "A function assigns exactly one result, called the output, to each allowed starting value, called the input.",
         "question": "How many outputs can a function give one allowed input?",
-        "answer": "Exactly one."
+        "answer": "Exactly one.",
+        "wrong": [
+          "Exactly two.",
+          "Any number."
+        ]
       },
       {
         "term": "Function notation",
         "meaning": "In $f(x)$ the letter $f$ names the function and the parentheses hold the input $x$. Read it as “f of x”.",
         "question": "In $g(7)$, which part names the function?",
-        "answer": "The letter $g$."
+        "answer": "The letter $g$.",
+        "wrong": [
+          "The number $7$.",
+          "The brackets."
+        ]
       },
       {
         "term": "Function value",
         "meaning": "The function value at a particular input is the output for that input.",
         "question": "What does $f(3)=8$ tell you about the output for input $3$?",
-        "answer": "The output is $8$."
+        "answer": "The output is $8$.",
+        "wrong": [
+          "The output is $3$.",
+          "The output is $24$."
+        ]
       }
     ],
-    "introduction": "A game doubles your score and adds one point. If you start with five points, could two people following this rule correctly get different scores?",
-    "explanation": [
-      "Give the rule a short name. Write $f(x)=2x+1$. The left side names the result for input $x$. The right side tells you how to find it. Here $f(5)$ means use five in the rule. Only the $2$ in $2x$ multiplies the input. We get $f(5)=2\\cdot5+1=11$.",
-      "You can use a whole expression as input. For $f(a+1)$ replace every $x$ with $(a+1)$. Now $2(a+1)+1=2a+3$. Compare that with $f(a)+1=2a+2$. Adding one before doubling changes the result more than adding it afterwards.",
-      "The graph of a function is the collection of points $(x,f(x))$. The input gives the horizontal position and the output gives the height. Two different heights at one horizontal position would give the same input two outputs. Different inputs can share a height."
-    ],
-    "example": {
-      "prompt": "A rule is $g(x)=x^2-x$. Find the graph points at inputs $-2$ and $3$. Decide whether the results conflict with the function rule.",
-      "steps": [
-        "The square is $(-2)^2=4$. Subtracting $-2$ adds two, so $g(-2)=4+2=6$. The point is $(-2,6)$.",
-        "Substitute three to get $3^2-3=9-3=6$. This gives the point $(3,6)$.",
-        "The inputs differ. Both can lead to six because neither input receives two results."
-      ],
-      "trace": [
-        {
-          "instruction": "Put the first input in both places, keeping its sign inside parentheses.",
-          "label": "What is $g(-2)$?",
-          "result": "$6$",
-          "alternative": "$2$"
-        },
-        {
-          "instruction": "Use the same rule for the second input.",
-          "label": "What is $g(3)$?",
-          "result": "$6$",
-          "alternative": "$12$"
-        },
-        {
-          "instruction": "Compare the first coordinates before comparing the heights.",
-          "label": "Do these points fit a function?",
-          "result": "Yes",
-          "alternative": "No"
-        }
-      ]
-    },
     "practice": [
       {
         "prompt": "A graph includes $(4,9)$. Which second point would rule out a function of $x$?",
@@ -846,7 +643,7 @@
           "$(2,9)$",
           "$(9,4)$"
         ],
-        "explanation": "A second height at four would assign both nine and two to the same input. A second input giving nine is allowed."
+        "explanation": "Look at the input of each point first.\nA second height at four would assign both nine and two to the same input.\nA second input giving nine is allowed."
       },
       {
         "prompt": "Use $d(t)=3t-2$. What is the value of $d(-4)$?",
@@ -855,7 +652,7 @@
           "$-10$",
           "$10$"
         ],
-        "explanation": "Three copies of negative four give negative twelve. Subtracting two moves to negative fourteen."
+        "explanation": "Put the input in for $t$ and multiply first.\nThree copies of negative four give negative twelve.\nSubtracting two moves to negative fourteen."
       },
       {
         "prompt": "A rule is $p(x)=x^2+2x$. Which expression represents $p(a+1)$?",
@@ -864,7 +661,7 @@
           "$a^2+2a+1$",
           "$(a+1)^2+2a$"
         ],
-        "explanation": "The whole input goes into both places. The first square includes the added one and the second term doubles it too."
+        "explanation": "The whole input goes into both places.\nThe first square includes the added one and the second term doubles it too."
       }
     ],
     "review": {
@@ -874,7 +671,7 @@
         "$(11,2)$",
         "$(4,3)$"
       ],
-      "explanation": "Two is the input and goes first. The height is $4\\cdot2+3=11$."
+      "explanation": "Two is the input and goes first.\nThe height is $4\\cdot2+3=11$."
     },
     "diagnostic": {
       "prompt": "The points $(-1,5)$, $(0,5)$ and $(1,5)$ are the entire graph. Why can this be a function?",
@@ -883,8 +680,9 @@
         "All the heights must be different",
         "The height must equal the input"
       ],
-      "explanation": "Three different inputs can produce the same result. There is only one point above each allowed input."
-    }
+      "explanation": "Count the points above each input.\nThree different inputs can produce the same result.\nThere is only one point above each allowed input."
+    },
+    "lesson": "A function gives each allowed input exactly one output. Put the whole input in for each $x$. The input and its output make one point $(x,f(x))$ of the graph."
   },
   {
     "id": "school-domain",
@@ -892,9 +690,7 @@
     "shortTitle": "Domain and range",
     "objective": "Use stated restrictions and the rule itself to identify allowed inputs and attainable outputs.",
     "prerequisites": [
-      "school-function",
-      "school-inequality",
-      "school-roots"
+      "school-function"
     ],
     "estimatedMinutes": 10,
     "source": {
@@ -906,49 +702,23 @@
         "term": "Domain",
         "meaning": "The domain is the collection of all inputs allowed for a function.",
         "question": "Which values belong to the domain of a function?",
-        "answer": "All its allowed inputs."
+        "answer": "All its allowed inputs.",
+        "wrong": [
+          "All its possible outputs.",
+          "All the numbers in its rule."
+        ]
       },
       {
         "term": "Range",
         "meaning": "The range is the collection of output values actually reached as the input runs through the domain.",
         "question": "How can you show that a number belongs to the range?",
-        "answer": "Find an allowed input that gives that output."
+        "answer": "Find an allowed input that gives that output.",
+        "wrong": [
+          "Find that number among the allowed inputs.",
+          "Put that number into the rule as an input."
+        ]
       }
     ],
-    "introduction": "A shelf holds up to four boxes. Each box contains three balls. The rule $b(n)=3n$ accepts $n=5$ on paper. Could the shelf actually hold fifteen balls in these boxes?",
-    "explanation": [
-      "The story limits the input. The shelf allows zero through four whole boxes. List the domain as $\\{0,1,2,3,4\\}$. The braces enclose the members of a collection. The range is $\\{0,3,6,9,12\\}$. It skips some numbers between zero and twelve.",
-      "A calculation can impose a limit too. Work with real numbers, the numbers on the number line. In $q(x)=1/(x-2)$ the input two would require dividing by zero. No number multiplied by zero gives one, so two must be excluded. To exclude an output instead, ask whether any allowed input could give it.",
-      "On a graph, look along the horizontal axis for positions with a point. These inputs form the domain. Look along the vertical axis for heights you can reach. These outputs form the range. List a height just once even if many points reach it."
-    ],
-    "example": {
-      "prompt": "The rule is $s(x)=\\sqrt{x-1}$. Try every input on the number line for which the calculation works. What are the domain and range?",
-      "steps": [
-        "A square is never negative. We need $x-1\\ge 0$. Adding one gives $x\\ge 1$, and $s(1)=0$ works.",
-        "The symbol gives the principal square root, which is zero or positive. At input five the output is two, even though negative two also squares to four.",
-        "Use $x=y^2+1$. It is at least one, so it is allowed. Then $s(x)=\\sqrt{y^2}=y$ for $y\\ge 0$. Every nonnegative height occurs."
-      ],
-      "trace": [
-        {
-          "instruction": "Check what can go under the square root.",
-          "label": "Which inputs work?",
-          "result": "$x\\ge 1$",
-          "alternative": "$x\\ge 0$"
-        },
-        {
-          "instruction": "Recall which square root the symbol selects.",
-          "label": "Can $-2$ be an output?",
-          "result": "No",
-          "alternative": "Yes"
-        },
-        {
-          "instruction": "Try to produce any proposed height $y\\ge 0$.",
-          "label": "What input gives that height?",
-          "result": "$y^2+1$",
-          "alternative": "$y^2-1$"
-        }
-      ]
-    },
     "practice": [
       {
         "prompt": "A function has only the points $(1,4)$, $(2,4)$ and $(3,8)$. What is its range?",
@@ -969,7 +739,7 @@
         "explanation": "Putting negative three in the denominator gives $-3+3=0$. The other two inputs give nonzero denominators."
       },
       {
-        "prompt": "For $w(x)=x^2$ the domain is only $\\{-2,0,1\\}$. Which number is missing from the range?",
+        "prompt": "For $w(x)=x^2$ the domain is only $\\{-2,0,1\\}$. Which number is not in the range?",
         "choices": [
           "$9$",
           "$4$",
@@ -995,7 +765,8 @@
         "There is no largest input"
       ],
       "explanation": "At five the expression under the root is zero. Anything larger makes it negative."
-    }
+    },
+    "lesson": "First ask which inputs the story and the calculation allow. They form the domain. Then ask which outputs these inputs really give. They form the range."
   },
   {
     "id": "school-pieces",
@@ -1015,55 +786,33 @@
         "term": "Piecewise function",
         "meaning": "A piecewise function uses different rules on different parts of its domain.",
         "question": "What tells you which rule to use in a piecewise function?",
-        "answer": "The part of the domain containing the input."
+        "answer": "The part of the domain containing the input.",
+        "wrong": [
+          "The part of the range containing the output.",
+          "The size of the outputs that the rules give."
+        ]
       },
       {
         "term": "Open endpoint",
         "meaning": "An open endpoint is a boundary point left out of that piece, drawn as a hollow dot.",
         "question": "What does a hollow dot mean on a graph piece?",
-        "answer": "That piece leaves out the marked point."
+        "answer": "That piece leaves out the marked point.",
+        "wrong": [
+          "That piece includes the marked point.",
+          "That piece has the output 0 at this point."
+        ]
       },
       {
         "term": "Closed endpoint",
         "meaning": "A closed endpoint is a boundary point included in that piece, drawn as a filled dot.",
         "question": "How is an included endpoint marked on a graph?",
-        "answer": "With a filled dot."
+        "answer": "With a filled dot.",
+        "wrong": [
+          "With a hollow dot.",
+          "With no dot at all."
+        ]
       }
     ],
-    "introduction": "A shop weighs parcels on a scale. The scale gives a number in kilograms. For a reading below two the shop charges three coins to send a parcel. For a reading of two or more it charges five. Which price goes on a parcel when the scale reads exactly two?",
-    "explanation": [
-      "Suppose the shop accepts readings up to four kilograms. Write $w$ for the reading in kilograms. Use $p(w)=3$ when $0<w<2$ and $p(w)=5$ when $2\\le w\\le 4$. Read the conditions first. At two only the second condition holds.",
-      "Draw the scale reading across and price up. The first piece runs flat at height three from zero to two, with hollow dots at both ends. The second runs flat at height five from two to four, with filled dots at both ends. At input two the filled dot at $(2,5)$ gives the price.",
-      "Check each boundary from both sides. A hollow dot may have a filled dot at a different height for that same input. If no piece includes the input, it is outside the domain. Two filled dots at different heights for one input would break the function rule."
-    ],
-    "example": {
-      "prompt": "A graph follows $g(x)=x+1$ for $-1\\le x<2$ and $g(x)=6-x$ for $2\\le x\\le 5$. Mark both pieces at two. What value does the graph give there?",
-      "steps": [
-        "The first formula would give $2+1=3$. Its condition says strictly less than two. The hollow dot marks where that piece stops.",
-        "The sign $\\le$ allows equality. The second piece includes two and gives $6-2=4$.",
-        "Heights to the left get closer to three. At two the only included height is four. Nearby heights need not give the value at the boundary."
-      ],
-      "trace": [
-        {
-          "instruction": "Extend the first line to its boundary only to locate the dot.",
-          "label": "How should $(2,3)$ be drawn?",
-          "result": "Hollow",
-          "alternative": "Filled"
-        },
-        {
-          "instruction": "Test two against the second condition and use the matching formula.",
-          "label": "Which point is filled?",
-          "result": "$(2,4)$",
-          "alternative": "$(2,3)$"
-        },
-        {
-          "instruction": "Follow the first piece from input one towards two, then read the value at two.",
-          "label": "Which height is actually reached at input two?",
-          "result": "$4$",
-          "alternative": "$3$"
-        }
-      ]
-    },
     "practice": [
       {
         "prompt": "A graph has a hollow dot at $(3,7)$ and a filled dot at $(3,2)$. No other points have input three. What is $f(3)$?",
@@ -1072,7 +821,7 @@
           "$7$",
           "Undefined"
         ],
-        "explanation": "The filled point belongs to the graph. The hollow point shows where another piece stops without including that point."
+        "explanation": "The filled dot belongs to the graph.\nThe hollow dot is left out.\nThe filled dot has input 3 and height 2, so $f(3)=2$."
       },
       {
         "prompt": "A rule gives $a(x)=2x$ when $x\\le 1$ and $a(x)=x+4$ when $x>1$. What is $a(1)$?",
@@ -1081,7 +830,7 @@
           "$5$",
           "Both two and five"
         ],
-        "explanation": "One satisfies the first condition because equality is allowed there. Double one to get two."
+        "explanation": "The sign ≤ includes 1, so the first rule counts.\nThe sign > leaves out 1.\n2 × 1 = 2"
       },
       {
         "prompt": "One piece covers $x<0$. The only other piece covers $x>0$. What happens at zero?",
@@ -1090,27 +839,28 @@
           "The output must be zero",
           "Both pieces give a value there"
         ],
-        "explanation": "Both tests are strict. Zero passes neither one, so the rule gives no value for it."
+        "explanation": "0 is not less than 0.\n0 is not greater than 0.\nNo piece includes 0, so the function gives no output for it."
       }
     ],
     "review": {
-      "prompt": "Use $h(x)=4$ when $x<3$ and $h(x)=x-1$ when $x\\ge 3$. Which dot is hollow at the join?",
+      "prompt": "Use $h(x)=4$ when $x<3$ and $h(x)=x-1$ when $x\\ge 3$. Two dots stand above input three. Which one is hollow?",
       "choices": [
         "$(3,4)$",
         "$(3,2)$",
         "$(4,3)$"
       ],
-      "explanation": "The first piece misses input three and ends at height four. The second piece includes three and reaches height two there."
+      "explanation": "The first condition leaves out 3, so the first piece ends with a hollow dot.\nThis piece lies at height 4, so its hollow dot is $(3,4)$.\nThe second condition includes 3.\n3 − 1 = 2, so its filled dot is $(3,2)$."
     },
     "diagnostic": {
-      "prompt": "A proposed graph has filled points at $(1,2)$ and $(1,5)$. Can both stay in a function of $x$?",
+      "prompt": "Somebody draws a graph with filled dots at $(1,2)$ and $(1,5)$. Can both stay in a function of $x$?",
       "choices": [
         "No, one input has two outputs",
         "Yes, the heights differ",
         "Yes, both dots are filled"
       ],
-      "explanation": "An input must give exactly one result. These points give two different results at one."
-    }
+      "explanation": "Both dots have input 1.\nThey give the outputs 2 and 5.\nA function gives each input exactly one output, so both cannot stay."
+    },
+    "lesson": "At a boundary look for the piece that includes the input. Its rule gives the value, and its dot is filled. If no piece includes the input, there is no value."
   },
   {
     "id": "school-quadratic",
@@ -1118,10 +868,7 @@
     "shortTitle": "Quadratics",
     "objective": "Find all real solutions of a quadratic with leading coefficient one and reject values that violate a length constraint.",
     "prerequisites": [
-      "school-equation",
-      "school-roots",
-      "school-perimeter",
-      "school-difference-squares"
+      "school-pieces"
     ],
     "estimatedMinutes": 12,
     "source": {
@@ -1132,51 +879,20 @@
       {
         "term": "Quadratic equation",
         "meaning": "After simplifying and collecting terms on one side, a quadratic equation has form $ax^{2} + bx + c = 0$ with a nonzero.",
-        "question": "What is the highest power of the unknown in a simplified quadratic equation?",
-        "answer": "Two."
+        "question": "What is the highest power of $x$ in a simplified quadratic equation?",
+        "answer": "$x^2$.",
+        "wrong": [
+          "$x$.",
+          "$x^3$."
+        ]
       },
       {
         "term": "Completing the square",
         "meaning": "Completing the square rewrites a quadratic expression as a squared expression plus a constant.",
-        "question": "What constant completes $x^{2} + 6x$ into a square?",
+        "question": "What constant completes $x^2 + 6x$ into a square?",
         "answer": "9."
       }
     ],
-    "introduction": "A rectangle has area 45 square units and length four units more than its width. Can you find its width without testing every possible size?",
-    "explanation": [
-      "Write the width as x. Then $x(x + 4) = 45$, so $x^{2} + 4x - 45 = 0$. To factor this expression, find two numbers with product $-45$ and sum 4. They are 9 and $-5$. Multiply out $(x + 9)(x - 5)$ to check.",
-      "A product of two real numbers is zero exactly when at least one factor is zero. Thus $x = -9$ or $x = 5$. Only 5 can be a width. With length 9 the area is 45, as required.",
-      "You can also turn $x^{2} + 4x$ into a square. Half of 4 is 2. Add $2^{2}$ to both sides of $x^{2} + 4x = 45$ to get $(x + 2)^{2} = 49$. The middle term comes from multiplying x by 2 twice. Both signs of 7 give the same two solutions as factoring.",
-      "When the coefficient of $x^{2}$ is one, add the square of half the coefficient of x to both sides after moving the constant. A negative value on the other side of a completed square means there is no real solution."
-    ],
-    "example": {
-      "prompt": "Solve $x^{2} - 6x + 5 = 0$ by completing the square. Check the answers by factoring.",
-      "steps": [
-        "Subtract 5 to get $x^{2} - 6x = -5$. Half of $-6$ is $-3$ and its square is 9.",
-        "Adding 9 makes the left side $x^{2} - 6x + 9 = (x - 3)^{2}$. The other side is $-5 + 9 = 4$.",
-        "Since $x - 3$ equals 2 or $-2$, adding 3 gives 5 or 1. Expanding $(x - 1)(x - 5)$ returns the original left side."
-      ],
-      "trace": [
-        {
-          "instruction": "Move the constant, then square half of $-6$",
-          "label": "Amount to add on both sides",
-          "result": "9",
-          "alternative": "$-9$"
-        },
-        {
-          "instruction": "Recognize the square on the left",
-          "label": "New equation",
-          "result": "$(x - 3)^{2} = 4$",
-          "alternative": "$(x - 3)^{2} = 14$"
-        },
-        {
-          "instruction": "Use both possible values of $x - 3$",
-          "label": "Solutions",
-          "result": "1 and 5",
-          "alternative": "$-1$ and $-5$"
-        }
-      ]
-    },
     "practice": [
       {
         "prompt": "Find both solutions of $(x + 4)(x - 7) = 0$.",
@@ -1185,45 +901,46 @@
           "4 and $-7$",
           "$-4$ and $-7$"
         ],
-        "explanation": "Subtract 4 to make the first factor zero or add 7 to make the second zero."
+        "explanation": "A product is 0 only if one of its factors is 0.\n$x + 4 = 0$ gives $x = -4$.\n$x - 7 = 0$ gives $x = 7$."
       },
       {
-        "prompt": "Which constant makes $x^{2} + 10x$ into the square of x plus a number?",
+        "prompt": "Which constant must be added to $x^2 + 10x$ to get a squared bracket?",
         "choices": [
           "25",
           "5",
           "100"
         ],
-        "explanation": "Half of 10 is 5. Expanding $(x + 5)^{2}$ gives $x^{2} + 10x + 25$."
+        "explanation": "Half of 10 is 5.\n$5^2 = 25$\nTest: $(x + 5)^2 = x^2 + 10x + 25$."
       },
       {
-        "prompt": "How many real solutions does $(x + 1)^{2} = -4$ have?",
+        "prompt": "How many real solutions does $(x + 1)^2 = -4$ have?",
         "choices": [
           "None",
           "One",
           "Two"
         ],
-        "explanation": "The square of any real number is at least zero, so it cannot be $-4$."
+        "explanation": "The square of any real number is at least zero.\nSo it cannot be $-4$.\nThere is no real solution."
       }
     ],
     "review": {
-      "prompt": "Which pair solves $x^{2} - x - 12 = 0$?",
+      "prompt": "Which pair solves $x^2 - x - 12 = 0$?",
       "choices": [
         "4 and $-3$",
         "$-4$ and 3",
         "6 and $-2$"
       ],
-      "explanation": "The numbers $-4$ and 3 multiply to $-12$ and add to $-1$, giving $(x - 4)(x + 3) = 0$."
+      "explanation": "We need two numbers with the product $-12$ and the sum $-1$.\nThey are $-4$ and 3.\nSo $(x - 4)(x + 3) = 0$.\n$x - 4 = 0$ gives 4.\n$x + 3 = 0$ gives $-3$."
     },
     "diagnostic": {
-      "prompt": "A rectangle of area 32 cm² has length 4 cm more than its width. Find the width.",
+      "prompt": "A rectangle has an area of 32 cm². Its length is 4 cm more than its width. Find the width.",
       "choices": [
         "4 cm",
         "8 cm",
         "$-8$ cm"
       ],
-      "explanation": "The width w satisfies $w^{2} + 4w - 32 = 0$, or $(w - 4)(w + 8) = 0$. A width must be positive."
-    }
+      "explanation": "Call the width $w$. The length is $w + 4$.\n$w(w + 4) = 32$\n$w^2 + 4w - 32 = 0$\n8 and $-4$ have the product $-32$ and the sum 4.\n$(w - 4)(w + 8) = 0$ gives 4 and $-8$.\nA width must be positive, so it is 4 cm."
+    },
+    "lesson": "Make one side zero and look for a number pair. If no pair fits, complete the square. In a story, keep only solutions that make sense."
   },
   {
     "id": "school-exponential",
@@ -1231,8 +948,7 @@
     "shortTitle": "Repeated change",
     "objective": "Calculate the amount after a whole number of equal time intervals and distinguish a constant factor from a constant addition.",
     "prerequisites": [
-      "school-percent",
-      "school-function"
+      "school-quadratic"
     ],
     "estimatedMinutes": 10,
     "source": {
@@ -1250,83 +966,61 @@
         "term": "Exponential change",
         "meaning": "A positive amount changes exponentially when equal time intervals multiply it by the same positive factor other than one.",
         "question": "What stays constant over equal intervals in an exponential change?",
-        "answer": "The multiplier."
+        "answer": "The multiplier.",
+        "wrong": [
+          "The difference.",
+          "The new value."
+        ]
       }
     ],
-    "introduction": "A digital sketch grows by 20% each time you zoom in. Starting at 100 pixels wide, does it reach 140 pixels after two clicks?",
-    "explanation": [
-      "A 20% increase keeps the original 100% and adds 20%, giving a factor of 1.2. After one click the sketch spans 120 pixels. The next click adds 20% of 120, or 24, giving 144 pixels.",
-      "Call the starting amount A and the factor b. After n equal intervals the amount is $A \\times b^{n}$. At the start $n = 0$ and $b^{0} = 1$. A fixed increase of 20 pixels per click would instead add the same amount each time.",
-      "For a loss of 30%, keep 70% by multiplying by 0.7. A factor between zero and one gives exponential decay. If the percentage varies, multiply the individual factors in sequence."
-    ],
-    "example": {
-      "prompt": "A filter removes 20% of the dye remaining in a tank on each pass. Initially there are 250 g of dye. What remains after three passes?",
-      "steps": [
-        "Each pass leaves $100\\% - 20\\% = 80\\%$, so the remaining fraction is 0.8.",
-        "The masses after successive passes are 200 g, 160 g and 128 g. Equivalently, $250 \\times 0.8^{3} = 128$."
-      ],
-      "trace": [
-        {
-          "instruction": "Convert the percentage left into a multiplier",
-          "label": "Factor per pass",
-          "result": "0.8",
-          "alternative": "0.2"
-        },
-        {
-          "instruction": "Apply the factor to the current mass three times",
-          "label": "Final mass",
-          "result": "128 g",
-          "alternative": "100 g"
-        }
-      ]
-    },
     "practice": [
       {
-        "prompt": "A balance of 300 units grows 10% each year. What is it after two years?",
+        "prompt": "Savings of 300 units grow by 10% each year. How much are they after two years?",
         "choices": [
           "363 units",
           "360 units",
           "330 units"
         ],
-        "explanation": "Multiply 300 by 1.1 to get 330. Another 10% adds 33, giving 363."
+        "explanation": "A rise of 10% has the factor 1.1.\nAfter year 1: 300 × 1.1 = 330.\n10% of 330 is 33.\nAfter year 2: 330 + 33 = 363."
       },
       {
-        "prompt": "Which pattern shows exponential change over equal intervals?",
+        "prompt": "Each number comes one hour after the one before. Which row shows exponential change?",
         "choices": [
           "80, 40, 20, 10",
           "80, 60, 40, 20",
           "80, 40, 10, 5"
         ],
-        "explanation": "Halving 80 gives 40, then 20, then 10. The other patterns change the multiplier partway through."
+        "explanation": "80, 40, 20, 10 is multiplied by 0.5 each time.\n80, 60, 40, 20 takes away 20 each time, so its factor changes.\n80, 40, 10, 5 has the factors 0.5, then 0.25, then 0.5."
       },
       {
-        "prompt": "After two rounds of doubling, a colony has 72 cells. How many did it start with?",
+        "prompt": "A group of animals doubles its number twice. Then it has 72 animals. How many did it start with?",
         "choices": [
           "18",
           "36",
           "288"
         ],
-        "explanation": "The combined factor is $2^{2} = 4$. Divide 72 by 4 to reverse the two rounds."
+        "explanation": "Two doublings multiply by 2 × 2 = 4.\nTo go back, divide by 4.\n72 ÷ 4 = 18"
       }
     ],
     "review": {
-      "prompt": "A machine retains 85% of a liquid per cycle. Which expression gives the litres left from 40 litres after five cycles?",
+      "prompt": "A machine cleans 40 litres of a liquid in rounds. Each round keeps 85% of the liquid that is there. Which expression gives the litres left after five rounds?",
       "choices": [
         "$40 \\times 0.85^{5}$",
         "$40 \\times 0.15^{5}$",
         "$40 - 5 \\times 0.85$"
       ],
-      "explanation": "The retained fraction is 0.85. Five cycles multiply the starting amount by five copies of that factor."
+      "explanation": "The kept share is 85%, so the factor is 0.85.\nFive rounds bring this factor five times.\nThe start 40 stands there once.\nThis gives $40\\times0.85^5$."
     },
     "diagnostic": {
-      "prompt": "A price of 50 units goes up by 20%, then down by 20%. What is the final price?",
+      "prompt": "A price of 50 units goes up by 20%. Then the new price goes down by 20%. What is the final price?",
       "choices": [
         "48 units",
         "50 units",
         "52 units"
       ],
-      "explanation": "The price rises to 60. The decrease is 12 because the new price is the basis for the second percentage."
-    }
+      "explanation": "20% of 50 is 10. The price rises to 60.\nThe second 20% is taken from 60, so it is 12.\n60 − 12 = 48"
+    },
+    "lesson": "Turn the percentage change into a growth factor. Multiply by it once for each interval. After $n$ equal intervals the amount is $A\\times b^n$."
   },
   {
     "id": "school-log",
@@ -1346,7 +1040,11 @@
         "term": "Logarithm",
         "meaning": "The logarithm of a positive number to a chosen base is the exponent that gives that number.",
         "question": "What quantity does a logarithm recover from a base and a positive target?",
-        "answer": "The exponent."
+        "answer": "The exponent.",
+        "wrong": [
+          "The quotient.",
+          "The product."
+        ]
       },
       {
         "term": "Logarithm base",
@@ -1355,33 +1053,6 @@
         "answer": "3."
       }
     ],
-    "introduction": "Every picture gets one new copy each round, doubling the count. Starting with one picture, how many rounds make 64?",
-    "explanation": [
-      "The equation $2^{n} = 64$ asks for a missing exponent. We can write $n = \\log_{2} 64$, read as “log base two of sixty-four”. Six factors of 2 give 64, so the answer is 6. Check a logarithm by raising its base to your answer.",
-      "Each admissible base raised to zero gives 1. A negative exponent gives the reciprocal power, so $\\log_{2}(\\frac{1}{8}) = -3$. A positive base raised to a real exponent always gives a positive result, which rules out zero and negative targets. A base of one would always give one, so no unique exponent could be recovered.",
-      "When you start with several copies, divide the target by the starting count first. A whole number of rounds may miss the target. For example, 20 lies between $2^{4}$ and $2^{5}$. Starting at one, five doublings are needed to reach at least 20."
-    ],
-    "example": {
-      "prompt": "A club begins with 5 leaflets and triples its stock each day. After how many days will it have 405 leaflets?",
-      "steps": [
-        "The count after n days is $5 \\times 3^{n}$. Divide both sides of $5 \\times 3^{n} = 405$ by 5 to get $3^{n} = 81$.",
-        "Each extra day supplies one factor of 3. Since $3^{4} = 81$, $\\log_{3} 81 = 4$. Checking gives $5 \\times 81 = 405$."
-      ],
-      "trace": [
-        {
-          "instruction": "Divide the target by the starting amount",
-          "label": "Required factor",
-          "result": "81",
-          "alternative": "400"
-        },
-        {
-          "instruction": "Find the exponent of 3 that gives the factor",
-          "label": "Days",
-          "result": "4",
-          "alternative": "27"
-        }
-      ]
-    },
     "practice": [
       {
         "prompt": "Which exponent does $\\log_{5} 125$ give?",
@@ -1428,7 +1099,8 @@
         "$64^{3} = 4$"
       ],
       "explanation": "Use the small 4 as the base and 3 as its exponent. Multiplying $4 \\times 4 \\times 4$ gives 64."
-    }
+    },
+    "lesson": "A logarithm finds the exponent that turns a base into a positive target. For growth, divide by the start first. If the target lies between two powers, think about which whole round fits."
   },
   {
     "id": "school-probability",
@@ -1436,7 +1108,7 @@
     "shortTitle": "Independent events",
     "objective": "Calculate the chance that both events happen and check whether knowing the first outcome changes the second chance.",
     "prerequisites": [
-      "school-fraction-products"
+      "school-log"
     ],
     "estimatedMinutes": 10,
     "source": {
@@ -1454,91 +1126,61 @@
         "term": "Independent events",
         "meaning": "Two events are independent when the probability of both equals the product of their individual probabilities.",
         "question": "How do you combine the probabilities of two independent events to find the chance of both?",
-        "answer": "Multiply them."
+        "answer": "Multiply them.",
+        "wrong": [
+          "Add them.",
+          "Subtract them."
+        ]
       }
     ],
-    "introduction": "A festival game awards a badge if you roll an even number and spin a star. Why does adding those two chances overstate your chance of a badge?",
-    "explanation": [
-      "For equally likely outcomes, count how many give the event and divide by the total number. A fair six-sided die numbered 1 to 6 has three even outcomes, so the probability is $\\frac{3}{6}$. If only one of four equally likely spinner sections shows a star, the chance of a star is $\\frac{1}{4}$.",
-      "An event and its complement cover all the possibilities with no overlap. If the event has probability $p$, its complement has probability $1-p$. For the spinner, landing anywhere except the star has probability $1-1/4=3/4$.",
-      "Suppose the spin is independent of the roll. A star then occurs in one quarter of the even-roll cases. Taking a quarter of a half gives $\\frac{1}{8}$. You can also count the three winning pairs among the 24 equally likely roll and spin pairs.",
-      "Check the setup before multiplying individual chances. Removing a card from a small pack can change what remains. For two draws, multiply the first chance by the chance of the second given that the first succeeded. With independence that second chance stays the same."
-    ],
-    "example": {
-      "prompt": "A pouch holds three blue counters and two orange ones. Draw a counter at random, return it and mix thoroughly. Draw independently again. What is the chance of blue followed by orange?",
-      "steps": [
-        "Three of the five equally likely counters are blue. This gives probability $\\frac{3}{5}$.",
-        "Replacement restores all five counters. The independent second draw gives orange with probability $\\frac{2}{5}$.",
-        "Multiply $\\frac{3}{5}$ by $\\frac{2}{5}$ to obtain $\\frac{6}{25}$. Reversing the colours would give a different event."
-      ],
-      "trace": [
-        {
-          "instruction": "Count the blue counters among all counters",
-          "label": "First chance",
-          "result": "$\\frac{3}{5}$",
-          "alternative": "$\\frac{3}{2}$"
-        },
-        {
-          "instruction": "Return the first counter before counting the orange ones",
-          "label": "Second chance",
-          "result": "$\\frac{2}{5}$",
-          "alternative": "$\\frac{2}{4}$"
-        },
-        {
-          "instruction": "Find the fraction of blue cases followed by orange",
-          "label": "Chance of blue then orange",
-          "result": "$\\frac{6}{25}$",
-          "alternative": "1"
-        }
-      ]
-    },
     "practice": [
       {
-        "prompt": "One of five equal sections on a fair spinner is green. What is the probability of green on two independent spins?",
+        "prompt": "A wheel has five equal parts, and one of them is green. It is spun and stops at random under a pointer. Two spins are independent. What is the probability of green on both spins?",
         "choices": [
           "$\\frac{1}{25}$",
           "$\\frac{2}{5}$",
           "$\\frac{1}{5}$"
         ],
-        "explanation": "Each spin contributes a factor of $\\frac{1}{5}$. Only one of the 25 equally likely outcomes is green twice."
+        "explanation": "Green on one spin has probability $\\frac{1}{5}$.\nThe spins are independent, so multiply.\n$\\frac{1}{5}\\times\\frac{1}{5}=\\frac{1}{25}$.\nOnly 1 of the 25 equally likely pairs is green twice."
       },
       {
-        "prompt": "A box has two black balls and one white ball. A black ball is removed. What is the chance that the next random draw is black?",
+        "prompt": "A box has two black balls and one white ball. A black ball is taken out and not put back. What is the probability that the next random draw is black?",
         "choices": [
           "$\\frac{1}{2}$",
           "$\\frac{2}{3}$",
           "$\\frac{1}{3}$"
         ],
-        "explanation": "One black and one white ball remain. The first draw changed the chance of black."
+        "explanation": "Black balls left: 2 − 1 = 1.\nAll balls left: 3 − 1 = 2.\nThe probability is $\\frac{1}{2}$.\nThe first draw has changed the chance of black."
       },
       {
-        "prompt": "Two events each have probability $\\frac{1}{2}$. Their joint probability is $\\frac{1}{8}$. Are they independent?",
+        "prompt": "Two events each have probability $\\frac{1}{2}$. Both happen together with probability $\\frac{1}{8}$. Are they independent?",
         "choices": [
           "No, the product would be $\\frac{1}{4}$",
-          "Yes, their chances match",
-          "Yes, both can happen"
+          "Yes, the product would be $\\frac{1}{8}$",
+          "No, the product would be $1$"
         ],
-        "explanation": "The individual probabilities multiply to $\\frac{1}{4}$. The actual probability of both is smaller."
+        "explanation": "Multiply the two single probabilities.\n$\\frac{1}{2}\\times\\frac{1}{2}=\\frac{1}{4}$.\nThe real probability of both is $\\frac{1}{8}$.\nThis is smaller than the product, so the events are not independent."
       }
     ],
     "review": {
-      "prompt": "A fair coin and a fair die numbered 1 to 6 are independent. Find the probability of heads and a number above 4.",
+      "prompt": "A fair coin lands on one of its two sides, called heads and tails. A fair die is a small cube that shows a number from 1 to 6. Coin and die are independent. What is the probability of heads and a number above 4?",
       "choices": [
         "$\\frac{1}{6}$",
         "$\\frac{1}{12}$",
         "$\\frac{1}{3}$"
       ],
-      "explanation": "Two die faces qualify. Multiply $\\frac{1}{2}$ by $\\frac{2}{6}$ and simplify to $\\frac{1}{6}$."
+      "explanation": "Heads is 1 of 2 sides, so its probability is $\\frac{1}{2}$.\nAbove 4 are 5 and 6, so this probability is $\\frac{2}{6}$.\nBoth: $\\frac{1}{2}\\times\\frac{2}{6}=\\frac{2}{12}$.\nThis is the same as $\\frac{1}{6}$."
     },
     "diagnostic": {
-      "prompt": "Two independent sensors detect a signal with probabilities $\\frac{2}{3}$ and $\\frac{3}{4}$. What is the chance both detect it?",
+      "prompt": "Two smoke alarms are independent. The first notices a small fire with probability $\\frac{2}{3}$, the second with probability $\\frac{3}{4}$. What is the probability that both notice it?",
       "choices": [
         "$\\frac{1}{2}$",
         "$\\frac{5}{7}$",
         "$\\frac{1}{4}$"
       ],
-      "explanation": "The product is $\\frac{6}{12}$, which simplifies to one half."
-    }
+      "explanation": "The alarms are independent, so multiply.\n$\\frac{2}{3}\\times\\frac{3}{4}=\\frac{6}{12}$.\nThis is the same as $\\frac{1}{2}$."
+    },
+    "lesson": "First ask whether one event changes the other's chance. If not, multiply the two probabilities. If so, use the changed chance for the second one."
   },
   {
     "id": "school-slope",
@@ -1546,10 +1188,7 @@
     "shortTitle": "Tangent slope",
     "objective": "Derive the slope at a point on y = x² by simplifying the slope between two points before bringing them together.",
     "prerequisites": [
-      "school-inequality",
-      "school-difference-squares",
-      "school-decimal-products",
-      "school-function"
+      "school-probability"
     ],
     "estimatedMinutes": 12,
     "source": {
@@ -1560,56 +1199,34 @@
       {
         "term": "Secant line",
         "meaning": "A secant line joins two distinct points on a curve.",
-        "question": "How many distinct points on a curve do you choose to draw a secant line?",
-        "answer": "Two."
+        "question": "How many different points on a curve do you choose to draw a secant line?",
+        "answer": "Two.",
+        "wrong": [
+          "One.",
+          "Three."
+        ]
       },
       {
         "term": "Difference quotient",
         "meaning": "The difference quotient is the change in output divided by the nonzero change in input.",
         "question": "What goes in the denominator of a difference quotient?",
-        "answer": "The nonzero change in input."
+        "answer": "The nonzero change in input.",
+        "wrong": [
+          "The nonzero change in output.",
+          "The input of the second point."
+        ]
       },
       {
         "term": "Tangent slope",
         "meaning": "The tangent slope at a point is the value approached by secant slopes from both sides, when that value exists.",
-        "question": "What must the secant slopes approach from both sides for a finite tangent slope to exist?",
-        "answer": "The same finite value."
+        "question": "What must the secant slopes from both sides approach so that a tangent slope exists?",
+        "answer": "The same number.",
+        "wrong": [
+          "Two different numbers.",
+          "The number zero."
+        ]
       }
     ],
-    "introduction": "A skateboard track follows the curve $y = x^{2}$. The track is steeper in some places than others. How can two points help measure steepness at one spot?",
-    "explanation": [
-      "Fix the point $(a, a^{2})$. Move a horizontal distance h to a second point. Positive h goes right and negative h goes left. The second height is $(a + h)^{2}$. The slope between these points is the change in height divided by h.",
-      "Expand $(a + h)^{2}$ to get $a^{2} + 2ah + h^{2}$. Subtract the starting height $a^{2}$. The change in height is $2ah + h^{2}$, which equals $h(2a + h)$. Dividing by h leaves $2a + h$ as long as h is nonzero.",
-      "As h gets closer to zero from either side, $2a + h$ approaches 2a. This limiting slope is called the derivative of $x^{2}$ at a. Using zero in the original fraction would give $\\frac{0}{0}$. Keep the two points distinct while simplifying."
-    ],
-    "example": {
-      "prompt": "For $y = x^{2}$ at $x = 3$, compare slopes for horizontal changes of 0.1 and $-0.1$. What slope do they approach as the changes shrink?",
-      "steps": [
-        "The height goes from 9 to 9.61. Dividing the increase of 0.61 by 0.1 gives 6.1.",
-        "The height changes by $8.41 - 9 = -0.59$. The horizontal change is $-0.1$. Dividing the two negatives gives 5.9.",
-        "At $a = 3$ the secant slope is $6 + h$. From both sides the extra h approaches zero, leaving a tangent slope of 6."
-      ],
-      "trace": [
-        {
-          "instruction": "Use the heights at 3 and 3.1",
-          "label": "Slope to the right",
-          "result": "6.1",
-          "alternative": "0.61"
-        },
-        {
-          "instruction": "Use the heights at 3 and 2.9",
-          "label": "Slope to the left",
-          "result": "5.9",
-          "alternative": "$-5.9$"
-        },
-        {
-          "instruction": "Let the nonzero step shrink in the formula $2a + h$",
-          "label": "Slope at 3",
-          "result": "6",
-          "alternative": "9"
-        }
-      ]
-    },
     "practice": [
       {
         "prompt": "For $y = x^{2}$, find the secant slope between $x = 1$ and $x = 4$.",
@@ -1656,6 +1273,7 @@
         "196"
       ],
       "explanation": "At $x = a$ the limiting slope is 2a. Solving $2a = 14$ gives $a = 7$."
-    }
+    },
+    "lesson": "Take two points, write the difference quotient, cancel the nonzero $h$, and find the limit from both sides. For $y=x^2$ this gives $2x$."
   }
 ]
