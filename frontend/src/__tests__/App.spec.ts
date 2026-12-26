@@ -94,7 +94,7 @@ describe('guided learning', () => {
     // One thing to do and one way to something else.
     expect(
       [...el.querySelectorAll('main button, main a')].map((item) => item.textContent?.trim()),
-    ).toEqual(['Start', 'I know some of this', 'Choose another subject', 'I was here before'])
+    ).toEqual(['Start', 'Choose a course', 'I know some of this', 'I was here before'])
     expect(el.querySelector('.assessment-runner')).toBeNull()
     await click('Start')
     expect(router.currentRoute.value.path).toBe('/learn/program')
@@ -232,7 +232,7 @@ it('shows the cards of a case study at once in the preview and after a predictio
 
 it('sets an engineering goal and navigates to the lab and back', async () => {
   const { el, workspace, click, router } = await open('/learn')
-  await click('Choose another subject')
+  await click('Choose a course')
   expect(router.currentRoute.value.name).toBe('courses')
   const lab = el.querySelector('a[href*="lab/electrical-engineering"]')!
   lab.closest('article')!.querySelector('button')!.click()

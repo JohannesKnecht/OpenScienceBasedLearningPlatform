@@ -179,7 +179,7 @@ async function checkBrowser(engine, width) {
       }
       await press(page.getByRole('link', { name: '← Start page' }))
       await page.waitForURL(site + '#/learn')
-      await press(page.getByRole('link', { name: 'Choose another subject' }))
+      await press(page.getByRole('link', { name: 'Choose a course' }))
       await page.waitForURL(site + '#/courses')
     })
     const fields = curriculum.tracks.filter((track) => track.tags.includes('first-semester'))

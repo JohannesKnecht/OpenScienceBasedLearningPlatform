@@ -144,7 +144,7 @@ async function journey(width, run, expected) {
     if (!page.url().endsWith('#/learn'))
       await follow(page.getByRole('link', { name: '← Start page' }), 'learn')
     if (name === 'Subjects')
-      await follow(page.getByRole('link', { name: 'Choose another subject' }), 'courses')
+      await follow(page.getByRole('link', { name: 'Choose a course' }), 'courses')
   }
   const widthCheck = async () => {
     assert(
@@ -178,6 +178,29 @@ if (live && engine === chromium) {
   })
 }
 
+test(`${engine.name()} 360px: choose a course and search without scrolling on first visit`, async () => {
+  await journey(360, async ({ page, press, widthCheck }) => {
+    await page.setViewportSize({ width: 360, height: 640 })
+    await openLearn(page)
+    const inView = async (control) => {
+      await control.waitFor()
+      await page.evaluate(() => document.fonts.ready.then(() => undefined))
+      const box = await control.boundingBox()
+      assert(box && box.y >= 0 && box.y + box.height <= 640, 'Control must fit on the first screen')
+      assert.equal(await page.evaluate(() => scrollY), 0)
+      await widthCheck()
+    }
+    const choose = page.getByRole('link', { name: 'Choose a course' })
+    await inView(choose)
+    await press(choose)
+    const search = page.getByRole('searchbox', { name: 'Search courses and topics' })
+    await inView(search)
+    await press(page.getByRole('button', { name: /Show all .* programs/ }))
+    await page.getByRole('button', { name: 'Show fewer programs', expanded: true }).waitFor()
+    await widthCheck()
+  })
+})
+
 for (const width of [320, 1280]) {
   test(`${engine.name()} ${width}px: select, mix, remove and reset courses and programs`, async () => {
     await journey(width, async ({ page, press, tab, widthCheck }) => {
@@ -207,7 +230,7 @@ for (const width of [320, 1280]) {
       await press(start(page))
       await page.getByRole('heading', { name: 'What is a program?' }).waitFor()
       await press(page.getByRole('link', { name: 'Close' }))
-      await press(page.getByRole('link', { name: 'Choose another subject' }))
+      await press(page.getByRole('link', { name: 'Choose a course' }))
       const fields = page.getByRole('region', { name: 'Study programs' }).locator('[data-field]')
       await fields.first().waitFor()
       const search = page.getByRole('searchbox', { name: 'Search courses and topics' })

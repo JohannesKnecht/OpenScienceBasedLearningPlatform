@@ -37,3 +37,18 @@ it('says what the second number of a course means', async () => {
   expect(progress('machine-learning')).toMatch(/^0 of \d+ with everything it needs$/)
   app.wrapper.unmount()
 })
+
+it('puts search before the programs and keeps switching programs one tap away', async () => {
+  const app = await openApp('/courses')
+  const main = app.wrapper.get('main')
+  expect(main.get('input, [data-field]').attributes('type')).toBe('search')
+  const toggle = main.get('[aria-controls="program-tiles"]')
+  expect(toggle.attributes('aria-expanded')).toBe('false')
+  await toggle.trigger('click')
+  expect(toggle.attributes('aria-expanded')).toBe('true')
+  await app.router.push('/courses?field=field-cs')
+  expect(main.get('[aria-controls="program-tiles"]').attributes('aria-expanded')).toBe('false')
+  expect(main.get('[data-field=field-cs]').attributes('aria-current')).toBe('true')
+  expect(main.find('[data-field=field-ee]').exists()).toBe(true)
+  app.wrapper.unmount()
+})

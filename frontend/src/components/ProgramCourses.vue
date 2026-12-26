@@ -26,8 +26,8 @@ const courses = computed(() => {
       semester: isSchool.value
         ? (field.value?.grades?.[course.id] ?? -1)
         : (field.value?.semesters?.[course.id] ?? 1),
-      titles: [
-        course.title,
+      title: searchable(course.title),
+      topics: [
         ...course.moduleIds.map((id) => catalog.getModule(id)?.title),
         ...catalog
           .getOrderedCourseLessons(course.id)
@@ -43,7 +43,8 @@ const courses = computed(() => {
     .map((course) => ({
       id: course.id,
       semester: course.semester,
-      titles: [course.title, course.caseTitle, ...(course.units ?? []).map((u) => u.title)],
+      title: searchable(course.title),
+      topics: [course.caseTitle, ...(course.units ?? []).map((u) => u.title)],
     }))
   const list = [...shared, ...other]
   return field.value ? list.sort((a, b) => a.semester - b.semester) : list
@@ -61,13 +62,30 @@ function stageTitle(semester: number) {
 const stages = computed(() => [
   ...new Set(courses.value.map((item) => stageTitle(item.semester)).filter(Boolean)),
 ])
+function searchable(text: string) {
+  return text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/ß/g, 'ss')
+    .replace(/[\s·–—-]+/g, ' ')
+    .trim()
+}
+
+const search = computed(() => searchable(query.value))
 const matches = computed(() => {
-  const title = query.value.trim().toLowerCase()
-  return courses.value.filter(
+  const term = search.value
+  const list = courses.value.filter(
     (item) =>
       (!stage.value || stageTitle(item.semester) === stage.value) &&
-      (!title || item.titles.some((text) => text?.toLowerCase().includes(title))),
+      (!term ||
+        item.title.includes(term) ||
+        item.topics.some((text) => text && searchable(text).includes(term))),
   )
+  // Keep the suggested semester order inside a program. Across all programs, prefer course names.
+  if (!term || field.value) return list
+  const rank = (title: string) => (title === term ? 0 : title.includes(term) ? 1 : 2)
+  return list.sort((a, b) => rank(a.title) - rank(b.title))
 })
 const sections = computed(() => {
   const groups = new Map<string, Map<number, string[]>>()
@@ -94,13 +112,44 @@ watch(query, () => {
 </script>
 <template>
   <section v-if="courses.length" :key="fieldId" class="program" :aria-label="t('Course catalog')">
-    <div class="guide">
+    <div class="filters">
+      <label class="search">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="10" cy="10" r="7" />
+          <path d="m15 15 6 6" />
+        </svg>
+        <input
+          v-model="query"
+          type="search"
+          :aria-label="t('Search courses and topics')"
+          :placeholder="t('Search courses and topics')"
+        />
+      </label>
+      <select v-if="field && stages.length > 1" v-model="stage" :aria-label="t('Study stage')">
+        <option value="">{{ t('All stages') }}</option>
+        <option v-for="name in stages" :key="name" :value="name">{{ t(name) }}</option>
+      </select>
+    </div>
+    <!-- When typing, place the results directly beneath the keyboard's search field. -->
+    <slot v-if="!search" />
+    <div class="count">
+      <h2>{{ field?.title ?? t('All courses') }}</h2>
+      <p v-if="matches.length" class="muted" role="status">
+        {{ matches.length === 1 ? t('1 course') : t('{n} courses', { n: matches.length }) }}
+      </p>
+    </div>
+    <div v-if="field" class="guide">
       <p class="muted">
-        {{
-          field
-            ? t('Follow the suggested order or choose any courses you like.')
-            : t('Search all courses or choose a study program above.')
-        }}
+        {{ t('Follow the suggested order or choose any courses you like.') }}
         <RouterLink
           v-if="fieldId === 'field-math'"
           :to="{ name: 'courses', query: { field: 'field-school' } }"
@@ -109,23 +158,11 @@ watch(query, () => {
         <template v-if="isMedicine">{{ ' ' + t('Conceptual study only.') }}</template>
       </p>
       <RouterLink
-        v-if="field && catalog.curriculum.degreeModules?.some((m) => m.fieldId === fieldId)"
+        v-if="catalog.curriculum.degreeModules?.some((m) => m.fieldId === fieldId)"
         class="module-map"
         :to="{ name: 'graph', query: { field: fieldId } }"
         >{{ t('View connections →') }}</RouterLink
       >
-    </div>
-    <div class="filters">
-      <input
-        v-model="query"
-        type="search"
-        :aria-label="t('Search courses and topics')"
-        :placeholder="t('Search courses and topics')"
-      />
-      <select v-if="field && stages.length > 1" v-model="stage" :aria-label="t('Study stage')">
-        <option value="">{{ t('All stages') }}</option>
-        <option v-for="name in stages" :key="name" :value="name">{{ t(name) }}</option>
-      </select>
     </div>
     <div v-if="!matches.length" class="empty">
       <span role="status">{{ t('No courses match these filters.') }}</span>
@@ -143,9 +180,6 @@ watch(query, () => {
       </section>
     </template>
     <template v-else>
-      <p class="count muted" role="status">
-        {{ matches.length === 1 ? t('1 course') : t('{n} courses', { n: matches.length }) }}
-      </p>
       <CourseList :course-ids="matches.slice(0, limit).map((c) => c.id)" />
       <button
         v-if="matches.length > limit"
@@ -156,6 +190,7 @@ watch(query, () => {
         {{ t('Show more courses') }}
       </button>
     </template>
+    <div v-if="search" class="programs-after-results"><slot /></div>
   </section>
 </template>
 <style scoped>
@@ -177,6 +212,9 @@ watch(query, () => {
   text-decoration: none;
   padding-block: 8px;
 }
+.filters {
+  margin-bottom: 16px;
+}
 .filters,
 .empty {
   display: flex;
@@ -184,7 +222,8 @@ watch(query, () => {
   flex-wrap: wrap;
   align-items: center;
 }
-.filters > * {
+.filters input,
+.filters select {
   padding: 8px 11px;
   border: 1px solid var(--color-border);
   color: var(--color-heading);
@@ -195,8 +234,22 @@ watch(query, () => {
   flex: 1 1 130px;
   font-size: 16px;
 }
+.search {
+  position: relative;
+  min-width: 0;
+  flex: 3 1 240px;
+}
+.search svg {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  color: var(--color-text-soft);
+  pointer-events: none;
+}
 .filters input {
-  flex: 3 1 200px;
+  width: 100%;
+  padding-left: 40px;
 }
 .empty {
   justify-content: space-between;
@@ -228,7 +281,18 @@ h4::after {
   margin-top: 32px;
 }
 .count {
-  margin: 12px 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 10px 0 12px;
+}
+.count h2 {
+  font-size: 21px;
+}
+.programs-after-results {
+  margin-top: 20px;
 }
 .more {
   width: 100%;
