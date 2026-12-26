@@ -49,6 +49,16 @@ export function createLearningRouter(history: RouterHistory) {
         component: () => import('../views/PlayView.vue'),
       },
       {
+        path: '/can',
+        name: 'can',
+        component: () => import('../views/CanView.vue'),
+      },
+      {
+        path: '/again/:course/:row/:step?',
+        name: 'again',
+        component: () => import('../views/AgainView.vue'),
+      },
+      {
         path: '/graph',
         name: 'graph',
         component: () => import('../views/GraphView.vue'),
@@ -91,8 +101,7 @@ export function createLearningRouter(history: RouterHistory) {
         props: true,
       },
     ],
-    scrollBehavior() {
-      return { top: 0 }
-    },
+    // A step back shows the same place of the page as before.
+    scrollBehavior: (_to, _from, saved) => saved ?? { top: 0 },
   })
 }

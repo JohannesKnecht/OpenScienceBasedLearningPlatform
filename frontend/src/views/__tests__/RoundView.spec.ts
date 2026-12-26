@@ -33,7 +33,7 @@ describe('the day of a learner', () => {
     const app = await openApp('/learn', structures)
     expect(app.text()).toContain('Small alpha')
     expect(app.text()).toContain('About 5 minutes')
-    expect(app.text()).toContain('3 more lessons until you can: Use both.')
+    expect(app.text()).toMatch(/3 more lessons until you can: Use both(?!\.)/)
     // The course that this learner has chosen builds on another one, so the app promises no start from zero.
     expect(app.text()).not.toContain('You need no knowledge from school.')
     // One thing to do, one way for somebody who knows a part of it and one to something else.
@@ -59,13 +59,13 @@ describe('the day of a learner', () => {
     expect(app.text()).toContain('See you tomorrow.')
     expect(app.text()).toContain('You have learned 2 lessons. Tomorrow we see what stuck.')
     expect(app.text()).not.toContain('You need no knowledge from school.')
-    expect(app.buttons()).toEqual(['One more lesson', 'Choose another subject'])
+    expect(app.buttons()).toEqual(['One more lesson'])
 
     // A phone keeps the page open. In the morning it shows the new day without a reload.
     day(1)
     document.dispatchEvent(new Event('visibilitychange'))
     await vi.waitFor(() => expect(app.text()).not.toContain('See you tomorrow.'))
-    expect(app.buttons()).toEqual(['Start', 'Choose another subject'])
+    expect(app.buttons()).toEqual(['Start'])
     app.wrapper.unmount()
   })
 
@@ -78,11 +78,11 @@ describe('the day of a learner', () => {
     rounds.taught(rounds.step()!.key)
     await nextTick()
     expect(app.text()).toContain('See you tomorrow.')
-    expect(app.buttons()).toEqual(['One more lesson', 'Choose another subject'])
+    expect(app.buttons()).toEqual(['One more lesson'])
     day(1)
     document.dispatchEvent(new Event('visibilitychange'))
     await vi.waitFor(() => expect(app.text()).not.toContain('See you tomorrow.'))
-    expect(app.buttons()).toEqual(['Start', 'I know some of this', 'Choose another subject'])
+    expect(app.buttons()).toEqual(['Start', 'I know some of this'])
     app.wrapper.unmount()
   })
 

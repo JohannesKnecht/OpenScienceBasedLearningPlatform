@@ -1,17 +1,18 @@
 <script setup lang="ts">
-import { RouterLink, type RouteLocationRaw } from 'vue-router'
+import type { RouteLocationRaw } from 'vue-router'
 import { t } from '../lib/language'
+import BackLink from './BackLink.vue'
 
-/** One thing fills the page: only a way out and how far it goes stand above it. */
-defineProps<{ to: RouteLocationRaw; value: number; label: string }>()
+/** One thing fills the page: only a way out and how far it goes stand above it. Practice has no end that a bar could show. */
+defineProps<{ to: RouteLocationRaw; value?: number; label?: string }>()
 </script>
 
 <template>
   <header class="focus-bar">
-    <RouterLink class="close" :to="to" :aria-label="t('Close')">
+    <BackLink class="close" :to="to" :aria-label="t('Close')">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg>
-    </RouterLink>
-    <progress :value="value" max="1" :aria-label="label" />
+    </BackLink>
+    <progress v-if="label" :value="value" max="1" :aria-label="label" />
   </header>
 </template>
 

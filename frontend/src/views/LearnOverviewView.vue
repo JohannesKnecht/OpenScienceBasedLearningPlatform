@@ -4,9 +4,10 @@ import { RouterLink, useRouter } from 'vue-router'
 import JourneyArt from '../components/JourneyArt.vue'
 import NeededFor from '../components/NeededFor.vue'
 import StudyText from '../components/StudyText.vue'
+import { canOf } from '../lib/abilities'
 import { t } from '../lib/language'
 import { place } from '../lib/place'
-import { courseOf, isFinished } from '../lib/goals'
+import { courseOf, isFinished, titleOfCourse } from '../lib/goals'
 import { canFindPlace, daysToQuestion, textsOf } from '../lib/round'
 import { lessonMinutes } from '../lib/screens'
 import { knownRoute, lessonsLearned, rowKey, solvedInRow, solvedRows } from '../lib/smallLessons'
@@ -44,13 +45,12 @@ watch(
   (key) => key && content?.warm(textsOf(key)),
   { immediate: true },
 )
-const module = (id: string) => catalog.curriculum.degreeModules?.find((row) => row.id === id)
-const titleOfCourse = (id: string) => (catalog.getCourse(id) ?? module(id))?.title ?? ''
+const nameOf = (id: string) => titleOfCourse(workspace, id) ?? ''
 const next = computed(() => {
   const { lesson, questions, title, again } = ahead.value
   const minutes = (all: number) => Math.max(2, Math.ceil(all + questions / 2))
   if (!lesson) return questions ? { title, topic: t('Practice'), minutes: minutes(0) } : undefined
-  const course = titleOfCourse(courseOf(lesson))
+  const course = nameOf(courseOf(lesson))
   const row = catalog.getRow(rowKey(lesson))
   // Without its texts nobody knows how long an older lesson is. A case study has no row at all.
   if (!row?.size)
@@ -70,7 +70,7 @@ const next = computed(() => {
     topic: again ? t('Once more from the start') : row.title === title ? course : row.title,
     minutes: minutes(5),
     left: row.size - solvedInRow(row, solved),
-    can: again ? undefined : row.can,
+    can: again ? undefined : canOf(row),
   }
 })
 /** The learner has finished a round today. */
@@ -90,8 +90,7 @@ const change = computed(() => {
   const [present] = progress.progressState.homes?.slice(-1) ?? []
   if (!lesson || again || !present || progress.hasExplicitSelection.value) return undefined
   if (!isFinished(workspace, present.course)) return undefined
-  const title = titleOfCourse(needed ?? courseOf(lesson))
-  return { before: titleOfCourse(present.course), title }
+  return { before: nameOf(present.course), title: nameOf(needed ?? courseOf(lesson)) }
 })
 /** The learner may know a part of the course, or what a detour teaches. */
 const mayFind = computed(() => {
@@ -218,7 +217,8 @@ function reset() {
       }}
       <strong><StudyText :text="next.can" /></strong>
     </p>
-    <RouterLink v-if="next" class="others" to="/courses">{{
+    <!-- Later the tabs lead there. -->
+    <RouterLink v-if="next && !learned" class="others" to="/courses">{{
       t('Choose another subject')
     }}</RouterLink>
     <RouterLink v-if="fresh && hasBackup" class="others" to="/backup">{{

@@ -32,7 +32,7 @@ Suppose a photograph shrinks from 100 pixels to 80. Will enlarging it by 20% res
 
 I use the same principles to [build and review courses](docs/lesson-evaluation.md). An author can trace a difficult step to its first explanation, check for a direct recall question and give a separate solver an unfamiliar problem without the answer key.
 
-**Going offline?** Open **Backup**. Once you see *Ready offline*, the app, your study plan and the courses you have started work without a connection in the same browser as long as it keeps the saved data. You can also choose **Download offline app**, with your courses or with all of them, and open the HTML file directly in a browser.
+**Going offline?** Open the **Menu** and choose **Save my progress**. Once you see *Ready offline*, the app, your study plan and the courses you have started work without a connection in the same browser as long as it keeps the saved data. You can also choose **Download offline app**, with your courses or with all of them, and open the HTML file directly in a browser.
 
 **Taking your progress with you?** The app file contains no personal history. Save a separate JSON backup and import it in the new copy. From the website you can also create a transfer link or a QR code for a short link. Keep backups private. Anyone with the file or link can read your progress.
 
@@ -55,7 +55,7 @@ Both programs use the same four instructions. Changing their order changes the r
 
 ## How a round works
 
-Open **Learn** and choose **Start**. A round has a few questions about earlier lessons and then usually one new lesson. After each round you decide whether to go on or to stop for today.
+Open **Today** and choose **Start**. A round has a few questions about earlier lessons and then usually one new lesson. After each round you decide whether to go on or to stop for today.
 
 | Part | What you do | What the platform does |
 | --- | --- | --- |
@@ -70,6 +70,14 @@ If more than five questions wait, the round has only questions, at most eight. T
 A card asks **“What is a computer?”** Its entire answer is **“A machine that follows steps to process information.”** The lamp experiment belongs in the lesson. The stamp machine asks you to apply the idea in a new setting. Keeping these separate makes it clear what each question checks.
 
 **Remembering a definition and applying it are separate achievements.** Knowing a card cannot unlock a lesson. A hint can help you understand a worked example, but the practice questions still ask you to solve a problem independently.
+
+## See what you can do
+
+After your first lesson, the app has three tabs. **Today** starts the next round. **Subjects** holds all courses. **What I can do** lists what you have learned in short sentences, the newest first. The small lessons of a finished topic share one sentence.
+
+Tap on a sentence to try it again. You get one problem after another and stop whenever you like. A right answer does not move the next date, unless a question about the lesson was due anyway. After a miss the next question comes tomorrow. Only a lesson that you have missed three times in a row rests for two weeks.
+
+The page also counts your lessons and the days on which you have learned. A day off takes nothing away.
 
 ## If you know a part already
 
@@ -122,7 +130,7 @@ Open a course title to explore all its lessons, flashcards, exercises and worked
 
 ## What can I study?
 
-Search the full catalog in **Courses** or choose one of 13 university programs or School · K–12. Each university plan starts at Semester 1. Pick any combination across fields. If you finish Calculus I while studying physics, that progress carries over to engineering.
+Search the full catalog in **Subjects** or choose one of 13 university programs or School · K–12. Each university plan starts at Semester 1. Pick any combination across fields. If you finish Calculus I while studying physics, that progress carries over to engineering.
 
 | Study program | Examples of courses |
 | --- | --- |
@@ -201,7 +209,7 @@ The courses vary in depth. Their labels describe suggested study stages. A short
 
 ## From practice to independent work
 
-In **Courses**, choose **Try a challenge**. Make a prediction, work through the problem on paper or in code, then reveal the worked checks. The **Final problem** combines several skills. Reveal one solution at a time and score your reasoning. This self-assessment leaves your mastery record unchanged.
+In **Subjects**, choose **Try a challenge**. Make a prediction, work through the problem on paper or in code, then reveal the worked checks. The **Final problem** combines several skills. Reveal one solution at a time and score your reasoning. This self-assessment leaves your mastery record unchanged.
 
 For example, the prototype in Electrical Engineering I delivers 10 W to a heater. Can a different choice of components guarantee at least 4 W in **every** unit that leaves the factory?
 
@@ -244,7 +252,7 @@ Coverage varies by course. The [coverage inventory](docs/teaching-coverage.md) s
 
 ### Can a teacher inspect the material before using it?
 
-Yes. Open **Courses** and select a title. Browse its lessons, flashcards, exercises and solutions without adding it to a plan. The **How it works** page also includes an interactive example. The public app keeps your learning history on your device.
+Yes. Open **Subjects** and select a title. Browse its lessons, flashcards, exercises and solutions without adding it to a plan. The page **Why the app works this way** in the menu also includes an interactive example. The public app keeps your learning history on your device.
 
 ## Technical details
 

@@ -1086,6 +1086,9 @@ function changeCourse(id: string): void {
   }
 }
 @media (max-height: 540px) {
+  .map-legend {
+    display: none;
+  }
   @container (min-width: 550px) {
     .graph-layout.inspecting {
       grid-template-columns: minmax(0, 1fr) 260px;

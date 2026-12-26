@@ -10,6 +10,8 @@ const props = defineProps<{
   assessment: Assessment
   /** The ID of a text that belongs to the button at the end. */
   note?: string
+  /** What the button at the end says. */
+  onward?: string
   /** Store nothing, because the learner only looks for their place. */
   trial?: boolean
 }>()
@@ -49,7 +51,7 @@ async function finish({ passed, itemResults }: AssessmentRunResult) {
         :aria-describedby="note"
         @click="emit('next')"
       >
-        {{ t('Continue') }}
+        {{ onward ?? t('Continue') }}
       </button>
     </template>
   </div>

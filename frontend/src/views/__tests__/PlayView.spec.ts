@@ -35,7 +35,7 @@ describe('a small lesson', () => {
     await type('2')
     await press('Save & continue')
     expect(wrapper.text()).toContain('Now you can')
-    expect(wrapper.text()).toContain('Use alpha.')
+    expect(wrapper.get('h1').text()).toBe('Use alpha')
     expect(wrapper.text()).toContain('1 of 3 lessons')
     expect(workspace.progress.progressState.solvedUnits).toEqual(['cs-structures:contract/alpha'])
 

@@ -232,7 +232,7 @@ it('shows the cards of a case study at once in the preview and after a predictio
 
 it('sets an engineering goal and navigates to the lab and back', async () => {
   const { el, workspace, click, router } = await open('/learn')
-  await click('Courses')
+  await click('Choose another subject')
   expect(router.currentRoute.value.name).toBe('courses')
   const lab = el.querySelector('a[href*="lab/electrical-engineering"]')!
   lab.closest('article')!.querySelector('button')!.click()
@@ -240,7 +240,7 @@ it('sets an engineering goal and navigates to the lab and back', async () => {
   expect(workspace.progress.targetLessonIds.value).toContain('ee-divider')
   await click('Open lab')
   expect(el.querySelector('h1')?.textContent).toContain('Design a sensor input')
-  await click('← Courses')
+  await click('← Subjects')
   expect(router.currentRoute.value.name).toBe('courses')
   expect(el.querySelector('.courses .active h2')?.textContent).toBe('Electrical Engineering I')
 })

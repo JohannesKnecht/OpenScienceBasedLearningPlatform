@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import { nextTick, onUnmounted, ref, shallowRef, useId, type Component } from 'vue'
+import { nextTick, onUnmounted, ref, shallowRef, useId } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import CourseExercise from '../components/CourseExercise.vue'
 import EnglishNote from '../components/EnglishNote.vue'
-import FlashcardPrompt from '../components/FlashcardPrompt.vue'
 import FocusBar from '../components/FocusBar.vue'
-import InlineReview from '../components/InlineReview.vue'
 import NewToMe from '../components/NewToMe.vue'
+import { partOf, type Part } from '../components/questionPart'
 import RoundEnd from '../components/RoundEnd.vue'
 import StudyText from '../components/StudyText.vue'
 import { courseOf } from '../lib/goals'
@@ -20,7 +18,6 @@ import {
   textsOf,
   titleOf,
   type After,
-  type Recall,
   type RoundStep,
   type Shown,
 } from '../lib/round'
@@ -34,15 +31,7 @@ const route = useRoute()
 const router = useRouter()
 
 const note = useId()
-/** Each part tells how the first try went and shows its slot at the end. */
-function partOf(question: Recall, long: boolean): { part: Component; props: object } {
-  if (question.kind === 'problem')
-    return { part: CourseExercise, props: { unit: question.problem, active: true, review: true } }
-  if (question.kind === 'card')
-    return { part: FlashcardPrompt, props: { card: question.card, stay: long } }
-  return { part: InlineReview, props: { assessment: question.assessment } }
-}
-interface Asked extends ReturnType<typeof partOf>, Shown {
+interface Asked extends Part, Shown {
   title: string
   since: string
   /** The last question about it was asked two weeks ago or earlier. */

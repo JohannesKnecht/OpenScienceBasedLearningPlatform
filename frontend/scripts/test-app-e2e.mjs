@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { preview } from 'vite'
+import { reply } from './questions.mjs'
 
 // Exercise the real compiled public app from a new, isolated browser profile.
 // Do not inject a learner state, mock the scheduler, or call Vue internals.
@@ -100,8 +101,8 @@ async function journey(width, run, expected) {
     for (const type of ['mousedown', 'mouseup', 'click', 'scroll', 'resize'])
       addEventListener(type, note, { capture: true })
   })
-  // WebKit moves the hit area of the fixed sidebar only with the scroll event, which can come
-  // later than the scroll. No human clicks that fast, so wait for the event and three still frames.
+  // WebKit moves the hit area of the fixed tabs only with the scroll event, which can come later
+  // than the scroll. No human clicks that fast, so wait for the event and three still frames.
   const settled = () =>
     page.evaluate(
       () =>
@@ -122,20 +123,28 @@ async function journey(width, run, expected) {
     if (mobile) await control.tap()
     else await control.click()
   }
-  const tab = async (name) => {
+  const follow = async (link, path) => {
     await settled()
-    await press(
-      page
-        .getByRole('navigation', { name: 'Primary navigation' })
-        .getByRole('link', { name, exact: true }),
-    )
+    await press(link)
     try {
-      await page.waitForURL(`**/#/${name.toLowerCase()}`)
+      await page.waitForURL(`**/#/${path}`)
     } catch (cause) {
       const events = await page.evaluate(() => window.lastEvents.join('\n'))
-      const state = `${name} tab did not open. URL: ${page.url()}. Browser errors: ${errors.join(', ') || 'none'}. Last events:\n${events}`
+      const state = `The page ${path} did not open. URL: ${page.url()}. Browser errors: ${errors.join(', ') || 'none'}. Last events:\n${events}`
       throw new Error(state, { cause })
     }
+  }
+  const tabs = page.getByRole('navigation', { name: 'Primary navigation' })
+  const paths = { Today: 'learn', Subjects: 'courses', 'What I can do': 'can' }
+  /** Before the first lesson there are no tabs. The start page leads to the subjects, and every other page leads back. */
+  const tab = async (name) => {
+    await page.locator('.workspace-topbar').waitFor()
+    if (await tabs.count())
+      return follow(tabs.getByRole('link', { name, exact: true }), paths[name])
+    if (!page.url().endsWith('#/learn'))
+      await follow(page.getByRole('link', { name: '← Start page' }), 'learn')
+    if (name === 'Subjects')
+      await follow(page.getByRole('link', { name: 'Choose another subject' }), 'courses')
   }
   const widthCheck = async () => {
     assert(
@@ -181,7 +190,7 @@ for (const width of [320, 1280]) {
       }
       /** The start page names a lesson that can really be started. */
       const begin = async () => {
-        await tab('Learn')
+        await tab('Today')
         const name = await topic.innerText()
         await press(start(page))
         await page.getByRole('progressbar', { name: 'This round' }).waitFor()
@@ -223,7 +232,7 @@ for (const width of [320, 1280]) {
       await chosen('Physics I · Mechanics')
       // The new plan replaces the open round, and its first lesson can be learned.
       assert.notEqual(await begin(), 'INTRODUCTION TO COMPUTER SCIENCE')
-      await tab('Courses')
+      await tab('Subjects')
       await press(page.getByRole('link', { name: 'Physics', exact: true }))
       const bulk = page.getByRole('group', { name: 'Entire study program' })
       await press(bulk.getByRole('button', { name: 'Add entire program' }))
@@ -233,7 +242,7 @@ for (const width of [320, 1280]) {
       const all = await plan.count()
       assert(all > 5, 'The whole program is in the plan')
       await widthCheck()
-      await tab('Courses')
+      await tab('Subjects')
       await search.fill('Introduction to Biology')
       await press(page.getByRole('button', { name: 'Add course, Introduction to Biology' }))
       await plan.nth(all).waitFor()
@@ -243,15 +252,15 @@ for (const width of [320, 1280]) {
       await chosen('Introduction to Biology')
       await begin()
       await page.reload()
-      await tab('Courses')
+      await tab('Subjects')
       await chosen('Introduction to Biology')
       await press(page.getByRole('button', { name: 'Clear selection' }))
       assert.equal(await plan.count(), 0)
-      await tab('Learn')
+      await tab('Today')
       await start(page).waitFor()
       await widthCheck()
       // The default all-program selection must also be focusable directly.
-      await tab('Courses')
+      await tab('Subjects')
       await press(page.getByRole('link', { name: 'Physics', exact: true }))
       await press(bulk.getByRole('button', { name: 'Focus this program' }))
       await bulk.getByRole('button', { name: 'Remove program courses', pressed: true }).waitFor()
@@ -269,22 +278,31 @@ test(`${engine.name()}: a new learner, a wrong answer, the end of a round and th
   const document = JSON.parse(readFileSync('src/content/curriculum.json', 'utf8'))
   const [review] = document.assessments.find((row) => row.id === 'program-review-check').items
   const second = document.lessons.find((row) => row.id === 'input-output')
-  await journey(390, async ({ page, press, widthCheck }) => {
+  await journey(390, async ({ page, press, tab, widthCheck }) => {
+    const tabs = page.getByRole('navigation', { name: 'Primary navigation' })
+    /** Also a small phone shows the button without scrolling, and no second one next to it. */
+    const checkButton = async (name) => {
+      await page.setViewportSize({ width: 360, height: 640 })
+      const button = page.locator('main').getByRole('button')
+      assert.deepEqual(await button.allInnerTexts(), [name])
+      const { y, height } = await button.boundingBox()
+      const end = (await tabs.count()) ? (await tabs.boundingBox()).y : 640
+      assert(y + height <= end, `The button ends at ${y + height} of ${end} pixels`)
+      await page.setViewportSize({ width: 390, height: 844 })
+    }
     await page.clock.setFixedTime(new Date('2026-01-12T22:00:00+01:00'))
     await openLearn(page)
-    // Also a small phone shows without scrolling what the app promises, what comes first and the button.
-    await page.setViewportSize({ width: 360, height: 640 })
     await page.getByText('You need no knowledge from school.').waitFor()
     await page.getByRole('heading', { name: 'What is a program?' }).waitFor()
-    const { y, height } = await start(page).boundingBox()
-    assert(y + height <= 640, `The start button ends at ${y + height} of 640 pixels`)
-    await page.setViewportSize({ width: 390, height: 844 })
+    // Nothing has been learned yet, so there is only one thing to do.
+    assert.equal(await tabs.count(), 0)
+    await checkButton('Start')
     // Nobody has to choose a subject first.
     await press(start(page))
     const bar = page.getByRole('progressbar', { name: 'This round' })
     await page.locator('.term-list').waitFor()
     // Nothing but the lesson and a way out.
-    assert.equal(await page.getByRole('navigation', { name: 'Primary navigation' }).count(), 0)
+    assert.equal(await tabs.count(), 0)
     assert.equal(await bar.getAttribute('value'), '0')
     await press(page.getByRole('button', { name: 'Lit', exact: true }))
     await press(page.getByRole('link', { name: /Start practice/ }))
@@ -328,6 +346,8 @@ test(`${engine.name()}: a new learner, a wrong answer, the end of a round and th
     await rest.waitFor()
     await page.clock.setFixedTime(new Date('2026-01-13T07:00:00+01:00'))
     await page.reload()
+    await start(page).waitFor()
+    await checkButton('Start')
     await press(start(page))
     await page.getByText('Last seen yesterday').waitFor()
     // A miss shows the reason and brings another question in the same round.
@@ -344,29 +364,58 @@ test(`${engine.name()}: a new learner, a wrong answer, the end of a round and th
     await press(page.getByRole('link', { name: 'Close' }))
     // The round is still open, and the button says so.
     await page.getByRole('button', { name: 'Go on', exact: true }).waitFor()
+
+    // The list names what the learner can do. They try it again and miss it, but the date stays as the round has set it.
+    await tab('What I can do')
+    await page.getByText('1 lesson learned').waitFor()
+    await page.getByText('2 days with learning').waitFor()
+    await widthCheck()
+    const idea = () =>
+      page.evaluate(
+        () =>
+          JSON.parse(localStorage.getItem('osblp.learning.progress.v1')).ideas[
+            'computer-science:program'
+          ],
+      )
+    const missed = await idea()
+    const line = page.getByRole('link', { name: /^What is a program\?/ })
+    const question = () => page.locator('.again .body').innerText()
+    for (const way of ['Go on practising', 'Close']) {
+      await press(line)
+      await page.waitForURL('**/#/again/computer-science/program')
+      assert.equal(await tabs.count(), 0)
+      const first = await question()
+      await reply(page, press, document, false)
+      await widthCheck()
+      // A look at the lesson leads back to the next question and not to the start of the practice.
+      await press(page.getByRole('link', { name: 'Look at it again' }))
+      await page.waitForURL('**/#/courses/computer-science?lesson=program&from=again')
+      await widthCheck()
+      await press(page.getByRole('link', { name: way, exact: true }))
+      await page.waitForURL('**/#/again/computer-science/program')
+      assert.notEqual(await question(), first)
+      await reply(page, press, document, true)
+      await press(page.getByRole('link', { name: 'Back to my list' }))
+      await line.waitFor()
+    }
+    assert.deepEqual(await idea(), missed)
+    // The pages about the app stay out of the way, but everybody finds them.
+    await press(page.getByRole('button', { name: 'Menu', exact: true }))
+    await press(page.getByRole('link', { name: 'Save my progress' }))
+    await page.waitForURL('**/#/backup')
+    await page.getByRole('heading', { level: 1, name: 'Your progress' }).waitFor()
+    await widthCheck()
+    await tab('Today')
+    await page.getByRole('button', { name: 'Go on', exact: true }).waitFor()
   })
 })
 
 test(`${engine.name()}: a learner who knows a part finds the place to start and gets a question about it later`, async () => {
   const document = JSON.parse(readFileSync('src/content/curriculum.json', 'utf8'))
-  const items = document.assessments.flatMap((row) => row.items)
   await journey(360, async ({ page, press, widthCheck }) => {
     const button = (name) => page.getByRole('button', { name, exact: true })
     const known = page.getByText('From a topic that we take as known')
-    const answer = async (right) => {
-      const text = await page.locator('main').innerText()
-      const item = items.find(({ prompt }) => text.includes(prompt))
-      assert(item, 'No published question fits: ' + text)
-      if (item.options) {
-        const option = item.options.find((one) => (one === item.correctAnswer) === right)
-        await page.getByRole('radio', { name: option, exact: true }).check()
-      } else
-        await page
-          .locator('main')
-          .getByRole('textbox')
-          .fill(right ? item.correctAnswer : '-1')
-      await press(button('Check answer'))
-    }
+    const answer = (right) => reply(page, press, document, right)
     await page.clock.setFixedTime(new Date('2026-01-12T19:00:00+01:00'))
     await openLearn(page)
     await press(page.getByRole('link', { name: 'I know some of this', exact: true }))

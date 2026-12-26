@@ -13,7 +13,7 @@ const { targetLessonIds, selectedModules, clearTargetLessons, selectedPaths, tog
   <div class="catalog">
     <header>
       <div class="catalog-heading">
-        <h1 class="page-title">{{ t('Courses') }}</h1>
+        <h1 class="page-title">{{ t('Subjects') }}</h1>
         <button
           v-if="targetLessonIds.length || selectedModules.length"
           class="ui-button"

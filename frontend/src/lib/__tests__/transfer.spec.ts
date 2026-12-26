@@ -88,14 +88,20 @@ it('carries the dates of all lessons, the open round and the last answers', asyn
       parseBackup(JSON.stringify({ ...data, learning: { ...learning, ...change } })),
     ).toThrow(ZodError)
 })
-it('restores valid daily totals and rejects invalid day keys or counts', async () => {
-  const snapshot = (date: string, cards: number) =>
-    JSON.stringify({
-      ...data,
-      learning: { ...data.learning, dailyActivity: { [date]: { cards, answers: 4 } } },
-    })
-  const raw = snapshot('2026-01-02', 3)
-  expect(await decode(await encode(raw))).toEqual(JSON.parse(raw))
-  expect(() => parseBackup(snapshot('2026-02-31', 3))).toThrow(ZodError)
-  expect(() => parseBackup(snapshot('2026-01-02', -1))).toThrow(ZodError)
+it('restores the days with learning and rejects invalid ones', async () => {
+  const snapshot = (more: object) =>
+    JSON.stringify({ ...data, learning: { ...data.learning, ...more } })
+  const older = { dailyActivity: { '2026-01-02': { cards: 3, answers: 4 } } }
+  for (const raw of [snapshot({ days: { '2026-01-02': 3, '2026-02-01': 1 } }), snapshot(older)])
+    expect(await decode(await encode(raw))).toEqual(JSON.parse(raw))
+  for (const wrong of [
+    { days: { '2026-02-31': 1 } },
+    { days: { '2026-01-02': 0 } },
+    { days: { '2026-01-02': 1.5 } },
+    // Nobody learns for more than a hundred years, and so long a list would stop the browser.
+    { days: { '2026-01-02': 40_001 } },
+    { days: { '1900-01-01': 30_000, '2000-01-01': 30_000 } },
+    { dailyActivity: { '2026-01-02': { cards: -1, answers: 4 } } },
+  ])
+    expect(() => parseBackup(snapshot(wrong))).toThrow(ZodError)
 })

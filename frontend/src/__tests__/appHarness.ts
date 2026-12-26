@@ -17,8 +17,8 @@ const cards = [
   ...degreeCards(curriculum.degreeModules ?? []),
 ]
 
-/** The texts of the courses come only after a call of `arrive`, as on a slow connection. */
-function lateTexts() {
+/** The texts of the courses come only after a call of `arrive`, as on a slow connection, or never without one. */
+function lateTexts(offline: boolean) {
   const { index, chunks } = splitCurriculum(structuredClone(curriculum))
   const files = withOwners(index, chunks)
   let arrive = () => {}
@@ -28,6 +28,7 @@ function lateTexts() {
   const content = createContentLoader(
     files.map(({ owners }, n) => ({ file: String(n), owners })),
     async (file) => {
+      if (offline) throw new Error('No connection')
       await online
       fillCurriculum(index, files[Number(file)]!.part)
     },
@@ -39,11 +40,13 @@ function lateTexts() {
 export async function openApp(
   path: string,
   state: Partial<LearningProgress> | null = null,
-  late = false,
+  late: boolean | 'offline' = false,
 ) {
   window.scrollTo = () => {}
   let saved = state
-  const { arrive, ...source } = late ? lateTexts() : { curriculum, arrive: () => {} }
+  const { arrive, ...source } = late
+    ? lateTexts(late === 'offline')
+    : { curriculum, arrive: () => {} }
   const { router, workspace } = createLearningApp(
     {
       ...source,

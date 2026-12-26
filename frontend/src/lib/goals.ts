@@ -34,6 +34,9 @@ type WithCatalog = Pick<Learner, 'catalog'>
 /** The course of a lesson with the key `course:lesson`, `course:lesson/step` or `module:course`. */
 export const courseOf = (key: string) => key.split(':')[key.startsWith('module:') ? 1 : 0]!
 
+export const titleOfCourse = ({ catalog }: WithCatalog, id: string) =>
+  (catalog.getCourse(id) ?? catalog.curriculum.degreeModules?.find((row) => row.id === id))?.title
+
 /** The lesson of a base course that has this key. Some lessons of other courses have the same ID. */
 export function baseIdOf({ catalog }: WithCatalog, key: string) {
   const id = rowKey(key).split(':')[1]!
