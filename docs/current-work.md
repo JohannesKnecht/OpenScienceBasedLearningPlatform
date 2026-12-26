@@ -2,7 +2,7 @@
 
 This page is the to-do list of the project. It tells what is published, what is under way and what comes next, so that another person or another coding agent can take over at any time. The version on `main` counts. [AGENTS.md](../AGENTS.md#take-over-and-hand-over) says how to keep it.
 
-Last change: 26 December 2026, 09:40 UTC.
+Last change: 26 December 2026, 09:49 UTC.
 
 ## What is published
 
@@ -22,9 +22,10 @@ The app and the factory can handle small lessons already. No course with them is
 
 | Work | Where | State | Next step |
 | --- | --- | --- | --- |
-| Introduction to Computer Science as 589 small lessons and School Mathematics as 555 | [#221](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/pull/221), branch `claude/small-lessons` | English is finished and checked. School Mathematics is finished in German too. | Translate Computer Science and verify every translation. Reconcile with the separate mathematics release before merging. Both languages come together, because German learners would see English otherwise. |
-| Direct course choice and a shorter catalog | [codex/course-choice](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/tree/codex/course-choice) | In development | Check the first visit and changing courses on a small phone. |
-| Release bilingual School Mathematics from #221 | [codex/school-math](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/tree/codex/school-math) | Checking whether the two courses can ship separately now that [#226](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/pull/226) is merged. | Verify prerequisites, translations and browser journeys before release. |
+| Introduction to Computer Science as 589 small lessons | [#221](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/pull/221), branch `claude/small-lessons` | English is finished. German translation and independent comparison have begun. | Keep the draft open until the course texts, 589 small lessons and 47 topic checks are translated. Reconcile the mathematics release and course choice with this branch. |
+| Direct course choice and a shorter catalog | [#230](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/pull/230) | Search and direct course choice both fit the first screen at 360 × 640 in English and German. | Check both browsers and verify the live app. |
+| Bilingual School Mathematics from #221 | [#229](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/pull/229) | Five missing translations filled and reviewed. All 555 lessons and 40 topic checks are translated. Both language journeys pass locally. | Check the separate release in CI and verify it after publication. |
+| Save translations in small batches | [codex/translation-batches](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/tree/codex/translation-batches) | Reproduced a missing workspace error at the end of translation. | Test starting with only the next missing lessons and resuming after each checked batch. |
 | Small lessons for the other 456 courses | Not pushed yet, because no course is finished | A [line of courses](course-run.md#a-line-of-courses) works through them. `school-measurement`, `school-society`, `school-geometry`, `cs-number-systems` and `calculus` have begun. The line pauses until 12:00 UTC on 26 December. | Start the line again and push each course when it is finished |
 
 The runs of unfinished courses lie outside the repository, on the machine of the session that makes them. If that machine is gone, start these courses again. Pushed work is never affected.
