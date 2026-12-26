@@ -89,8 +89,8 @@ try {
   }
   assert.deepEqual(recorded.one.targetLessonIds, ['rain-gauge'])
   assert.equal(recorded.two, undefined)
-  assert.match(document.querySelector('#one').textContent, /North School.*Read a rain gauge/s)
-  assert.match(document.querySelector('#two').textContent, /Start.*Choose another subject/s)
+  assert.match(document.querySelector('#one').textContent, /Start page.*Read a rain gauge/s)
+  assert.match(document.querySelector('#two').textContent, /North School.*Start.*Choose another subject/s)
   assert.doesNotMatch(document.body.textContent, /Variables and assignment|Programming Basics/)
 } finally {
   for (const app of mounted) app.unmount()

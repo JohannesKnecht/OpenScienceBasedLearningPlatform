@@ -172,9 +172,12 @@ async function checkLongList() {
   await page.reload()
   await page.getByText('50 lessons learned').waitFor()
   await page.getByText('100 days with learning').waitFor()
+  // The sentences come with the texts of the course.
   const lines = page.locator('.can li')
+  await lines.nth(19).waitFor()
   assert.equal(await lines.count(), 20)
   await page.getByRole('button', { name: 'Show more' }).tap()
+  await lines.nth(39).waitFor()
   assert.equal(await lines.count(), 40)
   await checkWidth(page)
   const line = lines.nth(33).getByRole('link')
