@@ -30,6 +30,22 @@ A small lesson is translated as a whole, because what the learner sees, taps and
 
 The prompts are [translate-steps](../factory/prompts/translate-steps.md) and [translate-steps-check](../factory/prompts/translate-steps-check.md). `node frontend/scripts/check-figures.ts` draws the figures and formulas of both languages and reports what nobody could read. The factory does the same before it accepts a German lesson.
 
+### Hand over a few lessons at a time
+
+A long course can take several sessions to translate. Once its English small lessons are installed, use `--small 4` (or `-n 4`) to finish up to four whole small lessons, including the comparison, before handing over the work.
+
+```sh
+python -m osblp.course_translate start /outside/de-cs-01 . computer-science --small 4
+python -m osblp.course_run run /outside/de-cs-01 --agent 'python factory/claude_agent.py' --jobs 4
+python -m osblp.course_run next /outside/de-cs-01
+# Read open.json and inspect the draft before applying it.
+python -m osblp.course_translate apply /outside/de-cs-01 .
+python -m osblp.course_translate status .
+python -m osblp.course_translate start /outside/de-cs-02 . computer-science -n 4
+```
+
+Each new folder takes the first missing or changed small lessons in course order. The glossary covers the words they teach or use. Other course texts wait for an unrestricted run. Resume an interrupted batch with `course_run run` on its existing folder. Start the next one after applying the previous one, so it sees the translations and their terms. If a course has 636 untranslated small lessons, the first four raise its count to 4 of 636. The total stays the same.
+
 ## Where the texts are
 
 Each file in [content/de](../content/de/) belongs to one course. An entry names the way to a text, a short hash of its English version and the German text. A file in `content/de/steps/` holds the small lessons of a course as a whole, each with the stamp of its English version.
