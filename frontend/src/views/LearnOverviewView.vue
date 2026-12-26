@@ -5,9 +5,8 @@ import JourneyArt from '../components/JourneyArt.vue'
 import NeededFor from '../components/NeededFor.vue'
 import StudyText from '../components/StudyText.vue'
 import { t } from '../lib/language'
-import { morning } from '../lib/memory'
 import { place } from '../lib/place'
-import { courseOf, textsOf } from '../lib/round'
+import { canFindPlace, courseOf, daysToQuestion, isFinished, textsOf } from '../lib/round'
 import { lessonMinutes } from '../lib/screens'
 import { knownRoute, lessonsLearned, rowKey, solvedInRow, solvedRows } from '../lib/smallLessons'
 import { useLearningWorkspace } from '../lib/workspace'
@@ -79,29 +78,31 @@ const begun = computed(() => {
   return !!step && (!!rounds.current(now.value)!.done || place(step.key) > 0)
 })
 const learned = computed(() => lessonsLearned(progress.progressState))
+const fresh = computed(
+  () => !learned.value && !Object.keys(progress.progressState.ideas ?? {}).length,
+)
 
 /** Somebody who has chosen nothing gets another subject only after the first one is finished. */
 const change = computed(() => {
   const { lesson, needed } = ahead.value
-  const courses = Object.keys(progress.progressState.ideas ?? {}).map(courseOf)
-  const last = courses[courses.length - 1]
+  const last = Object.keys(progress.progressState.ideas ?? {})
+    .map(courseOf)
+    .pop()
   if (!lesson || !last || needed || progress.hasExplicitSelection.value) return undefined
-  if (courses.includes(courseOf(lesson))) return undefined
+  if (last === courseOf(lesson) || !isFinished(workspace, last)) return undefined
   return { before: titleOfCourse(last), title: titleOfCourse(courseOf(lesson)) }
 })
-/** The learner may know what a detour teaches. */
+/** The learner may know a part of the course, or what a detour teaches. */
+const mayFind = computed(() => {
+  const { lesson } = ahead.value
+  return !!lesson && !finished.value && canFindPlace(workspace, lesson)
+})
 const mayKnow = computed(() => {
   const { lesson, needed } = ahead.value
   return !!lesson && !!needed && !!knownRoute(catalog, lesson)
 })
 
-/** The days until the next question if there is nothing to do now. */
-const wait = computed(() => {
-  const dates = Object.values(progress.progressState.ideas ?? {}).map((idea) => idea.due)
-  if (!dates.length) return undefined
-  const first = dates.reduce((a, b) => Math.min(a, b))
-  return Math.max(1, Math.round((morning(first) - morning(now.value)) / 86_400_000))
-})
+const wait = computed(() => daysToQuestion(workspace, now.value))
 
 async function start(known?: string) {
   rounds.begin()
@@ -117,8 +118,8 @@ function reset() {
 
 <template>
   <div class="today">
-    <!-- An advanced course that somebody has chosen does not begin at zero. -->
-    <p v-if="!learned && !progress.hasExplicitSelection.value" class="promise">
+    <!-- An advanced course that somebody has chosen does not begin at zero, and neither does a later start. -->
+    <p v-if="fresh && !progress.hasExplicitSelection.value" class="promise">
       {{ t('Learn a few minutes a day, from zero. You need no knowledge from school.') }}
     </p>
     <article class="hero start">
@@ -191,10 +192,16 @@ function reset() {
     <p v-if="change" class="goal">
       {{ t('You have finished “{before}”. Now comes “{title}”.', change) }}
     </p>
-    <div v-if="ahead.needed && !ahead.back" class="goal">
+    <div v-if="(ahead.needed || mayFind) && !ahead.back" class="goal">
       <NeededFor :course="ahead.needed" />
+      <RouterLink
+        v-if="mayFind"
+        class="text-action"
+        :to="{ name: 'find', params: { course: courseOf(ahead.lesson!) } }"
+        >{{ t('I know some of this') }}</RouterLink
+      >
       <button
-        v-if="mayKnow"
+        v-else-if="mayKnow"
         type="button"
         class="text-action"
         @click="start(courseOf(ahead.lesson!))"

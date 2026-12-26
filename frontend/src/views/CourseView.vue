@@ -206,7 +206,8 @@ const visited = computed(() => (route.query.from === 'round' ? selected.value : 
                   ? questions.length
                   : cards.length
           "
-          :solved="!!lesson.size && solvedOf(lesson) === lesson.size"
+          :solved="progress.isUnitSolved(course.id + ':' + lesson.id)"
+          :skipped="!!progress.progressState.ideas?.[course.id + ':' + lesson.id]?.assumed"
           @toggle="toggle(lesson.id)"
         >
           <StepList v-if="lesson.size && mode === 'lessons'" :course-id="course.id" :row="lesson" />

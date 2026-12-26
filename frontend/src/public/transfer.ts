@@ -47,6 +47,8 @@ const ideas = z.record(
     misses: count.max(2).optional(),
     lost: count.optional(),
     again: z.literal(true).optional(),
+    skipped: z.literal(true).optional(),
+    assumed: z.literal(true).optional(),
   }),
 )
 const round = z.strictObject({
@@ -56,7 +58,7 @@ const round = z.strictObject({
     .array(
       z.strictObject({
         key: id,
-        kind: z.enum(['ask', 'repeat', 'lesson']),
+        kind: z.enum(['ask', 'repeat', 'check', 'lesson']),
         back: z.literal(true).optional(),
         right: flag.optional(),
       }),
@@ -64,6 +66,7 @@ const round = z.strictObject({
     .max(20),
   done: count,
   dry: count.optional(),
+  checked: z.literal(true).optional(),
 })
 /** The daily goal of earlier versions. */
 const goal = count.max(30)
@@ -90,6 +93,9 @@ const schema = z.strictObject({
       .string()
       .regex(/^[01]{0,100}$/)
       .optional(),
+    placed: z.array(id).optional(),
+    start: z.strictObject({ course: id, after: count }).optional(),
+    first: z.array(id).optional(),
     unitReviews: schedule.optional(),
     dailyLessonGoal: goal.optional(),
     dailyLesson: z

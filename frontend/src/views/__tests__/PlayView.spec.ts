@@ -118,21 +118,23 @@ describe('a small lesson', () => {
   })
 
   it('lets a learner who knows the topic prove it with the last problem', async () => {
-    const { wrapper, router, workspace, press, type } = await open(
-      '/play/cs-structures/contract/alpha',
-    )
-    const unit = workspace.catalog.getRow('cs-structures:contract')!
-    const last = 'answers' in unit ? unit.answers![0]! : ''
-    await press('I know this topic already')
-    expect(wrapper.text()).toContain('the whole topic counts as known')
-    await type('wrong')
-    expect(wrapper.text()).toContain('We go through this topic step by step.')
-    await press('Continue')
-    expect(router.currentRoute.value.fullPath).toBe('/play/cs-structures/contract/alpha')
-    expect(workspace.progress.progressState.solvedUnits ?? []).toEqual([])
+    const first = '/play/cs-structures/contract/alpha'
+    const page = await open(first)
+    await page.press('I know this topic already')
+    expect(page.wrapper.text()).toContain('the whole topic counts as known')
+    await page.type('wrong')
+    expect(page.wrapper.text()).toContain('We go through this topic step by step.')
+    await page.press('Continue')
+    // The app teaches the topic now and does not ask the same thing again.
+    expect(page.path()).toBe(first + '?known=no')
+    expect(page.buttons()).not.toContain('I know this topic already')
+    expect(page.workspace.progress.progressState.solvedUnits ?? []).toEqual([])
+    page.wrapper.unmount()
 
+    const { wrapper, workspace, press, type } = await open(first)
+    const unit = workspace.catalog.getRow('cs-structures:contract')!
     await press('I know this topic already')
-    await type(last)
+    await type(('answers' in unit && unit.answers?.[0]) || '')
     await press('Continue')
     expect(wrapper.text()).toContain('Topic finished. Now you can')
     expect(wrapper.text()).toContain('3 of 3 lessons')
@@ -140,9 +142,49 @@ describe('a small lesson', () => {
     wrapper.unmount()
   })
 
+  it('gives a topic a week too that counted as known before the learner proved it', async () => {
+    const page = await open('/play/cs-structures/contract/alpha?known=yes')
+    const { progress, catalog } = page.workspace
+    progress.skipTopics(['cs-structures:contract'])
+    await page.router.replace('/learn')
+    await page.router.replace('/play/cs-structures/contract?known=yes')
+    const unit = catalog.getRow('cs-structures:contract')!
+    await page.type(('answers' in unit && unit.answers?.[0]) || '')
+    await page.press('Continue')
+    const idea = progress.progressState.ideas!['cs-structures:contract']
+    expect(idea).toMatchObject({ gap: 7, skipped: true })
+    expect(idea).not.toHaveProperty('assumed')
+    page.wrapper.unmount()
+  })
+
+  it('lets a learner skip one small lesson that they know, or else teaches it', async () => {
+    const page = await open('/play/cs-structures/contract/beta')
+    await page.press('I can do this already')
+    expect(page.wrapper.text()).toContain('Then you can skip this lesson.')
+    await page.type('0')
+    expect(page.wrapper.text()).toContain('We go through it step by step.')
+    await page.press('Continue')
+    expect(page.path()).toBe('/play/cs-structures/contract/beta?known=no')
+    expect(page.wrapper.text()).toContain('Which one is beta?')
+    expect(page.buttons()).not.toContain('I can do this already')
+    page.wrapper.unmount()
+
+    const again = await open('/play/cs-structures/contract/beta')
+    await again.press('I can do this already')
+    await again.type('3')
+    await again.press('Continue')
+    expect(again.wrapper.text()).toContain('Now you can')
+    const { progress } = again.workspace
+    expect(progress.isUnitSolved('cs-structures:contract/beta')).toBe(true)
+    expect(progress.isUnitSolved('cs-structures:contract')).toBe(false)
+    // The next question can wait a week, because nobody has just read about it.
+    expect(progress.progressState.ideas!['cs-structures:contract/beta']!.gap).toBe(7)
+    again.wrapper.unmount()
+  })
+
   it('shows the way to the first step after a miss in the check of a base topic', async () => {
     const page = await open('/play/computer-science/program?known=yes')
-    const { wrapper, workspace, router, press } = page
+    const { wrapper, workspace, press } = page
     const [item] = workspace.catalog.getAssessment('program-check')!.items
     if (item?.type !== 'multiple-choice') throw new Error('Expected a choice')
     const wrong = item.options.findIndex((option) => option !== item.correctAnswer)
@@ -151,8 +193,40 @@ describe('a small lesson', () => {
     expect(wrapper.text()).toContain('We go through this topic step by step.')
     expect(page.buttons()).not.toContain('Next question →')
     await press('Continue')
-    expect(router.currentRoute.value.fullPath).toBe('/play/computer-science/program/alpha')
+    expect(page.path()).toBe('/play/computer-science/program/alpha?known=no')
     wrapper.unmount()
+  })
+
+  it('asks about a base topic after a week if the learner has proved it', async () => {
+    const page = await open('/play/computer-science/program?known=yes')
+    const bank = page.workspace.catalog.getAssessment('program-check')!
+    for (const item of bank.items.slice(0, bank.passRule.minCorrect)) {
+      if (item.type !== 'multiple-choice') throw new Error('Expected a choice')
+      const at = item.options.indexOf(item.correctAnswer)
+      await page.wrapper.findAll('.assessment-runner input[type=radio]')[at]!.setValue()
+      await page.press('Check answer')
+      if (page.buttons().includes('Next question →')) await page.press('Next question →')
+    }
+    const { progress } = page.workspace
+    expect(progress.isUnitSolved('computer-science:program')).toBe(true)
+    expect(progress.progressState.ideas!['computer-science:program']!.gap).toBe(7)
+    page.wrapper.unmount()
+  })
+
+  it('goes on with the steps of the next small lesson after the learner has skipped one', async () => {
+    const page = await open('/learn', { selectedModules: ['cs-structures'] })
+    page.workspace.progress.startAt('cs-structures', [], new Map())
+    await page.press('Start')
+    await page.press('I know this topic already')
+    await page.press('Start with the first step')
+    await page.lesson('2')
+    await page.press('One more lesson')
+    await page.press('I can do this already')
+    await page.type('3')
+    await page.press('Continue')
+    // The round goes on with its lesson. Nothing is asked before it.
+    expect(page.path()).toBe('/play/cs-structures/contract?session=active')
+    page.wrapper.unmount()
   })
 
   it('ends a topic of a base course with its check', async () => {

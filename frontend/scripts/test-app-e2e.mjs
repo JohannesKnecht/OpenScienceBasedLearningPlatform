@@ -347,6 +347,102 @@ test(`${engine.name()}: a new learner, a wrong answer, the end of a round and th
   })
 })
 
+test(`${engine.name()}: a learner who knows a part finds the place to start and gets a question about it later`, async () => {
+  const document = JSON.parse(readFileSync('src/content/curriculum.json', 'utf8'))
+  const items = document.assessments.flatMap((row) => row.items)
+  await journey(360, async ({ page, press, widthCheck }) => {
+    const button = (name) => page.getByRole('button', { name, exact: true })
+    const known = page.getByText('From a topic that we take as known')
+    const answer = async (right) => {
+      const text = await page.locator('main').innerText()
+      const item = items.find(({ prompt }) => text.includes(prompt))
+      assert(item, 'No published question fits: ' + text)
+      if (item.options) {
+        const option = item.options.find((one) => (one === item.correctAnswer) === right)
+        await page.getByRole('radio', { name: option, exact: true }).check()
+      } else
+        await page
+          .locator('main')
+          .getByRole('textbox')
+          .fill(right ? item.correctAnswer : '-1')
+      await press(button('Check answer'))
+    }
+    await page.clock.setFixedTime(new Date('2026-01-12T19:00:00+01:00'))
+    await openLearn(page)
+    await press(page.getByRole('link', { name: 'I know some of this', exact: true }))
+    await page.getByText('At most 8 problems. The first one is easy, then we jump ahead.').waitFor()
+    assert.equal(await page.getByRole('navigation', { name: 'Primary navigation' }).count(), 0)
+    await widthCheck()
+    // The next problem has the same button. A quick second tap says nothing about it, wherever the button stands. The clock of
+    // the button stops for this test, so it does not matter how fast the browser is.
+    const bar = page.getByRole('progressbar')
+    await button('This is new to me').waitFor()
+    const stop = await page.addStyleTag({ content: '.new-to-me { animation-play-state: paused }' })
+    await press(button('This is new to me'))
+    await page.getByRole('button', { name: 'Check answer', includeHidden: true }).waitFor()
+    const { x, y, width, height } = await page.locator('.new-to-me').boundingBox()
+    await page.touchscreen.tap(x + width / 2, y + height / 2)
+    await stop.evaluate((style) => style.remove())
+    await button('This is new to me').waitFor()
+    assert.equal(await bar.getAttribute('value'), String(1 / 8))
+    // Nothing is stored yet, so the search starts again.
+    await page.reload()
+    await page.getByText('At most 8 problems.').waitFor()
+    for (const right of [true, true, false]) {
+      await button('This is new to me').waitFor()
+      await answer(right)
+      if (right) await press(button('Continue'))
+    }
+    // A miss is no drama, and nobody has to guess. Two in a row end the search.
+    await page.getByText('Not yet.').waitFor()
+    await widthCheck()
+    await press(button('Continue'))
+    await press(button('This is new to me'))
+    await page.getByText('We would start here').waitFor()
+    await widthCheck()
+    const title = page.getByRole('heading', { level: 1 })
+    const proposed = await title.innerText()
+    // The learner decides. Two quick taps go two topics on, because no other button comes under the finger.
+    const at = async (name) => {
+      const { x, y, width, height } = await button(name).boundingBox()
+      return [x + width / 2, y + height / 2]
+    }
+    const later = await at('One topic later')
+    for (let n = 0; n < 2; n++) await page.touchscreen.tap(...later)
+    await page.getByText('You start here').waitFor()
+    assert.deepEqual(await at('One topic later'), later)
+    await widthCheck()
+    for (let n = 0; n < 2; n++) {
+      assert.notEqual(await title.innerText(), proposed)
+      await press(button('One topic earlier'))
+    }
+    await page.getByRole('heading', { name: proposed, exact: true }).waitFor()
+    await page.getByText('We would start here').waitFor()
+    await press(button('Start here'))
+    await page.locator('.term-list').waitFor()
+    assert.equal(await title.innerText(), proposed)
+
+    // The page of the course does not call a skipped topic learned.
+    await page.goto(url + '#/courses/computer-science')
+    const first = page.locator('.topic').first()
+    await first.getByText('Taken as known').waitFor()
+    await widthCheck()
+
+    // On the next day one question checks a skipped topic. After a miss the learner goes through it.
+    await page.clock.setFixedTime(new Date('2026-01-13T19:00:00+01:00'))
+    await page.goto(url + '#/learn')
+    await page.reload()
+    await press(start(page))
+    await known.waitFor()
+    await answer(false)
+    await page.getByText('Now we go through this topic step by step.').waitFor()
+    await widthCheck()
+    await press(button('Continue'))
+    await page.locator('.term-list').waitFor()
+    assert.notEqual(await title.innerText(), proposed)
+  })
+})
+
 test(`${engine.name()}: look at a lesson again, go on in another tab and learn the next morning`, async () => {
   const { degreeModules } = JSON.parse(readFileSync('src/content/curriculum.json', 'utf8'))
   const course = degreeModules.find((row) => row.id === 'ee-two-port')

@@ -3,14 +3,17 @@ import { describe, expect, it } from 'vitest'
 import type { FlashcardSchedule } from '../flashcardEngine'
 import {
   answered,
+  assumed,
   inTime,
   joined,
+  known,
   learned,
   morning,
   pick,
   rules,
   tracesOf,
   type Idea,
+  type Ideas,
 } from '../memory'
 
 const at = (day: number, hour = 10) => new Date(2026, 8, day, hour).getTime()
@@ -105,6 +108,37 @@ describe('the dates of an idea', () => {
     expect(answered(chance, false, at(4))).toEqual(third)
     expect(answered(chance, true, at(4))).toMatchObject({ gap: 1.64, lost: 2 })
     expect(answered(chance, true, at(4))).not.toHaveProperty('misses')
+  })
+
+  it('spreads what somebody knew without a lesson over the days from the next week on', () => {
+    const now = at(7)
+    const ideas: Ideas = {}
+    for (let n = 0; n < 20; n++) ideas['known:' + n] = known(ideas, now)
+    const days = Object.values(ideas).map((idea) => (idea.due - morning(now)) / DAY)
+    expect(days).toEqual(Array.from({ length: 20 }, (_, n) => 7 + n))
+    // Later the memory grows like any other.
+    const { due } = ideas['known:0']!
+    expect(answered(ideas['known:0']!, true, due)).toMatchObject({ gap: 14, asked: 1 })
+  })
+
+  it('gives a skipped topic a date only after a right answer', () => {
+    const now = at(7)
+    const idea = assumed(now, 2)
+    expect(idea).toMatchObject({ assumed: true, asked: 2 })
+    // The weeks before the first answer show nothing. Nobody knew whether the memory held.
+    for (const later of [1, 30]) {
+      const then = now + later * DAY
+      const date = { gap: 14, due: morning(then, 14), last: then, asked: 3 }
+      expect(answered(idea, true, then)).toEqual({ ...date, skipped: true })
+    }
+  })
+
+  it('remembers that a topic was skipped, whatever the answers are', () => {
+    const idea: Idea = { ...known({}, at(1)), skipped: true }
+    const { due } = idea
+    expect(answered(idea, true, due)).toMatchObject({ skipped: true })
+    expect(answered(idea, false, due)).toMatchObject({ skipped: true, misses: 1 })
+    expect(learned(idea, due)).not.toHaveProperty('skipped')
   })
 
   it('changes no date before the day has come', () => {

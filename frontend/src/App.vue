@@ -41,7 +41,7 @@ const visiting = computed(
 )
 /** A learner in a lesson sees nothing else. */
 const focused = computed(
-  () => longer.value || visiting.value || route.name === 'play' || route.name === 'round',
+  () => longer.value || visiting.value || ['play', 'round', 'find'].includes(String(route.name)),
 )
 const course = computed(() => {
   const { id, courseId, lessonSlug } = route.params

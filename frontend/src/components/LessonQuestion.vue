@@ -32,6 +32,8 @@ const props = defineProps<{
   solved?: boolean
   /** Only one try counts, for example on a card. The question then ends with the first miss. */
   once?: boolean
+  /** The page has its own way on for somebody who does not know the answer. */
+  hideOffer?: boolean
 }>()
 /** `alone` says that the first try was right, `shown` that the learner saw the way instead of finding the answer. */
 const emit = defineEmits<{
@@ -85,7 +87,7 @@ function choose(index: number) {
 }
 /** Among choices the last one that is left is the answer. In all other kinds nobody has to guess to go on. */
 const offer = computed(() => {
-  if (done.value || kind.value === 'choices') return ''
+  if (props.hideOffer || done.value || kind.value === 'choices') return ''
   const enough = misses.value > 1 || (misses.value && !firstLines(props.way))
   return enough ? t('Show me how') : t('I don’t know yet')
 })

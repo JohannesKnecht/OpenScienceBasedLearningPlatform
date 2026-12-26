@@ -6,6 +6,7 @@ import EnglishNote from '../components/EnglishNote.vue'
 import FlashcardPrompt from '../components/FlashcardPrompt.vue'
 import FocusBar from '../components/FocusBar.vue'
 import InlineReview from '../components/InlineReview.vue'
+import NewToMe from '../components/NewToMe.vue'
 import RoundEnd from '../components/RoundEnd.vue'
 import StudyText from '../components/StudyText.vue'
 import { t } from '../lib/language'
@@ -15,7 +16,7 @@ import {
   lessonPage,
   lookAgain,
   nextLesson,
-  questionsOf,
+  questionOf,
   textsOf,
   titleOf,
   type After,
@@ -46,7 +47,13 @@ interface Asked extends ReturnType<typeof partOf>, Shown {
   since: string
   /** The last question about it was asked two weeks ago or earlier. */
   long: boolean
+  /** The question has nothing for somebody who does not know the topic. */
+  guess: boolean
   welcome?: string
+}
+const names = {
+  repeat: t('Second try'),
+  check: t('From a topic that we take as known'),
 }
 const asked = shallowRef<Asked>()
 const right = ref<boolean>()
@@ -110,27 +117,32 @@ async function open() {
     }
     const { ideas = {}, round, tries = '' } = progress.progressState
     const idea = ideas[step.key]
-    const questions = questionsOf(workspace, step.key)
-    if (!idea || !questions.length) {
+    const question = questionOf(workspace, step)
+    if (!idea || !question) {
       // A lesson can lose its questions when a course changes.
       rounds.answer(true)
       continue
     }
     const { at, done, steps } = round!
-    const long = idea.due <= Date.now() && daysTo(idea.last) <= -14
+    const long = !idea.assumed && idea.due <= Date.now() && daysTo(idea.last) <= -14
     asked.value = {
       key: step.key,
       at,
       done,
       long,
-      ...partOf(questions[idea.asked % questions.length]!, long),
+      // Nobody has taught this topic yet, so a learner without an idea must not have to guess.
+      guess:
+        step.kind === 'check' &&
+        (question.kind === 'check' || (question.kind === 'problem' && !!question.problem.choices)),
+      ...partOf(question, long),
       title: titleOf(workspace, step.key),
-      ...(step.kind === 'repeat'
-        ? {
-            since: t('Second try'),
-            welcome: t('This went wrong earlier. Here is another question about it.'),
-          }
-        : { since: since(idea.last), welcome: done ? undefined : welcome(steps, tries) }),
+      since: step.kind === 'ask' ? since(idea.last) : names[step.kind],
+      welcome:
+        step.kind === 'repeat'
+          ? t('This went wrong earlier. Here is another question about it.')
+          : done || step.kind === 'check'
+            ? undefined
+            : welcome(steps, tries),
     }
     break
   }
@@ -161,6 +173,8 @@ const sentences: Record<After, string> = {
   again: t('Soon we go through this lesson once more.'),
   rest: t('This one rests for two weeks now. Some things need time.'),
   tomorrow: t('That is fine for today. Tomorrow you get a new question about it.'),
+  open: t('Now we go through this topic step by step.'),
+  below: t('This builds on something else that is new to you. We start there.'),
 }
 const after = ref<After>()
 function answer(correct: boolean) {
@@ -179,6 +193,11 @@ async function go() {
   await open()
   leaving = false
 }
+/** The learner goes straight to the lesson. */
+function giveUp() {
+  answer(false)
+  void go()
+}
 </script>
 
 <template>
@@ -194,13 +213,14 @@ async function go() {
           <p v-if="held">{{ held }}</p>
           <p v-if="after">{{ sentences[after] }}</p>
           <RouterLink
-            v-if="!right && !['now', 'again', 'rest'].includes(after ?? '')"
+            v-if="!right && !['now', 'again', 'rest', 'open', 'below'].includes(after ?? '')"
             :to="lookAgain(workspace, asked.key)"
           >
             {{ t('Look at it again') }}
           </RouterLink>
         </div>
       </component>
+      <NewToMe v-if="asked.guess && right === undefined" @click="giveUp" />
     </section>
     <section v-else-if="over" ref="area" class="body over" tabindex="-1">
       <h1>{{ t('Done!') }}</h1>

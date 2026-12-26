@@ -10,6 +10,8 @@ defineProps<{
   badge: string | number
   expanded: boolean
   solved?: boolean
+  /** The learner has skipped this topic. */
+  skipped?: boolean
 }>()
 defineEmits<{ toggle: [] }>()
 const bodyId = useId()
@@ -24,8 +26,11 @@ const bodyId = useId()
       @click="$emit('toggle')"
     >
       <SkillSymbol :id="lessonId" :index="index" :field="field" :title="title" />
-      <span>{{ title }}<span v-if="solved" class="solved" :aria-label="t('Solved')"> ✓</span></span>
-      <small>{{ badge }}</small>
+      <span
+        >{{ title
+        }}<span v-if="solved && !skipped" class="solved" :aria-label="t('Solved')"> ✓</span></span
+      >
+      <small>{{ skipped ? t('Taken as known') : badge }}</small>
       <svg
         viewBox="0 0 20 20"
         fill="none"
