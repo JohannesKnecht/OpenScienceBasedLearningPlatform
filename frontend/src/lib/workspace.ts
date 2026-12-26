@@ -78,12 +78,15 @@ export function createLearningWorkspace(options: LearningWorkspaceOptions) {
     if (!state.homes) for (const key of Object.keys(state.ideas)) visit(learning, key)
   }
   date()
-  options.learning.watch?.(() => {
+  /** Take over what another tab or a copy of the progress has saved. */
+  function reload() {
     learning.progress.reload()
     date()
-  })
+  }
+  options.learning.watch?.(reload)
   return {
     ...learning,
+    reload,
     rounds: createRounds(learning),
     content: options.content,
     untranslated: options.untranslated,

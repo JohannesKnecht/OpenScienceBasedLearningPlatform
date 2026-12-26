@@ -76,6 +76,7 @@ const schema = z.strictObject({
   created: z.iso.datetime(),
   cards: schedule,
   learning: z.strictObject({
+    used: timestamp.optional(),
     dailyActivity: z
       .record(z.iso.date(), z.strictObject({ cards: count, answers: count }))
       .refine((history) => Object.keys(history).length <= activityDays)
@@ -147,7 +148,7 @@ export function parseBackup(raw: string) {
   if (new Blob([raw]).size > maxBytes) throw Error('Size')
   return schema.parse(JSON.parse(raw))
 }
-export function restore(data: Backup, storage: Storage) {
+export function restore(data: { learning: object; cards: object }, storage: Storage) {
   const before = storage.getItem(STORAGE_KEY)
   storage.setItem(STORAGE_KEY, JSON.stringify(data.learning))
   try {

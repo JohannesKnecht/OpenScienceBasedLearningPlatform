@@ -94,7 +94,7 @@ describe('guided learning', () => {
     // One thing to do and one way to something else.
     expect(
       [...el.querySelectorAll('main button, main a')].map((item) => item.textContent?.trim()),
-    ).toEqual(['Start', 'I know some of this', 'Choose another subject'])
+    ).toEqual(['Start', 'I know some of this', 'Choose another subject', 'I was here before'])
     expect(el.querySelector('.assessment-runner')).toBeNull()
     await click('Start')
     expect(router.currentRoute.value.path).toBe('/learn/program')

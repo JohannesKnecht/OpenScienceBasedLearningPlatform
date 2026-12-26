@@ -26,6 +26,16 @@ function saveSoon() {
   window.clearTimeout(timer)
   timer = window.setTimeout(save, 1000)
 }
-const { selectedPaths, selectedModules } = workspace.progress
+const { selectedPaths, selectedModules, progressState } = workspace.progress
 watch([selectedPaths, selectedModules], saveSoon)
 window.addEventListener('online', saveSoon)
+
+// A browser without space deletes the data of sites that have not asked to keep it. Most browsers decide on their own.
+// Firefox would ask the learner, and nobody should have to answer that after their first lesson.
+watch(
+  () => !!Object.keys(progressState.ideas ?? {}).length,
+  (learned) => {
+    if (learned && !navigator.userAgent.includes('Firefox')) navigator.storage?.persist?.()
+  },
+  { immediate: true },
+)

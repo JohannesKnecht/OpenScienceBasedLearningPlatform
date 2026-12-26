@@ -53,8 +53,8 @@ export function isFinished({ catalog, progress }: Learner, id: string) {
  * back to the one before it.
  */
 function homeOf(learner: Learner): string | undefined {
-  const { homes = [] } = learner.progress.progressState
-  const latest = homes.map((home) => home.course).reverse()
+  const { homes = [], look } = learner.progress.progressState
+  const latest = [...(look ? [look] : []), ...homes].map((home) => home.course).reverse()
   return latest.find((course) => !isFinished(learner, course))
 }
 
@@ -151,4 +151,34 @@ export function visit(learner: Learner, key: string) {
   )
     settle(state, course, lessons)
   else state.look = { course, lessons }
+}
+
+type Homes = Pick<LearningProgress, 'homes' | 'look'>
+type Copy = Homes & Pick<LearningProgress, 'ideas'>
+
+/**
+ * The courses of two copies of the progress, as if the learner had learned on one device only. So one or two lessons on a new
+ * device are only a look, and the learner goes on with the course that they were in before.
+ */
+export function joinHomes(older: Copy, newer: Copy): Homes {
+  if (!newer.homes) {
+    const { homes, look } = older
+    // An earlier version did not name the courses of its lessons. Then the workspace finds them again.
+    const lost = Object.keys(newer.ideas ?? {}).length > 0
+    return lost ? { homes: undefined, look: undefined } : { homes, look }
+  }
+  const before = older.homes?.filter((home) => home.lessons >= enough) ?? []
+  // Only the latest course can have so few lessons. If it stands first, it is the only one.
+  const [first] = newer.homes
+  if (first && first.lessons < enough && before.length) return { homes: before, look: first }
+  const lessons = new Map(before.map((home) => [home.course, home.lessons]))
+  const homes = newer.homes.map((home) => {
+    const others = lessons.get(home.course) ?? 0
+    lessons.delete(home.course)
+    return { ...home, lessons: Math.max(home.lessons, others) }
+  })
+  return {
+    homes: [...before.filter((home) => lessons.has(home.course)), ...homes],
+    look: newer.look,
+  }
 }

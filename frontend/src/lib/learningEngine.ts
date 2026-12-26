@@ -35,6 +35,8 @@ export interface LearningEvidence {
   assisted: boolean
 }
 export interface LearningProgress {
+  /** The last time that the learner answered or chose something on this device. */
+  used?: number
   evidence?: LearningEvidence[]
   dailyActivity?: ActivityHistory
   xp: number
@@ -211,13 +213,15 @@ export function createLearningProgress(
   const progressState = reactive<LearningProgress>(loadProgress())
   /** Take over what somebody else has saved since. */
   function reload() {
+    const saved = loadProgress()
     for (const key of Object.keys(progressState))
       delete progressState[key as keyof LearningProgress]
-    Object.assign(progressState, loadProgress())
+    Object.assign(progressState, saved)
     initializeSkillRecords()
   }
 
   function persist(): void {
+    progressState.used = Date.now()
     persistence.save(JSON.parse(JSON.stringify(toRaw(progressState))) as LearningProgress)
   }
 
