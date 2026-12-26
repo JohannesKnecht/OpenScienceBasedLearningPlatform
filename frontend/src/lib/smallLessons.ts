@@ -41,14 +41,36 @@ export function solvedRows(keys: readonly string[] = []) {
 }
 
 /** The same count for the progress of this browser and for a backup, also for one from an earlier version of the app. */
-export function lessonsLearned(state: Pick<LearningProgress, 'solvedUnits' | 'skillProgress'>) {
+export function lessonsLearned(
+  state: Pick<LearningProgress, 'solvedUnits' | 'skillProgress' | 'ideas'>,
+) {
   const skills = Object.values(state.skillProgress).filter((skill) => skill.state === 'mastered')
-  return (state.solvedUnits?.length ?? 0) + skills.length
+  const skipped = Object.values(state.ideas ?? {}).filter((idea) => idea.skipped)
+  return (state.solvedUnits?.length ?? 0) + skills.length - skipped.length
 }
 
 /** The first lesson of a row that the learner has not solved. The index alone cannot name a small one. */
 export function nextInRow<T extends SmallSteps>(row: T, solved?: SolvedRow): T | CourseUnit {
   return row.steps?.find((step) => !solved?.steps.has(step.id)) ?? row
+}
+
+/**
+ * The IDs of the lessons in a row that the learner has solved. Whoever solves the last one needs none of the others. A topic
+ * that the learner has skipped shows what they have really done.
+ */
+export function solvedLessons(
+  progress: {
+    progressState: Pick<LearningProgress, 'solvedUnits' | 'ideas'>
+    isUnitSolved: (key: string) => boolean
+  },
+  key: string,
+  row: SmallSteps & { id: string },
+) {
+  const { solvedUnits, ideas } = progress.progressState
+  const all = progress.isUnitSolved(key) && !ideas?.[key]?.assumed
+  const steps = solvedRows(solvedUnits).get(key)?.steps
+  const lessons = [...(row.steps ?? []), row].map((item) => item.id)
+  return new Set(lessons.filter((id) => all || steps?.has(id)))
 }
 
 /** How many lessons of a row the learner has solved. */

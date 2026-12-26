@@ -20,6 +20,11 @@ export function createLearningRouter(history: RouterHistory) {
         component: () => import('../views/RoundView.vue'),
       },
       {
+        path: '/find/:course',
+        name: 'find',
+        component: () => import('../views/FindView.vue'),
+      },
+      {
         path: '/learn/cards',
         redirect: '/learn',
       },

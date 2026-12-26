@@ -113,6 +113,7 @@ function toggle(id: string) {
                 field: course.fieldId,
                 index: row.index,
                 solved: row.solved,
+                skipped: !!progress.progressState.ideas?.[course.id + ':' + row.id]?.assumed,
                 expanded: expanded.has(row.id),
                 badge:
                   view === 'lessons'

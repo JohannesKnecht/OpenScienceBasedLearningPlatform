@@ -11,7 +11,7 @@ const props = defineProps<{
   active: boolean
   review?: boolean
   alternate?: boolean
-  /** What to say after a wrong answer if only one try counts. */
+  /** What to say after a wrong answer if only one try counts. The page then has a way on for who does not know the answer. */
   miss?: string
   /** The ID of a text that belongs to the button at the end. */
   note?: string
@@ -50,7 +50,15 @@ function again() {
 <template>
   <div class="exercise">
     <h3>
-      {{ review ? t('Solve from memory') : alternate ? t('Review problem') : t('Try it yourself') }}
+      {{
+        miss
+          ? t('Can you solve this?')
+          : review
+            ? t('Solve from memory')
+            : alternate
+              ? t('Review problem')
+              : t('Try it yourself')
+      }}
     </h3>
     <p :id="id" class="task"><StudyText :text="unit.task" /></p>
     <LessonQuestion
@@ -61,6 +69,7 @@ function again() {
       :way="unit.solution"
       :mix="mix"
       :once="!!miss"
+      :hide-offer="!!miss"
       @miss="first(false)"
       @done="finish"
     />

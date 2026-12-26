@@ -71,9 +71,13 @@ A card asks **“What is a computer?”** Its entire answer is **“A machine th
 
 **Remembering a definition and applying it are separate achievements.** Knowing a card cannot unlock a lesson. A hint can help you understand a worked example, but the practice questions still ask you to solve a problem independently.
 
+## If you know a part already
+
+Every course starts from nothing. If you know the first topics, choose **I know some of this**. At most eight problems show where the new things begin, and you decide whether to start there, earlier or later. Then at most one question a day checks the topics that you have skipped. If you miss it, you go through that topic step by step. A [comparison with simulated learners](docs/studies/find-the-place/README.md) chose these rules. Where a topic already has small lessons, you can also skip it or one of its lessons on the spot: solve the problem and go on.
+
 ## Studying more than one subject
 
-You can start without choosing anything. The app then begins with computer science and stays with a course until you have finished it. If a course needs something from another subject, that comes first, and the app tells you what you need it for. If you know such a topic already and it has small lessons, you can prove it with a short check and go on.
+You can start without choosing anything. The app then begins with computer science and stays with a course until you have finished it. If a course needs something from another subject, that comes first, and the app tells you what you need it for. You can look into other subjects at any time. After three lessons in a row elsewhere, the app goes on there.
 
 Or make your own plan with **Add course** or with an entire program. For example, combine computer science and biology. Then you finish the topic that you have begun, and the subject that waited longest gets the next turn. This is a form of **interleaving**. The questions of a round come from all subjects. If courses share a prerequisite, you learn it once.
 

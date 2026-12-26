@@ -1,6 +1,7 @@
 import type { FlashcardSchedule } from './flashcardEngine'
 import { computed, reactive, toRaw } from 'vue'
-import { answered, learned, type Ideas } from './memory'
+import { settle, visit, type Home } from './goals'
+import { answered, assumed, known, learned, type Idea, type Ideas } from './memory'
 import type { Round } from './round'
 import { rowKey, solvedRows } from './smallLessons'
 import { countActivity, fromEvidence, localDate, type ActivityHistory } from './activity'
@@ -49,6 +50,17 @@ export interface LearningProgress {
   round?: Round
   /** The last hundred first tries, `1` for a right one and `0` for a miss. */
   tries?: string
+  /** The courses in which the learner has looked for the topic where the new things begin. */
+  placed?: string[]
+  /** The courses in which a learner without a plan has settled, the present one last. */
+  homes?: Home[]
+  /** The lessons in a row with which they have only looked into another course. */
+  look?: Home
+  /**
+   * Topics that come before everything else, the latest one first: where the learner wanted to start, and skipped topics that
+   * turned out to be new to them.
+   */
+  first?: string[]
   /** The dates and the daily goal of the time before `ideas`. A backup keeps them. */
   unitReviews?: FlashcardSchedule
   dailyLessonGoal?: number
@@ -418,6 +430,17 @@ export function createLearningProgress(
     () => targetLessonIds.value.length > 0 || selectedModules.value.length > 0,
   )
 
+  const learner = {
+    catalog,
+    progress: {
+      progressState,
+      hasExplicitSelection,
+      selectedPaths,
+      selectedModules,
+      getLessonState,
+    },
+  }
+
   function programSelection(fieldId: string) {
     const field = catalog.getTrack(fieldId)
     if (!field) return { lessons: [], modules: [], total: 0, selected: 0, all: false }
@@ -512,12 +535,30 @@ export function createLearningProgress(
     return row?.steps.has(key.slice(key.indexOf(':') + 1)) ?? false
   }
 
+  /** Whether the learner has gone through all small lessons in front of the last one. An older topic has none. */
+  function isTaught(key: string) {
+    const steps = solvedRows(progressState.solvedUnits).get(key)?.steps.size ?? 0
+    return steps + 1 >= (catalog.getRow(key)?.size ?? 1)
+  }
+
   /** A solved lesson gets a date on the next day. Who solves the last lesson of a row needs none of its small ones again. */
   function remember(key: string, at = Date.now()) {
     const ideas = (progressState.ideas ??= {})
-    if (!ideas[key]) ideas[key] = learned(undefined, at)
+    const idea = ideas[key]
+    if (!idea || idea.assumed) visit(learner, key)
+    // Somebody can still learn a topic that they have skipped.
+    if (idea?.assumed) delete ideas[key]
+    else if (idea?.skipped && isTaught(key)) delete idea.skipped
+    ideas[key] ??= learned(undefined, at)
     for (const [name, idea] of Object.entries(ideas))
       if (idea.again && (name === key || rowKey(name) === key)) ideas[name] = learned(idea, at)
+    comesFirst(key, false)
+  }
+
+  /** The latest topic that has to come before everything else stands at the end of the list. */
+  function comesFirst(key: string, first = true) {
+    const others = progressState.first?.filter((row) => row !== key) ?? []
+    progressState.first = first ? [...others, key] : others
   }
 
   function solveUnit(courseId: string, unitId: string) {
@@ -529,16 +570,104 @@ export function createLearningProgress(
     recordCourseActivity(isBaseLesson(key) ? 'lesson' : 'module')
   }
 
-  /** The first answer to a question about an earlier lesson. After a miss with `again` the lesson itself comes back. */
-  function answerIdea(key: string, right: boolean, at = Date.now(), again = false) {
+  /** The learner has solved the problem of this lesson or topic without taking it. So the next question can wait. */
+  function knew(key: string, at = Date.now()) {
+    const { [key]: idea, ...others } = progressState.ideas ?? {}
+    if (!idea) return
+    const topic = rowKey(key) === key
+    progressState.ideas![key] = { ...known(others, at), ...(topic && { skipped: true }) }
+    persist()
+  }
+
+  /** This topic counts as known, although the learner has not learned it here. */
+  function skipTopic(key: string, idea: Idea) {
+    ;(progressState.ideas ??= {})[key] = idea
+    comesFirst(key, false)
+    if (!isBaseLesson(key)) (progressState.solvedUnits ??= []).push(key)
+    else
+      for (const id of getLesson(key.split(':')[1]!)?.skillIds ?? [])
+        Object.assign(getSkillProgressRecord(id), {
+          state: 'mastered',
+          masteryAchievedAt: new Date(idea.last).toISOString(),
+        })
+    persist()
+  }
+
+  /**
+   * The learner starts later in a course. These topics count as known, and so does everything that they build on. `tried`
+   * tells which problems about them the learner has solved or missed before.
+   */
+  function skipTopics(
+    keys: readonly string[],
+    tried?: ReadonlyMap<string, boolean>,
+    at = Date.now(),
+  ) {
+    const base = getLessonStudyOrder(
+      keys.filter(isBaseLesson).map((key) => key.split(':')[1]!),
+    ).map((id) => catalog.getLessonModule(id)?.courseId + ':' + id)
+    for (const key of [...base, ...keys.filter((key) => !isBaseLesson(key))]) {
+      if (isUnitSolved(key)) continue
+      const right = tried?.get(key)
+      // After a miss the check brings another problem.
+      skipTopic(
+        key,
+        right
+          ? { ...known(progressState.ideas ?? {}, at, 1), skipped: true }
+          : assumed(at, right === false ? 2 : 0),
+      )
+    }
+  }
+
+  /**
+   * The learner has looked for their place in a course. They skip these topics and want to start at `topic`. `goal` is the
+   * course that they are on the way to.
+   */
+  function startAt(
+    course: string,
+    skipped: readonly string[],
+    tried: ReadonlyMap<string, boolean>,
+    topic?: string,
+    goal = course,
+  ) {
+    progressState.placed = [...new Set([...(progressState.placed ?? []), course])]
+    skipTopics(skipped, tried)
+    settle(progressState, goal)
+    if (topic) comesFirst(topic)
+    persist()
+  }
+
+  /** The learner does not know a skipped topic after all. Now it comes like any other topic, but before all of them. */
+  function openTopic(key: string) {
+    delete progressState.ideas?.[key]
+    comesFirst(key)
+    if (!isBaseLesson(key))
+      progressState.solvedUnits = progressState.solvedUnits?.filter((unit) => unit !== key)
+    else
+      for (const id of getLesson(key.split(':')[1]!)?.skillIds ?? [])
+        progressState.skillProgress[id] = { ...createDefaultSkillProgress(), state: 'learning' }
+  }
+
+  /**
+   * The first answer to a question about an earlier lesson. After a miss with `again` the lesson itself comes back, and with
+   * `open` the learner goes through the whole topic that they have skipped.
+   */
+  function answerIdea(
+    key: string,
+    right: boolean,
+    at = Date.now(),
+    miss: { again?: boolean; open?: boolean } = {},
+  ) {
     const idea = progressState.ideas?.[key]
     if (!idea) return
-    if (idea.due <= at)
+    // A miss in a topic that nobody has taught yet says nothing about the memory.
+    if (idea.due <= at && !idea.assumed)
       progressState.tries = ((progressState.tries ?? '') + Number(right)).slice(-100)
-    progressState.ideas![key] = {
-      ...answered(idea, right, at),
-      ...(again && !right ? { again } : {}),
-    }
+    if (!right && (idea.assumed || miss.open)) openTopic(key)
+    else
+      progressState.ideas![key] = {
+        ...answered(idea, right, at),
+        ...(miss.again && !right ? { again: true } : {}),
+      }
     countActivity((progressState.dailyActivity ??= {}), at, 'answers')
     markActiveDay(at)
     persist()
@@ -702,6 +831,10 @@ export function createLearningProgress(
     progressState.ideas = {}
     delete progressState.round
     delete progressState.tries
+    delete progressState.placed
+    delete progressState.homes
+    delete progressState.look
+    delete progressState.first
     delete progressState.dailyLesson
     delete progressState.dailyLessonGoal
     delete progressState.lastStudyFormat
@@ -739,6 +872,10 @@ export function createLearningProgress(
     completeModule,
     isUnitSolved,
     solveUnit,
+    knew,
+    skipTopic,
+    skipTopics,
+    startAt,
     answerIdea,
     keepRound,
     removeTargetLesson,

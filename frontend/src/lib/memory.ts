@@ -17,6 +17,10 @@ export interface Idea {
   lost?: number
   /** The learner goes through the lesson again before the next question. */
   again?: true
+  /** The learner has skipped the lessons of this topic. If they miss it twice in a row, they go through them. */
+  skipped?: true
+  /** Nobody has asked about this skipped topic yet. One question has to show that they know it, only then it gets a date. */
+  assumed?: true
 }
 export type Ideas = Record<string, Idea>
 
@@ -42,6 +46,8 @@ export const rules = {
   sure: 0.85,
   /** After so many rounds without anything new it comes in any case. Nobody learns with an app that has nothing new. */
   patience: 6,
+  /** The days until the first question about something that the learner knew without a lesson. */
+  known: 7,
 }
 const DAY = 86_400_000
 
@@ -67,14 +73,35 @@ export function learned(idea: Idea | undefined, at: number): Idea {
   }
 }
 
+/** The learner solved a problem without the lesson. Of many such ideas only one comes back per day. */
+export function known(ideas: Ideas, at: number, asked = 0): Idea {
+  const taken = new Set(
+    Object.values(ideas).flatMap((idea) => (idea.gap === rules.known ? idea.due : [])),
+  )
+  let day = rules.known
+  while (taken.has(morning(at, day))) day++
+  return { gap: rules.known, due: morning(at, day), last: at, asked }
+}
+
+/** A topic that nobody has asked about yet. It has no date, because one question a day looks after all of them. */
+export const assumed = (at: number, asked = 0): Idea => ({
+  gap: rules.known,
+  due: morning(at),
+  last: at,
+  asked,
+  skipped: true,
+  assumed: true,
+})
+
 /** The first answer to a question on a later day decides. A repeat in the same round changes no date. */
 export function answered(idea: Idea, right: boolean, at: number): Idea {
-  const { gap, last, due, lost = 0 } = idea
+  const { gap, last, due, lost = 0, skipped } = idea
   const asked = idea.asked + 1
   if (due > at) return { ...idea, asked }
   if (right) {
-    // Whoever still knows it after a longer pause has shown more than the plan expected.
-    const passed = Math.round((morning(at) - morning(last)) / DAY)
+    // Whoever still knows it after a longer pause has shown more than the plan expected. The first answer about a skipped
+    // topic shows nothing about the time before.
+    const passed = idea.assumed ? 0 : Math.round((morning(at) - morning(last)) / DAY)
     const held = Math.max(gap, Math.min(3 * gap, passed))
     // The gap keeps its fraction. Rounded, it would never grow again after some misses.
     const next = Math.min(
@@ -87,23 +114,35 @@ export function answered(idea: Idea, right: boolean, at: number): Idea {
       last: at,
       asked,
       ...(lost && { lost }),
+      ...(skipped && { skipped }),
     }
   }
-  const missed = { gap: gap < 8 ? 1 : 2, last: at, asked, lost: lost + 1 }
+  const missed = {
+    gap: gap < 8 ? 1 : 2,
+    last: at,
+    asked,
+    lost: lost + 1,
+    ...(skipped && { skipped }),
+  }
   const misses = (idea.misses ?? 0) + 1
   // After the third miss in a row the idea rests. Some things need time.
   if (misses > 2) return { ...missed, due: morning(at, rules.rest) }
   return { ...missed, due: morning(at, 1), misses, ...(misses > 1 && { again: true }) }
 }
 
-/** Which ideas come now, however many are due. */
-export function pick<T extends Idea>(due: readonly T[], withLesson: boolean, now: number): T[] {
+/** Which ideas come now, however many are due. `taken` questions of the round have another purpose. */
+export function pick<T extends Idea>(
+  due: readonly T[],
+  withLesson: boolean,
+  now: number,
+  taken = 0,
+): T[] {
   // A young memory fades fastest, so it comes first. An old one can wait.
   const first = [...due].sort((a, b) => a.gap - b.gap || a.due - b.due)
   // The question that will most likely succeed opens the round.
   const late = (idea: T) => (now - idea.last) / Math.max(1, idea.due - idea.last)
   return first
-    .slice(0, withLesson ? rules.before : rules.alone)
+    .slice(0, (withLesson ? rules.before : rules.alone) - taken)
     .sort((a, b) => (a.misses ?? 0) - (b.misses ?? 0) || late(a) - late(b))
 }
 

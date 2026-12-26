@@ -10,6 +10,8 @@ const props = defineProps<{
   assessment: Assessment
   /** The ID of a text that belongs to the button at the end. */
   note?: string
+  /** Store nothing, because the learner only looks for their place. */
+  trial?: boolean
 }>()
 const emit = defineEmits<{ reviewed: [right: boolean]; next: [] }>()
 const { recordEvidence } = useLearningProgress()
@@ -20,8 +22,9 @@ async function finish({ passed, itemResults }: AssessmentRunResult) {
   if (finished.value) return
   finished.value = true
   const written = props.assessment.application?.id
-  for (const row of itemResults)
-    recordEvidence(row, row.itemId === written ? 'application' : 'review')
+  if (!props.trial)
+    for (const row of itemResults)
+      recordEvidence(row, row.itemId === written ? 'application' : 'review')
   emit('reviewed', passed)
   await nextTick()
   go.value?.focus({ preventScroll: true })

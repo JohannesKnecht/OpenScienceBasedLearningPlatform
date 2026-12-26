@@ -62,8 +62,12 @@ const view = computed(() => {
   return tabs.value.find((t) => t.id === route.query.view)?.id ?? 'lessons'
 })
 
-/** The lesson that this page began with. Another tab can solve it, but the page must not change under the learner. */
+/** The lesson of the round when this page opened. Another tab can solve it, but the page must not change under the learner. */
 const taught = shallowRef<CourseUnit>()
+function ofRound() {
+  const key = rounds.step()?.key
+  return unit.value?.units?.find((row) => unit.value!.id + ':' + row.id === key)
+}
 async function saveUnit(id: string) {
   if (visited.value) {
     await router.replace({ name: 'round' })
@@ -124,7 +128,7 @@ watch(
     prediction.value = ''
     revealed.value = false
     continuing.value = false
-    taught.value = inRound.value ? status.value?.next : undefined
+    taught.value = inRound.value ? ofRound() : undefined
   },
   { immediate: true },
 )

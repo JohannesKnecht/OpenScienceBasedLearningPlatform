@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import type { SmallSteps } from '../content/model'
 import { t } from '../lib/language'
-import { playRoute, solvedRows } from '../lib/smallLessons'
+import { playRoute, solvedLessons } from '../lib/smallLessons'
 import { useLearningWorkspace } from '../lib/workspace'
 import StudyText from './StudyText.vue'
 
@@ -14,15 +14,13 @@ const props = defineProps<{
 }>()
 const { progress } = useLearningWorkspace()
 const items = computed(() => {
-  const key = props.courseId + ':' + props.row.id
-  const record = solvedRows(progress.progressState.solvedUnits).get(key)
-  const all = progress.isUnitSolved(key)
+  const done = solvedLessons(progress, props.courseId + ':' + props.row.id, props.row)
   return [...(props.row.steps ?? []), props.row].map((item) => ({
     id: item.id,
     title: item.title,
     last: item === props.row,
     key: props.courseId + ':' + item.id,
-    solved: all || !!record?.steps.has(item.id),
+    solved: done.has(item.id),
   }))
 })
 const next = computed(() => items.value.find((item) => !item.solved)?.id)

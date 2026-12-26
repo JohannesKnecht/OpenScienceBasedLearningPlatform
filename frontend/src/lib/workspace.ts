@@ -3,6 +3,7 @@ import { createCurriculumCatalog, type CurriculumCatalog } from '../content/cata
 import type { CurriculumDocument } from '../content/model'
 import type { ContentLoader } from './contentLoader'
 import type { Flashcard, FlashcardPersistence } from './flashcardEngine'
+import { visit } from './goals'
 import { createLearningProgress, type LearningPersistence } from './learningEngine'
 import { inTime } from './memory'
 import { ideasOfOlderProgress } from './olderProgress'
@@ -73,6 +74,8 @@ export function createLearningWorkspace(options: LearningWorkspaceOptions) {
     const { progressState: state } = learning.progress
     const now = Date.now()
     state.ideas = { ...ideasOfOlderProgress(learning, now), ...inTime(state.ideas ?? {}, now) }
+    // An earlier version did not note the present course. The ideas stand in the order in which the learner has learned.
+    if (!state.homes) for (const key of Object.keys(state.ideas)) visit(learning, key)
   }
   date()
   options.learning.watch?.(() => {

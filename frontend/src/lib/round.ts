@@ -1,6 +1,7 @@
 import type { Assessment, CourseProblem, DegreeModule, Lesson } from '../content/model'
 import { courseContents } from './courseContents'
 import type { Flashcard } from './flashcardEngine'
+import { baseIdOf, courseOf, goalsOf, neededFor, neededTopics } from './goals'
 import { t } from './language'
 import { hasRoom, morning, pick, rules, type Idea } from './memory'
 import { courseStatus } from './programCourse'
@@ -14,8 +15,11 @@ import type { Learning } from './workspace'
  */
 export interface RoundStep {
   key: string
-  /** A repeat asks once more after a miss and changes no date. */
-  kind: 'ask' | 'repeat' | 'lesson'
+  /**
+   * A repeat asks once more after a miss and changes no date. A check looks whether the learner knows a topic that they have
+   * skipped.
+   */
+  kind: 'ask' | 'repeat' | 'check' | 'lesson'
   /** The question about the last lesson after a long break. A miss brings this lesson back in place of a new one. */
   back?: true
   /** How the first try went. */
@@ -29,10 +33,15 @@ export interface Round {
   done: number
   /** The rounds in a row without anything new, up to this one. */
   dry?: number
+  /** An earlier round of this day has asked about a skipped topic. */
+  checked?: true
 }
 
-/** What follows a miss: another question soon, the same after a second miss, the lesson now or in a later round, a rest, no more today. */
-export type After = 'soon' | 'hard' | 'now' | 'again' | 'rest' | 'tomorrow'
+/**
+ * What follows a miss: another question soon, the same after a second miss, the lesson now or in a later round, a rest, no
+ * more today, or a skipped topic from the start. `below` brings another new topic first that this one builds on.
+ */
+export type After = 'soon' | 'hard' | 'now' | 'again' | 'rest' | 'tomorrow' | 'open' | 'below'
 /** A question on the screen: the step `done` of the round that began `at`. */
 export interface Shown {
   key: string
@@ -84,7 +93,18 @@ export function questionsOf(learning: Learning, key: string): Recall[] {
   ).flat()
 }
 
-export const courseOf = (key: string) => key.split(':')[key.startsWith('module:') ? 1 : 0]!
+/** The problems of a topic show whether somebody knows it. A single card would show too little. */
+export const problemsOf = (learning: Learning, key: string) =>
+  questionsOf(learning, key).filter((question) => question.kind !== 'card')
+
+/** The question for a step of the round. After a miss in the search a check brings another problem if the topic has one. */
+export function questionOf(learning: Learning, { key, kind }: RoundStep): Recall | undefined {
+  const asked = learning.progress.progressState.ideas?.[key]?.asked ?? 0
+  const problems = kind === 'check' ? problemsOf(learning, key) : []
+  const questions = questionsOf(learning, key)
+  return problems[asked ? 1 : 0] ?? problems[0] ?? questions[asked % questions.length]
+}
+
 /** The course and the row whose texts a lesson needs. */
 export const textsOf = (key: string) =>
   key.startsWith('module:') ? [courseOf(key)] : [courseOf(key), rowKey(key)]
@@ -127,88 +147,36 @@ function exists({ catalog }: Learning, key: string) {
   return !!row && (rowKey(key) === key || (row.steps ? !!lessonOf(catalog, key) : !!row.size))
 }
 
-/** The way to a course: its own lessons and all lessons of other courses that it needs. */
-interface Path {
-  courseId: string
-  targets: string[]
-  ids: string[]
-}
-
-interface Goals {
-  paths: Path[]
-  courses: DegreeModule[]
-}
-
-/** The lesson of a base course that has this key. Some lessons of other courses have the same ID. */
-function baseIdOf({ catalog }: Learning, key: string) {
-  const id = rowKey(key).split(':')[1]!
-  return catalog.getLessonModule(id)?.courseId === courseOf(key) ? id : undefined
+/** Everything that builds on a topic waits when a skipped one turns out to be new to the learner. */
+function waits(learning: Learning, key: string) {
+  const { catalog, progress } = learning
+  const id = baseIdOf(learning, key)
+  if (!id) return false
+  const needs = catalog.getLessonStudyOrder([id]).filter((row) => row !== id)
+  return needs.some((row) => progress.getLessonState(row) !== 'mastered')
 }
 
 /**
- * The courses that the learner wants to learn. Somebody who has chosen nothing stays with the course of their latest lesson
- * until it is finished. A lesson that another begun course needs was only a detour, and one or two lessons elsewhere were only
- * a look. Nothing comes back for a learner without a goal.
+ * The lesson that comes next: a topic that has to come first, the rest of a row that the learner has begun, then the subject
+ * that waited longest.
  */
-function goalsOf(learning: Learning): Goals | undefined {
-  const { catalog, progress } = learning
-  if (progress.hasExplicitSelection.value)
-    return { paths: progress.selectedPaths.value, courses: progress.selectedModules.value }
-  const state = progress.progressState
-  // The ideas stand in the order in which the learner has solved their lessons.
-  const latest = [
-    ...new Set(
-      Object.keys(state.ideas ?? {})
-        .map(rowKey)
-        .reverse(),
-    ),
-  ]
-  const begun = new Map<string, Goals & { needs: Set<string> }>()
-  for (const id of new Set(latest.map(courseOf))) {
-    const course = catalog.curriculum.degreeModules?.find((row) => row.id === id)
-    if (course) {
-      if (!courseStatus(course, state).done)
-        begun.set(id, { paths: [], courses: [course], needs: new Set() })
-      continue
-    }
-    const targets = catalog.getOrderedCourseLessons(id).map((lesson) => lesson.id)
-    if (targets.every((lesson) => progress.getLessonState(lesson) === 'mastered')) continue
-    const ids = catalog.getLessonStudyOrder(targets)
-    begun.set(id, { paths: [{ courseId: id, targets, ids }], courses: [], needs: new Set(ids) })
-  }
-  function detour(key: string) {
-    const id = baseIdOf(learning, key)
-    return (
-      !!id && [...begun].some(([course, { needs }]) => course !== courseOf(key) && needs.has(id))
-    )
-  }
-  const size = new Map<string, number>()
-  for (const row of Object.keys(state.ideas ?? {})) {
-    const course = courseOf(row)
-    if (begun.has(course) && !detour(row)) size.set(course, (size.get(course) ?? 0) + 1)
-  }
-  const open = latest.filter((key) => begun.has(courseOf(key)))
-  const own = open.filter((row) => !detour(row))
-  const key = own.find((row) => size.get(courseOf(row))! > 2) ?? own[0] ?? open[0]
-  return key ? begun.get(courseOf(key)) : undefined
-}
-
-/** The course that needs this lesson, if the lesson comes from another one. */
-export function neededFor(learning: Learning, key: string): string | undefined {
-  const { paths = [], courses = [] } = goalsOf(learning) ?? {}
-  const own = courseOf(key)
-  const id = baseIdOf(learning, key)
-  if (paths.some((path) => path.courseId === own) || courses.some((course) => course.id === own))
-    return undefined
-  return id && paths.find((path) => path.ids.includes(id))?.courseId
-}
-
-/** The lesson that comes next: the rest of a row that the learner has begun, then the subject that waited longest. */
 export function nextLesson(learning: Learning): string | undefined {
   const { catalog, progress } = learning
   const state = progress.progressState
   const rows = solvedRows(state.solvedUnits)
   const goals = goalsOf(learning)
+  const firsts = (state.first ?? []).filter(
+    (key) => !progress.isUnitSolved(key) && exists(learning, key),
+  )
+  const first = firsts.length && firsts.filter(neededTopics(learning)).pop()
+  if (first) {
+    // What this topic builds on comes before it.
+    const id = baseIdOf(learning, first)
+    const way = id ? catalog.getLessonStudyOrder([id]) : []
+    const open = way.find((row) => progress.getLessonState(row) !== 'mastered')
+    const key = open ? catalog.getLessonModule(open)?.courseId + ':' + open : first
+    return courseOf(key) + ':' + nextInRow(catalog.getRow(key)!, rows.get(key)).id
+  }
   const courses = goals?.courses ?? catalog.curriculum.degreeModules ?? []
   const lessons = goals
     ? [...new Set(goals.paths.flatMap((path) => path.ids))]
@@ -241,8 +209,10 @@ export function nextLesson(learning: Learning): string | undefined {
   const inCourses = ready.map(inCourse)
 
   const latest = (key: string) => rows.get(rowKey(key))?.latest ?? -1
-  const begun = [...inBases, ...inCourses].sort((a, b) => latest(b) - latest(a))[0]
-  if (begun && latest(begun) >= 0) return begun
+  const [begun] = [...inBases, ...inCourses]
+    .filter((key) => latest(key) >= 0)
+    .sort((a, b) => latest(b) - latest(a))
+  if (begun) return begun
   if (!goals) {
     // A finished course leads to one that builds on it.
     const after = ready.find((course) => course.requires.length)
@@ -254,9 +224,69 @@ export function nextLesson(learning: Learning): string | undefined {
     : (inCourses[0] ?? inBases[0])
 }
 
-/** Only the small lessons can come again. The older ones take too long for that. */
+/** The topics of a course that still lie on the way and that the learner has never touched, in the order of learning. */
+export function topicsAhead(learning: Learning, course: string): string[] {
+  const { catalog, progress } = learning
+  const units = catalog.curriculum.degreeModules?.find((row) => row.id === course)?.units
+  const paths = goalsOf(learning)?.paths.flatMap((path) => path.ids) ?? []
+  const inPath = paths.filter((id) => catalog.getLessonModule(id)?.courseId === course)
+  const whole = (units ?? catalog.getOrderedCourseLessons(course)).map((row) => row.id)
+  const isNeeded = neededTopics(learning)
+  const needed = inPath.length ? inPath : whole.filter((id) => isNeeded(course + ':' + id))
+  const ids = needed.length ? needed : whole
+  const { ideas = {}, solvedUnits } = progress.progressState
+  const touched = solvedRows(solvedUnits)
+  return [...new Set(ids)]
+    .map((id) => course + ':' + id)
+    .filter((key) => !touched.has(key) && !ideas[key] && !progress.isUnitSolved(key))
+}
+
+/**
+ * Whether it is worth looking for a later start before this lesson. With few topics ahead, and also after such a search, it
+ * is quicker to skip one topic after the other.
+ */
+export function canFindPlace(learning: Learning, key: string) {
+  if (learning.progress.progressState.placed?.includes(courseOf(key))) return false
+  const topics = topicsAhead(learning, courseOf(key))
+  return topics.length > 3 && topics.includes(rowKey(key))
+}
+
+/** What follows if the learner knows the first topics of a course. */
+export interface Start {
+  /** The topic to start at. It can belong to the course that needs these topics, if that one can go on now. */
+  key?: string
+  /** The topics of other courses that this one builds on. They come before it. */
+  detour: string[]
+  /** All topics that count as known from now on. */
+  known: string[]
+}
+/** `topics` are the topics ahead in the course, and the learner knows as many of them as `place` says. */
+export function startAfter(learning: Learning, topics: readonly string[], place: number): Start {
+  const { catalog, progress } = learning
+  const keyOf = (id: string) => catalog.getLessonModule(id)?.courseId + ':' + id
+  const isNew = (id: string) => progress.getLessonState(id) !== 'mastered'
+  const way = (keys: readonly string[]) =>
+    catalog.getLessonStudyOrder(keys.flatMap((row) => baseIdOf(learning, row) ?? [])).filter(isNew)
+  const skipped = topics.slice(0, place)
+  const known = new Set(way(skipped))
+  const isOpen = (id: string) => isNew(id) && !known.has(id)
+  const needs = neededFor(learning, topics[0]!)
+  const path = goalsOf(learning)?.paths.find((path) => path.courseId === needs)
+  const open = path?.ids.find(isOpen)
+  const key = path ? open && keyOf(open) : topics[place]
+  const before = way(key ? [key] : []).filter(isOpen)
+  return {
+    key,
+    detour: before.map(keyOf).filter((row) => courseOf(row) !== courseOf(key!)),
+    known: [...new Set([...[...known].map(keyOf), ...skipped])],
+  }
+}
+
+/** Only small lessons can come again. The older ones take too long for that, and skipped ones were never there. */
 export const playsAgain = (learning: Learning, key: string) =>
-  !!learning.catalog.getRow(rowKey(key))?.size && exists(learning, key)
+  !!learning.catalog.getRow(rowKey(key))?.size &&
+  exists(learning, key) &&
+  !learning.progress.progressState.ideas?.[key]?.skipped
 
 /** What a round teaches. A lesson that was missed twice in a row comes again before anything new, but not for ever. */
 function lessonToCome(learning: Learning) {
@@ -293,11 +323,13 @@ export function learnersCourses(learning: Learning) {
   ].filter((id) => known.has(id))
 }
 
-/** These courses, all rows with something to repeat and the next rows of each course. */
+/** These courses, all rows with something to repeat, the next checks and the next rows of each course. */
 export function learnersTexts(learning: Learning) {
   const { catalog, progress } = learning
   const courses = learnersCourses(learning)
-  const rows = Object.keys(progress.progressState.ideas ?? {}).map(rowKey)
+  const { ideas = {} } = progress.progressState
+  const rows = Object.keys(ideas).filter((key) => !ideas[key]!.assumed)
+  const checks = checksAhead(learning).slice(0, 7)
   const ahead = courses.flatMap((id) => {
     const units = catalog.curriculum.degreeModules?.find((row) => row.id === id)?.units
     const next = units
@@ -307,10 +339,43 @@ export function learnersTexts(learning: Learning) {
           .filter((lesson) => progress.getLessonState(lesson.id) !== 'mastered')
     return next.slice(0, 12).map((row) => id + ':' + row.id)
   })
-  return [...new Set([...courses, ...ahead, ...rows])]
+  return [...new Set([...courses, ...ahead, ...checks, ...rows.map(rowKey)])]
+}
+
+/**
+ * One question a day looks whether the learner knows what they have skipped. First come the topics whose problem went wrong
+ * during the search, then the ones closest below the next lesson. A topic that the present plan does not need can wait.
+ */
+function checksAhead(learning: Learning): string[] {
+  const { catalog, progress } = learning
+  const { ideas = {} } = progress.progressState
+  const skipped = Object.keys(ideas).filter((key) => ideas[key]!.assumed && exists(learning, key))
+  if (!skipped.length) return skipped
+  const open = skipped.filter(neededTopics(learning))
+  const next = nextLesson(learning)
+  const id = next && baseIdOf(learning, next)
+  const order = catalog.getLessonStudyOrder(id ? [id] : [])
+  const below = new Set(order.map((row) => catalog.getLessonModule(row)?.courseId + ':' + row))
+  const near = (key: string) => (id ? below.has(key) : !!next && courseOf(key) === courseOf(next))
+  const rank = (key: string) => (ideas[key]!.asked ? 0 : near(key) ? 1 : 2)
+  return open
+    .filter((key) => !waits(learning, key))
+    .reverse()
+    .sort((a, b) => rank(a) - rank(b))
 }
 
 const DAY = 86_400_000
+/** The days until the next question for somebody who has nothing to do now. Nobody asks about skipped topics without need. */
+export function daysToQuestion(learning: Learning, now: number): number | undefined {
+  if (checksAhead(learning).length) return 1
+  const { ideas = {} } = learning.progress.progressState
+  const first = Object.keys(ideas)
+    .filter((key) => !ideas[key]!.assumed && exists(learning, key))
+    .reduce((least, key) => Math.min(least, ideas[key]!.due), Infinity)
+  if (first === Infinity) return undefined
+  return Math.max(1, Math.round((morning(first) - morning(now)) / DAY))
+}
+
 /** One from the future comes from a clock that was wrong. */
 const isOfToday = (round: Round, now: number) => round.at >= morning(now) && round.at <= now + DAY
 
@@ -325,11 +390,21 @@ export function planRound(learning: Learning, now: number): Round {
   // What has to be taught again waits for its lesson. Another miss before it would help nobody.
   const due = all.filter(
     (idea) =>
-      idea.due <= now && idea.key !== next && !(idea.again && playsAgain(learning, idea.key)),
+      idea.due <= now &&
+      idea.key !== next &&
+      !idea.assumed &&
+      !(idea.again && playsAgain(learning, idea.key)),
   )
+  const today = round && isOfToday(round, now) ? round : undefined
+  const checked = !!today && (!!today.checked || today.steps.some((step) => step.kind === 'check'))
 
   let asked: RoundStep[]
   let room = !!next
+  // A miss opens the topic at once, so the check needs a round that has room for a lesson. It never comes on the same day.
+  const check = () =>
+    checked || (next && !room)
+      ? undefined
+      : checksAhead(learning).find((key) => ideas[key]!.last < morning(now))
   const last = all.reduce((latest, idea) => Math.max(latest, idea.last), 0)
   const seen = [...due].sort((a, b) => b.last - a.last)
   const recent = seen.find((idea) => idea.gap < 2) ?? seen[0]
@@ -341,14 +416,17 @@ export function planRound(learning: Learning, now: number): Round {
     asked[asked.length - 1]!.back = true
   } else {
     room &&= again || hasRoom(due.length, round?.dry, tries)
-    asked = pick(due, room, now).map(({ key }) => ({ key, kind: 'ask' }))
+    asked = pick(due, room, now, Number(!!check())).map(({ key }) => ({ key, kind: 'ask' }))
   }
+  const skipped = check()
+  if (skipped) asked.push({ key: skipped, kind: 'check' })
   return {
     at: now,
-    count: round && isOfToday(round, now) ? round.count + 1 : 1,
+    count: (today?.count ?? 0) + 1,
     steps: [...asked, ...(room ? [{ key: next!, kind: 'lesson' as const }] : [])],
     done: 0,
     ...(next && (again || !room) && { dry: (round?.dry ?? 0) + 1 }),
+    ...(checked && { checked }),
   }
 }
 
@@ -398,25 +476,30 @@ export function createRounds(learning: Learning) {
   function begin(now = Date.now()) {
     if (!stepOf(current(now))) progress.keepRound(planRound(learning, now))
   }
+  /** The step that comes now, or nothing at the end of the round. */
+  function open(now = Date.now()): RoundStep | undefined {
+    if (!current(now)) begin(now)
+    const round = current(now)!
+    const step = stepOf(round)
+    if (!step || step.kind === 'ask' || step.kind === 'repeat') return step
+    // The learner may have learned a skipped topic or changed the plan since this round was planned.
+    const key =
+      step.kind === 'lesson' ? lessonNow(step.key) : isAsked(step.key) ? step.key : undefined
+    if (key === step.key) return step
+    const steps = round.steps.flatMap((row) =>
+      row !== step ? [row] : key ? [{ ...row, key }] : [],
+    )
+    progress.keepRound({ ...round, steps })
+    return open(now)
+  }
+  const isAsked = (key: string) =>
+    !!progress.progressState.ideas?.[key]?.assumed && neededTopics(learning)(key)
   return {
     current,
     step: (now = Date.now()) => stepOf(current(now)),
     ahead,
     begin,
-    /** The step that comes now, or nothing at the end of the round. */
-    open(now = Date.now()) {
-      if (!current(now)) begin(now)
-      const round = current(now)!
-      const step = stepOf(round)
-      if (step?.kind !== 'lesson') return step
-      const key = lessonNow(step.key)
-      if (key === step.key) return step
-      const steps = round.steps.flatMap((row) =>
-        row !== step ? [row] : key ? [{ ...row, key }] : [],
-      )
-      progress.keepRound({ ...round, steps })
-      return stepOf(current(now))
-    },
+    open,
     /**
      * How much of the round is done, from 0 to 1. A repeat does not push the end further away, but only the end fills the bar.
      * A page of yesterday keeps its bar.
@@ -445,17 +528,29 @@ export function createRounds(learning: Learning) {
       }
       if (!round || !step || step.kind === 'lesson') return
       const { key } = step
-      const counts = (progress.progressState.ideas?.[key]?.due ?? Infinity) <= now
-      const back = !!step.back && playsAgain(learning, key)
-      progress.answerIdea(key, right, now, back)
+      const old = progress.progressState.ideas?.[key]
+      const counts = (old?.due ?? Infinity) <= now
+      const again = !!step.back && playsAgain(learning, key)
+      // One miss shows that the learner does not know a skipped topic. If they have solved a problem about it before, it takes
+      // two in a row.
+      const twice = counts && !!old?.skipped && !!old.misses
+      const open = step.kind === 'check' || (twice && neededTopics(learning)(key))
+      progress.answerIdea(key, right, now, { again, open })
       const idea = progress.progressState.ideas?.[key]
-      let steps: RoundStep[] = round.steps.map((row, n) =>
+      const steps: RoundStep[] = round.steps.map((row, n) =>
         n === round.done ? { ...row, right } : row,
       )
       let after: After | undefined
-      if (!right && back) {
-        after = 'now'
-        steps = [...steps.filter((row) => row.kind !== 'lesson'), { key, kind: 'lesson' }]
+      if (!right && (open || again)) {
+        // This lesson comes at once and in place of the planned one. Another missed topic would be too much today, so every
+        // question that could open one has to wait.
+        const later = steps.splice(round.done + 1).filter((row) => {
+          const { skipped, misses } = progress.progressState.ideas?.[row.key] ?? {}
+          return row.kind === 'repeat' || (row.kind === 'ask' && !(skipped && misses))
+        })
+        const lesson = open ? nextLesson(learning)! : key
+        after = !open ? 'now' : rowKey(lesson) === key ? 'open' : 'below'
+        steps.push({ key: lesson, kind: 'lesson' }, ...later)
       } else if (!right && step.kind === 'ask') {
         if (counts && !idea?.misses) after = 'rest'
         else if (idea?.again && playsAgain(learning, key)) after = 'again'
@@ -473,20 +568,25 @@ export function createRounds(learning: Learning) {
       const state = progress.progressState
       if (!before) return
       state.tries = before.tries
-      if (before.idea) state.ideas![before.key] = before.idea
+      // A miss can have opened a skipped topic.
+      if (before.idea?.skipped && !progress.isUnitSolved(before.key))
+        progress.skipTopic(before.key, before.idea)
+      else if (before.idea) state.ideas![before.key] = before.idea
       // Another tab may have gone on with the round.
       const { round } = before
       if (round && state.round?.at === round.at && state.round.done === round.done + 1)
         state.round = round
     },
     /**
-     * What this round has brought: how many questions about earlier lessons it asked, how many of them went well at once and
+     * What this round has brought: how many questions about earlier topics it asked, how many of them went well at once and
      * how many at the second try, and the new lesson.
      */
     result() {
       const { steps, done } = current() ?? { steps: [], done: 0 }
       const past = steps.slice(0, done)
-      const asked = past.filter((step) => step.kind === 'ask' && step.right !== undefined)
+      const asked = past.filter(
+        (step) => ['ask', 'check'].includes(step.kind) && step.right !== undefined,
+      )
       const ideas = progress.progressState.ideas ?? {}
       return {
         asked: asked.length,

@@ -1,8 +1,13 @@
+import { nextTick } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { openApp } from '../../__tests__/appHarness'
+import InlineReview from '../../components/InlineReview.vue'
 import { curriculum } from '../../content'
+import type { Assessment } from '../../content/model'
 import { STORAGE_KEY } from '../../lib/learningEngine'
 import type { Idea } from '../../lib/memory'
+import { courseOf } from '../../lib/goals'
+import { topicsAhead } from '../../lib/round'
 
 const start = new Date(2026, 8, 7, 18).getTime()
 const DAY = 86_400_000
@@ -31,8 +36,8 @@ describe('the day of a learner', () => {
     expect(app.text()).toContain('3 more lessons until you can: Use both.')
     // The course that this learner has chosen builds on another one, so the app promises no start from zero.
     expect(app.text()).not.toContain('You need no knowledge from school.')
-    // One thing to do and one way to something else.
-    expect(app.buttons()).toEqual(['Start', 'Choose another subject'])
+    // One thing to do, one way for somebody who knows a part of it and one to something else.
+    expect(app.buttons()).toEqual(['Start', 'I know some of this', 'Choose another subject'])
     await app.press('Start')
     expect(app.path()).toBe('/play/cs-structures/contract/alpha?session=active')
     expect(app.wrapper.find('nav[aria-label="Primary navigation"]').exists()).toBe(false)
@@ -64,6 +69,23 @@ describe('the day of a learner', () => {
     app.wrapper.unmount()
   })
 
+  it('offers a later start only while something is to do today', async () => {
+    const app = await openApp('/learn', structures)
+    app.workspace.rounds.begin()
+    const { progress, rounds } = app.workspace
+    for (const id of ['contract/alpha', 'contract/beta', 'contract'])
+      progress.solveUnit('cs-structures', id)
+    rounds.taught(rounds.step()!.key)
+    await nextTick()
+    expect(app.text()).toContain('See you tomorrow.')
+    expect(app.buttons()).toEqual(['One more lesson', 'Choose another subject'])
+    day(1)
+    document.dispatchEvent(new Event('visibilitychange'))
+    await vi.waitFor(() => expect(app.text()).not.toContain('See you tomorrow.'))
+    expect(app.buttons()).toEqual(['Start', 'I know some of this', 'Choose another subject'])
+    app.wrapper.unmount()
+  })
+
   it('promises a start from zero only where it begins there', async () => {
     const app = await openApp('/learn')
     expect(app.text()).toContain('You need no knowledge from school.')
@@ -80,7 +102,7 @@ describe('the day of a learner', () => {
     await app.press('This one')
     await app.press('Continue')
     const open = await openApp('/learn', app.stored())
-    expect(open.buttons()).toEqual(['Go on', 'Choose another subject'])
+    expect(open.buttons()).toEqual(['Go on', 'I know some of this', 'Choose another subject'])
     app.wrapper.unmount()
     open.wrapper.unmount()
   })
@@ -97,16 +119,77 @@ describe('the day of a learner', () => {
 
     const course = curriculum.degreeModules!.find((row) => row.id === 'ee-estimation')!
     const keys = course.units!.map((unit) => course.id + ':' + unit.id)
-    const done = await openApp('/learn', {
+    const learned = {
       solvedUnits: keys,
       completedModules: [course.id],
       ideas: Object.fromEntries([...keys, 'module:' + course.id].map((key) => [key, idea(known)])),
-    })
+    }
+    const done = await openApp('/learn', learned)
     const first = done.workspace.catalog.getCourse('computer-science')!
     expect(done.text()).toContain(
       `You have finished “${course.title}”. Now comes “${first.title}”.`,
     )
+    // Before the next subject one of the earlier lessons comes again.
+    done.workspace.progress.progressState.ideas![alpha] = { ...idea(known), again: true }
+    await nextTick()
+    expect(done.workspace.rounds.ahead().lesson).toBe(alpha)
+    expect(done.text()).not.toContain('Now comes')
     done.wrapper.unmount()
+
+    const back = await openApp('/learn', {
+      ...learned,
+      homes: [
+        { course: 'biology', lessons: 3 },
+        { course: course.id, lessons: 9 },
+      ],
+    })
+    // The next lesson belongs to another subject, but the learner goes back to biology.
+    const { title } = back.workspace.catalog.getCourse('biology')!
+    expect(courseOf(back.workspace.rounds.ahead().lesson!)).not.toBe('biology')
+    expect(back.text()).toContain(`You have finished “${course.title}”. Now comes “${title}”.`)
+    expect(back.text()).toContain(`You need this for “${title}”.`)
+    back.wrapper.unmount()
+  })
+
+  it('names the next subject also after a course that needed topics of others', async () => {
+    const app = await openApp('/learn')
+    const { catalog, progress, rounds } = app.workspace
+    progress.startAt('calculus', topicsAhead(app.workspace, 'calculus'), new Map())
+    await nextTick()
+    const next = courseOf(rounds.ahead().lesson!)
+    const { title } = curriculum.degreeModules!.find((row) => row.id === next)!
+    expect(app.text()).toContain(
+      `You have finished “${catalog.getCourse('calculus')!.title}”. Now comes “${title}”.`,
+    )
+    app.wrapper.unmount()
+  })
+
+  it('tells which course needs a topic that turned out to be new', async () => {
+    const app = await openApp('/learn')
+    const { catalog, progress } = app.workspace
+    const [cs, key] = ['computer-science', 'computer-science:regression-tests']
+    progress.startAt(cs, topicsAhead(app.workspace, cs), new Map())
+    progress.solveUnit('cs-structures', 'contract')
+    await nextTick()
+    expect(app.text()).not.toContain('You need this for')
+    progress.answerIdea(key, false)
+    await nextTick()
+    const { title } = curriculum.degreeModules!.find((row) => row.id === 'cs-structures')!
+    expect(app.text()).toContain(`You need this for “${title}”.`)
+
+    // The computer course is finished again, but the learner has been in the next one for a while.
+    const bank = catalog.getAssessment(catalog.getLesson('regression-tests')!.assessmentId)!
+    progress.completeAssessment(bank.id, {
+      passed: true,
+      correctCount: bank.items.length,
+      totalCount: bank.items.length,
+      itemResults: bank.items.map(({ id, skillId }) => ({ itemId: id, skillId, correct: true })),
+    })
+    await nextTick()
+    expect(app.text()).toContain(title)
+    expect(app.text()).not.toContain('You need this for')
+    expect(app.text()).not.toContain('Now comes')
+    app.wrapper.unmount()
   })
 
   const topic = { key: 'computer-science:program', kind: 'lesson' as const }
@@ -534,7 +617,21 @@ describe('the pages of a round', () => {
   })
 
   it('lead a learner who knows the topic past all its lessons', async () => {
-    const app = await openApp('/learn', structures)
+    // With many topics ahead, the app offers to look for the place where the new things begin.
+    const all = await openApp('/learn', structures)
+    await all.press('Start')
+    await all.press('I know some of this')
+    expect(all.path()).toBe('/find/cs-structures')
+    all.wrapper.unmount()
+
+    const { units = [] } = curriculum.degreeModules!.find((row) => row.id === 'cs-structures')!
+    const later = units.slice(3).map((unit) => 'cs-structures:' + unit.id)
+    const known = idea({ gap: 90, due: start + 80 * DAY })
+    const app = await openApp('/learn', {
+      ...structures,
+      solvedUnits: later,
+      ideas: Object.fromEntries(later.map((key) => [key, known])),
+    })
     await app.press('Start')
     await app.press('I know this topic already')
     expect(app.path()).toBe('/play/cs-structures/contract?session=active&known=yes')
@@ -615,6 +712,89 @@ describe('the pages of a round', () => {
     expect(app.text()).toContain('The next question comes tomorrow.')
     expect(app.buttons()).toEqual(['Choose another subject'])
     expect(app.wrapper.find('.primary').text()).toBe('Choose another subject')
+    app.wrapper.unmount()
+  })
+
+  it('leads straight to a skipped topic that is new to the learner, so nobody has to guess', async () => {
+    const [program, input] = ['computer-science:program', 'computer-science:input-output'] as const
+    async function tomorrow() {
+      day(0)
+      const app = await openApp('/learn')
+      app.workspace.progress.skipTopics([program, input])
+      day(1)
+      await app.press('Start')
+      expect(app.workspace.rounds.step()).toEqual({ key: input, kind: 'check' })
+      return app
+    }
+    /** Answer the older quick check on the screen. */
+    async function check(app: Awaited<ReturnType<typeof openApp>>, right: boolean) {
+      const { items } = app.wrapper.getComponent(InlineReview).props('assessment') as Assessment
+      for (const item of items)
+        if (item.type === 'multiple-choice') {
+          const at = item.options.findIndex((option) => (option === item.correctAnswer) === right)
+          await app.wrapper.findAll('.assessment-runner input[type=radio]')[at]!.setValue()
+        } else await app.wrapper.get('.assessment-runner input[type=text]').setValue('no idea')
+      await app.press('Check answer')
+    }
+    // After an answer it is too late for this button.
+    const other = await tomorrow()
+    expect(other.buttons()).toContain('This is new to me')
+    await check(other, true)
+    expect(other.buttons()).toContain('Continue')
+    expect(other.buttons()).not.toContain('This is new to me')
+    other.wrapper.unmount()
+    localStorage.clear()
+
+    const app = await tomorrow()
+    const { progress, rounds } = app.workspace
+    await app.press('This is new to me')
+    expect(progress.isUnitSolved(input)).toBe(false)
+    expect(app.path()).toBe('/learn/input-output')
+    expect(rounds.result()).toMatchObject({ asked: 1, right: 0 })
+
+    // Only a skipped topic can be new. What the learner has solved once comes with a normal question.
+    progress.skipTopics([program, input], new Map([[input, true]]))
+    const { ideas = {} } = progress.progressState
+    ideas[input] = idea({ skipped: true, misses: 1 })
+    progress.answerIdea(program, false)
+    day(2)
+    await app.router.push('/learn')
+    await app.press('Start')
+    expect(rounds.step()).toEqual({ key: input, kind: 'ask' })
+    expect(app.buttons()).not.toContain('This is new to me')
+    // The second miss opens this topic too. It builds on the other one, which is still new.
+    await check(app, false)
+    expect(app.text()).toContain('This builds on something else that is new to you.')
+    expect(app.buttons()).not.toContain('Look at it again')
+    await app.press('Continue')
+    expect(app.path()).toBe('/play/computer-science/program/alpha?session=active')
+    app.wrapper.unmount()
+  })
+
+  it('tell nobody to come back for topics that their plan does not need', async () => {
+    const app = await openApp('/learn', { targetLessonIds: ['school-counting'] })
+    const { catalog, progress } = app.workspace
+    progress.skipTopics(['computer-science:program', 'computer-science:input-output'])
+    const bank = catalog.getAssessment(catalog.getLesson('school-counting')!.assessmentId)!
+    const items = bank.items.slice(0, bank.passRule.minCorrect)
+    progress.completeAssessment(bank.id, {
+      passed: true,
+      correctCount: items.length,
+      totalCount: items.length,
+      itemResults: items.map(({ id, skillId }) => ({ itemId: id, skillId, correct: true })),
+    })
+    await nextTick()
+    expect(app.text()).toContain('You have finished the courses in your plan.')
+    expect(app.text()).toContain('The next question comes tomorrow.')
+    // The first right answer moves it on. The skipped topics have no date of their own.
+    day(1)
+    progress.answerIdea('school-math:school-counting', true)
+    window.dispatchEvent(new Event('pageshow'))
+    await nextTick()
+    expect(app.text()).toMatch(/The next question comes in \d+ days\./)
+    delete progress.progressState.ideas!['school-math:school-counting']
+    await nextTick()
+    expect(app.text()).not.toContain('The next question')
     app.wrapper.unmount()
   })
 

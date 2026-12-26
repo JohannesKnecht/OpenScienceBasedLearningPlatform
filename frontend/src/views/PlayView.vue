@@ -11,13 +11,14 @@ import StudyText from '../components/StudyText.vue'
 import { t } from '../lib/language'
 import { morning } from '../lib/memory'
 import { keepPlace, place } from '../lib/place'
+import { canFindPlace } from '../lib/round'
 import {
   knownRoute,
   lessonAfter,
   playable,
   playRoute,
   rowKey,
-  solvedRows,
+  solvedLessons,
 } from '../lib/smallLessons'
 import { useLearningWorkspace } from '../lib/workspace'
 
@@ -25,7 +26,8 @@ import { useLearningWorkspace } from '../lib/workspace'
  * One small lesson fills the page: steps to act on, one problem without help and the gained skill. The lesson at the end
  * of a row puts the pieces together. A learner who knows a topic can go straight to the problem of that last lesson.
  */
-const { catalog, progress, rounds } = useLearningWorkspace()
+const workspace = useLearningWorkspace()
+const { catalog, progress, rounds } = workspace
 const route = useRoute()
 const router = useRouter()
 
@@ -65,12 +67,11 @@ const reached = computed(() => {
   if (!inRound.value) return stage.value === 'end' ? 1 : share
   return rounds.share(stage.value === 'end' ? 0 : share)
 })
-const done = computed(() => {
-  const record = solvedRows(progress.progressState.solvedUnits).get(rowKey(key.value))
-  const all = progress.isUnitSolved(rowKey(key.value))
-  return new Set(list.value.filter((item) => all || record?.steps.has(item.id)).map((x) => x.id))
-})
+const done = computed(() =>
+  row.value ? solvedLessons(progress, rowKey(key.value), row.value) : new Set<string>(),
+)
 let wasWhole = false
+let wasSolved = false
 watch(
   () => route.fullPath,
   () => {
@@ -79,6 +80,8 @@ watch(
     solved.value = start.value = known.value ? 0 : Math.min(place(key.value), steps.value)
     looking.value = missed.value = shown.value = false
     wasWhole = done.value.size === list.value.length
+    wasSolved =
+      progress.isUnitSolved(key.value) && !progress.progressState.ideas?.[key.value]?.assumed
     const id = baseTopic.value?.id
     if (id && progress.isLessonUnlocked(id)) progress.touchLesson(id)
     void nextTick(() => area.value?.focus({ preventScroll: true }))
@@ -86,11 +89,27 @@ watch(
   { immediate: true },
 )
 const first = computed(() => course.value + ':' + (row.value?.steps?.[0]?.id ?? row.value?.id))
-const skip = computed(() =>
-  stage.value === 'steps' && !solved.value && !visiting.value
-    ? knownRoute(catalog, key.value, inRound.value)
-    : undefined,
-)
+const ofTopic = computed(() => key.value === rowKey(key.value))
+/** A learner who knows the new thing already need not go through it. After a miss the app teaches it without asking again. */
+const skip = computed(() => {
+  if (stage.value !== 'steps' || solved.value || visiting.value || route.query.known)
+    return undefined
+  if (inRound.value && canFindPlace(workspace, key.value))
+    return {
+      to: { name: 'find', params: { course: course.value } },
+      label: t('I know some of this'),
+    }
+  const topic = knownRoute(catalog, key.value, inRound.value)
+  if (topic) return { to: topic, label: t('I know this topic already') }
+  if (ofTopic.value || progress.isUnitSolved(key.value)) return undefined
+  return { to: withKnown(key.value, 'yes'), label: t('I can do this already') }
+})
+function withKnown(lesson: string, known: 'yes' | 'no') {
+  const page = playRoute(lesson, inRound.value)
+  return { ...page, query: { ...page.query, known } }
+}
+/** The steps after a problem that the learner could not solve at once. */
+const stepsAfter = computed(() => withKnown(ofTopic.value ? first.value : key.value, 'no'))
 /** This lesson was the last open one of its topic. */
 const whole = computed(
   () => list.value.length > 1 && !wasWhole && done.value.size === list.value.length,
@@ -121,7 +140,9 @@ async function show(next: typeof stage.value) {
 }
 function save() {
   if (!visiting.value) keepPlace(key.value, 0)
-  if (!base.value && lesson.value) progress.solveUnit(course.value, lesson.value.id)
+  if (base.value || !lesson.value) return
+  progress.solveUnit(course.value, lesson.value.id)
+  if (known.value && !wasSolved) progress.knew(key.value)
 }
 function finish() {
   if (stage.value === 'end') return
@@ -138,13 +159,22 @@ function solve(sawSolution: boolean) {
  * the round goes on with the next one, and the learner can show at once that they know this one too.
  */
 function afterKnown() {
-  if (missed.value) return void router.replace(playRoute(first.value, inRound.value))
+  if (missed.value) return void router.replace(stepsAfter.value)
   if (!inRound.value) return finish()
   save()
-  void router.replace({ name: 'round', query: { known: course.value } })
+  void router.replace({ name: 'round', query: ofTopic.value ? { known: course.value } : {} })
+}
+/** The check of a base lesson has just saved it. */
+function passed() {
+  if (known.value && !wasSolved) progress.knew(key.value)
+  if (inRound.value) rounds.taught(key.value)
 }
 
-const wrong = t('Not quite. We go through this topic step by step.')
+const wrong = computed(() =>
+  ofTopic.value
+    ? t('Not quite. We go through this topic step by step.')
+    : t('Not quite. We go through it step by step.'),
+)
 
 let leaving = false
 async function goOn() {
@@ -222,14 +252,18 @@ async function goOn() {
 
       <section v-if="stage === 'problem'" class="problem">
         <p v-if="known" class="muted">
-          {{ t('Solve this without help. Then the whole topic counts as known.') }}
+          {{
+            ofTopic
+              ? t('Solve this without help. Then the whole topic counts as known.')
+              : t('Solve this without help. Then you can skip this lesson.')
+          }}
         </p>
         <LessonCheck
           v-if="base"
           :lesson="base"
           :miss="known ? wrong : undefined"
           @miss="missed = true"
-          @passed="inRound && rounds.taught(key)"
+          @passed="passed"
           @next="known ? afterKnown() : finish()"
         />
         <CourseExercise
@@ -242,7 +276,7 @@ async function goOn() {
           @next="afterKnown"
         />
         <CourseExercise v-else :unit="lesson" active @solved="solve" />
-        <RouterLink v-if="known" class="quiet" :to="playRoute(first, inRound)" replace>
+        <RouterLink v-if="known" class="quiet" :to="stepsAfter" replace>
           {{ t('Start with the first step') }}
         </RouterLink>
       </section>
@@ -283,9 +317,7 @@ async function goOn() {
         }}</RouterLink>
       </section>
 
-      <RouterLink v-if="skip" class="quiet" :to="skip" replace>
-        {{ t('I know this topic already') }}
-      </RouterLink>
+      <RouterLink v-if="skip" class="quiet" :to="skip.to" replace>{{ skip.label }}</RouterLink>
     </div>
   </article>
 </template>

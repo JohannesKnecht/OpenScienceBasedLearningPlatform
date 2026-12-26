@@ -99,7 +99,7 @@ async function checkStart(page) {
   await start(page).waitFor()
   assert.deepEqual(
     (await page.locator('main').locator('a, button').allInnerTexts()).map((text) => text.trim()),
-    ['Start', 'Choose another subject'],
+    ['Start', 'I know some of this', 'Choose another subject'],
   )
   await checkWidth(page)
 }
