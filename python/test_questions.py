@@ -70,6 +70,19 @@ class QuestionTests(TestCase):
         # A program that nobody can run here keeps the order of its author.
         self.assertEqual([], others("lines", "import math", "print(math.pi)", "print(2)"))
 
+    def test_a_spare_tile_may_mean_something_else_only_at_the_border(self):
+        def same(tile, *tiles, form="code"):
+            return any("is right too" in x for x in questions.faults({"build": list(tiles), "as": form, "spare": [[tile, "It says something else."]], "ask": "?"}, agrees))
+        # 9 itself, a text and a dish that is only salty tell these tiles apart. The first two numbers did not.
+        for tile, *tiles in ((">", "print(", "age", ">=", "9", ")"), ("27", "print(", "shelf", "==", '"27"', ")"), ("salty", "plain =", "(not sweet)", "and", "(not salty)"),
+                             ("<", "ok =", "a", "<=", "b")):
+            self.assertFalse(same(tile, *tiles), tile)
+        self.assertFalse(same('    print("Beep")', "if closed:", '    print("Heat")', 'print("Beep")', form="lines"))
+        self.assertTrue(same("9.0", "print(", "age", ">=", "9", ")"))
+        self.assertTrue(same("not sweet", "plain =", "(not sweet)", "and", "(not salty)"))
+        row = questions.complete({"build": ["plain =", "(not sweet)", "and", "(not salty)"], "as": "code"})
+        self.assertEqual([["plain =", "(not salty)", "and", "(not sweet)"]], row["also"])
+
     def test_a_reply_is_judged_by_what_it_does(self):
         def right(kind, given, order=(), **row):
             row = {**GOOD[kind], **row}

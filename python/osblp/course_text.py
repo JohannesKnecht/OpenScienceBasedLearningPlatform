@@ -42,6 +42,8 @@ def tidy(value):
 
 PROGRAM = re.compile(r"(?m)^```\w*\n([\s\S]*?)\n```[ ]*$")
 TABLE = re.compile(r"(?m)^\|.*\|[ ]*$\n?")
+# Bold text as in Markdown. Two calculations such as 2**3 and 4**2 are none.
+STARRED = re.compile(r"(?<![\w*])(\*\*?)(?=[^\W\d_])[^*\n]+?(?<=[\w.!?:])\1(?![\w*])")
 # A phone shows x^2 or x_i with its raw signs unless the formula stands between $ signs.
 RAW = re.compile(r"(?:[\w)]\^[\w({-]|(?<!\w)[A-Za-z]_[A-Za-z0-9{](?![A-Za-z_])).{0,20}")
 
@@ -172,6 +174,8 @@ def style(value):
             yield f"remove the semicolon, dash or link in “{match[0].strip()}”"
         if match := RAW.search(prose):
             yield f"write this formula between $ signs: “{match[0].strip()}”"
+        if match := STARRED.search(prose):
+            yield f"remove the stars around “{match[0]}”. The app shows them as they are"
         if text.count("$") % 2 and "\\$" not in text:
             yield f"unbalanced $ in “{text[:50]}”"
         if re.search(r"[\x00-\x09\x0b-\x1f]", text):

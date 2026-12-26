@@ -168,6 +168,12 @@ class RunTests(TestCase):
         # An alias helps to find a term in a text. Learners do not see it.
         self.assertEqual([], list(style({"concepts": [{"term": "index", "aliases": ["x_i"], "definition": "An index numbers the items."}]})))
 
+    def test_the_app_shows_the_stars_of_bold_text(self):
+        for text in ("A **bug** is a difference.", "**The column is a key.** Then it ends.", "The *new* word."):
+            self.assertEqual(1, len(list(style({"lesson": text}))), text)
+        for text in ("Work out 2**3 and 4**2.", "Type `a **b** c`.", "In Python a * b * c multiplies.", "Two stars ** mean a power."):
+            self.assertEqual([], list(style({"lesson": text})), text)
+
     def test_a_long_paragraph_is_divided_where_a_new_thought_starts(self):
         count = " ".join(["Eight rows of cups stand on one tray."] * 6)
         # The middle would be before "It is full", which points back.

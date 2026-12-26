@@ -74,6 +74,13 @@ class TranslationTests(TestCase):
         self.assertIn("too long", lesson_texts.faults(LESSON, lesson_texts.told([LESSON], german | {at["RINSE"]: "WASSER MARSCH!!"})[0])[0])
         self.assertIn("does not use the word “Waschen”", lesson_texts.faults(LESSON, lesson_texts.told([LESSON], german | {at["wash"]: "Waschen"})[0])[0])
 
+    def test_a_large_number_that_learners_type_has_no_sign_between_its_groups(self):
+        def found(old, new):
+            english, german = ({**LESSON, "cards": [["How many?", x]]} for x in (old, new))
+            return any("without a sign" in x for x in lesson_texts.faults(english, german))
+        self.assertTrue(found("1365.", "1.365."))
+        self.assertFalse(found("1365.", "1365.") or found("1.365", "1,365") or found("0.125", "0,125"))
+
     def test_a_drawing_keeps_its_hidden_points_and_formulas(self):
         plane = {"kind": "draw", "points": {"A": [0, 0], "the door": [4, 0], "_h": [2, 0]}, "lines": [["A", "the door", "4.5 m"], ["_h", "A"]]}
         plot = {"kind": "plot", "x": ["hours", 0, 6], "y": ["km", 0, 30], "curves": [["2.5x", "walk"]], "points": [[2, 10, "A"]], "slider": ["a", 0, 3, 1]}

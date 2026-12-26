@@ -114,6 +114,8 @@ def cards(rows):
 def typed(answer, most=14):
     """Whether a learner can type an answer without a doubt about its form: a number, a sign or one word. German words are longer."""
     plain = answer.strip().strip("$").rstrip(".").strip()
+    if plain.casefold() in ("nothing", "nobody", "nowhere"):  # Others write “none” or “no output”.
+        return False
     return number(plain) is not None or re.fullmatch(rf"[^\W\d_]{{2,{most}}}|[^\s\\]{{1,2}}", plain) is not None
 
 
