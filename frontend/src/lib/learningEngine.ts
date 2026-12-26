@@ -1,7 +1,7 @@
 import type { FlashcardSchedule } from './flashcardEngine'
 import { computed, reactive, toRaw } from 'vue'
 import { settle, visit, type Home } from './goals'
-import { answered, assumed, known, learned, morning, type Idea, type Ideas } from './memory'
+import { answered, assumed, known, learned, morning, rests, type Idea, type Ideas } from './memory'
 import type { Round } from './round'
 import { rowKey, solvedRows } from './smallLessons'
 import { daysOf, localDate, withDay, type Days, type OlderDays } from './days'
@@ -689,11 +689,11 @@ export function createLearningProgress(
 
   /**
    * The learner practises a lesson of their own accord. A right answer shows little before the date has come. After a miss the next
-   * question comes tomorrow at the latest.
+   * question comes tomorrow at the latest, but nothing ends a rest.
    */
   function practiseIdea(key: string, right: boolean, at = Date.now()) {
     const idea = progressState.ideas?.[key]
-    if (idea && (idea.due <= at || (!right && idea.due > morning(at, 1)))) {
+    if (idea && (idea.due <= at || (!right && idea.due > morning(at, 1) && !rests(idea)))) {
       progressState.ideas![key] = { ...idea, due: Math.min(idea.due, at) }
       return answerIdea(key, right, at)
     }

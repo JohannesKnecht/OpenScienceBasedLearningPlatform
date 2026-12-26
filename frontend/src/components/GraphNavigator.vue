@@ -222,6 +222,12 @@ function keyboard(e: KeyboardEvent) {
   background: #fbfcfa;
   border-bottom: 1px solid #e6ede8;
 }
+/* A phone held sideways has hardly enough room for the map itself. */
+@media (max-height: 540px) {
+  .navigator {
+    display: none;
+  }
+}
 button {
   display: grid;
   place-items: center;

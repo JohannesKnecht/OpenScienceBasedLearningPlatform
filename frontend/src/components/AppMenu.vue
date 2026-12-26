@@ -20,6 +20,8 @@ const button = ref<HTMLButtonElement>()
 watch(
   () => route.fullPath,
   () => {
+    // A link that disappears must not keep the focus. The new page takes it.
+    if (area.value?.contains(document.activeElement)) (document.activeElement as HTMLElement).blur()
     open.value = false
   },
 )
@@ -50,7 +52,13 @@ onUnmounted(() => document.removeEventListener('click', outside))
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" /></svg>
     </button>
     <div v-show="open" :id="id" class="list">
-      <RouterLink v-for="item in items" :key="item.to" :to="item.to">{{ item.title }}</RouterLink>
+      <RouterLink
+        v-for="item in items"
+        :key="item.to"
+        :to="item.to"
+        @click="item.to === route.path && close()"
+        >{{ item.title }}</RouterLink
+      >
       <a v-if="projectUrl" :href="projectUrl">{{ t('The project on GitHub') }}</a>
       <p v-if="progressDescription">{{ progressDescription }}</p>
     </div>

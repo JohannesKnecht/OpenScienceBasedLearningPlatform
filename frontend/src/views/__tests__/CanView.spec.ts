@@ -61,11 +61,17 @@ describe('the list of what the learner can do', () => {
     source.wrapper.unmount()
     const app = await openApp('/can', learned(keys.slice(0, 45)))
     expect(lines(app)).toHaveLength(20)
+    const links = () => app.wrapper.findAll('.can li a')
     await app.press('Show more')
     expect(lines(app)).toHaveLength(40)
+    // A keyboard goes on at the first new line.
+    expect(document.activeElement).toBe(links()[20]!.element)
+    const opened = links()[31]!
+    await opened.trigger('click')
     app.wrapper.unmount()
     const again = await openApp('/can', learned(keys.slice(0, 45)))
     expect(lines(again)).toHaveLength(40)
+    expect(document.activeElement?.textContent).toBe(opened.text())
     await again.press('Show more')
     expect(lines(again)).toHaveLength(45)
     expect(again.buttons()).not.toContain('Show more')
@@ -130,7 +136,7 @@ describe('trying a thing again', () => {
     await app.press('I knew it')
     await app.press('Reveal answer')
     await app.press('I knew it')
-    expect(app.text()).toContain('You have seen every question about it now.')
+    expect(app.text()).toContain('That was the last question for now.')
     expect(app.buttons().slice(-1)).toEqual(['Back to my list'])
     await app.press('Back to my list')
     expect(app.path()).toBe('/can')
@@ -145,12 +151,29 @@ describe('trying a thing again', () => {
     await app.press('Show me how')
     expect(app.text()).toContain('Tomorrow you get a new question about it.')
     expect(stored(app)).toMatchObject({ due: morning(start, 1), misses: 1 })
+    const missed = app.wrapper.get('.task').text()
     await app.press('Look at it again')
-    expect(app.path()).toBe('/play/cs-structures/contract/alpha?from=can')
+    expect(app.path()).toBe('/play/cs-structures/contract/alpha?from=again')
     await app.lesson('2')
-    expect(app.buttons().slice(-1)).toEqual(['Back to my list'])
-    await app.press('Back to my list')
-    expect(app.path()).toBe('/can')
+    expect(app.buttons().slice(-1)).toEqual(['Go on practising'])
+    await app.press('Go on practising')
+    // The practice goes on with another question and not from the start.
+    expect(app.path()).toBe('/again/cs-structures/contract/alpha')
+    expect(app.wrapper.get('.task').text()).not.toBe(missed)
+    await solve(app)
+    await app.press('Another question')
+    expect(app.wrapper.find('.task').exists()).toBe(false)
+    app.wrapper.unmount()
+  })
+
+  it('says that the lesson comes back after misses on two days', async () => {
+    const state = learned([alpha], { due: start - DAY, misses: 1, lost: 1 })
+    const app = await openApp('/again/cs-structures/contract/alpha', state)
+    await app.type('5')
+    await app.press('Show me how')
+    expect(stored(app)).toMatchObject({ misses: 2, again: true })
+    expect(app.text()).toContain('Soon we go through this lesson once more.')
+    expect(app.text()).not.toContain('Tomorrow')
     app.wrapper.unmount()
   })
 
@@ -167,40 +190,43 @@ describe('trying a thing again', () => {
     expect(stored(app)!.due).toBe(morning(start, 1))
     app.wrapper.unmount()
 
+    // Another visit is a new entry of the history.
+    window.history.replaceState({}, '')
     const hard = await openApp('/again/cs-structures/contract/alpha', {
       ...learned([alpha], { due: start - DAY, misses: 2 }),
     })
     await hard.type('5')
     await hard.press('Show me how')
     expect(hard.text()).not.toContain('Tomorrow')
+    expect(hard.text()).toContain('This one rests for two weeks now.')
     expect(hard.buttons()).toContain('Look at it again')
     expect(stored(hard)!.due).toBe(morning(start, 14))
     hard.wrapper.unmount()
   })
 
-  it('shows an older lesson alone and leads back to the list', async () => {
+  it('shows an older lesson alone and leads back to the questions', async () => {
     const key = 'cs-structures:invariant'
     const app = await openApp('/again/cs-structures/invariant', learned([key]))
     await app.type('no idea')
     await app.press('Show me how')
     await app.press('Look at it again')
-    expect(app.path()).toBe('/courses/module/cs-structures?lesson=invariant&from=can')
+    expect(app.path()).toBe('/courses/module/cs-structures?lesson=invariant&from=again')
     const { title } = app.workspace.catalog.getRow(key)!
     expect(app.wrapper.findAll('.units h2').map((item) => item.text())).toEqual([title])
     expect(app.wrapper.find('.tabs').exists()).toBe(false)
     expect(app.buttons()).not.toContain('Go on with the round')
-    await app.press('Back to my list')
-    expect(app.path()).toBe('/can')
+    await app.press('Go on practising')
+    expect(app.path()).toBe('/again/cs-structures/invariant')
     app.wrapper.unmount()
 
     // The same for a lesson of a base course.
-    const base = await openApp('/courses/computer-science?lesson=input-output&from=can', {
+    const base = await openApp('/courses/computer-science?lesson=input-output&from=again', {
       ...learned([key]),
     })
     expect(base.wrapper.find('input[type=search]').exists()).toBe(false)
     expect(base.wrapper.find('progress').exists()).toBe(false)
-    await base.press('Back to my list')
-    expect(base.path()).toBe('/can')
+    await base.press('Go on practising')
+    expect(base.path()).toBe('/again/computer-science/input-output')
     base.wrapper.unmount()
   })
 

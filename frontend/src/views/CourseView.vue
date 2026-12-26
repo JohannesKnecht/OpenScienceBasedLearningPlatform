@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import BackLink from '../components/BackLink.vue'
 import MaterialFlashcards from '../components/MaterialFlashcards.vue'
 import MaterialQuestions from '../components/MaterialQuestions.vue'
 import MaterialReader from '../components/MaterialReader.vue'
@@ -15,7 +16,7 @@ import StepMaterial from '../components/StepMaterial.vue'
 import { useLearningWorkspace } from '../lib/workspace'
 import { courseContents } from '../lib/courseContents'
 import { t } from '../lib/language'
-import { cameFrom, wayBack } from '../lib/round'
+import { wayBack } from '../lib/round'
 import { nextInRow, playRoute, solvedInRow, solvedRows } from '../lib/smallLessons'
 
 const workspace = useLearningWorkspace()
@@ -107,8 +108,8 @@ watch(
   { immediate: true },
 )
 const field = computed(() => catalog.allTracks.find((track) => track.id === route.query.field)?.id)
-/** A learner looks at one lesson again and then goes back to the questions of a round or to their list. */
-const visiting = computed(() => cameFrom(route))
+/** A learner looks at one lesson again and then goes back to their questions. */
+const visiting = computed(() => wayBack(route))
 const visited = computed(() => (visiting.value ? selected.value : undefined))
 </script>
 
@@ -117,9 +118,7 @@ const visited = computed(() => (visiting.value ? selected.value : undefined))
     <h1 class="page-title"><StudyText :text="visited.lesson.title" /></h1>
     <!-- After a miss somebody wants the explanation and not more questions. -->
     <MaterialReader :lesson="visited.lesson" :cards="[]" />
-    <RouterLink class="ui-button back" :to="{ name: visiting }" replace>{{
-      wayBack(visiting!)
-    }}</RouterLink>
+    <BackLink class="ui-button back" :to="visiting!.to">{{ visiting!.says }}</BackLink>
   </div>
   <div v-else-if="course" class="reader">
     <div class="top">

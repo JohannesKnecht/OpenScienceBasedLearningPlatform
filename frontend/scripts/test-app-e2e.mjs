@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { preview } from 'vite'
+import { reply } from './questions.mjs'
 
 // Exercise the real compiled public app from a new, isolated browser profile.
 // Do not inject a learner state, mock the scheduler, or call Vue internals.
@@ -157,24 +158,6 @@ async function journey(width, run, expected) {
   } finally {
     await context.close()
   }
-}
-
-/** Answers the question on the page. The app shuffles them, and some have a choice while others ask for a number. */
-async function reply(page, press, { assessments }, right) {
-  const main = page.locator('main')
-  const text = await main.innerText()
-  const item = assessments
-    .flatMap(({ items, application }) => (application ? [...items, application] : items))
-    .find(({ prompt }) => text.includes(prompt))
-  assert(item, 'No published question fits: ' + text)
-  if (item.options) {
-    const option = item.options.find((one) => (one === item.correctAnswer) === right)
-    await main.getByRole('radio', { name: option, exact: true }).check()
-  } else {
-    const answer = item.correctAnswer ?? item.acceptedAnswers[0]
-    await main.getByRole('textbox').fill(right ? answer : '-1')
-  }
-  await press(main.getByRole('button', { name: 'Check answer', exact: true }))
 }
 
 if (live && engine === chromium) {
@@ -396,18 +379,25 @@ test(`${engine.name()}: a new learner, a wrong answer, the end of a round and th
       )
     const missed = await idea()
     const line = page.getByRole('link', { name: /^What is a program\?/ })
-    await press(line)
-    await page.waitForURL('**/#/again/computer-science/program')
-    assert.equal(await tabs.count(), 0)
-    const another = page.getByRole('button', { name: 'Another question', exact: true })
-    for (const right of [true, false]) {
-      await reply(page, press, document, right)
-      await another.waitFor()
-      if (right) await press(another)
+    const question = () => page.locator('.again .body').innerText()
+    for (const way of ['Go on practising', 'Close']) {
+      await press(line)
+      await page.waitForURL('**/#/again/computer-science/program')
+      assert.equal(await tabs.count(), 0)
+      const first = await question()
+      await reply(page, press, document, false)
+      await widthCheck()
+      // A look at the lesson leads back to the next question and not to the start of the practice.
+      await press(page.getByRole('link', { name: 'Look at it again' }))
+      await page.waitForURL('**/#/courses/computer-science?lesson=program&from=again')
+      await widthCheck()
+      await press(page.getByRole('link', { name: way, exact: true }))
+      await page.waitForURL('**/#/again/computer-science/program')
+      assert.notEqual(await question(), first)
+      await reply(page, press, document, true)
+      await press(page.getByRole('link', { name: 'Back to my list' }))
+      await line.waitFor()
     }
-    await widthCheck()
-    await press(page.getByRole('link', { name: 'Back to my list' }))
-    await line.waitFor()
     assert.deepEqual(await idea(), missed)
     // The pages about the app stay out of the way, but everybody finds them.
     await press(page.getByRole('button', { name: 'Menu', exact: true }))

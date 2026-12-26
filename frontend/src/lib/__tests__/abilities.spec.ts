@@ -1,11 +1,13 @@
 // @vitest-environment node
+import { createMemoryHistory } from 'vue-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { curriculum } from '../../content'
+import { createLearningRouter } from '../../router'
 import { abilitiesOf, abilityOf, canOf } from '../abilities'
 import { definitionCards, degreeCards } from '../flashcardEngine'
 import type { LearningProgress } from '../learningEngine'
 import { assumed, morning, type Idea } from '../memory'
-import { cameFrom, lookAgain, practiceOf, practicePage, questionOf } from '../round'
+import { lessonPage, lookAgain, practiceOf, practicePage, questionOf, wayBack } from '../round'
 import { createLearningWorkspace } from '../workspace'
 import { dividedCurriculum } from './smallFixture'
 
@@ -54,6 +56,18 @@ describe('the list of what the learner can do', () => {
       ideas: Object.fromEntries(keys.slice(0, 3).map((key) => [key, idea()])),
     })
     expect(abilitiesOf(again)).toEqual([beta, alpha, 'cs-structures:stack'])
+  })
+
+  it('keeps small lessons of a topic that the search for a place has taken as known', () => {
+    const w = open({
+      solvedUnits: [alpha, topic],
+      ideas: { [alpha]: idea(), [topic]: assumed(start) },
+    })
+    expect(w.progress.isUnitSolved(topic)).toBe(true)
+    expect(abilitiesOf(w)).toEqual([alpha])
+    // One question about the topic has shown since then that the learner knows it.
+    w.progress.progressState.ideas![topic] = idea({ skipped: true })
+    expect(abilitiesOf(w)).toEqual([topic])
   })
 
   it('names nothing that the learner has only skipped or that no longer exists', () => {
@@ -132,6 +146,29 @@ describe('questions for somebody who tries a thing again', () => {
     expect(problem!.last).toEqual(problem!.next)
   })
 
+  it('keep it for the end also if an older lesson checks its skill with questions of its own', () => {
+    const key = 'computer-science:input-output'
+    const w = open({ ideas: { [key]: idea({ asked: 0 }) } })
+    const count = practiceOf(w, key).filter(({ question }) => question.kind === 'check').length
+    expect(count).toBeGreaterThan(1)
+    const next = questionOf(w, { key, kind: 'ask' })
+    expect(next?.kind).toBe('check')
+    for (let n = 0; n < 20; n++) {
+      const checks = practiceOf(w, key).filter(({ question }) => question.kind === 'check')
+      expect(checks[count - 1]!.question).toEqual(next)
+    }
+  })
+
+  it('have names, so that a page can go on in the same order', () => {
+    const w = open()
+    const [first, second] = [practiceOf(w, topic), practiceOf(w, topic)]
+    const names = (list: typeof first) => list.map((row) => row.id)
+    expect(new Set(names(first)).size).toBe(first.length)
+    expect(names(second).sort()).toEqual(names(first).sort())
+    for (const { id, question } of second)
+      expect(first.find((row) => row.id === id)!.question).toEqual(question)
+  })
+
   it('are cards only for a lesson with hardly any problem', () => {
     const w = open()
     const few = curriculum
@@ -154,7 +191,7 @@ describe('questions for somebody who tries a thing again', () => {
     expect(tasksOf('cs-structures:gone')).toEqual([])
   })
 
-  it('have a page of their own, and a lesson knows the way back to the list', () => {
+  it('have a page of their own, and a lesson knows the way back to them', () => {
     expect(practicePage(alpha)).toEqual({
       name: 'again',
       params: { course: 'cs-structures', row: 'contract', step: 'alpha' },
@@ -165,12 +202,16 @@ describe('questions for somebody who tries a thing again', () => {
       step: '',
     })
     const w = open()
-    expect(cameFrom(lookAgain(w, alpha, 'can'))).toBe('can')
-    expect(cameFrom(lookAgain(w, alpha))).toBe('round')
-    expect([cameFrom({ query: {} }), cameFrom({ query: { from: 'other' } })]).toEqual([
-      undefined,
-      undefined,
-    ])
+    // A small lesson, the end of its topic, an older lesson, a base lesson and the last problem of a course.
+    const router = createLearningRouter(createMemoryHistory())
+    const older = ['cs-structures:invariant', 'computer-science:input-output']
+    for (const key of [alpha, topic, ...older, 'module:cs-structures']) {
+      const page = (from?: 'again') => router.resolve(lookAgain(w, key, from))
+      expect(wayBack(page('again'))).toEqual({ to: practicePage(key), says: 'Go on practising' })
+      expect(wayBack(page())).toEqual({ to: { name: 'round' }, says: 'Go on with the round' })
+    }
+    expect(wayBack(router.resolve(lessonPage(w, alpha)))).toBeUndefined()
+    expect(wayBack(router.resolve('/play/cs-structures/contract?from=other'))).toBeUndefined()
   })
 })
 
@@ -228,6 +269,36 @@ describe('an answer that the learner has asked for', () => {
     w.rounds.practise(alpha, false)
     expect(ideaIn(w)).toMatchObject({ due: morning(start, 1), misses: 1, lost: 1 })
     expect(w.progress.progressState.tries).toBe('10')
+  })
+
+  it('leaves an idea its rest after the third miss in a row, whatever follows', () => {
+    const w = learner({ due: start - DAY, misses: 2, lost: 2 })
+    expect(w.rounds.practise(alpha, false)).toBe('rest')
+    const rest = ideaIn(w)
+    expect(rest.due).toBe(morning(start, 14))
+    // The learner tries another question at once and one more some days later.
+    vi.setSystemTime(start + 60_000)
+    expect(w.rounds.practise(alpha, false)).toBeUndefined()
+    vi.setSystemTime(start + 5 * DAY)
+    expect(w.rounds.practise(alpha, false)).toBeUndefined()
+    expect(ideaIn(w)).toEqual(rest)
+    // After the rest an answer counts again.
+    vi.setSystemTime(start + 14 * DAY)
+    expect(w.rounds.practise(alpha, false)).toBe('tomorrow')
+    expect(ideaIn(w)).toMatchObject({ due: morning(start, 15), misses: 1 })
+  })
+
+  it('says what follows a miss', () => {
+    const w = learner({ due: start - DAY })
+    expect(w.rounds.practise(alpha, true)).toBeUndefined()
+    expect(w.rounds.practise(alpha, false)).toBe('tomorrow')
+    vi.setSystemTime(start + DAY)
+    // The second miss on another day brings the lesson back.
+    expect(w.rounds.practise(alpha, false)).toBe('again')
+    // An older lesson takes too long for that.
+    const older = 'cs-structures:invariant'
+    const other = open({ ideas: { [older]: idea({ due: start - DAY, misses: 1 }) } })
+    expect(other.rounds.practise(older, false)).toBe('tomorrow')
   })
 
   it('takes a miss back if the learner meant the same with another word', () => {

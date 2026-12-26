@@ -17,11 +17,10 @@ export function abilitiesOf(learning: Learning): string[] {
   const { catalog, progress } = learning
   const { ideas = {} } = progress.progressState
   const isThere = (key: string) => key.startsWith('module:') || !!catalog.getRow(rowKey(key))
+  const known = Object.keys(ideas).filter((key) => !ideas[key]!.assumed && isThere(key))
   // A finished topic stands for all of its lessons.
-  const isShown = (key: string) => rowKey(key) === key || !progress.isUnitSolved(rowKey(key))
-  return Object.keys(ideas)
-    .filter((key) => !ideas[key]!.assumed && isThere(key) && isShown(key))
-    .reverse()
+  const lines = new Set(known)
+  return known.filter((key) => rowKey(key) === key || !lines.has(rowKey(key))).reverse()
 }
 
 /** What a lesson teaches, as the end of “Now you can”. */

@@ -9,10 +9,11 @@ import LessonPlayer from '../components/LessonPlayer.vue'
 import RoundEnd from '../components/RoundEnd.vue'
 import StudyText from '../components/StudyText.vue'
 import { canOf } from '../lib/abilities'
+import { goBack } from '../lib/goBack'
 import { t } from '../lib/language'
 import { morning } from '../lib/memory'
 import { keepPlace, place } from '../lib/place'
-import { cameFrom, canFindPlace, wayBack } from '../lib/round'
+import { canFindPlace, wayBack } from '../lib/round'
 import {
   knownRoute,
   lessonAfter,
@@ -47,8 +48,8 @@ const baseTopic = computed(() => {
 /** The last lesson of such a topic checks its skills with several questions. */
 const base = computed(() => (key.value === rowKey(key.value) ? baseTopic.value : undefined))
 const inRound = computed(() => route.query.session === 'active')
-/** The learner looks at a lesson again and then goes back to the questions of a round or to their list. */
-const visiting = computed(() => cameFrom(route))
+/** The learner looks at a lesson again and then goes back to their questions. */
+const visiting = computed(() => wayBack(route))
 const again = computed(() => inRound.value && progress.progressState.ideas?.[key.value]?.again)
 const known = computed(() => route.query.known === 'yes')
 const list = computed(() => [...(row.value?.steps ?? []), ...(row.value ? [row.value] : [])])
@@ -119,13 +120,13 @@ const whole = computed(
 const tomorrow = computed(
   () => progress.progressState.ideas?.[key.value]?.due === morning(Date.now(), 1),
 )
-const home = computed(() =>
-  inRound.value || visiting.value
-    ? { name: visiting.value ?? 'learn' }
-    : base.value || catalog.getCourse(course.value)
-      ? { name: 'course', params: { courseId: course.value } }
-      : { name: 'module', params: { id: course.value } },
-)
+const home = computed(() => {
+  if (visiting.value) return visiting.value.to
+  if (inRound.value) return { name: 'learn' }
+  return base.value || catalog.getCourse(course.value)
+    ? { name: 'course', params: { courseId: course.value } }
+    : { name: 'module', params: { id: course.value } }
+})
 
 function reach(step: number) {
   solved.value = step
@@ -179,11 +180,12 @@ const wrong = computed(() =>
 
 let leaving = false
 async function goOn() {
+  if (visiting.value) return goBack(router, visiting.value.to)
   if (leaving) return
   leaving = true
   try {
-    if (inRound.value || visiting.value) {
-      await router.replace({ name: visiting.value ?? 'round' })
+    if (inRound.value) {
+      await router.replace({ name: 'round' })
       return
     }
     const next = lessonAfter(catalog, key.value)
@@ -311,7 +313,7 @@ async function goOn() {
         </template>
         <RoundEnd v-if="inRound && !rounds.step()" @more="router.replace({ name: 'round' })" />
         <button v-else type="button" class="ui-button primary go" @click="goOn">
-          {{ visiting ? wayBack(visiting) : t('Continue') }}
+          {{ visiting?.says ?? t('Continue') }}
         </button>
         <RouterLink v-if="!inRound && !visiting" class="quiet" :to="home">{{
           t('Back to the course')

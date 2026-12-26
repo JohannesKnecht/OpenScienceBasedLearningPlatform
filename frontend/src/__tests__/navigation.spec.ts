@@ -95,9 +95,19 @@ it('has a menu that closes again', async () => {
   expect(isClosed()).toBe(true)
 
   await button.trigger('click')
+  const link = app.wrapper.findAll('.menu a').find((item) => item.text().startsWith('Why'))!
+  ;(link.element as HTMLElement).focus()
   await app.press('Why the app works this way')
   expect(app.path()).toBe('/method')
   expect(isClosed()).toBe(true)
+  // A screen reader goes on at the start of the new page and not at a link that has disappeared.
+  expect(document.activeElement).toBe(app.wrapper.get('main').element)
+
+  // A tap on the page that is already open closes the menu too.
+  await button.trigger('click')
+  await app.press('Why the app works this way')
+  expect(isClosed()).toBe(true)
+  expect(document.activeElement).toBe(button.element)
   app.wrapper.unmount()
 })
 

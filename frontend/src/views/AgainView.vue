@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import BackLink from '../components/BackLink.vue'
 import EnglishNote from '../components/EnglishNote.vue'
 import FocusBar from '../components/FocusBar.vue'
 import { partOf } from '../components/questionPart'
 import StudyText from '../components/StudyText.vue'
 import { abilityOf } from '../lib/abilities'
-import { goBack } from '../lib/goBack'
+import { goBack, keepHere, keptHere } from '../lib/goBack'
 import { courseOf } from '../lib/goals'
 import { t } from '../lib/language'
-import { morning } from '../lib/memory'
-import { lookAgain, practiceOf } from '../lib/round'
+import { lookAgain, practiceOf, type After } from '../lib/round'
 import { useLearningWorkspace } from '../lib/workspace'
 
 /** The learner tries something again that they can do. They ask for one question after the other and stop when they like. */
@@ -21,11 +21,13 @@ const router = useRouter()
 const { course, row, step } = route.params
 const key = `${course}:${row}${step ? '/' + step : ''}`
 const list = { name: 'can' }
-const listPage = router.resolve(list).href
 
 const { text } = abilityOf(workspace, key)
 const questions = practiceOf(workspace, key)
-const place = ref(0)
+/** Whoever comes back from a look at the lesson goes on with the next question. */
+const kept = keptHere<{ order: string[]; place: number }>('practice')
+if (kept) questions.sort((a, b) => kept.order.indexOf(a.id) - kept.order.indexOf(b.id))
+const place = ref(kept && kept.place < questions.length ? kept.place : 0)
 const asked = computed(() => questions[place.value])
 const isLast = computed(() => place.value + 1 >= questions.length)
 /** A card that somebody knew goes on at once, but the last one says that it is the end. */
@@ -34,22 +36,28 @@ const part = computed(() => asked.value && partOf(asked.value.question, isLast.v
 const note = useId()
 const area = ref<HTMLElement>()
 const right = ref<boolean>()
-/** The next question about a missed lesson comes tomorrow, but the third miss in a row brings a rest. */
-const tomorrow = ref(false)
+const after = ref<After>()
+/** One sentence says what follows a miss. */
+const sentences: Partial<Record<After, string>> = {
+  tomorrow: t('Tomorrow you get a new question about it.'),
+  again: t('Soon we go through this lesson once more.'),
+  rest: t('This one rests for two weeks now. Some things need time.'),
+}
 function answer(correct: boolean) {
   // The problems of a small lesson can belong to a topic that has a single date.
   const lesson = progress.progressState.ideas?.[asked.value!.key] ? asked.value!.key : key
   if (correct && right.value === false) rounds.takeBack()
-  rounds.practise(lesson, correct)
+  after.value = rounds.practise(lesson, correct)
   right.value = correct
-  const due = progress.progressState.ideas?.[lesson]?.due
-  tomorrow.value = !correct && due === morning(Date.now(), 1)
+  // After the last question a new practice begins.
+  const next = { order: questions.map((row) => row.id), place: place.value + 1 }
+  keepHere('practice', isLast.value ? undefined : next)
 }
 async function go() {
   if (isLast.value) return goBack(router, list)
   place.value++
   right.value = undefined
-  tomorrow.value = false
+  after.value = undefined
   await nextTick()
   area.value?.focus({ preventScroll: true })
   window.scrollTo({ top: 0 })
@@ -72,21 +80,17 @@ async function go() {
         @next="go"
       >
         <div :id="note" class="source">
-          <p v-if="tomorrow">{{ t('Tomorrow you get a new question about it.') }}</p>
-          <p v-else-if="right && isLast">{{ t('You have seen every question about it now.') }}</p>
-          <RouterLink v-if="right === false" :to="lookAgain(workspace, asked!.key, 'can')">
+          <p v-if="after">{{ sentences[after] }}</p>
+          <p v-else-if="right && isLast">{{ t('That was the last question for now.') }}</p>
+          <RouterLink v-if="right === false" :to="lookAgain(workspace, asked!.key, 'again')">
             {{ t('Look at it again') }}
           </RouterLink>
-          <a v-if="!isLast" :href="listPage" @click.exact.prevent="goBack(router, list)">
-            {{ t('Back to my list') }}
-          </a>
+          <BackLink v-if="!isLast" :to="list">{{ t('Back to my list') }}</BackLink>
         </div>
       </component>
       <template v-else>
         <p>{{ t('There is no question about this yet.') }}</p>
-        <a class="ui-button" :href="listPage" @click.exact.prevent="goBack(router, list)">
-          {{ t('Back to my list') }}
-        </a>
+        <BackLink class="ui-button" :to="list">{{ t('Back to my list') }}</BackLink>
       </template>
     </section>
   </article>

@@ -7,7 +7,7 @@ import AppMenu from './components/AppMenu.vue'
 import EnglishNote from './components/EnglishNote.vue'
 import FocusBar from './components/FocusBar.vue'
 import LanguageToggle from './components/LanguageToggle.vue'
-import { cameFrom } from './lib/round'
+import { wayBack } from './lib/round'
 import { lessonsLearned } from './lib/smallLessons'
 import { useLearningWorkspace } from './lib/workspace'
 
@@ -37,9 +37,9 @@ const longer = computed(
     ['lesson', 'lesson-legacy', 'practice', 'practice-legacy'].includes(String(route.name)) ||
     (route.name === 'module' && route.query.session === 'active'),
 )
-/** A learner looks at an older lesson again and then goes back to the questions of a round or to their list. */
+/** A learner looks at an older lesson again and then goes back to their questions. */
 const visiting = computed(() =>
-  ['module', 'course'].includes(String(route.name)) ? cameFrom(route) : undefined,
+  ['module', 'course'].includes(String(route.name)) ? wayBack(route) : undefined,
 )
 /** A learner in a lesson sees nothing else. */
 const focused = computed(
@@ -127,9 +127,9 @@ const isAway = computed(() => !hasTabs.value && activePage.value !== 'learn')
     <main id="workspace-content" ref="main" class="workspace-content" tabindex="-1">
       <FocusBar
         v-if="longer || visiting"
-        :to="{ name: visiting ?? 'learn' }"
+        :to="visiting?.to ?? '/learn'"
         :value="rounds.share()"
-        :label="visiting === 'can' ? undefined : t('This round')"
+        :label="visiting && visiting.to.name !== 'round' ? undefined : t('This round')"
       />
       <p v-if="content?.state.failed" class="content-status" role="alert">
         {{ content.failure ?? t('Some texts could not be loaded. Check your connection.') }}

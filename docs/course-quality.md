@@ -31,7 +31,7 @@ The [workspace manifest](../content/workspace.json) points to `"challenges": "ch
 ```
 
 - **Targets** are skills in this course. Each list names prerequisites that must stay reachable from that skill, directly or through other lessons, including those in other courses. Use an empty list for a target with no required ancestors. These lists check the graph. They never add edges.
-- **Checks** are at least two worked steps that learners can compare with their own reasoning. Give each challenge a distinct title and a fresh problem. Learners can inspect the checks in **Courses**, so use a separate case for independent assessment.
+- **Checks** are at least two worked steps that learners can compare with their own reasoning. Give each challenge a distinct title and a fresh problem. Learners can inspect the checks in **Subjects**, so use a separate case for independent assessment.
 - **Coverage** follows each target and all its ancestors. If a skill has no path to a task, inspect its purpose. Add a task that requires it, repair a missing dependency or move it outside the course. Do not invent edges to raise coverage.
 
 ### What makes the final problem demanding?

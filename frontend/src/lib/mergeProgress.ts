@@ -12,11 +12,16 @@ import { solvedRows } from './smallLessons'
 export type Copy = Partial<LearningProgress>
 type Skill = LearningProgress['skillProgress'][string]
 
-/** The newer list keeps its order. What only the older one has comes before. */
-const both = (older: readonly string[] = [], newer: readonly string[] = []) => [
-  ...older.filter((key) => !newer.includes(key)),
-  ...newer,
-]
+/** The newer list keeps its order. What only the older one has follows the entry that it followed there. */
+function both(older: readonly string[] = [], newer: readonly string[] = []) {
+  const known = new Set(newer)
+  const added: Record<string, string[]> = { '': [] }
+  let place = ''
+  for (const key of older)
+    if (known.has(key)) place = key
+    else (added[place] ??= []).push(key)
+  return [...added['']!, ...newer.flatMap((key) => [key, ...(added[key] ?? [])])]
+}
 
 /** The entries of both records. If both have one, the function decides. */
 function joined<T>(

@@ -2,6 +2,7 @@ import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 import { strict as assert } from 'node:assert'
 import { readFile } from 'node:fs/promises'
+import { reply } from './questions.mjs'
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_BIN || '/usr/bin/google-chrome',
@@ -125,8 +126,8 @@ async function checkList(page) {
   await page.waitForURL('**/#/again/computer-science/program')
   assert.equal(await tabs(page).count(), 0)
   // The last lesson of a topic asks its questions. They cannot change the date of a lesson of today.
-  await page.getByRole('radio').first().check()
-  await page.getByRole('button', { name: 'Check answer', exact: true }).tap()
+  const document = JSON.parse(await readFile('src/content/curriculum.json', 'utf8'))
+  await reply(page, (control) => control.tap(), document, false)
   await page.getByRole('button', { name: 'Another question', exact: true }).waitFor()
   await checkWidth(page)
   await page.getByRole('link', { name: 'Close' }).tap()

@@ -155,6 +155,22 @@ describe('two copies of the progress', () => {
       expect(Object.keys(both.unitReviews!)).toEqual(['a', 'b'])
     }
   })
+  it('put what only one of them has learned behind the lesson that it followed there', () => {
+    const copy = (used: number, ...keys: string[]): Copy => ({
+      used,
+      solvedUnits: keys,
+      ideas: Object.fromEntries(keys.map((key) => [key, { gap: 1, due: 1, last: 1, asked: 0 }])),
+    })
+    const tablet = copy(1, 'c:first', 'c:tablet', 'c:shared', 'c:later', 'c:last')
+    const phone = copy(2, 'c:first', 'c:shared', 'c:phone')
+    const all = ['c:first', 'c:tablet', 'c:shared', 'c:later', 'c:last', 'c:phone']
+    const both = merge(phone, tablet)
+    expect(both.solvedUnits).toEqual(all)
+    expect(Object.keys(both.ideas!)).toEqual(all)
+    expect(Object.keys(merge(both, tablet).ideas!)).toEqual(all)
+    expect(Object.keys(merge(both, phone).ideas!)).toEqual(all)
+  })
+
   it('go on with the course of the copy that was used last', () => {
     const at = (text: string) =>
       text

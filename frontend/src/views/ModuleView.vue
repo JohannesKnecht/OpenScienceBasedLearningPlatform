@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import BackLink from '../components/BackLink.vue'
 import CourseChallenges from '../components/CourseChallenges.vue'
 import CourseTabs from '../components/CourseTabs.vue'
 import UnitReader from '../components/UnitReader.vue'
@@ -11,7 +12,8 @@ import MaterialFlashcards from '../components/MaterialFlashcards.vue'
 import StudyText from '../components/StudyText.vue'
 import SubjectArt, { fieldArt } from '../components/SubjectArt.vue'
 import { degreeCards } from '../lib/flashcardEngine'
-import { cameFrom, wayBack } from '../lib/round'
+import { goBack } from '../lib/goBack'
+import { wayBack } from '../lib/round'
 import { playRoute } from '../lib/smallLessons'
 import { useLearningWorkspace } from '../lib/workspace'
 
@@ -24,8 +26,8 @@ const cards = computed(() => (unit.value ? degreeCards([unit.value]) : []))
 const caseCards = computed(() => cards.value.filter((card) => card.id.startsWith('module:')))
 const field = computed(() => unit.value && catalog.getTrack(unit.value.fieldId))
 const inRound = computed(() => route.query.session === 'active')
-/** A learner looks at one lesson again and then goes back to the questions of a round or to their list. */
-const visiting = computed(() => cameFrom(route))
+/** A learner looks at one lesson again and then goes back to their questions. */
+const visiting = computed(() => wayBack(route))
 const visited = computed(() =>
   visiting.value ? unit.value?.units?.find((row) => row.id === route.query.lesson) : undefined,
 )
@@ -70,10 +72,7 @@ function ofRound() {
   return unit.value?.units?.find((row) => unit.value!.id + ':' + row.id === key)
 }
 async function saveUnit(id: string) {
-  if (visited.value) {
-    await router.replace({ name: visiting.value })
-    return
-  }
+  if (visited.value) return goBack(router, visiting.value!.to)
   if (!inRound.value || continuing.value || !unit.value || taught.value?.id !== id) return
   continuing.value = true
   progress.solveUnit(unit.value.id, id)
@@ -386,9 +385,9 @@ async function finish() {
         </RouterLink>
       </aside>
     </div>
-    <RouterLink v-if="visiting" class="ui-button way-back" :to="{ name: visiting }" replace>{{
-      wayBack(visiting)
-    }}</RouterLink>
+    <BackLink v-if="visiting" class="ui-button way-back" :to="visiting.to">{{
+      visiting.says
+    }}</BackLink>
   </article>
   <section v-else class="module-page">
     <h1 class="page-title">{{ t('Module unavailable') }}</h1>

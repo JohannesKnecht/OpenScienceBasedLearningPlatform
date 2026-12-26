@@ -130,6 +130,12 @@ export function answered(idea: Idea, right: boolean, at: number): Idea {
   return { ...missed, due: morning(at, 1), misses, ...(misses > 1 && { again: true }) }
 }
 
+/**
+ * After its third miss in a row an idea rests. A right answer brings such a short gap only for some days, so a later date shows
+ * the rest.
+ */
+export const rests = ({ gap, due, last, lost }: Idea) => !!lost && gap < 3 && due > morning(last, 3)
+
 /** Which ideas come now, however many are due. `taken` questions of the round have another purpose. */
 export function pick<T extends Idea>(
   due: readonly T[],

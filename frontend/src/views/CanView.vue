@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import StudyText from '../components/StudyText.vue'
 import { abilitiesOf, abilityOf } from '../lib/abilities'
 import { countDays } from '../lib/days'
+import { keepHere, keptHere } from '../lib/goBack'
 import { courseOf } from '../lib/goals'
 import { t } from '../lib/language'
 import { practicePage, textsOf } from '../lib/round'
@@ -14,25 +15,35 @@ import { useLearningWorkspace } from '../lib/workspace'
 const workspace = useLearningWorkspace()
 const { content, progress } = workspace
 
-/** The history of the browser remembers how long the list was, so a step back finds the same place. */
-const most = ref(Number(window.history.state?.most) || 20)
-function showMore() {
-  most.value += 20
-  window.history.replaceState({ ...window.history.state, most: most.value }, '')
-}
+/** A step back finds the list as long as it was. */
+const most = ref(keptHere<number>('most') ?? 20)
 const all = computed(() => abilitiesOf(workspace))
 const keys = computed(() => all.value.slice(0, most.value))
-watch(
-  keys,
-  (list) =>
-    // The text of a finished topic stands with its course, the one of a small lesson with its topic.
-    void content?.load(list.flatMap((key) => (rowKey(key) === key ? courseOf(key) : textsOf(key)))),
-  { immediate: true },
-)
+/** The text of a finished topic stands with its course, the one of a small lesson with its topic. */
+const load = () =>
+  content?.load(keys.value.flatMap((key) => (rowKey(key) === key ? courseOf(key) : textsOf(key))))
+watch(keys, load, { immediate: true })
 const lines = computed(() => {
   void content?.state.loaded
   return keys.value.map((key) => abilityOf(workspace, key)).filter((line) => line.text)
 })
+
+/** Somebody who uses a keyboard goes on at the line that they have opened, or at the first new one. */
+const list = ref<HTMLElement>()
+async function goOnAt(key?: string) {
+  if (!key) return
+  await load()
+  await nextTick()
+  const line = lines.value.findIndex((row) => row.key === key)
+  list.value?.children[line]?.querySelector('a')?.focus({ preventScroll: true })
+}
+onMounted(() => goOnAt(keptHere('line')))
+function showMore() {
+  const next = all.value[most.value]
+  most.value += 20
+  keepHere('most', most.value)
+  void goOnAt(next)
+}
 
 const lessons = computed(() => lessonsLearned(progress.progressState))
 const days = computed(() => countDays(progress.progressState.days))
@@ -52,9 +63,9 @@ const days = computed(() => countDays(progress.progressState.days))
         }}</strong>
       </p>
       <p class="muted">{{ t('Tap a line to try it again.') }}</p>
-      <ul>
+      <ul ref="list">
         <li v-for="line in lines" :key="line.key">
-          <RouterLink :to="practicePage(line.key)">
+          <RouterLink :to="practicePage(line.key)" @click="keepHere('line', line.key)">
             <span>
               <strong><StudyText :text="line.text" /></strong>
               <small>{{ line.from }}</small>

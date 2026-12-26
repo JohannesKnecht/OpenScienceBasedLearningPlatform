@@ -1,9 +1,10 @@
+import type { RouteLocation } from 'vue-router'
 import type { Assessment, CourseProblem, DegreeModule, Lesson } from '../content/model'
 import { courseContents } from './courseContents'
 import type { Flashcard } from './flashcardEngine'
 import { baseIdOf, courseOf, goalsOf, neededFor, neededTopics } from './goals'
 import { t } from './language'
-import { hasRoom, morning, pick, rules, type Idea } from './memory'
+import { hasRoom, morning, pick, rests, rules, type Idea } from './memory'
 import { courseStatus } from './programCourse'
 import { cardsOf, lessonOf, nextInRow, playRoute, rowKey, solvedRows } from './smallLessons'
 import type { Learning } from './workspace'
@@ -107,6 +108,8 @@ export function questionOf(learning: Learning, { key, kind }: RoundStep): Recall
 
 /** A question for somebody who practises of their own accord, and the lesson that it belongs to. */
 export interface Practice {
+  /** Its name stays the same while the order changes. */
+  id: string
   key: string
   question: Recall
 }
@@ -117,22 +120,24 @@ export interface Practice {
 export function practiceOf(learning: Learning, key: string): Practice[] {
   const course = courseOf(key)
   const steps = rowKey(key) === key ? (learning.catalog.getRow(key)?.steps ?? []) : []
-  function mixed(key: string, find: (learning: Learning, key: string) => Recall[]) {
-    const next = questionOf(learning, { key, kind: 'ask' })
+  function mixed(key: string) {
+    const all = questionsOf(learning, key)
     // What the app asks next on its own should stay new for as long as possible.
-    const late = ({ question }: Practice) =>
-      question.kind === 'problem' && next?.kind === 'problem' && question.problem === next.problem
-    return find(learning, key)
-      .map((question) => ({ key, question }))
-      .map((row) => ({ row, place: Math.random() + Number(late(row)) }))
+    const next = (learning.progress.progressState.ideas?.[key]?.asked ?? 0) % all.length
+    return all.map((question, n) => ({
+      row: { id: `${key}#${n}`, key, question },
+      place: Math.random() + Number(n === next),
+    }))
   }
-  const inOrder = (rows: { row: Practice; place: number }[]) =>
-    rows.sort((a, b) => a.place - b.place).map(({ row }) => row)
-  const small = steps.flatMap((step) => mixed(course + ':' + step.id, problemsOf))
-  const problems = [...inOrder(mixed(key, problemsOf)), ...inOrder(small)]
-  if (problems.length > 2) return problems
-  const cards = mixed(key, questionsOf).filter(({ row }) => row.question.kind === 'card')
-  return [...problems, ...inOrder(cards)]
+  const inOrder = (rows: { row: Practice; place: number }[], isCard = false) =>
+    rows
+      .filter(({ row }) => (row.question.kind === 'card') === isCard)
+      .sort((a, b) => a.place - b.place)
+      .map(({ row }) => row)
+  const own = mixed(key)
+  const small = steps.flatMap((step) => mixed(course + ':' + step.id))
+  const problems = [...inOrder(own), ...inOrder(small)]
+  return problems.length > 2 ? problems : [...problems, ...inOrder(own, true)]
 }
 
 /** The course and the row whose texts a lesson needs. */
@@ -163,23 +168,28 @@ export function lessonPage({ catalog }: Learning, key: string, inRound = false) 
     ? { name: 'lesson', params: { lessonSlug: id } }
     : { name: 'course', params: { courseId: course }, query: { lesson: id } }
 }
-/** A learner can look at a lesson again after a question, in a round or from the list of what they can do. */
-export type From = 'round' | 'can'
-/** The same page shows the way back then. */
-export function lookAgain(learning: Learning, key: string, from: From = 'round') {
-  const page = lessonPage(learning, key)
-  return { ...page, query: { ...page.query, from } }
-}
-export const cameFrom = ({ query: { from } }: { query: { from?: unknown } }): From | undefined =>
-  from === 'round' || from === 'can' ? from : undefined
-/** What the button says that leads back there. */
-export const wayBack = (from: From) =>
-  from === 'can' ? t('Back to my list') : t('Go on with the round')
 /** The page with questions about something that the learner can do. */
 export function practicePage(key: string) {
   const [course, id] = key.split(':') as [string, string]
   const [row, step] = id.split('/')
   return { name: 'again', params: { course, row, step: step ?? '' } }
+}
+/** A learner can look at a lesson again after a question of a round or of their own practice. */
+export function lookAgain(learning: Learning, key: string, from: 'round' | 'again' = 'round') {
+  const page = lessonPage(learning, key)
+  return { ...page, query: { ...page.query, from } }
+}
+/** The way from such a page back to the questions, and what the button says that leads there. */
+export function wayBack({ query, params }: Pick<RouteLocation, 'query' | 'params'>) {
+  if (query.from === 'round') return { to: { name: 'round' }, says: t('Go on with the round') }
+  if (query.from !== 'again') return undefined
+  const { course, row, step, courseId, id } = params
+  const key = row
+    ? `${course}:${row}${step ? '/' + step : ''}`
+    : query.lesson
+      ? `${courseId ?? id}:${query.lesson}`
+      : 'module:' + id
+  return { to: practicePage(key), says: t('Go on practising') }
 }
 
 /** An older course can end with a case study, which has no row of its own. A small lesson is known once its texts are there. */
@@ -613,10 +623,15 @@ export function createRounds(learning: Learning) {
       return after
     },
     /** The answer to a question that the learner has asked for. It belongs to no round. */
-    practise(key: string, right: boolean, now = Date.now()) {
+    practise(key: string, right: boolean, now = Date.now()): After | undefined {
       const { ideas, tries } = progress.progressState
       before = { key, idea: ideas?.[key], tries }
       progress.practiseIdea(key, right, now)
+      const idea = progress.progressState.ideas?.[key]
+      if (right || !idea) return undefined
+      if (idea.again && playsAgain(learning, key)) return 'again'
+      if (rests(idea)) return idea.last === now ? 'rest' : undefined
+      return idea.due === morning(now, 1) ? 'tomorrow' : undefined
     },
     /** The learner meant the same with another word. The miss has never happened, and a right answer follows. */
     takeBack() {
