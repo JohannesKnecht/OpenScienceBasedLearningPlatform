@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, nextTick, ref, useId } from 'vue'
 import type { CourseProblem } from '../content/model'
 import { t } from '../lib/language'
 import { shuffled } from '../lib/screens'
@@ -13,13 +13,17 @@ const props = defineProps<{
   alternate?: boolean
   /** What to say after a wrong answer if only one try counts. */
   miss?: string
+  /** The ID of a text that belongs to the button at the end. */
+  note?: string
 }>()
-const emit = defineEmits<{ solved: [assisted: boolean]; reviewed: [correct: boolean]; next: [] }>()
+const emit = defineEmits<{ solved: [shown: boolean]; reviewed: [correct: boolean]; next: [] }>()
 
 const id = useId()
 const round = ref(0)
 const missed = ref(false)
 const result = ref<'alone' | 'helped' | 'stopped'>()
+/** The learner saw the solution before they had an answer. */
+const saw = ref(false)
 const mix = computed(() => shuffled(props.unit.task, props.unit))
 
 /** The first try decides when a problem returns. After that the learner still repairs the answer. */
@@ -28,9 +32,13 @@ function first(correct: boolean) {
   missed.value = !correct
   if (props.review) emit('reviewed', correct)
 }
-function finish(alone: boolean) {
+const go = ref<HTMLButtonElement>()
+async function finish(alone: boolean, shown: boolean) {
   first(alone)
+  saw.value = shown
   result.value = alone ? 'alone' : props.miss ? 'stopped' : 'helped'
+  await nextTick()
+  go.value?.focus({ preventScroll: true })
 }
 function again() {
   round.value++
@@ -61,27 +69,35 @@ function again() {
       <div v-else-if="result" class="reasoning">
         <h4>{{ result === 'alone' ? t('Correct') : t('The way to the answer') }}</h4>
         <p><StudyText :text="unit.solution" /></p>
-        <p v-if="result === 'helped' && unit.answers">
-          {{ t('Accepted answer') }} · <strong>{{ unit.answers[0] }}</strong>
-        </p>
       </div>
-      <p v-if="result === 'helped' && active" class="later">
+      <p v-if="result === 'helped' && active && !review" class="later">
         {{ t('This comes back soon with another case.') }}
       </p>
     </div>
     <template v-if="result">
-      <button v-if="review" class="ui-button primary" type="button" @click="emit('next')">
+      <slot />
+      <button
+        v-if="review"
+        ref="go"
+        class="ui-button primary"
+        type="button"
+        :aria-describedby="note"
+        @click="emit('next')"
+      >
         {{ t('Continue') }}
       </button>
       <button
         v-else-if="active"
+        ref="go"
         type="button"
         class="ui-button primary save"
-        @click="emit('solved', result !== 'alone')"
+        @click="emit('solved', saw)"
       >
         {{ t('Save & continue') }}
       </button>
-      <button v-else type="button" class="ui-button" @click="again">{{ t('Try again') }}</button>
+      <button v-else ref="go" type="button" class="ui-button" @click="again">
+        {{ t('Try again') }}
+      </button>
     </template>
   </div>
 </template>

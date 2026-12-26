@@ -1,56 +1,66 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 
 import { t } from './lib/language'
+import EnglishNote from './components/EnglishNote.vue'
+import FocusBar from './components/FocusBar.vue'
 import LanguageToggle from './components/LanguageToggle.vue'
 import { useLearningWorkspace } from './lib/workspace'
 
 const {
+  catalog,
   projectName,
   progressControl,
   shortName,
   projectUrl,
   progressLabel,
   progressDescription,
-  session,
+  rounds,
   content,
-  untranslated,
 } = useLearningWorkspace()
 const route = useRoute()
-const showSession = computed(
-  () =>
-    session.state.active &&
-    route.name !== 'graph' &&
-    route.name !== 'method' &&
-    route.name !== 'play' &&
-    !(route.name === 'learn' && route.query.session !== 'active'),
-)
-/** A small lesson has the page for itself. */
-const focused = computed(() => route.name === 'play')
-const english = computed(() => {
-  const { id, courseId, course: played } = route.params
-  const course = { module: id, course: courseId, play: played }[String(route.name)]
-  return typeof course === 'string' && !!untranslated?.has(course)
+const router = useRouter()
+const main = ref<HTMLElement>()
+/** The button that led to a new page is gone with the old one. A screen reader goes on at the start of the new page. */
+router.afterEach(async (to, from, failure) => {
+  if (failure || !from.matched.length || to.path === from.path) return
+  await nextTick()
+  const { activeElement, body } = document
+  if (!activeElement || activeElement === body) main.value?.focus({ preventScroll: true })
 })
-const phases = [
-  { id: 'lesson', title: t('Lesson') },
-  { id: 'review', title: t('Reviews') },
-  { id: 'newCards', title: t('New cards') },
-] as const
+/** The older, longer lessons of a round. They have no way out of their own. */
+const longer = computed(
+  () =>
+    ['lesson', 'lesson-legacy', 'practice', 'practice-legacy'].includes(String(route.name)) ||
+    (route.name === 'module' && route.query.session === 'active'),
+)
+/** A learner in the middle of a round looks at an older lesson again. */
+const visiting = computed(
+  () => ['module', 'course'].includes(String(route.name)) && route.query.from === 'round',
+)
+/** A learner in a lesson sees nothing else. */
+const focused = computed(
+  () => longer.value || visiting.value || route.name === 'play' || route.name === 'round',
+)
+const course = computed(() => {
+  const { id, courseId, lessonSlug } = route.params
+  if (lessonSlug) return catalog.getLessonModule(String(lessonSlug))?.courseId
+  return { module: id, course: courseId }[String(route.name)]
+})
 const activePage = computed(() => (route.meta.workshop ? 'courses' : String(route.name)))
 const destinations = [
   {
     to: '/learn',
     title: t('Learn'),
     icon: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
-    names: ['learn', 'lesson', 'lesson-legacy', 'practice', 'practice-legacy'],
+    names: ['learn'],
   },
   {
     to: '/courses',
     title: t('Courses'),
     icon: 'M3 4h5v16H3zM8 4h5v16H8zM14 5l4-1 4 15-4 1zM4 8h3m2 8h3',
-    names: ['courses', 'module', 'course', 'play'],
+    names: ['courses', 'module', 'course'],
   },
   {
     to: '/graph',
@@ -65,7 +75,7 @@ const destinations = [
     names: ['method'],
   },
 ]
-if (useRouter().hasRoute('backup')) {
+if (router.hasRoute('backup')) {
   destinations.push({
     to: '/backup',
     title: t('Backup'),
@@ -144,38 +154,13 @@ const topbarTitle = computed(() => {
         >
         <LanguageToggle />
       </header>
-      <main id="workspace-content" class="workspace-content" tabindex="-1">
-        <section
-          v-if="showSession"
-          class="session-progress"
-          :aria-label="t('Learning session progress')"
-        >
-          <div class="session-progress-meta">
-            <strong>{{ session.state.label }}</strong>
-            <span>{{
-              t('{done} / {total} steps', {
-                done: session.completedSteps,
-                total: session.totalSteps,
-              })
-            }}</span>
-          </div>
-          <progress
-            :value="session.completedSteps"
-            :max="Math.max(1, session.totalSteps)"
-            :aria-label="t('Session steps completed')"
-          />
-          <ol class="session-phases">
-            <li
-              v-for="phase in phases"
-              :key="phase.id"
-              :aria-current="session.state.phase === phase.id ? 'step' : undefined"
-              :class="{ active: session.state.phase === phase.id }"
-            >
-              <strong>{{ phase.title }}</strong>
-              <span>{{ t('{n} left', { n: session.state.remaining[phase.id] }) }}</span>
-            </li>
-          </ol>
-        </section>
+      <main id="workspace-content" ref="main" class="workspace-content" tabindex="-1">
+        <FocusBar
+          v-if="longer || visiting"
+          :to="{ name: visiting ? 'round' : 'learn' }"
+          :value="rounds.share()"
+          :label="t('This round')"
+        />
         <p v-if="content?.state.failed" class="content-status" role="alert">
           {{ content.failure ?? t('Some texts could not be loaded. Check your connection.') }}
           <button type="button" class="ui-button" @click="content.retry()">
@@ -185,60 +170,9 @@ const topbarTitle = computed(() => {
         <p v-else-if="content?.state.waiting" class="content-status" role="status">
           {{ t('Loading texts…') }}
         </p>
-        <p v-if="english" class="content-status" role="note">
-          {{ t('This course is not translated yet. Its texts are in English.') }}
-        </p>
+        <EnglishNote :course="course" />
         <RouterView />
       </main>
     </div>
   </div>
 </template>
-
-<style scoped>
-.session-progress {
-  display: grid;
-  gap: 0.25rem;
-  max-width: 46rem;
-  margin: 0 auto 0.9rem;
-  padding: 0.5rem 0.75rem;
-  color: var(--color-text-soft);
-}
-.session-progress-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding: 0.1rem;
-  gap: 0.5rem;
-  font-size: 0.85rem;
-}
-.session-phases {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  list-style: none;
-  margin: 0.3rem 0 0;
-  padding: 0;
-  gap: 0.4rem;
-}
-.session-phases li {
-  display: grid;
-  gap: 0.15rem;
-  min-width: 0;
-  font-size: 0.72rem;
-  padding: 0.4rem;
-  border-radius: 0.45rem;
-  background: var(--color-surface-subtle);
-}
-.session-phases li.active {
-  outline: 2px solid var(--color-accent, #2b5b46);
-  color: var(--color-text);
-}
-.session-phases li span {
-  white-space: nowrap;
-}
-.session-progress progress {
-  display: block;
-  width: 100%;
-  height: 0.6rem;
-  accent-color: var(--color-accent, #2b5b46);
-}
-</style>

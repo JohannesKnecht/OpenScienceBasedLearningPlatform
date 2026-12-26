@@ -5,12 +5,12 @@ import { createLearningApp } from '../workspaceApp'
 import { publicOptions } from '../public/options'
 import type { AssessmentItem, CurriculumDocument } from '../content/model'
 import type { LearningProgress } from '../lib/learningEngine'
-import type { FlashcardSchedule } from '../lib/flashcardEngine'
 
 const cleanups: (() => void)[] = []
 afterEach(() => {
   cleanups.splice(0).forEach((fn) => fn())
   vi.restoreAllMocks()
+  vi.useRealTimers()
 })
 const settle = async () => {
   await flushPromises()
@@ -22,7 +22,6 @@ async function open(path: string, curriculum: CurriculumDocument = publicOptions
   const el = document.createElement('div')
   document.body.append(el)
   let lessons: LearningProgress | null = null
-  let cards: FlashcardSchedule = {}
   const { app, router, workspace } = createLearningApp(
     {
       ...publicOptions,
@@ -33,16 +32,7 @@ async function open(path: string, curriculum: CurriculumDocument = publicOptions
           lessons = snapshot
         },
       },
-      flashcards: {
-        cards: publicOptions.flashcards!.cards,
-        persistence: {
-          load: () => cards,
-          save: (snapshot) => {
-            cards = snapshot
-            return true
-          },
-        },
-      },
+      flashcards: { cards: publicOptions.flashcards!.cards },
     },
     createMemoryHistory(),
   )
@@ -77,7 +67,6 @@ async function open(path: string, curriculum: CurriculumDocument = publicOptions
     click,
     answer,
     lessonSnapshot: () => lessons,
-    cardSnapshot: () => cards,
   }
 }
 
@@ -97,47 +86,19 @@ describe('guided learning', () => {
       ).toEqual(expect.arrayContaining(['assignment', 'cs-bfs', 'unit-tests']))
     },
   )
-  it('teaches first, introduces all four cards and blocks the lesson during recall', async () => {
-    const { el, router, workspace, click, answer, cardSnapshot } = await open('/')
-    expect(el.textContent).toContain('Start Learning Session')
-    expect(el.querySelector('[aria-label="Selected programs"]')?.textContent).toContain(
-      'All study programs selected',
-    )
-    const programs = workspace.catalog.allTracks.filter((field) =>
-      field.tags.includes('first-semester'),
-    )
-    expect(el.querySelectorAll('.course-pill[data-selection-kind=program]')).toHaveLength(
-      programs.length,
-    )
-    expect(el.querySelectorAll('.course-pill svg')).toHaveLength(programs.length)
-    expect(el.querySelector('[data-selection-id=field-physics]')?.getAttribute('data-art')).toBe(
-      'physics-1',
-    )
-    expect(el.querySelector('.assessment-runner')).toBeNull()
-    expect(el.querySelector('nav[aria-label="Study modes"]')).toBeNull()
-    expect(el.textContent).not.toContain('Choose a study mode')
-    await click('Start Learning Session')
-    expect(el.querySelector('.flashcard')).toBeNull()
-    expect(cardSnapshot()).toEqual({})
-    expect(workspace.session.state.phase).toBe('lesson')
-    expect(workspace.session.state.remaining.newCards).toBe(4)
-    expect(el.querySelector('.session-phases [aria-current=step]')?.textContent).toContain('Lesson')
+  it('teaches a lesson, lets the learner practise it and asks about it on the next day', async () => {
+    const start = new Date(2026, 8, 7, 18).getTime()
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(start)
+    const { el, router, workspace, click, answer } = await open('/')
+    // One thing to do and one way to something else.
     expect(
-      el.querySelector('progress[aria-label="Session steps completed"]')?.getAttribute('max'),
-    ).toBe('5')
-    expect(el.textContent).toContain('What is a program?')
-    expect(el.textContent).toContain('Run ON to light the lamp')
-    expect(el.textContent).not.toContain('Run OFF')
-    await click('Run ON')
-    expect(el.querySelector('output')?.textContent).toContain('Lit')
-    expect(el.textContent).toContain('Run OFF next')
-    await click('Run OFF')
-    expect(el.querySelector('output')?.textContent).toContain('Dark')
-    expect(el.textContent).toContain('Run ON to light the lamp')
-    await click('Run ON')
-    await answer('The program')
-    expect(workspace.progress.isSkillMastered('program')).toBe(false)
-    await click('Continue the lesson')
+      [...el.querySelectorAll('main button, main a')].map((item) => item.textContent?.trim()),
+    ).toEqual(['Start', 'Choose another subject'])
+    expect(el.querySelector('.assessment-runner')).toBeNull()
+    await click('Start')
+    expect(router.currentRoute.value.path).toBe('/learn/program')
+    expect(el.querySelector('.focus-bar')).not.toBeNull()
     expect(el.textContent).toContain('Worked example')
     // Keep actual reading order aligned with the compiler's prerequisite check.
     const introduction = workspace.catalog
@@ -161,53 +122,32 @@ describe('guided learning', () => {
     await answer(correct(bank.items[0]!))
     await click('Next question')
     await answer(correct(bank.items[1]!))
-    await click('Continue learning')
-    expect(workspace.session.state.phase).toBe('newCards')
-    expect(el.textContent).toContain('Daily card')
-    await router.push('/learn/program')
-    await settle()
-    expect(router.currentRoute.value.fullPath).toBe('/learn?session=active')
-    expect(el.querySelector('.flashcard')).not.toBeNull()
-    await click('Reveal answer')
+    expect(el.textContent).toContain('Done!')
+    expect(el.textContent).toContain('Tomorrow the app asks you a short question about it.')
+    // The lesson counts now, also if the phone drops the page before the next tap.
+    expect(workspace.rounds.step()).toBeUndefined()
     vi.mocked(window.scrollTo).mockClear()
-    await click('Good')
+    await click('Continue learning')
+    expect(router.currentRoute.value.path).toBe('/round')
+    expect(el.querySelector('.round h1')?.textContent).toBe('Done!')
+    expect(el.textContent).toContain('Next:')
     expect(window.scrollTo).toHaveBeenCalledWith({ top: 0 })
-    expect(Object.values(cardSnapshot())[0]?.memory?.reps).toBe(1)
-    expect(workspace.session.state.remaining.newCards).toBe(3)
-    expect(el.querySelector('.session-phases [aria-current=step]')?.textContent).toContain(
-      'New cards',
-    )
-    while (el.querySelector('.flashcard')) {
-      await click('Reveal answer')
-      await click('Easy')
-    }
-    expect(el.textContent).toContain('Session complete')
-    expect(Object.keys(cardSnapshot())).toHaveLength(4)
+    await click('Done for today')
     expect(router.currentRoute.value.path).toBe('/learn')
-  })
+    expect(el.textContent).toContain('See you tomorrow.')
 
-  it('offers an overdue review as the next exercise, not on a separate page', async () => {
-    const { el, workspace, click, answer, router } = await open('/learn')
-    const bank = workspace.catalog.getAssessment('program-check')!
-    workspace.progress.completeAssessment(bank.id, {
-      passed: true,
-      correctCount: 2,
-      totalCount: 2,
-      itemResults: bank.items
-        .slice(0, 2)
-        .map((item) => ({ itemId: item.id, skillId: item.skillId, correct: true })),
+    vi.setSystemTime(start + 86_400_000)
+    await router.push('/round')
+    await settle()
+    expect(el.textContent).toContain('Last seen yesterday')
+    const review = workspace.catalog.getReviewAssessmentForSkill('program')!
+    await answer(correct(review.items[0]!))
+    expect(el.textContent).toContain('This was: What is a program?')
+    expect(workspace.progress.progressState.ideas).toMatchObject({
+      'computer-science:program': { gap: 2, asked: 1 },
     })
-    workspace.progress.progressState.skillProgress.program!.reviewDueAt = '2020-01-01T00:00:00.000Z'
-    workspace.progress.setDailyLessonGoal(0)
-    expect(el.querySelector('.inline-review')).toBeNull()
-    await click('Start Learning Session')
-    expect(el.querySelector('.inline-review')).not.toBeNull()
-    const question = workspace.catalog.getReviewAssessmentForSkill('program')!.items[0]!
-    await answer(correct(question))
     await click('Continue')
-    expect(el.querySelector('.inline-review')).toBeNull()
-    expect(el.querySelector('.flashcard')).toBeNull()
-    expect(router.currentRoute.value.path).toBe('/learn')
+    expect(router.currentRoute.value.path).toMatch(/^\/learn\/|^\/courses\/module\//)
   })
 
   it('selects content as a goal from the shared graph and does not jump into a lesson', async () => {
@@ -221,36 +161,11 @@ describe('guided learning', () => {
     await click('Add lesson')
     expect(router.currentRoute.value.path).toBe('/learn')
     expect(workspace.progress.targetLessonIds.value).toEqual(['unit-tests'])
-    expect(el.querySelector('.course-scroll')?.textContent).toContain('Computer Science')
-    expect(el.querySelector('.selected-courses')?.textContent).not.toContain('All courses selected')
-    expect(el.textContent).toContain('Start Learning Session')
+    expect(workspace.rounds.ahead().lesson).toBe('computer-science:program')
+    await click('Start')
+    expect(router.currentRoute.value.path).toBe('/learn/program')
   })
 
-  it('groups a fully selected program and displays only additional courses with matching artwork', async () => {
-    const { el, workspace, router, click } = await open('/courses?field=field-physics')
-    await click('Focus this program')
-    expect(workspace.progress.programSelection('field-physics').all).toBe(true)
-    await router.push('/learn')
-    await settle()
-    expect(el.querySelector('[aria-label="Selected programs"]')).not.toBeNull()
-    expect(el.querySelectorAll('.course-pill')).toHaveLength(1)
-    expect(el.querySelector('.course-pill')?.textContent).toContain('Physics')
-    expect(el.querySelector('.course-pill')?.getAttribute('data-art')).toBe('physics-1')
-    expect(el.querySelector('.course-pill svg')).not.toBeNull()
-    workspace.progress.toggleSelection(['program'])
-    await settle()
-    expect(el.querySelector('[aria-label="Selected programs and courses"]')).not.toBeNull()
-    expect(el.querySelectorAll('.course-pill')).toHaveLength(2)
-    expect(
-      el.querySelector('[data-selection-id=computer-science] [aria-hidden=true]'),
-    ).not.toBeNull()
-    const first = workspace.progress.programSelection('field-physics').modules[0]!
-    workspace.progress.toggleModule(first)
-    await settle()
-    expect(el.querySelector('[aria-label="Selected courses"]')).not.toBeNull()
-    expect(el.querySelector('[data-selection-id=field-physics]')).toBeNull()
-    expect(el.querySelector('[data-selection-id=physics-1] svg')).not.toBeNull()
-  })
   it('opens old lesson and practice links in the complete course reader', async () => {
     const { router } = await open('/learn/assignment')
     expect(router.currentRoute.value.path).toBe('/courses/computer-science')
@@ -264,8 +179,8 @@ describe('guided learning', () => {
   })
 })
 
-it('previews the complete lesson deck from the graph without using a daily card', async () => {
-  const { el, click, cardSnapshot, lessonSnapshot } = await open(
+it('previews the complete lesson deck from the graph without a trace in the progress', async () => {
+  const { el, click, lessonSnapshot } = await open(
     '/graph?course=computer-science&lesson=dictionaries',
   )
   await click('Browse lesson')
@@ -285,13 +200,12 @@ it('previews the complete lesson deck from the graph without using a daily card'
   await click('Flashcards')
   expect(cards().map((card) => card.querySelector('summary')!.textContent)).toEqual(fronts)
   expect(cards().every((card) => !card.open)).toBe(true)
-  expect(cardSnapshot()).toEqual({})
   expect(lessonSnapshot()).toBeNull()
 })
 
-it('shows module cards immediately in preview and after a prediction in a session', async () => {
+it('shows the cards of a case study at once in the preview and after a prediction in a round', async () => {
   const path = '/courses/module/ee-estimation'
-  const { el, router, workspace, click, cardSnapshot, lessonSnapshot } = await open(path, {
+  const { el, router, workspace, click, lessonSnapshot } = await open(path, {
     ...publicOptions.curriculum,
     degreeModules: publicOptions.curriculum.degreeModules?.map((row) =>
       row.id === 'ee-estimation' ? { ...row, units: undefined } : row,
@@ -300,14 +214,12 @@ it('shows module cards immediately in preview and after a prediction in a sessio
   expect(el.querySelectorAll('.cards details')).toHaveLength(4)
   el.querySelector<HTMLElement>('.cards summary')!.click()
   expect(el.querySelector('.cards details[open]')).not.toBeNull()
-  await router.push(path + '?session=active')
-  await settle()
-  expect(router.currentRoute.value.fullPath).toBe(path)
   expect(el.querySelector<HTMLTextAreaElement>('#prediction')?.required).toBe(false)
-  workspace.session.start()
-  workspace.session.select('lesson', 'Case study', 'module:ee-estimation')
-  await router.push(path + '?session=active')
+  expect(lessonSnapshot()).toBeNull()
+  workspace.progress.toggleModule('ee-estimation')
+  await router.push('/round')
   await settle()
+  expect(router.currentRoute.value.fullPath).toBe(path + '?session=active')
   expect(el.querySelector('.cards')).toBeNull()
   const input = el.querySelector<HTMLTextAreaElement>('#prediction')!
   input.value = 'Use the voltage and current at the same port.'
@@ -315,8 +227,7 @@ it('shows module cards immediately in preview and after a prediction in a sessio
   await settle()
   await click('Show worked solution')
   expect(el.querySelectorAll('.cards details')).toHaveLength(4)
-  expect(cardSnapshot()).toEqual({})
-  expect(lessonSnapshot()).toBeNull()
+  expect(workspace.progress.progressState.completedModules ?? []).toEqual([])
 })
 
 it('sets an engineering goal and navigates to the lab and back', async () => {
@@ -334,8 +245,8 @@ it('sets an engineering goal and navigates to the lab and back', async () => {
   expect(el.querySelector('.courses .active h2')?.textContent).toBe('Electrical Engineering I')
 })
 
-it('uses the selected course and its prerequisites while keeping the lesson first', async () => {
-  const { el, workspace, router, click, lessonSnapshot } = await open('/courses')
+it('uses the selected course and its prerequisites', async () => {
+  const { el, workspace, click, lessonSnapshot } = await open('/courses')
   const article = el.querySelector('[aria-labelledby="course-electrical-engineering"]')!
   expect(article.querySelector('a[href*="course=electrical-engineering"]')).not.toBeNull()
   expect(article.querySelectorAll('details li')).toHaveLength(3)
@@ -346,40 +257,39 @@ it('uses the selected course and its prerequisites while keeping the lesson firs
   expect(workspace.progress.targetPathLessons.value.length).toBeGreaterThan(
     workspace.progress.targetLessonIds.value.length,
   )
-  await click('Start learning')
-  expect(workspace.session.state.phase).toBe('lesson')
-  expect(workspace.session.state.active).toBe(true)
-  expect(el.querySelector('.flashcard')).toBeNull()
-  await router.push('/courses')
-  await settle()
-  expect(workspace.session.state.active).toBe(false)
+  // The path starts with the first lesson that the course needs.
+  const first = workspace.progress.targetPathLessons.value[0]!.id
+  expect(workspace.rounds.ahead().lesson!.split(':')[1]).toBe(first)
   await click('Clear selection')
   expect(lessonSnapshot()?.targetLessonIds).toEqual([])
   expect(el.querySelector('.courses .active')).toBeNull()
 })
 
-it('asks for a written answer on the second spaced check and separates the retry', async () => {
-  const { el, workspace, click } = await open('/learn')
-  const state = workspace.progress.progressState.skillProgress.program!
-  workspace.progress.setDailyLessonGoal(0)
-  state.reviewCount = 1
-  state.lastAssessedAt = new Date(Date.now() - 3 * 86400000).toISOString()
-  state.reviewDueAt = new Date(Date.now() - 1000).toISOString()
-  await click('Start Learning Session')
-  expect(el.textContent).toContain('Independent application')
-  const submit = async (answer: string) => {
-    const input = el.querySelector<HTMLInputElement>('.inline-review input[type=text]')!
-    input.value = answer
-    input.dispatchEvent(new Event('input', { bubbles: true }))
-    await settle()
-    await click('Check answer')
-  }
-  await submit('3')
-  await click('Try again')
-  await submit('1')
+it('asks for a written answer the second time and counts the first try', async () => {
+  const { el, workspace, click, router } = await open('/learn')
+  const key = 'computer-science:program'
+  const due = { gap: 4, due: Date.now() - 1, last: Date.now() - 4 * 86_400_000 }
+  workspace.progress.completeAssessment('program-check', {
+    passed: true,
+    correctCount: 2,
+    totalCount: 2,
+    itemResults: workspace.catalog
+      .getAssessment('program-check')!
+      .items.slice(0, 2)
+      .map((item) => ({ itemId: item.id, skillId: item.skillId, correct: true })),
+  })
+  workspace.progress.progressState.ideas = { [key]: { ...due, asked: 2 } }
+  await router.push('/round')
+  await settle()
+  expect(el.textContent).toContain('How many dots remain?')
+  const input = el.querySelector<HTMLInputElement>('.inline-review input[type=text]')!
+  input.value = '3'
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+  await settle()
+  await click('Check answer')
+  expect(el.textContent).not.toContain('Try again')
   expect(workspace.progress.progressState.evidence).toMatchObject([
     { kind: 'application', correct: false, retry: false },
-    { kind: 'application', correct: true, retry: true },
   ])
-  expect(state.reviewCount).toBe(2)
+  expect(workspace.progress.progressState.ideas![key]).toMatchObject({ gap: 1, misses: 1 })
 })

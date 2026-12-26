@@ -17,7 +17,7 @@ import CourseExercise from './CourseExercise.vue'
 import MaterialFlashcards from './MaterialFlashcards.vue'
 
 const props = defineProps<{ course: DegreeModule; view: string; activeUnit?: CourseUnit }>()
-defineEmits<{ solved: [id: string, assisted: boolean] }>()
+defineEmits<{ solved: [id: string] }>()
 const attempting = ref(false)
 const { progress } = useLearningWorkspace()
 const cards = computed(() => degreeCards([props.course]))
@@ -172,7 +172,7 @@ function toggle(id: string) {
             v-if="!activeUnit || attempting"
             :unit="row.unit"
             :active="!!activeUnit"
-            @solved="$emit('solved', row.id, $event)"
+            @solved="$emit('solved', row.id)"
           />
           <CourseExercise
             v-if="row.review && view === 'exercises' && !activeUnit"

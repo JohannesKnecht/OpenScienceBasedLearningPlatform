@@ -17,22 +17,28 @@ describe('router', () => {
     expect(host.router.hasRoute('backup')).toBe(false)
   })
 
-  it('retains the active session only when the module belongs to that session', async () => {
+  it('opens the pages of a round only while the round teaches them', async () => {
     const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
     try {
-      const { router, workspace } = createLearningApp(publicOptions, createMemoryHistory())
-      const module = { name: 'module', params: { id: 'cs-structures' } }
-      expect(router.resolve(module).path).toBe('/courses/module/cs-structures')
-      workspace.session.start()
-      workspace.session.select('lesson', 'Course lesson', 'module:cs-structures')
-      await router.push({ ...module, query: { session: 'active' } })
-      expect(workspace.session.state.active).toBe(true)
-      expect(workspace.session.state.lessonId).toBe('module:cs-structures')
-      await router.push(module)
-      expect(workspace.session.state.active).toBe(false)
-      workspace.session.start()
+      const { router, workspace } = createLearningApp(
+        { ...publicOptions, learning: { load: () => null, save: () => {} } },
+        createMemoryHistory(),
+      )
+      const path = '/courses/module/ee-two-port'
+      workspace.progress.toggleModule('ee-two-port')
+      await router.push(path + '?session=active')
+      expect(router.currentRoute.value.path).toBe('/round')
+      workspace.rounds.begin()
+      await router.push(path + '?session=active')
+      expect(router.currentRoute.value.fullPath).toBe(path + '?session=active')
+      // The same page is open to everybody without the round.
+      await router.push(path)
+      expect(router.currentRoute.value.fullPath).toBe(path)
+      await router.push('/courses/module/cs-structures?session=active')
+      expect(router.currentRoute.value.path).toBe('/round')
+      // Other pages leave the round as it is.
       await router.push('/backup')
-      expect(workspace.session.state.active).toBe(false)
+      expect(workspace.rounds.step()).toMatchObject({ kind: 'lesson' })
     } finally {
       await flushPromises()
       scroll.mockRestore()

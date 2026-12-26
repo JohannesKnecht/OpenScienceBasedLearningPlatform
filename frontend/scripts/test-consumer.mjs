@@ -60,8 +60,8 @@ for (const name of ['window', 'document', 'location', 'history', 'Element', 'SVG
   Object.defineProperty(globalThis, name, { value: name === 'window' ? window : window[name], configurable: true })
 }
 window.scrollTo = () => {}
-const {ProgrammingIntro,SensorLab}=await import('@osblp/workspace/subjects')
-assert.ok(ProgrammingIntro && SensorLab)
+const { SensorLab, ThresholdLab } = await import('@osblp/workspace/subjects')
+assert.ok(SensorLab && ThresholdLab)
 const manifest = JSON.parse(readFileSync(new URL(import.meta.resolve('@osblp/workspace/content/workspace.json')), 'utf8'))
 for(const course of manifest.courses)for(const unit of course.modules) assert.ok(JSON.parse(readFileSync(new URL(import.meta.resolve('@osblp/workspace/content/'+unit.file)), 'utf8')).length)
 const { createLearningApp, createLearningWorkspace } = await import('@osblp/workspace')
@@ -90,7 +90,7 @@ try {
   assert.deepEqual(recorded.one.targetLessonIds, ['rain-gauge'])
   assert.equal(recorded.two, undefined)
   assert.match(document.querySelector('#one').textContent, /North School.*Read a rain gauge/s)
-  assert.match(document.querySelector('#two').textContent, /Start Learning Session/)
+  assert.match(document.querySelector('#two').textContent, /Start.*Choose another subject/s)
   assert.doesNotMatch(document.body.textContent, /Variables and assignment|Programming Basics/)
 } finally {
   for (const app of mounted) app.unmount()

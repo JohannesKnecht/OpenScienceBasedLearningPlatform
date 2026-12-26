@@ -48,6 +48,37 @@ it('rolls back learning data when card storage fails', () => {
   expect(() => restore(parseBackup(JSON.stringify(data)), storage)).toThrow('quota')
   expect(store.get(STORAGE_KEY)).toBe('previous')
 })
+it('carries the dates of all lessons, the open round and the last answers', async () => {
+  const learning = {
+    ...data.learning,
+    ideas: {
+      'cs:first/one': { gap: 1, due: 5, last: 1, asked: 2, misses: 2, lost: 3, again: true },
+      'module:cs': { gap: 1000, due: 5, last: 1, asked: 0 },
+    },
+    round: {
+      at: 7,
+      count: 2,
+      dry: 1,
+      steps: [
+        { key: 'cs:first/one', kind: 'ask', back: true },
+        { key: 'cs:first', kind: 'lesson' },
+      ],
+      done: 1,
+    },
+    tries: '0110',
+  }
+  const raw = JSON.stringify({ ...data, learning })
+  expect(await decode(await encode(raw))).toEqual(JSON.parse(raw))
+  for (const change of [
+    { ideas: { 'cs:first': { gap: 1001, due: 5, last: 1, asked: 2 } } },
+    { ideas: { constructor: { gap: 1, due: 5, last: 1, asked: 2 } } },
+    { round: { ...learning.round, steps: [{ key: 'cs:first', kind: 'other' }] } },
+    { tries: '012' },
+  ])
+    expect(() =>
+      parseBackup(JSON.stringify({ ...data, learning: { ...learning, ...change } })),
+    ).toThrow(ZodError)
+})
 it('restores valid daily totals and rejects invalid day keys or counts', async () => {
   const snapshot = (date: string, cards: number) =>
     JSON.stringify({

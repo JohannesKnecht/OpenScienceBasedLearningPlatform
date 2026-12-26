@@ -2,19 +2,30 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import CourseExercise from '../components/CourseExercise.vue'
+import EnglishNote from '../components/EnglishNote.vue'
+import FocusBar from '../components/FocusBar.vue'
 import LessonCheck from '../components/LessonCheck.vue'
 import LessonPlayer from '../components/LessonPlayer.vue'
+import RoundEnd from '../components/RoundEnd.vue'
 import StudyText from '../components/StudyText.vue'
 import { t } from '../lib/language'
+import { morning } from '../lib/memory'
 import { keepPlace, place } from '../lib/place'
-import { lessonAfter, playable, playRoute, rowKey, solvedRows } from '../lib/smallLessons'
+import {
+  knownRoute,
+  lessonAfter,
+  playable,
+  playRoute,
+  rowKey,
+  solvedRows,
+} from '../lib/smallLessons'
 import { useLearningWorkspace } from '../lib/workspace'
 
 /**
  * One small lesson fills the page: steps to act on, one problem without help and the gained skill. The lesson at the end
  * of a row puts the pieces together. A learner who knows a topic can go straight to the problem of that last lesson.
  */
-const { catalog, progress, session } = useLearningWorkspace()
+const { catalog, progress, rounds } = useLearningWorkspace()
 const route = useRoute()
 const router = useRouter()
 
@@ -25,11 +36,17 @@ const key = computed(() => {
 const course = computed(() => key.value.split(':')[0]!)
 const row = computed(() => catalog.getRow(rowKey(key.value)))
 const lesson = computed(() => playable(catalog, key.value))
-/** The last lesson of a base course checks its skills with several questions. */
-const base = computed(() =>
-  key.value === rowKey(key.value) ? catalog.getLesson(String(route.params.row)) : undefined,
-)
-const inSession = computed(() => route.query.session === 'active')
+/** The topic, if it belongs to a base course. Some topics of other courses have the same ID. */
+const baseTopic = computed(() => {
+  const id = String(route.params.row)
+  return catalog.getLessonModule(id)?.courseId === course.value ? catalog.getLesson(id) : undefined
+})
+/** The last lesson of such a topic checks its skills with several questions. */
+const base = computed(() => (key.value === rowKey(key.value) ? baseTopic.value : undefined))
+const inRound = computed(() => route.query.session === 'active')
+/** The learner looks at a lesson again in the middle of a round and then goes back to its questions. */
+const visiting = computed(() => route.query.from === 'round')
+const again = computed(() => inRound.value && progress.progressState.ideas?.[key.value]?.again)
 const known = computed(() => route.query.known === 'yes')
 const list = computed(() => [...(row.value?.steps ?? []), ...(row.value ? [row.value] : [])])
 
@@ -38,34 +55,53 @@ const start = ref(0)
 const solved = ref(0)
 const looking = ref(false)
 const missed = ref(false)
+/** The learner saw the solution of the last problem before they had an answer. */
+const shown = ref(false)
 const area = ref<HTMLElement>()
 const steps = computed(() => lesson.value?.screens?.length ?? 0)
-const reached = computed(() => (stage.value === 'end' ? steps.value + 1 : solved.value))
+/** How far the bar goes. A round counts its questions and this lesson together. */
+const reached = computed(() => {
+  const share = solved.value / (steps.value + 1)
+  if (!inRound.value) return stage.value === 'end' ? 1 : share
+  return rounds.share(stage.value === 'end' ? 0 : share)
+})
+const done = computed(() => {
+  const record = solvedRows(progress.progressState.solvedUnits).get(rowKey(key.value))
+  const all = progress.isUnitSolved(rowKey(key.value))
+  return new Set(list.value.filter((item) => all || record?.steps.has(item.id)).map((x) => x.id))
+})
+let wasWhole = false
 watch(
   () => route.fullPath,
   () => {
     if (route.name !== 'play') return
     stage.value = known.value || !steps.value ? 'problem' : 'steps'
     solved.value = start.value = known.value ? 0 : Math.min(place(key.value), steps.value)
-    looking.value = missed.value = false
-    const id = String(route.params.row)
-    if (catalog.getLesson(id) && progress.isLessonUnlocked(id)) progress.touchLesson(id)
+    looking.value = missed.value = shown.value = false
+    wasWhole = done.value.size === list.value.length
+    const id = baseTopic.value?.id
+    if (id && progress.isLessonUnlocked(id)) progress.touchLesson(id)
+    void nextTick(() => area.value?.focus({ preventScroll: true }))
   },
   { immediate: true },
 )
 const first = computed(() => course.value + ':' + (row.value?.steps?.[0]?.id ?? row.value?.id))
-const mayKnow = computed(
-  () => stage.value === 'steps' && !solved.value && key.value === first.value && !!row.value?.steps,
+const skip = computed(() =>
+  stage.value === 'steps' && !solved.value && !visiting.value
+    ? knownRoute(catalog, key.value, inRound.value)
+    : undefined,
 )
-
-const done = computed(() => {
-  const record = solvedRows(progress.progressState.solvedUnits).get(rowKey(key.value))
-  const all = progress.isUnitSolved(rowKey(key.value))
-  return new Set(list.value.filter((item) => all || record?.steps.has(item.id)).map((x) => x.id))
-})
+/** This lesson was the last open one of its topic. */
+const whole = computed(
+  () => list.value.length > 1 && !wasWhole && done.value.size === list.value.length,
+)
+/** The first question about a new lesson comes on the next day. A lesson that somebody opens again keeps its date. */
+const tomorrow = computed(
+  () => progress.progressState.ideas?.[key.value]?.due === morning(Date.now(), 1),
+)
 const home = computed(() =>
-  inSession.value
-    ? { name: 'learn' }
+  inRound.value || visiting.value
+    ? { name: visiting.value ? 'round' : 'learn' }
     : base.value || catalog.getCourse(course.value)
       ? { name: 'course', params: { courseId: course.value } }
       : { name: 'module', params: { id: course.value } },
@@ -73,7 +109,8 @@ const home = computed(() =>
 
 function reach(step: number) {
   solved.value = step
-  keepPlace(key.value, step)
+  // A look back in the middle of a round must not take the place in the new lesson.
+  if (!visiting.value) keepPlace(key.value, step)
 }
 async function show(next: typeof stage.value) {
   stage.value = next
@@ -82,29 +119,40 @@ async function show(next: typeof stage.value) {
   area.value?.focus({ preventScroll: true })
   window.scrollTo({ top: 0 })
 }
-function finish(assisted: boolean) {
+function save() {
+  if (!visiting.value) keepPlace(key.value, 0)
+  if (!base.value && lesson.value) progress.solveUnit(course.value, lesson.value.id)
+}
+function finish() {
   if (stage.value === 'end') return
-  keepPlace(key.value, 0)
-  if (!base.value && lesson.value) progress.solveUnit(course.value, lesson.value.id, assisted)
+  save()
+  if (inRound.value) rounds.taught(key.value)
   void show('end')
 }
-function answered(correct: boolean) {
-  missed.value = !correct
+function solve(sawSolution: boolean) {
+  shown.value = sawSolution
+  finish()
 }
-/** After a miss the topic starts with its first small step. */
+/**
+ * After a miss the topic starts with its first small step. In a round nobody has learned anything new with a known topic. So
+ * the round goes on with the next one, and the learner can show at once that they know this one too.
+ */
 function afterKnown() {
-  if (missed.value) void router.replace(playRoute(first.value, inSession.value))
-  else finish(false)
+  if (missed.value) return void router.replace(playRoute(first.value, inRound.value))
+  if (!inRound.value) return finish()
+  save()
+  void router.replace({ name: 'round', query: { known: course.value } })
 }
+
+const wrong = t('Not quite. We go through this topic step by step.')
 
 let leaving = false
 async function goOn() {
   if (leaving) return
   leaving = true
   try {
-    if (inSession.value) {
-      session.complete()
-      await router.replace({ name: 'learn', query: { session: 'active' } })
+    if (inRound.value || visiting.value) {
+      await router.replace({ name: 'round' })
       return
     }
     const next = lessonAfter(catalog, key.value)
@@ -117,12 +165,12 @@ async function goOn() {
 
 <template>
   <article class="play">
-    <header>
-      <RouterLink class="close" :to="home" :aria-label="t('Close')">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg>
-      </RouterLink>
-      <progress :value="reached" :max="steps + 1" :aria-label="t('Steps of this lesson')" />
-    </header>
+    <FocusBar
+      :to="home"
+      :value="reached"
+      :label="inRound ? t('This round') : t('Steps of this lesson')"
+    />
+    <EnglishNote :course="course" />
 
     <div v-if="!lesson || !row" class="body">
       <h1>{{ t('Course unavailable') }}</h1>
@@ -138,7 +186,10 @@ async function goOn() {
       tabindex="-1"
     >
       <div v-if="stage !== 'end'" class="title">
-        <p v-if="row !== lesson && lesson.title !== row.title" class="eyebrow">{{ row.title }}</p>
+        <p v-if="again" class="eyebrow">{{ t('Once more from the start') }}</p>
+        <p v-else-if="row !== lesson && lesson.title !== row.title" class="eyebrow">
+          {{ row.title }}
+        </p>
         <h1><StudyText :text="lesson.title" /></h1>
       </div>
 
@@ -173,29 +224,47 @@ async function goOn() {
         <p v-if="known" class="muted">
           {{ t('Solve this without help. Then the whole topic counts as known.') }}
         </p>
-        <LessonCheck v-if="base" :lesson="base" @next="finish(false)" />
+        <LessonCheck
+          v-if="base"
+          :lesson="base"
+          :miss="known ? wrong : undefined"
+          @miss="missed = true"
+          @passed="inRound && rounds.taught(key)"
+          @next="known ? afterKnown() : finish()"
+        />
         <CourseExercise
           v-else-if="known"
           :unit="lesson"
           active
           review
-          :miss="t('Not quite. We go through this topic step by step.')"
-          @reviewed="answered"
+          :miss="wrong"
+          @reviewed="missed = !$event"
           @next="afterKnown"
         />
-        <CourseExercise v-else :unit="lesson" active @solved="finish" />
-        <RouterLink v-if="known" class="quiet" :to="playRoute(first, inSession)" replace>
+        <CourseExercise v-else :unit="lesson" active @solved="solve" />
+        <RouterLink v-if="known" class="quiet" :to="playRoute(first, inRound)" replace>
           {{ t('Start with the first step') }}
         </RouterLink>
       </section>
 
       <section v-if="stage === 'end'" class="end">
-        <svg class="tick" viewBox="0 0 80 80" aria-hidden="true">
+        <svg v-if="!shown" class="tick" viewBox="0 0 80 80" aria-hidden="true">
           <circle cx="40" cy="40" r="34" />
           <path d="m25 41 11 11 20-23" />
         </svg>
-        <p class="eyebrow">{{ t('Now you can') }}</p>
+        <p class="eyebrow">
+          {{
+            shown
+              ? t('You have seen how it works')
+              : whole
+                ? t('Topic finished. Now you can')
+                : t('Now you can')
+          }}
+        </p>
         <h1><StudyText :text="lesson.can ?? lesson.title" /></h1>
+        <p v-if="shown && tomorrow && !visiting">
+          {{ t('Tomorrow you try it with another example.') }}
+        </p>
         <template v-if="list.length > 1">
           <ol class="path" aria-hidden="true">
             <li v-for="item in list" :key="item.id" :class="{ done: done.has(item.id) }" />
@@ -205,23 +274,16 @@ async function goOn() {
             {{ t('{done} of {total} lessons', { done: done.size, total: list.length }) }}
           </p>
         </template>
-        <button type="button" class="ui-button primary go" @click="goOn">
-          {{ t('Continue') }}
+        <RoundEnd v-if="inRound && !rounds.step()" @more="router.replace({ name: 'round' })" />
+        <button v-else type="button" class="ui-button primary go" @click="goOn">
+          {{ visiting ? t('Go on with the round') : t('Continue') }}
         </button>
-        <RouterLink v-if="!inSession" class="quiet" :to="home">{{
+        <RouterLink v-if="!inRound && !visiting" class="quiet" :to="home">{{
           t('Back to the course')
         }}</RouterLink>
       </section>
 
-      <RouterLink
-        v-if="mayKnow"
-        class="quiet"
-        :to="{
-          ...playRoute(rowKey(key), inSession),
-          query: { ...playRoute(rowKey(key), inSession).query, known: 'yes' },
-        }"
-        replace
-      >
+      <RouterLink v-if="skip" class="quiet" :to="skip" replace>
         {{ t('I know this topic already') }}
       </RouterLink>
     </div>
@@ -232,57 +294,6 @@ async function goOn() {
 .play {
   max-width: 40rem;
   margin: 0 auto;
-}
-header {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: calc(10px + env(safe-area-inset-top)) 0 10px;
-  background: var(--color-background);
-}
-.close {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-left: -10px;
-  border-radius: 50%;
-  color: var(--color-text-soft);
-}
-.close:hover {
-  background: var(--color-surface-strong);
-}
-.close svg {
-  width: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-}
-progress {
-  flex: 1;
-  height: 12px;
-  appearance: none;
-  border: 0;
-  border-radius: 99px;
-  overflow: hidden;
-  background: var(--color-surface-strong);
-}
-progress::-webkit-progress-bar {
-  background: var(--color-surface-strong);
-}
-progress::-webkit-progress-value {
-  border-radius: 99px;
-  background: var(--color-accent);
-  transition: inline-size 0.35s ease-out;
-}
-progress::-moz-progress-bar {
-  border-radius: 99px;
-  background: var(--color-accent);
 }
 .body {
   display: grid;

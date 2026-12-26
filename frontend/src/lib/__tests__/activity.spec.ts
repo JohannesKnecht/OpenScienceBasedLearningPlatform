@@ -10,7 +10,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-it('counts answers and ratings once, including retries, across local midnight and a reload', () => {
+it('counts answers once, including retries, across local midnight and a reload', () => {
   vi.useFakeTimers()
   vi.setSystemTime(midnight - 1)
   let state: LearningProgress | null = null
@@ -21,33 +21,21 @@ it('counts answers and ratings once, including retries, across local midnight an
     }),
   }
   const engine = createLearningProgress(publicCatalog, persistence)
-  engine.recordCardRating()
   engine.recordEvidence(item, 'guided', true)
   engine.recordEvidence({ ...item, correct: false }, 'practice')
   engine.recordEvidence(item, 'practice')
   vi.setSystemTime(midnight)
-  for (const itemId of ['program-review-item', 'program-application']) {
-    engine.completeAssessment('program-review-check', {
-      passed: true,
-      correctCount: 1,
-      totalCount: 1,
-      itemResults: [{ ...item, itemId }],
-    })
-  }
-  expect(persistence.save).toHaveBeenCalledTimes(6)
+  engine.recordEvidence({ ...item, itemId: 'program-review-item' }, 'review')
+  engine.recordEvidence({ ...item, itemId: 'program-application' }, 'application')
+  expect(persistence.save).toHaveBeenCalledTimes(5)
   const restored = createLearningProgress(publicCatalog, persistence)
-  expect(restored.recentActivity(3)).toEqual([
-    { date: '2026-03-28', cards: 0, answers: 0, total: 0 },
-    { date: '2026-03-29', cards: 1, answers: 3, total: 4 },
-    { date: '2026-03-30', cards: 0, answers: 2, total: 2 },
-  ])
+  expect(restored.progressState.dailyActivity).toEqual({
+    '2026-03-29': { cards: 0, answers: 3 },
+    '2026-03-30': { cards: 0, answers: 2 },
+  })
   expect(restored.progressState.streak).toBe(2)
   restored.resetProgress()
-  expect(
-    createLearningProgress(publicCatalog, persistence)
-      .recentActivity()
-      .map((day) => day.total),
-  ).toEqual([0, 0, 0, 0, 0, 0, 0])
+  expect(createLearningProgress(publicCatalog, persistence).progressState.dailyActivity).toEqual({})
 })
 
 it('reconstructs older snapshots from timed evidence only and does not add that evidence again', () => {
@@ -67,13 +55,13 @@ it('reconstructs older snapshots from timed evidence only and does not add that 
     ],
   }
   const migrated = createLearningProgress(publicCatalog, { load: () => old, save: () => {} })
-  const history = migrated.recentActivity(2)
-  expect(history.map((day) => day.total)).toEqual([1, 0])
+  expect(migrated.progressState.dailyActivity).toEqual({ '2026-03-29': { cards: 0, answers: 1 } })
+  const dailyActivity = { '2026-03-29': { cards: 1, answers: 1 } }
   const updated = createLearningProgress(publicCatalog, {
-    load: () => ({ ...old, dailyActivity: { '2026-03-29': { cards: 1, answers: 1 } } }),
+    load: () => ({ ...old, dailyActivity }),
     save: () => {},
   })
-  expect(updated.recentActivity(2).map((day) => day.total)).toEqual([2, 0])
+  expect(updated.progressState.dailyActivity).toEqual(dailyActivity)
 })
 
 it('retains a bounded calendar history even across year changes', () => {

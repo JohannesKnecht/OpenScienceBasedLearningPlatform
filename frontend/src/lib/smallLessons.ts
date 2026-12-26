@@ -1,8 +1,9 @@
 import { toRaw } from 'vue'
 import type { CurriculumCatalog } from '../content/catalog'
-import type { CourseProblem, CourseUnit, CurriculumDocument, SmallSteps } from '../content/model'
+import type { CourseUnit, CurriculumDocument, SmallSteps } from '../content/model'
 import { rowsOf } from '../content/steps'
 import type { Flashcard } from './flashcardEngine'
+import type { LearningProgress } from './learningEngine'
 import { t } from './language'
 import { canType } from './answers'
 
@@ -39,6 +40,12 @@ export function solvedRows(keys: readonly string[] = []) {
   return record.rows
 }
 
+/** The same count for the progress of this browser and for a backup, also for one from an earlier version of the app. */
+export function lessonsLearned(state: Pick<LearningProgress, 'solvedUnits' | 'skillProgress'>) {
+  const skills = Object.values(state.skillProgress).filter((skill) => skill.state === 'mastered')
+  return (state.solvedUnits?.length ?? 0) + skills.length
+}
+
 /** The first lesson of a row that the learner has not solved. The index alone cannot name a small one. */
 export function nextInRow<T extends SmallSteps>(row: T, solved?: SolvedRow): T | CourseUnit {
   return row.steps?.find((step) => !solved?.steps.has(step.id)) ?? row
@@ -56,12 +63,6 @@ export function lessonOf(catalog: CurriculumCatalog, key: string) {
   if (!row || rowKey(key) === key) return row
   const id = key.slice(key.indexOf(':') + 1)
   return row.steps?.find((step) => step.id === id)
-}
-
-/** The problem for a later day. Each visit brings another one, so nobody can answer from memory. */
-export function laterProblem(unit: CourseUnit, visit: number): CourseProblem {
-  const problems = [...(unit.review ? [unit.review] : []), ...(unit.reviews ?? [])]
-  return problems.length ? problems[visit % problems.length]! : unit
 }
 
 const cardId = /^unit:([^:]+:[^:/]+\/[^:/]+):([1-9]\d?)$/
@@ -154,4 +155,13 @@ export function playRoute(key: string, active = false) {
     params: { course, row, step: step ?? '' },
     query: active ? { session: 'active' } : {},
   }
+}
+
+/** A learner who knows a topic can go from its first small lesson straight to the problem at its end. */
+export function knownRoute(catalog: CurriculumCatalog, key: string, active = false) {
+  const row = rowKey(key)
+  const first = catalog.getRow(row)?.steps?.[0]
+  if (!first || key !== `${row.split(':')[0]}:${first.id}`) return undefined
+  const page = playRoute(row, active)
+  return { ...page, query: { ...page.query, known: 'yes' } }
 }

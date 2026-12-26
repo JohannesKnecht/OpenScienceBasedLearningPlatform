@@ -15,6 +15,11 @@ export function createLearningRouter(history: RouterHistory) {
         component: LearnOverviewView,
       },
       {
+        path: '/round',
+        name: 'round',
+        component: () => import('../views/RoundView.vue'),
+      },
+      {
         path: '/learn/cards',
         redirect: '/learn',
       },

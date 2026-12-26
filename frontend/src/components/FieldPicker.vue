@@ -8,13 +8,14 @@ import SubjectArt, { fieldArt } from './SubjectArt.vue'
 const { catalog, progress } = useLearningWorkspace()
 const route = useRoute()
 const fields = catalog.allTracks.filter((track) => track.tags.includes('first-semester'))
+/** All lessons of a program, the small ones included. */
 const count = (id: string) =>
-  (catalog.curriculum.degreeModules ?? [])
-    .filter((course) => course.fieldId === id && course.units)
-    .reduce((n, course) => n + (course.units?.length ?? 0), 0) +
-  catalog
-    .getTrackCourses(id)
-    .reduce((n, course) => n + catalog.getOrderedCourseLessons(course.id).length, 0)
+  [
+    ...(catalog.curriculum.degreeModules ?? [])
+      .filter((course) => course.fieldId === id)
+      .flatMap((course) => course.units ?? []),
+    ...catalog.getTrackCourses(id).flatMap((course) => catalog.getOrderedCourseLessons(course.id)),
+  ].reduce((n, row) => n + (row.size ?? 1), 0)
 const selected = computed(() => fields.find((track) => track.id === route.query.field))
 const selection = computed(() =>
   selected.value ? progress.programSelection(selected.value.id) : null,
@@ -162,6 +163,7 @@ h2 {
   line-height: 1.26;
   text-decoration: none;
   color: var(--color-heading);
+  hyphens: auto;
   overflow-wrap: anywhere;
   text-wrap: balance;
   min-height: 72px;

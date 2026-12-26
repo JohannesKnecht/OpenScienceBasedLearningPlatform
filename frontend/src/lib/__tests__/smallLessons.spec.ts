@@ -3,11 +3,10 @@ import { curriculum } from '../../content'
 import { fillCurriculum, OUTLINES, splitCurriculum, withOwners } from '../../content/split'
 import { validateCurriculum } from '../../content/validate'
 import type { CourseUnit } from '../../content/model'
-import { checkedCard, definitionCards, degreeCards, rateFlashcard } from '../flashcardEngine'
+import { checkedCard, definitionCards, degreeCards } from '../flashcardEngine'
 import type { LearningProgress } from '../learningEngine'
 import { courseStatus } from '../programCourse'
 import {
-  laterProblem,
   lessonAfter,
   lessonOf,
   playable,
@@ -16,7 +15,6 @@ import {
   stepCard,
   stepCardIds,
 } from '../smallLessons'
-import { selectStudyStep, studyPlan } from '../studySession'
 import { createLearningWorkspace } from '../workspace'
 import { dividedCurriculum, rows } from './smallFixture'
 
@@ -28,7 +26,7 @@ function fresh(state: Partial<LearningProgress> | null = null) {
   return createLearningWorkspace({
     curriculum: document,
     learning: { load: () => state, save: () => {} },
-    flashcards: { cards, persistence: { load: () => ({}), save: () => true } },
+    flashcards: { cards },
   })
 }
 type Workspace = ReturnType<typeof fresh>
@@ -151,7 +149,7 @@ describe('texts of small lessons', () => {
     // Whoever types the English word is right too.
     expect(steps[0]!.reviews![0]!.answers).toEqual(['einundzwanzig', '21'])
     expect(steps[0]).not.toHaveProperty('of')
-    expect(share).toEqual({ 'computer-science': 0, 'cs-structures': 1 / 3 })
+    expect(share).toMatchObject({ 'computer-science': 0, 'cs-structures': 1 / 3 })
   })
 
   it('accept English words in the boxes of a German table and keep its other cells', () => {
@@ -244,76 +242,7 @@ describe('progress in small lessons', () => {
   })
 })
 
-describe('sessions with small lessons', () => {
-  const day = new Date(2026, 8, 29, 9).getTime()
-
-  it('teaches one step, asks for its cards and goes on with the same topic', () => {
-    const w = fresh()
-    w.progress.setLearningGoal(['program'])
-    w.progress.toggleModule('cs-structures')
-    let cards = {}
-    const seen: string[] = []
-    for (let n = 0; n < 40; n++) {
-      const step = selectStudyStep(w, cards, day + n)
-      if (step.kind === 'small') {
-        seen.push(step.key)
-        const plan = studyPlan(w, cards, day + n)
-        w.progress.startDailyLesson(plan.key!, day + n, plan.replacePinned)
-        if (step.key.includes('/'))
-          w.progress.solveUnit(...(step.key.split(':') as [string, string]))
-        else if (step.key === rows.program) pass(w, 'program')
-        else w.progress.solveUnit('cs-structures', 'contract')
-      } else if (step.kind === 'card') {
-        seen.push(step.newCard ? 'card' : 'review')
-        cards = rateFlashcard(cards, step.card.id, 'good', day + n, [step.card])
-      } else {
-        seen.push(step.kind)
-        break
-      }
-    }
-    // Three small lessons are the usual goal of a day.
-    expect(seen.filter((name) => name !== 'card')).toEqual([
-      rows.program + '/alpha',
-      rows.program + '/beta',
-      rows.program,
-      'done',
-    ])
-    expect(seen.slice(0, 5)).toEqual([
-      rows.program + '/alpha',
-      'card',
-      'card',
-      rows.program + '/beta',
-      'card',
-    ])
-  })
-
-  it('asks for the cards of lessons that the learner played freely', () => {
-    const w = fresh()
-    w.progress.toggleModule('cs-structures')
-    w.progress.solveUnit('cs-structures', 'contract/alpha')
-    const step = selectStudyStep(w, {}, Date.now())
-    expect(step).toMatchObject({
-      kind: 'card',
-      newCard: true,
-      card: { id: 'unit:cs-structures:contract/alpha:1', front: 'What is alpha?' },
-    })
-  })
-
-  it('brings another problem on each later day', () => {
-    const w = fresh()
-    const unit = lessonOf(w.catalog, 'cs-structures:contract/alpha') as CourseUnit
-    expect([0, 1, 2].map((visit) => laterProblem(unit, visit).answers![0])).toEqual([
-      '21',
-      '31',
-      '21',
-    ])
-    w.progress.solveUnit('cs-structures', 'contract/alpha')
-    const due = w.progress.progressState.unitReviews!['cs-structures:contract/alpha']!.dueAt
-    expect(studyPlan(w, {}, due).exercises).toMatchObject([
-      { key: 'cs-structures:contract/alpha', unit: { answers: ['21'] } },
-    ])
-  })
-
+describe('cards of small lessons', () => {
   it('lets the app check a card whose answer is one word or that has wrong answers', () => {
     const { document, banks, add } = dividedCurriculum()
     const [alpha] = (banks['cs-structures']!.contract!.steps = structuredClone(

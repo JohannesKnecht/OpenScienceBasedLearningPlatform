@@ -1,7 +1,7 @@
 import type { AssessmentItem, Lesson } from '../content/model'
 import type { Flashcard } from './flashcardEngine'
 import { t } from './language'
-import type { LearningWorkspace } from './workspace'
+import type { Learning } from './workspace'
 
 type LessonContents = {
   lesson: Lesson
@@ -11,7 +11,7 @@ type LessonContents = {
 
 /** Browse the entire course independently of progress, daily limits and selected goals. */
 export function courseContents(
-  { catalog, deck }: LearningWorkspace,
+  { catalog, deck }: Pick<Learning, 'catalog' | 'deck'>,
   courseId: string,
 ): LessonContents[] {
   const rows = catalog.getOrderedCourseLessons(courseId).map<LessonContents>((lesson) => ({

@@ -12,7 +12,6 @@ import {
 import { browserLearningPersistence } from '../lib/learningEngine'
 import { stepCardIds } from '../lib/smallLessons'
 import type { LearningWorkspaceOptions } from '../lib/workspace'
-import ProgrammingIntro from './ProgrammingIntro.vue'
 import { t } from '../lib/language'
 
 const lessonOfSkill = new Map(
@@ -51,5 +50,4 @@ export const publicOptions: LearningWorkspaceOptions = {
     'software-basics': 'computer-science',
   },
   workshops: { 'electrical-engineering': SensorLab, 'machine-learning': ThresholdLab },
-  warmupIntro: ProgrammingIntro,
 }

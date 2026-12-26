@@ -4,29 +4,24 @@ import { ZodError } from 'zod'
 import { curriculum } from '../../content'
 import { decode, encode, parseBackup } from '../../public/transfer'
 import { flashcards } from '../flashcards'
-import { rateFlashcard, readFlashcardSchedule } from '../flashcardEngine'
 import { type LearningProgress } from '../learningEngine'
-import { selectStudyStep, studyPlan } from '../studySession'
+import { nextLesson } from '../round'
 import { acceptsAnswer, misspelled } from '../answers'
 import { courseStatus } from '../programCourse'
 import { createLearningWorkspace } from '../workspace'
 
-const now = new Date(2026, 8, 29, 12).getTime()
-const tomorrow = now + 86_400_000
 const unitId = 'ee-estimation'
-const first = 'module:ee-estimation:1'
-const reviewed = rateFlashcard({}, first, 'easy', now, flashcards)
 
 function create(state: Partial<LearningProgress> | null = null) {
   return createLearningWorkspace({
     curriculum,
     learning: { load: () => state, save() {} },
-    flashcards: { cards: flashcards, persistence: { load: () => ({}), save: () => true } },
+    flashcards: { cards: flashcards },
   })
 }
 
 describe('university modules', () => {
-  it('preserves legacy case credit, rotates between fields and schedules every solved problem independently', () => {
+  it('preserves legacy case credit, rotates between fields and gives every solved lesson a date', () => {
     const current = curriculum.degreeModules!.find((m) => m.id === 'cs-structures')!
     const w = create({
       completedModules: [current.id],
@@ -35,30 +30,20 @@ describe('university modules', () => {
     const status = () => courseStatus(current, w.progress.progressState)
     expect(status().done).toBe(false)
     expect(status().caseStudied).toBe(true)
-    const plan = studyPlan(w, {}, now)
-    const opening = current.units![0]!
-    expect(opening.id).toBe('contract')
-    expect(opening.cards.length).toBeGreaterThanOrEqual(6)
-    expect(plan.fresh.map((c) => c.id)).toEqual(
-      opening.cards.map((_, i) => `unit:cs-structures:contract:${i + 1}`),
-    )
-    const unit = status().next!
-    w.progress.solveUnit(current.id, unit.id)
-    w.progress.solveUnit(current.id, unit.id)
+    expect(status().next!.id).toBe('contract')
+    expect(nextLesson(w)).toBe('cs-structures:contract')
+    w.progress.solveUnit(current.id, 'contract')
+    const ideas = () => w.progress.progressState.ideas!
+    const { due } = ideas()['cs-structures:contract']!
+    w.progress.solveUnit(current.id, 'contract')
     expect(status().solved).toBe(1)
-    expect(studyPlan(w, {}, now).nextModule?.id).toBe('ee-two-port')
-    const key = 'cs-structures:contract'
-    const due = w.progress.progressState.unitReviews![key]!.dueAt
-    w.progress.clearTargetLessons()
-    w.progress.setDailyLessonGoal(0)
-    expect(selectStudyStep(w, {}, due)).toMatchObject({ kind: 'exercise', key })
-    w.progress.reviewUnit(key, false, due)
-    expect(w.progress.progressState.unitReviews![key]!.dueAt).toBeGreaterThan(due)
-    expect(w.progress.progressState.unitReviews![key]!.memory?.reps).toBe(2)
-    expect(w.progress.progressState.unitReviews![key]!.dueAt).toBeLessThan(due + 86400000)
+    expect(ideas()['cs-structures:contract']!.due).toBe(due)
+    // The case study that was solved in an earlier version has a date too.
+    expect(Object.keys(ideas()).sort()).toEqual(['cs-structures:contract', 'module:cs-structures'])
+    expect(nextLesson(w)).toBe('ee-two-port:node-balance')
     w.progress.resetProgress()
     expect(status().solved).toBe(0)
-    expect(w.progress.progressState.unitReviews).toEqual({})
+    expect(ideas()).toEqual({})
   })
   it('adds prerequisites once, studies shared foundations first and keeps other fields', () => {
     const w = create({ selectedModules: ['school-grade-0'] })
@@ -76,10 +61,38 @@ describe('university modules', () => {
       ]),
     )
     expect(new Set(keys).size).toBe(keys.length)
-    expect(studyPlan(w, {}, now).nextModule?.id).toBe('school-grade-0')
+    // A course in the field comes only after the base course that it builds on.
+    expect(nextLesson(w)).toMatch(/^school-grade-0:/)
     w.progress.toggleModule('school-grade-0')
-    expect(studyPlan(w, {}, now).nextModule).toBeUndefined()
-    expect(studyPlan(w, {}, now).nextLesson?.id).toBe('program')
+    expect(nextLesson(w)).toBe('computer-science:program')
+  })
+  it('adds every course of a study program and keeps other choices', () => {
+    const w = create()
+    w.progress.setLearningGoal(['program'])
+    const field = w.catalog.getTrack('field-physics')!
+    const allModules = w.catalog.curriculum.degreeModules!.filter((m) => m.fieldId === field.id)
+    const allLessons = w.catalog
+      .getTrackCourses(field.id)
+      .flatMap((c) => w.catalog.getOrderedCourseLessons(c.id).map((l) => l.id))
+    w.progress.toggleProgram(field.id)
+    expect(w.progress.programSelection(field.id)).toMatchObject({
+      selected: field.courseIds.length + allModules.length,
+      total: field.courseIds.length + allModules.length,
+      all: true,
+    })
+    expect(w.progress.targetLessonIds.value).toEqual(expect.arrayContaining(allLessons))
+    expect(w.progress.selectedModules.value.map((m) => m.id).sort()).toEqual(
+      allModules.map((m) => m.id).sort(),
+    )
+    expect(nextLesson(w)).toBeDefined()
+    // Without one of its courses the program is no longer complete. Adding it again brings back the whole.
+    w.progress.toggleModule(allModules[0]!.id)
+    expect(w.progress.programSelection(field.id).all).toBe(false)
+    w.progress.toggleProgram(field.id)
+    expect(w.progress.programSelection(field.id).all).toBe(true)
+    w.progress.toggleProgram(field.id)
+    expect(w.progress.targetLessonIds.value).toEqual(['program'])
+    expect(w.progress.selectedModules.value).toEqual([])
   })
 
   it('accepts equivalent phone input and preserves exact long integers', () => {
@@ -103,6 +116,14 @@ describe('university modules', () => {
     expect(accepts('Four.', '4')).toBe(true)
     expect(accepts('a queue', 'queue')).toBe(true)
     expect(accepts('A', 'a')).toBe(true)
+    // Nothing is a number only where the question asks how many.
+    const roots = 'How many real square roots does $-9$ have?'
+    for (const input of ['0', 'zero', 'none']) expect(accepts(input, 'None.', roots)).toBe(true)
+    expect(accepts('keine', '0', 'Wie viele Dateien bleiben übrig?')).toBe(true)
+    expect(accepts('0', 'None', 'The search finds nothing. Does it return `0` or `None`?')).toBe(
+      false,
+    )
+    expect(accepts('2', 'None', roots)).toBe(false)
   })
   it('tells a slip in the spelling from another answer', () => {
     const slips = ['algoritm', 'algorithmm', 'Algorithn', 'the algorithms']
@@ -116,20 +137,19 @@ describe('university modules', () => {
   it('prioritizes selected prerequisites and alternates without awarding mastery for self-checks', () => {
     const child = curriculum.degreeModules!.find((unit) => unit.requires.includes(unitId))!
     const w = create({ selectedModules: [child.id, unitId] })
-    expect(studyPlan(w, {}, now).nextModule?.id).toBe(unitId)
     const units = curriculum.degreeModules!.find((m) => m.id === unitId)!.units!
-    expect(studyPlan(w, {}, now).plannedFresh[0]?.id).toBe(
-      'unit:' + unitId + ':' + units[0]!.id + ':1',
-    )
+    expect(nextLesson(w)).toBe(unitId + ':' + units[0]!.id)
     w.progress.toggleSelection(['program', 'input-output'])
     w.progress.completeModule(unitId)
     w.progress.completeModule(unitId)
     expect(w.progress.masteredSkillCount.value).toBe(0)
     expect(w.progress.progressState.xp).toBe(0)
     expect(w.progress.progressState.completedModules).toEqual([unitId])
-    expect(w.progress.recentActivity(1)[0]?.answers).toBe(1)
+    expect(Object.values(w.progress.progressState.dailyActivity!)).toEqual([
+      { cards: 0, answers: 1 },
+    ])
     for (const u of units) w.progress.solveUnit(unitId, u.id)
-    expect(studyPlan(w, reviewed, now).nextLesson?.id).toBe('program')
+    expect(nextLesson(w)).toBe('computer-science:program')
     const bank = w.catalog.getAssessment('program-check')!
     w.progress.completeAssessment(bank.id, {
       passed: true,
@@ -139,35 +159,30 @@ describe('university modules', () => {
         .slice(0, 2)
         .map(({ id, skillId }) => ({ itemId: id, skillId, correct: true })),
     })
-    expect(studyPlan(w, reviewed, now).nextModule?.id).toBe(child.id)
+    expect(nextLesson(w)!.split(':')[0]).toBe(child.id)
   })
 
-  it('round-trips module progress and FSRS data through a real transfer and supports reset', async () => {
+  it('takes the progress of a course to another device and supports a reset', async () => {
     const w = create()
     w.progress.toggleModule(unitId)
     w.progress.completeModule(unitId)
-    w.progress.startDailyLesson('module:' + unitId, now)
     w.progress.solveUnit('cs-structures', 'stack')
+    w.rounds.begin()
     const snapshot = {
       format: 'osblp-1',
       created: new Date().toISOString(),
       learning: w.progress.progressState,
-      cards: reviewed,
+      cards: {},
     }
     const restored = await decode(await encode(JSON.stringify(snapshot)))
     const copy = create(restored.learning)
-    const deck = readFlashcardSchedule(
-      { getItem: () => JSON.stringify(restored.cards) },
-      flashcards,
-    )
-    expect(deck).toEqual(reviewed)
-    expect(copy.progress.progressState.unitReviews).toEqual(w.progress.progressState.unitReviews)
+    expect(copy.progress.progressState.ideas).toEqual(w.progress.progressState.ideas)
     expect(copy.progress.progressState.solvedUnits).toEqual(['cs-structures:stack'])
-    expect(copy.progress.progressState.dailyLesson?.key).toBe('module:' + unitId)
     expect(copy.progress.selectedModules.value.map((m) => m.id)).toEqual([unitId])
-    expect(selectStudyStep(copy, deck, now).kind).toBe('card')
-    expect(studyPlan(copy, deck, tomorrow).plannedFresh[0]?.id).toMatch(/^unit:ee-estimation:/)
+    expect(copy.rounds.step()).toEqual(w.rounds.step())
+    expect(copy.rounds.ahead().lesson).toMatch(/^ee-estimation:/)
     copy.progress.resetProgress()
+    expect(copy.rounds.current()).toBeUndefined()
     expect(copy.progress.progressState.completedModules).toEqual([])
     expect(copy.progress.selectedModules.value).toEqual([])
     expect(copy.progress.progressState.lastStudyFormat).toBeUndefined()

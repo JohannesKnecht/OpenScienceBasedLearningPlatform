@@ -3,43 +3,58 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import type { AssessmentItemResult, AssessmentRunResult, Lesson } from '../content/model'
 import { t } from '../lib/language'
+import { morning } from '../lib/memory'
 import { useLearningProgress, useLearningWorkspace } from '../lib/workspace'
 import AssessmentRunner from './AssessmentRunner.vue'
 
-/** Unaided questions that complete a lesson of a base course. */
-const props = defineProps<{ lesson: Lesson }>()
-const emit = defineEmits<{ next: []; miss: [] }>()
+/**
+ * Unaided questions that complete a lesson of a base course. Each right answer counts for good, and a missed question comes
+ * back after the others.
+ */
+const props = defineProps<{
+  lesson: Lesson
+  /** What to say after a wrong answer if the first one ends the check. */
+  miss?: string
+}>()
+const emit = defineEmits<{ next: []; miss: []; passed: [] }>()
 
 const { catalog } = useLearningWorkspace()
-const { recordEvidence, completeAssessment, isLessonUnlocked } = useLearningProgress()
+const { progressState, recordEvidence, completeAssessment, isLessonUnlocked } =
+  useLearningProgress()
 const assessment = computed(() => catalog.getAssessment(props.lesson.assessmentId))
-const questionIndex = ref(0)
 const questionArea = ref<HTMLElement>()
-const streak = ref(0)
+const go = ref<HTMLButtonElement>()
 const attempts = ref<AssessmentItemResult[]>([])
+/** The answers before the question on the screen. */
+const before = ref(0)
+const right = computed(
+  () =>
+    new Set(attempts.value.filter((answer) => answer.correct).map((answer) => answer.itemId)).size,
+)
 const feedback = ref<'right' | 'wrong' | null>(null)
 const passed = ref(false)
 const question = computed(() => {
   const bank = assessment.value
-  if (!bank?.items.length) return undefined
-  return {
-    ...bank,
-    id: `${bank.id}-turn-${questionIndex.value}`,
-    items: [bank.items[questionIndex.value % bank.items.length]!],
-    passRule: { minCorrect: 1 },
-  }
+  if (!bank) return undefined
+  const past = attempts.value.slice(0, before.value)
+  const last = (id: string) => past.map((answer) => answer.itemId).lastIndexOf(id)
+  const [item] = bank.items
+    .filter(({ id }) => !past.some((answer) => answer.itemId === id && answer.correct))
+    .sort((a, b) => last(a.id) - last(b.id))
+  if (!item) return undefined
+  const id = `${bank.id}-turn-${before.value}`
+  return { ...bank, id, items: [item], passRule: { minCorrect: 1 } }
 })
 watch(
   () => assessment.value?.id,
   () => {
-    questionIndex.value = 0
-    streak.value = 0
+    before.value = 0
     attempts.value = []
     feedback.value = null
     passed.value = false
   },
 )
-function handleComplete(result: AssessmentRunResult): void {
+async function handleComplete(result: AssessmentRunResult) {
   if (
     !assessment.value ||
     !isLessonUnlocked(props.lesson.id) ||
@@ -51,10 +66,14 @@ function handleComplete(result: AssessmentRunResult): void {
   const answer = result.itemResults[0]
   recordEvidence(answer, 'practice')
   attempts.value.push(answer)
-  streak.value = answer.correct ? streak.value + 1 : 0
   feedback.value = answer.correct ? 'right' : 'wrong'
   if (!answer.correct) emit('miss')
-  if (streak.value < assessment.value.passRule.minCorrect) return
+  if (right.value >= assessment.value.passRule.minCorrect) pass()
+  await nextTick()
+  go.value?.focus({ preventScroll: true })
+}
+function pass() {
+  if (!assessment.value) return
   passed.value = true
   completeAssessment(assessment.value.id, {
     passed: true,
@@ -62,11 +81,17 @@ function handleComplete(result: AssessmentRunResult): void {
     totalCount: attempts.value.length,
     itemResults: attempts.value.slice(),
   })
+  emit('passed')
 }
+/** The first question about a new lesson comes on the next day. A lesson that somebody knows keeps its date. */
+const tomorrow = computed(() => {
+  const key = catalog.getLessonModule(props.lesson.id)?.courseId + ':' + props.lesson.id
+  return progressState.ideas?.[key]?.due === morning(Date.now(), 1)
+})
 
 async function nextQuestion(): Promise<void> {
   if (!feedback.value || passed.value) return
-  questionIndex.value++
+  before.value = attempts.value.length
   feedback.value = null
   await nextTick()
   questionArea.value?.focus()
@@ -84,7 +109,10 @@ async function nextQuestion(): Promise<void> {
   <section v-else-if="question && assessment" ref="questionArea" class="check" tabindex="-1">
     <p class="eyebrow" aria-live="polite">
       {{
-        t('{streak} of {total} correct in a row', { streak, total: assessment.passRule.minCorrect })
+        t('{n} right answers and you are done: {done} of {n}', {
+          n: assessment.passRule.minCorrect,
+          done: right,
+        })
       }}
     </p>
     <AssessmentRunner
@@ -95,13 +123,24 @@ async function nextQuestion(): Promise<void> {
       @complete="handleComplete"
     />
     <div v-if="passed" class="practice-actions" role="status">
-      <p>{{ t('Practice complete. This skill will come back as a spaced review.') }}</p>
-      <button type="button" class="ui-button primary" @click="emit('next')">
+      <p>
+        <strong>{{ t('Done!') }}</strong>
+        <template v-if="tomorrow">
+          {{ ' ' + t('Tomorrow the app asks you a short question about it.') }}
+        </template>
+      </p>
+      <button ref="go" type="button" class="ui-button primary" @click="emit('next')">
         {{ t('Continue learning →') }}
       </button>
     </div>
+    <div v-else-if="miss && feedback === 'wrong'" class="practice-actions" role="status">
+      <p>{{ miss }}</p>
+      <button ref="go" class="ui-button primary" type="button" @click="emit('next')">
+        {{ t('Continue') }}
+      </button>
+    </div>
     <div v-else-if="feedback" class="practice-actions">
-      <button class="ui-button primary" type="button" @click="nextQuestion">
+      <button ref="go" class="ui-button primary" type="button" @click="nextQuestion">
         {{ t('Next question →') }}
       </button>
     </div>

@@ -13,17 +13,12 @@ export type {
 } from './lib/learningEngine'
 export {
   browserFlashcardPersistence,
-  chooseFlashcards,
   definitionCards,
   degreeCards,
-  goodFlashcardInterval,
-  rateFlashcard,
   flashcardKinds,
 } from './lib/flashcardEngine'
 export type {
   CardKind,
-  CardFilter,
-  CardRating,
   Flashcard,
   FlashcardSchedule,
   FlashcardPersistence,
@@ -31,7 +26,8 @@ export type {
 export { createContentLoader } from './lib/contentLoader'
 export type { ContentLoader } from './lib/contentLoader'
 export { createLearningWorkspace } from './lib/workspace'
-export type { LearningWorkspace, LearningWorkspaceOptions } from './lib/workspace'
-
-export { selectStudyStep } from './lib/studySession'
-export type { StudyStep } from './lib/studySession'
+export type { Deck, Learning, LearningWorkspace, LearningWorkspaceOptions } from './lib/workspace'
+export { answered, learned } from './lib/memory'
+export type { Idea, Ideas } from './lib/memory'
+export { planRound, questionsOf } from './lib/round'
+export type { Recall, Round, RoundStep } from './lib/round'

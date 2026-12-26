@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import CourseChallenges from '../components/CourseChallenges.vue'
 import CourseTabs from '../components/CourseTabs.vue'
 import UnitReader from '../components/UnitReader.vue'
+import type { CourseUnit } from '../content/model'
 import { courseStatus, termName } from '../lib/programCourse'
 import { t } from '../lib/language'
 import MaterialFlashcards from '../components/MaterialFlashcards.vue'
@@ -13,7 +14,7 @@ import { degreeCards } from '../lib/flashcardEngine'
 import { playRoute } from '../lib/smallLessons'
 import { useLearningWorkspace } from '../lib/workspace'
 
-const { catalog, progress, session } = useLearningWorkspace()
+const { catalog, progress, rounds } = useLearningWorkspace()
 const route = useRoute()
 const router = useRouter()
 const modules = catalog.curriculum.degreeModules ?? []
@@ -21,7 +22,14 @@ const unit = computed(() => modules.find((item) => item.id === route.params.id))
 const cards = computed(() => (unit.value ? degreeCards([unit.value]) : []))
 const caseCards = computed(() => cards.value.filter((card) => card.id.startsWith('module:')))
 const field = computed(() => unit.value && catalog.getTrack(unit.value.fieldId))
-const inSession = computed(() => route.query.session === 'active')
+const inRound = computed(() => route.query.session === 'active')
+/** A learner in the middle of a round looks at one lesson again and then goes back to the questions. */
+const visiting = computed(() => route.query.from === 'round')
+const visited = computed(() =>
+  visiting.value ? unit.value?.units?.find((row) => row.id === route.query.lesson) : undefined,
+)
+/** One lesson fills the page. */
+const focused = computed(() => inRound.value || visiting.value)
 const showPrerequisites = globalThis.matchMedia?.('(min-width: 1050px)').matches ?? false
 const selected = computed(
   () => !!unit.value && progress.progressState.selectedModules?.includes(unit.value.id),
@@ -48,17 +56,24 @@ const tabs = computed(() => [
 ])
 const view = computed(() => {
   if (!unit.value?.units) return 'challenges'
-  if (inSession.value) return status.value?.next ? 'lessons' : 'challenges'
+  if (visited.value) return 'lessons'
+  if (inRound.value) return taught.value ? 'lessons' : 'challenges'
   if (route.query.view === 'challenges') return 'challenges'
   return tabs.value.find((t) => t.id === route.query.view)?.id ?? 'lessons'
 })
 
-async function saveUnit(id: string, assisted: boolean) {
-  if (!inSession.value || continuing.value || !unit.value || status.value?.next?.id !== id) return
+/** The lesson that this page began with. Another tab can solve it, but the page must not change under the learner. */
+const taught = shallowRef<CourseUnit>()
+async function saveUnit(id: string) {
+  if (visited.value) {
+    await router.replace({ name: 'round' })
+    return
+  }
+  if (!inRound.value || continuing.value || !unit.value || taught.value?.id !== id) return
   continuing.value = true
-  progress.solveUnit(unit.value.id, id, assisted)
-  session.complete()
-  await router.replace({ name: 'learn', query: { session: 'active' } })
+  progress.solveUnit(unit.value.id, id)
+  rounds.taught(unit.value.id + ':' + id)
+  await router.replace({ name: 'round' })
 }
 
 const prerequisites = computed(() =>
@@ -95,7 +110,7 @@ const nextModules = computed(() => {
 })
 
 const prediction = ref('')
-const canReveal = computed(() => !inSession.value || !!prediction.value.trim())
+const canReveal = computed(() => !inRound.value || !!prediction.value.trim())
 const revealed = ref(false)
 const continuing = ref(false)
 const answer = ref<HTMLTextAreaElement>()
@@ -109,7 +124,9 @@ watch(
     prediction.value = ''
     revealed.value = false
     continuing.value = false
+    taught.value = inRound.value ? status.value?.next : undefined
   },
+  { immediate: true },
 )
 
 async function reveal() {
@@ -129,10 +146,10 @@ async function revise() {
 async function finish() {
   if (!unit.value || !revealed.value || continuing.value) return
   if (!studied.value) progress.completeModule(unit.value.id)
-  if (inSession.value) {
+  if (inRound.value) {
     continuing.value = true
-    session.complete()
-    await router.replace({ name: 'learn', query: { session: 'active' } })
+    rounds.taught('module:' + unit.value.id)
+    await router.replace({ name: 'round' })
     return
   }
   await nextTick()
@@ -143,13 +160,17 @@ async function finish() {
 
 <template>
   <article v-if="unit" :key="route.fullPath" class="module-page">
-    <RouterLink class="back" :to="{ name: 'courses', query: { field: unit.fieldId } }">
+    <RouterLink
+      v-if="!focused"
+      class="back"
+      :to="{ name: 'courses', query: { field: unit.fieldId } }"
+    >
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6" /></svg>
       {{ field ? t('Back to {title}', { title: field.title }) : t('Back to courses') }}
     </RouterLink>
     <header class="banner" :data-field="unit.fieldId">
       <div class="meta">
-        <span class="eyebrow">{{ termName(unit.fieldId, unit.semester) }}</span>
+        <span v-if="!focused" class="eyebrow">{{ termName(unit.fieldId, unit.semester) }}</span>
         <span v-if="unit.units" class="studied">{{
           t('{solved} / {total} solved', {
             solved: status?.solved ?? 0,
@@ -161,10 +182,10 @@ async function finish() {
         >
       </div>
       <h1 class="page-title">{{ unit.title }}</h1>
-      <p v-if="unit.outcome && !inSession" class="goal">{{ unit.outcome }}</p>
+      <p v-if="unit.outcome && !focused" class="goal">{{ unit.outcome }}</p>
       <SubjectArt class="art" :subject="field ? fieldArt(field) : unit.fieldId" />
       <button
-        v-if="!inSession"
+        v-if="!focused"
         class="ui-button plan"
         type="button"
         :aria-pressed="!!selected"
@@ -178,7 +199,7 @@ async function finish() {
     </header>
 
     <RouterLink
-      v-if="!inSession && divided && status?.next"
+      v-if="!focused && divided && status?.next"
       class="ui-button primary start"
       :to="playRoute(unit.id + ':' + status.next.id)"
       >{{
@@ -187,16 +208,16 @@ async function finish() {
           : t('Start with “{title}”', { title: status.next.title })
       }}</RouterLink
     >
-    <p v-else-if="!inSession && unit.units" class="hint muted">
+    <p v-else-if="!focused && unit.units" class="hint muted">
       {{
         t(
           'Browse freely. Opening lessons, answers and cards here leaves your study plan and review dates unchanged.',
         )
       }}
     </p>
-    <CourseTabs v-if="unit.units && !inSession" class="views" :tabs="tabs" :current="view" />
+    <CourseTabs v-if="unit.units && !focused" class="views" :tabs="tabs" :current="view" />
     <CourseChallenges
-      v-if="unit.challenges && !inSession && view === 'challenges'"
+      v-if="unit.challenges && !focused && view === 'challenges'"
       :course-title="unit.title"
       :challenges="unit.challenges"
       :units="unit.units"
@@ -207,22 +228,26 @@ async function finish() {
         :key="view"
         :course="unit"
         :view="view"
-        :active-unit="inSession ? status?.next : undefined"
+        :active-unit="visited ?? taught"
         class="reading"
         @solved="saveUnit"
       />
 
-      <details v-if="prerequisites.length" class="panel preparation" :open="showPrerequisites">
+      <details
+        v-if="prerequisites.length && !focused"
+        class="panel preparation"
+        :open="showPrerequisites"
+      >
         <summary>{{ t('Prerequisites ({n})', { n: prerequisites.length }) }}</summary>
         <button
-          v-if="!inSession && !pathAdded"
+          v-if="!pathAdded"
           class="ui-button plan"
           type="button"
           @click="progress.addCoursePath(unit.id)"
         >
           {{ t('Add course with all prerequisites') }}
         </button>
-        <p v-else-if="!inSession" class="muted" role="status">
+        <p v-else class="muted" role="status">
           {{ t('Full path added to your study plan.') }}
         </p>
         <RouterLink v-for="item in prerequisites" :key="item.id" class="resource" :to="item.to">
@@ -231,7 +256,7 @@ async function finish() {
       </details>
 
       <div v-if="view === 'challenges'" class="reading">
-        <p v-if="!inSession && unit.units" class="eyebrow">{{ t('Case study') }}</p>
+        <p v-if="!inRound && unit.units" class="eyebrow">{{ t('Case study') }}</p>
         <section class="panel lesson" aria-labelledby="lesson-title">
           <h2 id="lesson-title">
             <span class="step" aria-hidden="true">1</span>
@@ -259,11 +284,9 @@ async function finish() {
               ref="answer"
               v-model="prediction"
               rows="3"
-              :required="inSession"
+              :required="inRound"
               :readonly="revealed"
-              :placeholder="
-                inSession ? t('What do you expect, and why?') : t('Optional in preview')
-              "
+              :placeholder="inRound ? t('What do you expect, and why?') : t('Optional in preview')"
             />
             <button v-if="!revealed" type="submit" class="ui-button primary" :disabled="!canReveal">
               {{ t('Show worked solution') }}
@@ -277,13 +300,13 @@ async function finish() {
             </p>
             <div class="actions">
               <button
-                v-if="!studied || inSession"
+                v-if="!studied || inRound"
                 class="ui-button primary"
                 type="button"
                 :disabled="continuing"
                 @click="finish"
               >
-                {{ inSession ? t('Mark as studied & continue') : t('Mark as studied') }}
+                {{ inRound ? t('Mark as studied & continue') : t('Mark as studied') }}
               </button>
               <button class="ui-button" type="button" @click="revise">
                 {{ prediction.trim() ? t('Revise prediction') : t('Try a prediction') }}
@@ -293,7 +316,7 @@ async function finish() {
         </section>
 
         <section
-          v-if="studied && !inSession"
+          v-if="studied && !focused"
           ref="outcome"
           class="panel outcome"
           tabindex="-1"
@@ -319,7 +342,7 @@ async function finish() {
       </div>
 
       <MaterialFlashcards
-        v-if="view === 'challenges' && (!inSession || revealed)"
+        v-if="view === 'challenges' && (!inRound || revealed)"
         class="panel recall"
         heading="h2"
         :cards="caseCards"
@@ -327,26 +350,27 @@ async function finish() {
         <p class="schedule" aria-live="polite">
           {{
             selected
-              ? t('Learn schedules the cards for each day’s lesson with FSRS.')
-              : t('Add this topic to your study plan for spaced reviews in Learn.')
+              ? t('The app asks you about these cards again on later days.')
+              : t(
+                  'Add this topic to your study plan. Then the app asks you about it on later days.',
+                )
           }}
         </p>
       </MaterialFlashcards>
-      <aside v-if="unit.units && view !== 'challenges' && !inSession" class="panel recall next">
+      <aside v-if="unit.units && view !== 'challenges' && !focused" class="panel recall next">
         <h2>{{ t('Study plan') }}</h2>
         <p>
           {{
             selected
-              ? t('Learn includes these lessons and flashcards in your daily rotation.')
-              : t('Add this course to study the lessons in order and schedule spaced reviews.')
+              ? t('These lessons are part of your daily rounds.')
+              : t(
+                  'Add this course. Then its lessons come in order, and the app asks about them later.',
+                )
           }}
         </p>
-        <RouterLink
-          v-if="selected"
-          class="ui-button primary"
-          :to="{ name: 'learn', query: { session: 'active' } }"
-          >{{ t('Start learning') }}</RouterLink
-        >
+        <RouterLink v-if="selected" class="ui-button primary" to="/learn">{{
+          t('Start learning')
+        }}</RouterLink>
         <RouterLink
           v-for="item in nextModules"
           :key="item.id"
@@ -357,6 +381,9 @@ async function finish() {
         </RouterLink>
       </aside>
     </div>
+    <RouterLink v-if="visiting" class="ui-button back-to-round" :to="{ name: 'round' }" replace>{{
+      t('Go on with the round')
+    }}</RouterLink>
   </article>
   <section v-else class="module-page">
     <h1 class="page-title">{{ t('Module unavailable') }}</h1>
@@ -368,7 +395,8 @@ async function finish() {
 .hint {
   font-size: 14px;
 }
-.start {
+.start,
+.back-to-round {
   justify-self: start;
   min-height: 50px;
 }

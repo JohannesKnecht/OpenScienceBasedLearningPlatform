@@ -1,60 +1,8 @@
-import { flushPromises, mount } from '@vue/test-utils'
-import { createMemoryHistory } from 'vue-router'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { LearningProgress } from '../../lib/learningEngine'
-import { dividedCurriculum } from '../../lib/__tests__/smallFixture'
-import { definitionCards, degreeCards } from '../../lib/flashcardEngine'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { openApp as open } from '../../__tests__/appHarness'
 import { keepPlace, place } from '../../lib/place'
-import { createLearningApp } from '../../workspaceApp'
 
-const { document: curriculum, add } = dividedCurriculum()
-add()
-const cards = [
-  ...definitionCards(curriculum.lessons),
-  ...degreeCards(curriculum.degreeModules ?? []),
-]
-async function open(path: string, state: Partial<LearningProgress> | null = null) {
-  const { router, workspace } = createLearningApp(
-    {
-      curriculum,
-      learning: { load: () => state, save: () => {} },
-      flashcards: { cards, persistence: { load: () => ({}), save: () => true } },
-    },
-    createMemoryHistory(),
-  )
-  const { default: App } = await import('../../App.vue')
-  const { learningWorkspacePlugin } = await import('../../lib/workspace')
-  await router.push(path)
-  const wrapper = mount(App, {
-    global: { plugins: [learningWorkspacePlugin(workspace), router] },
-    attachTo: document.body,
-  })
-  await flushPromises()
-  const press = async (name: string) => {
-    const button = wrapper.findAll('button, a').find((item) => item.text().trim() === name)
-    if (!button) throw new Error(`No ${name} in ${wrapper.text()}`)
-    await button.trigger('click')
-    await vi.waitFor(() => flushPromises())
-    await flushPromises()
-  }
-  const type = async (value: string) => {
-    await wrapper.findAll('input[type=text]').pop()!.setValue(value)
-    await wrapper.findAll('form').pop()!.trigger('submit')
-  }
-  /** Solve both steps of a lesson in the fixture. */
-  const steps = async () => {
-    await press('This one')
-    await press('Continue')
-    await type('2')
-    await press('Continue')
-  }
-  return { wrapper, router, workspace, press, type, steps }
-}
-
-beforeEach(() => {
-  localStorage.clear()
-  window.scrollTo = () => {}
-})
+beforeEach(() => localStorage.clear())
 
 describe('a small lesson', () => {
   it('fills the page, goes step by step and ends with the gained skill', async () => {
@@ -97,6 +45,45 @@ describe('a small lesson', () => {
     wrapper.unmount()
   })
 
+  it('praises an own answer, also after a mistake, but not a solution that somebody has only seen', async () => {
+    const path = '/play/cs-structures/contract/alpha'
+    const end = async (solve: (page: Awaited<ReturnType<typeof open>>) => Promise<void>) => {
+      const page = await open(path)
+      await page.steps()
+      await page.press('Now without help')
+      await solve(page)
+      await page.press('Save & continue')
+      const { wrapper } = page
+      const result = [wrapper.find('.tick').exists(), wrapper.get('.end').text()] as const
+      wrapper.unmount()
+      return result
+    }
+    const alone = await end(({ type }) => type('2'))
+    expect(alone[0]).toBe(true)
+    expect(alone[1]).toMatch(/^Now you can/)
+    const later = await end(async ({ type }) => {
+      await type('7')
+      await type('2')
+    })
+    expect(later).toEqual(alone)
+    const seen = await end(async ({ type, press }) => {
+      await type('7')
+      await press('Show me how')
+    })
+    expect(seen[0]).toBe(false)
+    expect(seen[1]).toMatch(/^You have seen how it works/)
+    expect(seen[1]).toContain('Tomorrow you try it with another example.')
+  })
+
+  it('leaves the place in the new lesson alone when a learner looks back from a round', async () => {
+    keepPlace('cs-structures:contract/beta', 1)
+    const { wrapper, lesson, buttons } = await open('/play/cs-structures/contract/alpha?from=round')
+    await lesson('2')
+    expect(buttons()).toContain('Go on with the round')
+    expect(place('cs-structures:contract/beta')).toBe(1)
+    wrapper.unmount()
+  })
+
   it('goes on at the same step after the phone has dropped the page', async () => {
     const path = '/play/cs-structures/contract/alpha'
     const before = await open(path)
@@ -105,8 +92,8 @@ describe('a small lesson', () => {
     before.wrapper.unmount()
 
     const { wrapper, press, type } = await open(path)
-    expect(wrapper.get('progress').attributes('value')).toBe('1')
-    expect(wrapper.get('.option.right').text()).toBe('This one')
+    expect(Number(wrapper.get('progress').attributes('value'))).toBeCloseTo(1 / 3)
+    expect(wrapper.get('.option.right').text()).toBe('This one✓')
     expect(wrapper.text()).toContain('How many parts has alpha?')
     await type('2')
     await press('Continue')
@@ -134,7 +121,8 @@ describe('a small lesson', () => {
     const { wrapper, router, workspace, press, type } = await open(
       '/play/cs-structures/contract/alpha',
     )
-    const unit = curriculum.degreeModules!.find((row) => row.id === 'cs-structures')!.units![0]!
+    const unit = workspace.catalog.getRow('cs-structures:contract')!
+    const last = 'answers' in unit ? unit.answers![0]! : ''
     await press('I know this topic already')
     expect(wrapper.text()).toContain('the whole topic counts as known')
     await type('wrong')
@@ -144,10 +132,26 @@ describe('a small lesson', () => {
     expect(workspace.progress.progressState.solvedUnits ?? []).toEqual([])
 
     await press('I know this topic already')
-    await type(unit.answers![0]!)
+    await type(last)
     await press('Continue')
+    expect(wrapper.text()).toContain('Topic finished. Now you can')
     expect(wrapper.text()).toContain('3 of 3 lessons')
     expect(workspace.progress.isUnitSolved('cs-structures:contract/beta')).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('shows the way to the first step after a miss in the check of a base topic', async () => {
+    const page = await open('/play/computer-science/program?known=yes')
+    const { wrapper, workspace, router, press } = page
+    const [item] = workspace.catalog.getAssessment('program-check')!.items
+    if (item?.type !== 'multiple-choice') throw new Error('Expected a choice')
+    const wrong = item.options.findIndex((option) => option !== item.correctAnswer)
+    await wrapper.findAll('.assessment-runner input[type=radio]')[wrong]!.setValue()
+    await press('Check answer')
+    expect(wrapper.text()).toContain('We go through this topic step by step.')
+    expect(page.buttons()).not.toContain('Next question →')
+    await press('Continue')
+    expect(router.currentRoute.value.fullPath).toBe('/play/computer-science/program/alpha')
     wrapper.unmount()
   })
 
@@ -170,66 +174,23 @@ describe('a small lesson', () => {
     wrapper.unmount()
   })
 
-  it('is the next step of a session and returns to it', async () => {
-    const { wrapper, router, workspace, press, type, steps } = await open('/learn')
-    workspace.progress.toggleModule('cs-structures')
-    await flushPromises()
-    await press('Start Learning Session')
-    expect(router.currentRoute.value.fullPath).toBe(
-      '/play/cs-structures/contract/alpha?session=active',
+  it('ends a topic with its own problem, also if a base lesson has the same ID', async () => {
+    const { wrapper, workspace, press, type, steps } = await open('/play/civil-delay/assignment')
+    const { catalog, progress } = workspace
+    expect(catalog.getLesson('assignment')!.title).not.toBe(
+      catalog.getRow('civil-delay:assignment')!.title,
     )
-    expect(workspace.session.state).toMatchObject({ active: true, phase: 'lesson' })
     await steps()
     await press('Now without help')
-    await type('2')
+    const topic = catalog.getRow('civil-delay:assignment')!
+    await type(('answers' in topic && topic.answers?.[0]) || '')
     await press('Save & continue')
-    await press('Continue')
-    // Its cards follow at once.
-    expect(router.currentRoute.value.path).toBe('/learn')
-    expect(wrapper.text()).toContain('What is alpha?')
-    expect(workspace.session.state.phase).toBe('newCards')
+    expect(wrapper.text()).toContain('3 of 3 lessons')
+    expect(progress.progressState.solvedUnits).toEqual(['civil-delay:assignment'])
+    // Computer science knows nothing about it.
+    expect(progress.getLessonState('assignment')).not.toBe('mastered')
+    expect(progress.progressState.lastLessonId).toBeNull()
     wrapper.unmount()
-  })
-
-  it('stays part of the session after the phone has dropped the page', async () => {
-    const before = await open('/learn')
-    before.workspace.progress.toggleModule('cs-structures')
-    await flushPromises()
-    await before.press('Start Learning Session')
-    const path = before.router.currentRoute.value.fullPath
-    expect(path).toBe('/play/cs-structures/contract/alpha?session=active')
-    const saved = () => JSON.parse(JSON.stringify(before.workspace.progress.progressState))
-    const unsolved = saved()
-    await before.steps()
-    await before.press('Now without help')
-    await before.type('2')
-    await before.press('Save & continue')
-    const solved = saved()
-    before.wrapper.unmount()
-    localStorage.clear()
-
-    const { router, workspace, press, type, steps, wrapper } = await open(path, unsolved)
-    expect(router.currentRoute.value.fullPath).toBe(path)
-    await steps()
-    await press('Now without help')
-    await type('2')
-    await press('Save & continue')
-    await press('Continue')
-    expect(router.currentRoute.value.fullPath).toBe('/learn?session=active')
-    expect(workspace.session.state).toMatchObject({ active: true, phase: 'newCards' })
-    wrapper.unmount()
-
-    // The page was dropped after the last answer. Nobody does this lesson twice.
-    const after = await open(path, solved)
-    expect(after.router.currentRoute.value.fullPath).toBe('/learn?session=active')
-    expect(after.workspace.session.state.phase).toBe('newCards')
-    after.wrapper.unmount()
-
-    // Another lesson never joins the session by its address.
-    const other = path.replace('alpha', 'beta')
-    const free = await open(other, unsolved)
-    expect(free.router.currentRoute.value.fullPath).toBe(other.split('?')[0])
-    free.wrapper.unmount()
   })
 
   it('is listed under its topic on the course page', async () => {

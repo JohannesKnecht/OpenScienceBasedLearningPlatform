@@ -9,8 +9,7 @@ import { preview } from 'vite'
 const base = '/OpenScienceBasedLearningPlatform/'
 const progress = (page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('osblp.learning.progress.v1')))
-const cards = (page) =>
-  page.evaluate(() => JSON.parse(localStorage.getItem('osblp.flashcards.schedule.v1')))
+const ideas = async (page) => (await progress(page)).ideas
 const hash = (data) => 'sha256-' + createHash('sha256').update(data).digest('base64')
 const texts = /<script type="application\/json" id="content-[a-f0-9]+\.json">[^<]*<\/script>/g
 /** The download is the app of the release and the texts of the chosen courses. */
@@ -85,8 +84,20 @@ export async function checkOffline(browser) {
     await first.getByRole('button', { name: 'Download offline app' }).click()
     await checkDownload(await (await direct).path(), previous)
     await choose(first, site, 'cs-pipelines')
-    // One card learned earlier belongs to a course outside the plan. Its text gets saved as well.
+    // An earlier version of the app taught one lesson outside of the plan. Its questions get saved as well.
     await first.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('osblp.learning.progress.v1'))
+      const before = new Date(Date.now() - 3 * 86_400_000).toISOString()
+      delete state.ideas
+      state.skillProgress.program = {
+        state: 'mastered',
+        masteryCount: 1,
+        masteryAchievedAt: before,
+        reviewDueAt: new Date().toISOString(),
+        reviewCount: 0,
+        lastAssessedAt: before,
+      }
+      localStorage.setItem('osblp.learning.progress.v1', JSON.stringify(state))
       localStorage.setItem(
         'osblp.flashcards.schedule.v1',
         JSON.stringify({ 'fact-program': { streak: 1, dueAt: Date.now() - 1 } }),
@@ -148,17 +159,21 @@ export async function checkOffline(browser) {
     await page.locator('.chapter').first().waitFor()
     assert.deepEqual((await progress(page)).selectedModules, plan)
     await page.getByRole('link', { name: 'Learn', exact: true }).click()
-    // A recall-only learner with one previously introduced, overdue card.
-    // The test checks offline persistence without requiring an unrelated lesson.
-    await page.getByRole('combobox', { name: 'Daily goal' }).selectOption('0')
+    // The round starts with a question about the earlier lesson and keeps the answer without a connection.
+    await page.getByRole('button', { name: 'Start', exact: true }).click()
+    const curriculum = JSON.parse(await readFile('src/content/curriculum.json', 'utf8'))
+    const bank = curriculum.assessments.find((row) => row.id === 'program-review-check')
+    await page.getByRole('radio', { name: bank.items[0].correctAnswer, exact: true }).check()
+    await page.getByRole('button', { name: 'Check answer', exact: true }).click()
+    await page.getByText('This was: What is a program?').waitFor()
+    const dates = await ideas(page)
+    assert.deepEqual(Object.keys(dates), ['computer-science:program'])
+    assert.equal(dates['computer-science:program'].asked, 1)
+    assert(dates['computer-science:program'].gap > 1)
     await page.reload()
-    await page.getByRole('link', { name: 'Start Learning Session' }).click()
-    await page.getByRole('button', { name: 'Reveal answer' }).click()
-    await page.getByRole('button', { name: /^Easy/ }).click()
-    const schedule = await cards(page)
-    assert.equal(Object.keys(schedule).length, 1)
-    await page.reload()
-    assert.deepEqual(await cards(page), schedule)
+    await page.getByRole('progressbar', { name: 'This round' }).waitFor()
+    assert.deepEqual(await ideas(page), dates)
+    await page.getByRole('link', { name: 'Close' }).click()
     await page.getByRole('link', { name: 'Backup', exact: true }).click()
     // The courses that the plan gained without a connection are not saved yet.
     await page.getByText(/Some courses in your study plan still need a connection/).waitFor()
@@ -168,7 +183,7 @@ export async function checkOffline(browser) {
     const backup = await save('Download backup file', 'progress.json')
     const snapshot = JSON.parse(await readFile(backup, 'utf8'))
     assert.deepEqual(snapshot.learning.selectedModules, plan)
-    assert.deepEqual(snapshot.cards, schedule)
+    assert.deepEqual(snapshot.learning.ideas, dates)
 
     const missed = await page.evaluate(async () => {
       const tests = [
@@ -263,12 +278,12 @@ export async function checkOffline(browser) {
     assert.equal(await page.locator('meta[name=previous-release]').count(), 0)
     assert.equal(await page.locator('script[type=module][src]').count(), 0)
     assert.deepEqual((await progress(page)).selectedModules, plan)
-    assert.deepEqual(await cards(page), schedule)
+    assert.deepEqual(await ideas(page), dates)
     await page.goto(site + '?refresh=1700000000000#/backup')
     await page.getByText(/Ready offline/).waitFor()
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
     assert.deepEqual(errors, [])
-    console.log('Offline tabs, cache scope, updates, study schedule and file downloads passed')
+    console.log('Offline tabs, cache scope, updates, a round and file downloads passed')
   } finally {
     await context.close()
     await server.close()

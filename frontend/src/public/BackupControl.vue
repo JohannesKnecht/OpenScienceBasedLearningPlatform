@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { learnersCourses } from '../lib/studySession'
+import { learnersCourses } from '../lib/round'
+import { lessonsLearned } from '../lib/smallLessons'
 import { useLearningWorkspace } from '../lib/workspace'
 import { allTexts, textsOf } from './content'
 import { hasDownload, localFile, offline } from './offline'
@@ -39,6 +40,7 @@ function snapshot() {
       ([, s]) =>
         s.state !== 'not_started' ||
         s.lastAssessedAt ||
+        // Only progress from the time before a lesson had one date has this field.
         s.reviewDueAt ||
         s.masteryAchievedAt ||
         s.reviewCount ||
@@ -49,9 +51,11 @@ function snapshot() {
     format: 'osblp-1',
     created: new Date().toISOString(),
     learning: { ...learning, skillProgress },
-    cards: deck?.persistence.load() ?? {},
+    cards: deck?.persistence?.load() ?? {},
   })
 }
+const learnedIn = (state: Parameters<typeof lessonsLearned>[0]) =>
+  t('{n} lessons learned', { n: lessonsLearned(state) })
 async function run(action: () => Promise<void>, failure: string) {
   if (busy.value) return
   busy.value = true
@@ -116,7 +120,7 @@ function download() {
 
 const choice = ref<'mine' | 'all'>('mine')
 const files = computed(() => ({
-  mine: textsOf(learnersCourses(workspace, deck?.persistence.load() ?? {}, Date.now()), true),
+  mine: textsOf(learnersCourses(workspace), true),
   all: allTexts,
 }))
 function megabytes(rows: readonly { size: number }[]) {
@@ -208,33 +212,18 @@ function apply() {
       </svg>
       <div>
         <h2 id="device-title">{{ t('This browser') }}</h2>
-        <p>
-          {{
-            t('{xp} XP · {count} skills mastered', {
-              xp: progress.progressState.xp,
-              count: progress.masteredSkillCount.value,
-            })
-          }}
-        </p>
+        <p>{{ learnedIn(progress.progressState) }}</p>
       </div>
     </section>
 
     <section v-if="preview" class="panel restore" aria-labelledby="incoming-title">
       <p class="eyebrow">{{ t('Incoming backup') }}</p>
       <h2 id="incoming-title">{{ new Date(preview.created).toLocaleString(locale) }}</h2>
-      <p>
-        {{
-          t('{xp} XP · {cards} cards · {attempts} attempts logged', {
-            xp: preview.learning.xp,
-            cards: Object.keys(preview.cards).length,
-            attempts: preview.learning.evidence?.length ?? 0,
-          })
-        }}
-      </p>
+      <p>{{ learnedIn(preview.learning) }}</p>
       <p>
         {{
           t(
-            'Restoring replaces the learning history, goals and review schedules in this browser. Close other learning tabs first. Download the current progress if you want to keep it.',
+            'Restoring replaces the progress in this browser. Close other learning tabs first. Download the current progress if you want to keep it.',
           )
         }}
       </p>

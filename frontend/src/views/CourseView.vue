@@ -106,10 +106,20 @@ watch(
   { immediate: true },
 )
 const field = computed(() => catalog.allTracks.find((track) => track.id === route.query.field)?.id)
+/** A learner in the middle of a round looks at one lesson again and then goes back to the questions. */
+const visited = computed(() => (route.query.from === 'round' ? selected.value : undefined))
 </script>
 
 <template>
-  <div v-if="course" class="reader">
+  <div v-if="visited" class="reader">
+    <h1 class="page-title"><StudyText :text="visited.lesson.title" /></h1>
+    <!-- After a miss somebody wants the explanation and not more questions. -->
+    <MaterialReader :lesson="visited.lesson" :cards="[]" />
+    <RouterLink class="ui-button back" :to="{ name: 'round' }" replace>{{
+      t('Go on with the round')
+    }}</RouterLink>
+  </div>
+  <div v-else-if="course" class="reader">
     <div class="top">
       <RouterLink :to="{ name: 'courses', query: { field } }">{{ t('← Courses') }}</RouterLink>
       <RouterLink :to="{ name: 'graph', query: { course: course.id } }">{{
@@ -280,7 +290,8 @@ header h1 {
 .hint {
   color: var(--color-text-soft);
 }
-.start {
+.start,
+.back {
   justify-self: start;
   min-height: 50px;
 }

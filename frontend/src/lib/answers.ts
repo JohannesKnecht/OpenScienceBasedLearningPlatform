@@ -16,11 +16,16 @@ function plain(text: string) {
     .replace(/(?<=[\p{L}\d])[.!]$/u, '')
 }
 
-/** Compare finite decimals without parsing code, dropping units or rounding long integers. */
-function normal(text: string) {
+/**
+ * Compare finite decimals without parsing code, dropping units or rounding long integers. Only a question that asks how many
+ * makes “none” a number.
+ */
+function normal(text: string, question = '') {
   const value = plain(text)
   const word = NUMBERS.map((row) => row.indexOf(value)).find((n) => n >= 0)
   if (word !== undefined) return String(word)
+  if (/^(none|no|keine[rs]?|keins)$/.test(value) && /\b(how many|wie viele)\b/i.test(question))
+    return '0'
   if (!NUMBER.test(value)) return value
   const [whole, fraction] = value.replace(/^[+-]/, '').split(/[.,]/)
   const integer = whole?.replace(/^0+/, '') || '0'
@@ -53,8 +58,8 @@ export function acceptsAnswer(
   input: string,
 ) {
   if (!input.trim()) return false
-  const accepted = answers.map(normal)
-  if (accepted.includes(normal(input))) return true
+  const accepted = answers.map((answer) => normal(answer, task))
+  if (accepted.includes(normal(input, task))) return true
   const number = bare(task, input)
   return number !== undefined && accepted.includes(normal(number))
 }

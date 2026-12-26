@@ -38,12 +38,3 @@ export function fromEvidence(evidence: readonly { at: number }[], now: number): 
   }
   return history
 }
-
-export function activityWindow(history: ActivityHistory, days: number, now: number) {
-  const length = Math.max(1, Math.min(Math.floor(days), activityDays))
-  return Array.from({ length }, (_, index) => {
-    const date = localDate(now, index + 1 - length)
-    const { cards, answers } = history[date] ?? { cards: 0, answers: 0 }
-    return { date, cards, answers, total: cards + answers }
-  })
-}

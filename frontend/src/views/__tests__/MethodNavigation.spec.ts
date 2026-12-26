@@ -28,31 +28,38 @@ it.each([
     expect(method.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
     expect(method.getAttribute('aria-current')).toBe('page')
     expect(router.currentRoute.value.name).toBe('method')
-    expect(workspace.session.state.active).toBe(false)
+    expect(workspace.rounds.current()).toBeUndefined()
 
     await router.push('/learn')
     expect(method.hasAttribute('aria-current')).toBe(false)
-    expect(root.querySelector('.activity')).not.toBeNull()
+    expect(root.querySelector('.today')).not.toBeNull()
     expect(root.querySelector('main .guide')).toBeNull()
 
     expect(save).not.toHaveBeenCalled()
-    await router.push('/learn?session=active')
+    await router.push('/round')
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('lesson'))
     await flushPromises()
-    expect(workspace.session.state.active).toBe(true)
-    expect(root.querySelector('.session-progress')).not.toBeNull()
     expect(save).toHaveBeenCalledWith(
       expect.objectContaining({
-        dailyLesson: expect.objectContaining({ key: 'lesson:program' }),
+        round: expect.objectContaining({
+          steps: [{ key: 'computer-science:program', kind: 'lesson' }],
+        }),
       }),
     )
+    // Nothing distracts from the lesson. The page about the method does not end the round.
+    expect(root.querySelector('nav[aria-label="Primary navigation"]')).toBeNull()
+    expect(root.querySelector('.focus-bar')).not.toBeNull()
     save.mockClear()
-    const before = { ...workspace.session.state }
-    method.click()
+    const step = workspace.rounds.step()
+    await router.push('/method')
     await flushPromises()
-    expect(router.currentRoute.value.path).toBe('/method')
-    expect([...nav.querySelectorAll('[aria-current="page"]')]).toEqual([method])
-    expect(root.querySelector('.session-progress')).toBeNull()
-    expect(workspace.session.state).toEqual(before)
+    expect(root.querySelector('.focus-bar')).toBeNull()
+    expect(
+      [...root.querySelectorAll('nav[aria-label="Primary navigation"] [aria-current="page"]')].map(
+        (link) => link.getAttribute('href'),
+      ),
+    ).toEqual(['/method'])
+    expect(workspace.rounds.step()).toEqual(step)
     expect(save).not.toHaveBeenCalled()
   } finally {
     app.unmount()
