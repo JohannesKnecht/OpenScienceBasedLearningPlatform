@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { preview } from 'vite'
+import { acceptsAnswer } from '../src/lib/answers.ts'
 import { reply } from './questions.mjs'
 import {
   english,
@@ -187,6 +188,53 @@ if (live && engine === chromium) {
     })
   })
 }
+
+test('Every typed problem accepts its listed spellings and preserves significant zeros', () => {
+  const document = JSON.parse(readFileSync('src/content/curriculum.json', 'utf8'))
+  let checked = 0
+  let codes = 0
+  function visit(row) {
+    if (!row || typeof row !== 'object') return
+    if (
+      Array.isArray(row.answers) &&
+      row.answers.length &&
+      row.answers.every((a) => typeof a === 'string')
+    ) {
+      const problem = { task: row.task ?? row.ask ?? row.prompt, answers: row.answers }
+      for (const spelling of row.answers) {
+        assert(acceptsAnswer(problem, spelling), `Rejected ${spelling} for ${problem.task}`)
+        checked++
+      }
+      const code = row.answers[0]
+      if (/^0\d+$/.test(code) && !row.answers.includes(code.slice(1))) {
+        assert(!acceptsAnswer(problem, code.slice(1)), `Lost a zero in ${code} for ${problem.task}`)
+        codes++
+      }
+    }
+    for (const value of Object.values(row)) visit(value)
+  }
+  visit(document)
+  assert(checked && codes, 'The test needs both typed questions and fixed-width codes')
+})
+
+test(`${engine.name()}: a missing bit is a miss even when the number is unchanged`, async () => {
+  await journey(360, async ({ page, press, widthCheck }) => {
+    await openLearn(page)
+    await page.goto(url + '#/courses/module/cs-number-systems?view=exercises')
+    await press(page.getByRole('button', { name: /Counting in binary/ }))
+    const task = page.locator('.exercise').filter({ hasText: 'A five-bit lap counter' })
+    const answer = task.getByRole('textbox')
+    await answer.fill('1100')
+    await press(task.getByRole('button', { name: 'Check', exact: true }))
+    await task.getByText('Keep all 5 digits. A zero at the start takes a place too.').waitFor()
+    assert.equal(await answer.isEditable(), true)
+    assert.equal(await task.locator('.reasoning').count(), 0)
+    await answer.fill('01100')
+    await press(task.getByRole('button', { name: 'Check', exact: true }))
+    await task.getByRole('heading', { name: 'The way to the answer' }).waitFor()
+    await widthCheck()
+  })
+})
 
 test(`${engine.name()} 360px: choose a course and search without scrolling on first visit`, async () => {
   await journey(360, async ({ page, press, widthCheck }) => {

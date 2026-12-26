@@ -91,12 +91,22 @@ function bare(question: string, input: string) {
   return number && unit && named(question, unit) ? number : undefined
 }
 
+/**
+ * In a code such as 01100, the first zero occupies a position. Only the spellings
+ * given by the author count. A single zero, a decimal and an ordinary count stay numbers.
+ */
+export function codeWidth(answers: string[]) {
+  const digits = answers[0]?.trim().replace(/ /g, '')
+  return digits && /^0\d+$/.test(digits) ? digits.length : 0
+}
+
 /** `task` holds the words of the question. A reply may repeat a name or a unit from it. */
 export function acceptsAnswer(
   { answers = [], task = '' }: { answers?: string[]; task?: string },
   input: string,
 ) {
   if (!input.trim()) return false
+  if (codeWidth(answers)) return answers.some((code) => input.trim() === code.trim())
   const accepts = meaning(answers, task)
   if (accepts(input, task)) return true
   const number = bare(task, input)
@@ -124,6 +134,7 @@ export function wantedForm(
   { answers = [], task = '' }: { answers?: string[]; task?: string },
   input: string,
 ) {
+  if (codeWidth(answers)) return
   const goal = numberIn(plain(answers[0] ?? ''))
   const given = numberIn(plain(input)) ?? numberIn(bare(task, input) ?? '')
   if (!goal || !given || Math.abs(goal.value - given.value) > 1e-12 * Math.abs(goal.value)) return

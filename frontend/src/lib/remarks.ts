@@ -1,4 +1,4 @@
-import { misspelled, wantedForm } from './answers'
+import { codeWidth, misspelled, wantedForm } from './answers'
 import { t } from './language'
 
 /** What to say to somebody who knows the answer but wrote it in a way that is not accepted. It counts as no miss. */
@@ -15,4 +15,12 @@ export function remark(answers: string[], input: string, task = '') {
     smaller: t('with smaller numbers'),
   }
   return t('The number is right. Write it {way}.', { way: ways[form] })
+}
+
+/** A missing place changes a code. The learner needs another attempt. */
+export function widthHint(answers: string[], input: string) {
+  const n = codeWidth(answers)
+  const digits = input.trim().replace(/ /g, '')
+  if (n && /^\d+$/.test(digits) && digits.length !== n)
+    return t('Keep all {n} digits. A zero at the start takes a place too.', { n })
 }
