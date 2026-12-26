@@ -2,8 +2,13 @@
 const NUMBERS = [
   'zero one two three four five six seven eight nine ten eleven twelve',
   'null eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf',
+  // How often something happens is a number too.
+  'never once twice',
+  'nie einmal zweimal dreimal viermal fünfmal sechsmal',
 ].map((line) => line.split(' '))
 const NUMBER = /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/
+/** Digits in groups of three, such as 10,000 or 1.365. With one sign between them it can be a decimal number too. */
+const GROUPED = /^[+-]?[1-9]\d{0,2}([., '’])\d{3}(?:\1\d{3})*$/
 
 function plain(text: string) {
   return text
@@ -16,11 +21,13 @@ function plain(text: string) {
     .replace(/(?<=[\p{L}\d])[.!]$/u, '')
 }
 
+const joined = (groups: string) => groups.replace(/[^\d-]/g, '')
+
 /**
  * Compare finite decimals without parsing code, dropping units or rounding long integers. Only a question that asks how many
- * makes “none” a number.
+ * makes “none” a number. `exact` keeps the zeros at the end, because a program that shows 3.0 does not show 3.
  */
-function normal(text: string, question = '') {
+function normal(text: string, question = '', exact = false) {
   const value = plain(text)
   const word = NUMBERS.map((row) => row.indexOf(value)).find((n) => n >= 0)
   if (word !== undefined) return String(word)
@@ -29,9 +36,35 @@ function normal(text: string, question = '') {
   if (!NUMBER.test(value)) return value
   const [whole, fraction] = value.replace(/^[+-]/, '').split(/[.,]/)
   const integer = whole?.replace(/^0+/, '') || '0'
-  const decimal = fraction?.replace(/0+$/, '')
+  const decimal = exact ? fraction : fraction?.replace(/0+$/, '')
   const sign = value.startsWith('-') && (integer !== '0' || decimal) ? '-' : ''
   return sign + integer + (decimal ? '.' + decimal : '')
+}
+
+/** The accepted answers, and what a reply has to be read as. The forms of one list explain each other. */
+function meaning(answers: string[], task: string) {
+  const forms = answers.map(plain)
+  const has = (form: string) => forms.includes(form)
+  // Two numbers such as `84,80` stand in the list as `84, 80` too.
+  const single = forms.filter((form) => !has(form.replace(/,/g, ', ')) || !form.includes(','))
+  // `10,000` is no 10. But beside `34` the form `34.000` only has more decimals.
+  const large = (form: string) =>
+    GROUPED.test(form) &&
+    (has(joined(form)) ||
+      /\d\D\d+\D/.test(form) ||
+      (/\D000$/.test(form) && !has(form.slice(0, -4))))
+  const decimals = single.filter((form) => NUMBER.test(form) && !large(form))
+  const exact = decimals.length > 0 && decimals.every((form) => /[.,]\d*0$/.test(form))
+  const values = single.map((form) => (large(form) ? joined(form) : normal(form, task, exact)))
+  return (text: string, question = '') => {
+    const value = plain(text)
+    const groups = GROUPED.test(value)
+    return (
+      has(value) ||
+      (groups && values.includes(joined(value))) ||
+      (!(groups && value.endsWith(',000')) && values.includes(normal(value, question, exact)))
+    )
+  }
 }
 
 /** Whether the question itself uses this name or unit. A long word may have another ending. */
@@ -48,7 +81,7 @@ function bare(question: string, input: string) {
   const value = plain(input)
   const [, name, result] = /^([\p{L}][\p{L}\p{N}]*) ?= ?(.+)$/u.exec(value) ?? []
   if (name && result) return named(question, name) ? result : undefined
-  const [, number, unit] = /^([+-]?[\d.,]*\d) ?([^\d\s].*)$/u.exec(value) ?? []
+  const [, number, unit] = /^([+-]?[\d., ]*\d) ?([^\d\s.,].*)$/u.exec(value) ?? []
   return number && unit && named(question, unit) ? number : undefined
 }
 
@@ -58,10 +91,10 @@ export function acceptsAnswer(
   input: string,
 ) {
   if (!input.trim()) return false
-  const accepted = answers.map((answer) => normal(answer, task))
-  if (accepted.includes(normal(input, task))) return true
+  const accepts = meaning(answers, task)
+  if (accepts(input, task)) return true
   const number = bare(task, input)
-  return number !== undefined && accepted.includes(normal(number))
+  return number !== undefined && accepts(number)
 }
 
 /** Whether one letter is missing, wrong or too much in a word. The learner knows the answer then. */

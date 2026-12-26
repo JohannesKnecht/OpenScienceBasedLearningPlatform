@@ -1,7 +1,7 @@
 """Recalculated keys: accept equal values and reject anything unsafe, stale or merely close."""
 from unittest import TestCase
 
-from osblp.answer_checks import audit, evaluate, mismatch, stamp
+from osblp.answer_checks import agrees, audit, evaluate, mismatch, stamp
 
 
 def catalog(answers=("20",), task="Five rows of four tiles. How many?"):
@@ -63,6 +63,17 @@ class AnswerCheckTests(TestCase):
         self.assertIsNone(mismatch("format(271, '04X')", ["010F"]))
         for answers in (["backup", "not backup"], ["backup", "copy"]):
             self.assertIsNotNone(mismatch("'backup'", answers), answers)
+
+    def test_the_reply_of_a_reader_keeps_the_point_inside_a_number(self):
+        for reply, accepted in (("0.06", ".06"), ("5.", "5"), ("37.0.", "37"), ("x = 0.5.", "x=0.5"), ("1,000", "1000"), ("$2^3$", "2^3"), ("It is so.", "it is so")):
+            self.assertTrue(agrees(reply, [accepted]), reply)
+        for reply, accepted in (("1.5", "15"), ("0.6", ".06"), ("3.14", "314"), ("x = 0.5", "x=05"), ("x=2.5", "x=25"), ("0", "none")):
+            self.assertFalse(agrees(reply, [accepted]), reply)
+        for reply, accepted in (("3", "Three."), ("twelve", "12"), ("1", "Once."), ("twice", "2")):
+            self.assertTrue(agrees(reply, [accepted]), reply)
+        # Python shows 3.0 and not 3.
+        for reply, accepted, same in (("3", ["3.0"], False), ("3.0", ["3.0"], True), ("3", ["3.0", "3"], True), ("0.5", ["0.50", ".5"], True), ("5.00", ["5"], True)):
+            self.assertEqual(same, agrees(reply, accepted), (reply, accepted))
 
     def test_bits_and_slices(self):
         self.assertEqual((0b1000, 0b1110, 40), evaluate("(12 & 10, 12 | 10, 5 << 3)"))

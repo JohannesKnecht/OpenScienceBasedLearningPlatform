@@ -278,16 +278,29 @@ def number(text):
     return Fraction(top) / Fraction(bottom or 1)
 
 
+_OFTEN = {"never": 0, "once": 1, "twice": 2}
+
+
 def agrees(answer, accepted):
-    """A looser reading than the learner's form, because a reviewer adds units and formulas."""
+    """A looser reading than the learner's form, because a reviewer adds units and formulas. The point inside a number counts.
+    If every accepted number ends in a zero after the point, as the output 3.0 of a program does, 3 is another output."""
+    def read(text):
+        text = str(text).strip(" $").removesuffix(".")
+        low = text.casefold()
+        # “none” can also mean that no number fits, as for a division by zero.
+        return text if low == "none" else str(_OFTEN.get(low, _WORDS.get(low, text)))
+
     def plain(text):
-        return re.sub(r"[\s$`'\"“”.{}\\]|(?<=\d),(?=\d{3})", "", str(text)).casefold()
-    given = number(str(answer).strip(" $"))
-    for other in accepted:
-        value = number(other)
-        if plain(answer) == plain(other) or given is not None and value is not None and abs(given - value) < 1e-9:
-            return True
-    return False
+        return re.sub(r"[\s$`'\"“”{}\\]|\.(?!\d)|(?<=\d),(?=\d{3})", "", text).casefold()
+    reply, forms = read(answer), [read(x) for x in accepted]
+    given, values = number(reply), {x: value for x in forms if (value := number(x)) is not None}
+    exact = all(re.search(r"\.\d*0$", x) for x in values)
+    return plain(reply) in map(plain, forms) or given is not None and any(
+        abs(given - value) < 1e-9 and not (exact and _places(reply) != _places(x)) for x, value in values.items())
+
+
+def _places(text):
+    return len(text.partition(".")[2])
 
 
 def _names():

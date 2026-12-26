@@ -113,6 +113,7 @@ class ScreenTests(TestCase):
                  ({"reviews": [*row["reviews"][:2], {k: row[k] for k in ("task", "answers", "solution")}]}, "the same problem stands twice"),
                  ({"cards": [*row["cards"][:2], ["Is a cup round?", "Yes."]]}, "yes-or-no"), ({"cards": [*row["cards"][:2], ["What stands on the tray in this picture?", "A cup."]]}, "means nothing on a card"),
                  ({"cards": [*row["cards"][:2], ["What is a tray?", "cup " * 15]]}, "the answer has 15 words"),
+                 ({"cards": [*row["cards"][:2], ["What does an empty cup hold?", "Nothing."]]}, "Give two wrong answers"), ({"lesson": "A **tray row** is a line."}, "remove the stars"),
                  ({"cards": [*row["cards"][:2], ["What is a tray?", "A flat plate."]]}, "Give two wrong answers"), ({"cards": [*row["cards"][:2], ["What is a tray?", "A flat plate.", ["A cup."]]]}, "two different wrong answers"),
                  ({"cards": [*row["cards"][:2], ["What is a tray?", "A flat plate with a rim for cups.", ["A cup.", "A lid."]]]}, "its length gives it away")]
         for change, reason in cases:

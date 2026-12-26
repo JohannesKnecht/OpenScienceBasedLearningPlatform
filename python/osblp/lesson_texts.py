@@ -128,6 +128,9 @@ def faults(english, german):
             found.append(f"a card is too long: {question[:60]}")
         if not others and screens.typed(old) and not screens.typed(answer, 24):
             found.append(f"learners type the answer “{answer}”. Ask so that one word is enough: {question[:60]}")
+        # Alone on a card, 1.365 could also be a decimal number for the app.
+        elif not others and re.search(r"[1-9][.\s]\d{3}(?!\d)", answer) and not re.search(r"\d\.\d", old):
+            found.append(f"learners type the answer “{answer}”. Write this number without a sign between its groups: {question[:60]}")
     return found
 
 

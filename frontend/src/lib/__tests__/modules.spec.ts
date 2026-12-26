@@ -95,11 +95,38 @@ describe('university modules', () => {
     expect(w.progress.selectedModules.value).toEqual([])
   })
 
+  it('reads groups of digits, decimals and pairs of numbers as the author meant them', () => {
+    const accepts = (input: string, ...answers: string[]) =>
+      acceptsAnswer({ task: 'How many codes are there?', answers }, input)
+    // English and German separate the groups of a large number with different signs.
+    for (const input of ['10000', '10,000', '10.000', '10 000', '10’000', '10,000 codes'])
+      expect(accepts(input, '10000')).toBe(true)
+    for (const list of [['10000', '10,000'], ['10,000'], ['10.000']]) {
+      expect(accepts('10000', ...list)).toBe(true)
+      expect(accepts('10', ...list)).toBe(false)
+      expect(accepts('10,0', ...list)).toBe(false)
+    }
+    expect(accepts('4', '4000000', '4,000,000')).toBe(false)
+    expect(accepts('10,000', '10')).toBe(false)
+    expect(accepts('1.365', '1365')).toBe(true)
+    expect(accepts('1365', '1.365', '1,365')).toBe(false)
+    expect(accepts('0,125', '0.125')).toBe(true)
+    expect(accepts('0.1250', '0.125')).toBe(true)
+    expect(accepts('34', '34.000', '34')).toBe(true)
+    // Two numbers are no decimal number.
+    expect(accepts('84,80', '84, 80', '84,80')).toBe(true)
+    expect(accepts('84.8', '84, 80', '84,80')).toBe(false)
+    // A program that shows 3.0 does not show 3.
+    expect(accepts('3.0', '3.0')).toBe(true)
+    for (const input of ['3', '3.', '3.00', 'three']) expect(accepts(input, '3.0')).toBe(false)
+    expect(accepts('3', '3.0', '3')).toBe(true)
+  })
+
   it('accepts equivalent phone input and preserves exact long integers', () => {
     const accepts = (input: string, answer: string, task = '') =>
       acceptsAnswer({ task, answers: [answer] }, input)
     expect(accepts(' −0,50 ', '-0.5')).toBe(true)
-    expect(accepts('.4', '0.40')).toBe(true)
+    expect(accepts('.40', '0.4')).toBe(true)
     expect(accepts('1/2', '0.5')).toBe(false)
     expect(accepts('9007199254740993', '9007199254740992')).toBe(false)
     expect(accepts('1.5 cm', '1.5')).toBe(false)
@@ -115,6 +142,9 @@ describe('university modules', () => {
     expect(accepts('2/4', '1/2', 'Write it as short as possible.')).toBe(false)
     expect(accepts('Four.', '4')).toBe(true)
     expect(accepts('a queue', 'queue')).toBe(true)
+    // Somebody who counts how often it happens types a number or a word.
+    for (const input of ['1', 'one', 'once', 'einmal']) expect(accepts(input, 'Once.')).toBe(true)
+    expect(accepts('2', 'Once.')).toBe(false)
     expect(accepts('A', 'a')).toBe(true)
     // Nothing is a number only where the question asks how many.
     const roots = 'How many real square roots does $-9$ have?'

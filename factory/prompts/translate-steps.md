@@ -27,6 +27,7 @@ The learner puts the tiles of `build` into their order, and a `spare` tile comes
 ## What the learner types
 
 - A list of spellings gets what a German speaker would type, the usual one first: digits as they are, number words and units in German, with and without the unit. The English spellings count anyway, so leave them out.
+- A large number that the learner types has no sign between its groups, so 12000 and not 12.000. This also holds for the answer of a card. In a sentence 12.000 is fine.
 - If the learner has to type a word, the task names the possible words in German exactly as the list has them, for example: Tippe größer, kleiner oder gleich.
 
 ## Titles, cards and explained words

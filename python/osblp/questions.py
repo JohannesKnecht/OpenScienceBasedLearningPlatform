@@ -90,55 +90,72 @@ def _given(tree):
     """Numbers for the names that a line uses but does not set."""
     names = {}
     for _ in range(8):
-        try:
-            runs.run(tree, dict(names))
-            return names
-        except NameError as error:
-            name = getattr(error, "name", None) or re.search(r"'(\w+)'", str(error))[1]
-            names[name] = None
+        # With zeros a program also reaches the names behind an `and`.
+        lacking = [e.name for e in (_error(tree, names), _error(tree, dict.fromkeys(names, 0))) if isinstance(e, NameError) and e.name]
+        if lacking:
+            names[lacking[0]] = None
             names = {k: 3 + 4 * i for i, k in enumerate(names)}
-        except Exception:  # The key uses something that this file cannot run, for example a text in a name.
-            return None
+        else:
+            return None if _error(tree, names) else names
     return None
 
 
-def _code(tiles, form):
-    """What a program prints and leaves in its names, for two sets of starting values."""
-    tree = runs.parsed(("\n" if form == "lines" else " ").join(tiles))
+def _error(tree, names):
+    try:
+        runs.run(tree, dict(names))
+    except Exception as error:
+        return error
+    return None
+
+
+def _trials(tree, names):
+    """Starting values that tell two programs apart: numbers in another order, equal ones, those of the program with their neighbours, its texts and names that are false."""
+    fixed = dict.fromkeys(n.value for n in ast.walk(tree) if isinstance(n, ast.Constant))
+    numbers = [x for x in fixed if type(x) in (int, float)][:4]
+    values = [*(x + d for x in numbers for d in (-1, 0, 1)), *[x for x in fixed if isinstance(x, str)][:4], 0]
+    yield names
+    yield {k: v * 2 + 1 for k, v in names.items()}
+    yield dict(zip(names, reversed(names.values())))
+    for x in values:
+        yield dict.fromkeys(names, x)
+        if len(names) > 1:
+            yield from ({**names, k: x} for k in names)
+
+
+def _result(tree, given):
+    """What a program prints and leaves in its names, or the kind of its error."""
+    try:
+        return runs.run(tree, dict(given))
+    except Exception as error:
+        return type(error).__name__
+
+
+def _alike(tiles, form):
+    """A test whether other tiles mean the same. Nothing where a program cannot judge."""
+    if form == "math":
+        goal = _math(tiles)
+        return goal and (lambda way: _math(way) == goal)
+    joined = ("\n" if form == "lines" else " ").join
+    tree = runs.parsed(joined(tiles))
     names = _given(tree) if tree else None
     if names is None:
         return None
-    return _effect(tree, names)
+    trials = list(_trials(tree, names))
+    goals = [_result(tree, given) for given in trials]
+    if any(isinstance(goal, str) for goal in goals[:2]):
+        return None
 
-
-def _effect(tree, names):
-    out = []
-    for given in (names, {k: v * 2 + 1 for k, v in names.items()}):
-        try:
-            out.append(runs.run(tree, given))
-        except Exception:
-            return None
-    return out
+    def alike(way):
+        other = runs.parsed(joined(way))
+        return other is not None and all(_result(other, given) == goal for given, goal in zip(trials, goals))
+    return alike
 
 
 @lru_cache(4096)
 def arrangements(tiles, form):
     """All other orders of the same tiles that mean the same. Nothing is found where a program cannot judge."""
-    if form == "math":
-        judge = _math
-    else:
-        tree = runs.parsed(("\n" if form == "lines" else " ").join(tiles))
-        names = _given(tree) if tree else None
-        if names is None:
-            return ()
-
-        def judge(way):
-            tree = runs.parsed(("\n" if form == "lines" else " ").join(way))
-            return tree and _effect(tree, names)
-    goal = judge(tiles)
-    if goal is None or len(tiles) > 7:
-        return ()
-    return tuple(way for way in sorted(set(permutations(tiles))) if way != tiles and judge(way) == goal)
+    alike = _alike(tiles, form) if len(tiles) < 8 else None
+    return tuple(way for way in sorted(set(permutations(tiles))) if way != tiles and alike(way)) if alike else ()
 
 
 def complete(row):
@@ -237,10 +254,9 @@ def _build(row, shown):
         yield "`also` needs another order of exactly the same tiles"
     if any(squeezed("".join(way)) in text for way in ways for text in map(squeezed, shown)):
         yield "the finished line already stands on the screen"
-    judge = _math if form == "math" else lambda way: _code(way, form)
-    if goal := judge(tuple(tiles)):
+    if alike := _alike(tuple(tiles), form):
         for tile in spare:
-            if any(judge((*tiles[:i], tile, *tiles[i + 1:])) == goal for i in range(len(tiles))):
+            if any(alike((*tiles[:i], tile, *tiles[i + 1:])) for i in range(len(tiles))):
                 yield f"with the spare tile “{tile}” the result is the same, so it is right too"
 
 
