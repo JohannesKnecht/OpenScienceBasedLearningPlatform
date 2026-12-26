@@ -1,5 +1,9 @@
 # Repository instructions
 
+## Take over and hand over
+
+Read [current work](docs/current-work.md) before you start. It says what is published, what is under way, what comes next and which decisions hold. Bring it up to date in every pull request, so that another person or another coding agent can take over at any time. Name work there that exists only on your machine, and publish it soon.
+
 ## The goal
 
 Build the best learning app there has ever been. Pick anybody from the street. This person learns a little with the app every day, enjoys it and in the end can do what a university degree teaches. When speed, size, habit or cost pulls against learning success for everyone, learning success wins.

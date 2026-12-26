@@ -1,6 +1,6 @@
 # OSBLP technical README
 
-[How learning works](../README.md) · [Author a course](topic-to-course.md) · [Use OSBLP in another app](platform-core.md)
+[How learning works](../README.md) · [Current work](current-work.md) · [Author a course](topic-to-course.md) · [Use OSBLP in another app](platform-core.md)
 
 ## Run locally
 
