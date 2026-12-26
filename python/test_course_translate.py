@@ -161,6 +161,58 @@ class TranslationTests(TestCase):
         tr.main(["start", str(second), str(self.repo), "cups", "-n", "4"])
         self.assertEqual(["rows/next", "rows"], list(json.loads((second / "scope.json").read_text())["small"]))
 
+    def test_topic_keeps_its_steps_check_and_texts_together_on_resume(self):
+        step = {**LESSON, "id": "wash", "checked": "new"}
+        last = {k: v for k, v in LESSON.items() if k in steps.JOINT}
+        bank = {name: {"steps": [step], **last, "checked": "end"} for name in ("rows", "rows2")}
+        folder = self.repo / "content"
+        (folder / "steps").mkdir()
+        tr.write(folder / "steps/cups.json", bank)
+        (folder / "de/steps").mkdir(parents=True)
+        tr.write(folder / "de/steps/cups.json", {"rows/wash": {"of": "old"}, "rows": {"of": "end"}})
+        self.document = {**DOCUMENT, "degreeModules": [{**DOCUMENT["degreeModules"][0], "units": [UNIT, {**UNIT, "id": "rows2"}]}]}
+        tr.main(["start", str(self.root), str(self.repo), "cups", "--topic", "rows"])
+        scope = json.loads((self.root / "scope.json").read_text())
+        self.assertEqual(["rows/wash"], list(scope["small"]))
+        self.assertTrue(scope["texts"])
+        self.assertEqual({"units/rows"}, {at for _, _, at in scope["texts"]})
+        second = self.repo / "second"
+        tr.begin(second, self.repo, "cups", topic="rows2")
+        self.assertEqual(["rows2/wash", "rows2"], list(json.loads((second / "scope.json").read_text())["small"]))
+
+    def test_topic_includes_the_assessment_and_skips_unrelated_regular_lessons(self):
+        self.document = {**DOCUMENT, "degreeModules": [], "courses": [{"id": "cups", "title": "Cups"}],
+                         "modules": [{"id": "m", "courseId": "cups"}],
+                         "lessons": [{"id": k, "title": k.title(), "moduleId": "m", "skillIds": [k]} for k in ("rows", "rows2")],
+                         "assessments": [{"id": "test", "skillIds": ["rows", "rows2"],
+                                          "items": [{"id": k, "skillId": k, "prompt": "Find a row."} for k in ("rows", "rows2")]}]}
+        folder = self.repo / "content/steps"
+        folder.mkdir()
+        tr.write(folder / "cups.json", {"rows": {"steps": [], "teaches": {}, "checked": "end"}})
+        tr.begin(self.root, self.repo, "cups", topic="rows")
+        scope = json.loads((self.root / "scope.json").read_text())
+        self.assertEqual(["rows"], list(scope["small"]))
+        self.assertEqual({"lessons/rows/title", "assessments/test/items/rows/prompt"}, {path for path, _, _ in scope["texts"]})
+        self.assertEqual({"row": "x"}, scope["terms"])
+
+    def test_a_completed_topic_needs_no_more_translation_requests(self):
+        folder = self.repo / "content"
+        (folder / "steps").mkdir()
+        tr.write(folder / "steps/cups.json", {"rows": {"steps": [], "teaches": {}, "checked": "end"}})
+        (folder / "de/steps").mkdir(parents=True)
+        tr.write(folder / "de/steps/cups.json", {"rows": {"of": "end"}})
+        tr.write(folder / "de/cups.json", {p: [tr.digest(t), t] for p, t, _ in tr.owned(DOCUMENT, "cups")})
+        tr.begin(self.root, self.repo, "cups", topic="rows")
+        self.assertFalse(course_run.advance(self.root).waiting)
+        self.assertEqual({"terms": {}, "texts": {}, "small": {}}, json.loads((self.root / "draft.json").read_text()))
+
+    def test_topic_requires_an_existing_small_lesson_row_and_cannot_mix_with_a_limit(self):
+        for args in (["--topic", "missing"], ["--topic", "rows", "--small", "1"]):
+            with self.subTest(args=args), redirect_stderr(StringIO()), self.assertRaises(SystemExit) as error:
+                tr.main(["start", str(self.root), str(self.repo), "cups", *args])
+            self.assertEqual(2, error.exception.code)
+            self.assertFalse(self.root.exists())
+
     def test_small_batch_size_must_be_a_positive_integer(self):
         for size in ("0", "-1", "1.5"):
             with self.subTest(size=size), redirect_stderr(StringIO()), self.assertRaises(SystemExit) as error:
