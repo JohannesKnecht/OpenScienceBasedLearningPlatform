@@ -37,7 +37,12 @@ describe('the day of a learner', () => {
     // The course that this learner has chosen builds on another one, so the app promises no start from zero.
     expect(app.text()).not.toContain('You need no knowledge from school.')
     // One thing to do, one way for somebody who knows a part of it and one to something else.
-    expect(app.buttons()).toEqual(['Start', 'Choose a course', 'I know some of this'])
+    expect(app.buttons()).toEqual([
+      'Start',
+      'Choose a course',
+      'I know some of this',
+      'View calendar',
+    ])
     await app.press('Start')
     expect(app.path()).toBe('/play/cs-structures/contract/alpha?session=active')
     expect(app.wrapper.find('nav[aria-label="Primary navigation"]').exists()).toBe(false)
@@ -59,13 +64,13 @@ describe('the day of a learner', () => {
     expect(app.text()).toContain('See you tomorrow.')
     expect(app.text()).toContain('You have learned 2 lessons. Tomorrow we see what stuck.')
     expect(app.text()).not.toContain('You need no knowledge from school.')
-    expect(app.buttons()).toEqual(['One more lesson'])
+    expect(app.buttons()).toEqual(['One more lesson', 'View calendar'])
 
     // A phone keeps the page open. In the morning it shows the new day without a reload.
     day(1)
     document.dispatchEvent(new Event('visibilitychange'))
     await vi.waitFor(() => expect(app.text()).not.toContain('See you tomorrow.'))
-    expect(app.buttons()).toEqual(['Start'])
+    expect(app.buttons()).toEqual(['Start', 'View calendar'])
     app.wrapper.unmount()
   })
 
@@ -78,11 +83,11 @@ describe('the day of a learner', () => {
     rounds.taught(rounds.step()!.key)
     await nextTick()
     expect(app.text()).toContain('See you tomorrow.')
-    expect(app.buttons()).toEqual(['One more lesson'])
+    expect(app.buttons()).toEqual(['One more lesson', 'View calendar'])
     day(1)
     document.dispatchEvent(new Event('visibilitychange'))
     await vi.waitFor(() => expect(app.text()).not.toContain('See you tomorrow.'))
-    expect(app.buttons()).toEqual(['Start', 'I know some of this'])
+    expect(app.buttons()).toEqual(['Start', 'I know some of this', 'View calendar'])
     app.wrapper.unmount()
   })
 
@@ -102,7 +107,12 @@ describe('the day of a learner', () => {
     await app.press('This one')
     await app.press('Continue')
     const open = await openApp('/learn', app.stored())
-    expect(open.buttons()).toEqual(['Go on', 'Choose a course', 'I know some of this'])
+    expect(open.buttons()).toEqual([
+      'Go on',
+      'Choose a course',
+      'I know some of this',
+      'View calendar',
+    ])
     app.wrapper.unmount()
     open.wrapper.unmount()
   })
@@ -710,7 +720,7 @@ describe('the pages of a round', () => {
       expect(app.text()).toContain('You have finished the courses in your plan.'),
     )
     expect(app.text()).toContain('The next question comes tomorrow.')
-    expect(app.buttons()).toEqual(['Choose another subject'])
+    expect(app.buttons()).toEqual(['Choose another subject', 'View calendar'])
     expect(app.wrapper.find('.primary').text()).toBe('Choose another subject')
     app.wrapper.unmount()
   })
@@ -846,4 +856,36 @@ it('keeps nothing in the storage of the host', async () => {
   await app.press('Start')
   expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
   app.wrapper.unmount()
+})
+
+describe('learning stats on Today', () => {
+  it('updates the last seven learning days at four and keeps the all-time totals', async () => {
+    const app = await openApp('/learn', {
+      days: { '2026-08-03': 3, '2026-09-01': 2, '2026-09-07': 1 },
+    })
+    const active = () =>
+      app.wrapper.findAll('.week time.active').map((item) => item.attributes('datetime'))
+    const totals = () => app.wrapper.findAll('.total strong').map((item) => item.text())
+    expect(app.wrapper.findAll('.week time')).toHaveLength(7)
+    expect(active()).toEqual(['2026-09-01', '2026-09-02', '2026-09-07'])
+    expect(totals()).toEqual(['0', '6'])
+    for (const hour of [3, 4]) {
+      vi.setSystemTime(new Date(2026, 8, 8, hour))
+      document.dispatchEvent(new Event('visibilitychange'))
+      await nextTick()
+      expect(active()).toHaveLength(hour === 3 ? 3 : 2)
+    }
+    expect(totals()).toEqual(['0', '6'])
+    await app.press('View calendar')
+    expect(app.path()).toEqual('/can')
+    expect(app.wrapper.findAll('.calendar time.learned')).toHaveLength(3)
+    app.wrapper.unmount()
+  })
+
+  it('does not turn undated lessons from a previous version into zero learning days', async () => {
+    const app = await openApp('/learn', { solvedUnits: [alpha] })
+    expect(app.wrapper.findAll('.total strong').map((item) => item.text())).toEqual(['1', '—'])
+    expect(app.wrapper.findAll('.week time.active')).toHaveLength(0)
+    app.wrapper.unmount()
+  })
 })

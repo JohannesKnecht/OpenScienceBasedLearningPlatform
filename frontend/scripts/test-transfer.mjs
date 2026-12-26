@@ -45,8 +45,7 @@ async function openTab(page, name) {
     if (!page.url().endsWith('#/learn'))
       await page.getByRole('link', { name: '← Start page' }).click()
     await page.waitForURL('**/#/learn')
-    if (name === 'Courses')
-      await page.getByRole('link', { name: 'Choose a course' }).click()
+    if (name === 'Courses') await page.getByRole('link', { name: 'Choose a course' }).click()
     await page.waitForURL(`**/#/${paths[name]}`)
   }
   await checkWidth(page)
@@ -202,7 +201,7 @@ async function checkStart(page) {
   await start(page).waitFor()
   assert.deepEqual(
     (await page.locator('main').locator('a, button').allInnerTexts()).map((text) => text.trim()),
-    ['Start', 'Choose a course', 'I know some of this', 'I was here before'],
+    ['Start', 'Choose a course', 'I know some of this', 'I was here before', 'View calendar'],
   )
   await checkWidth(page)
 }

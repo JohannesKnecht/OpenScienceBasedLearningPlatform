@@ -134,12 +134,12 @@ it.each([
   {
     host: 'local',
     options: publicOptions,
-    links: ['Courses', 'Save my progress', ...shared, 'The project on GitHub'],
+    links: ['Courses', 'Learning stats', 'Save my progress', ...shared, 'The project on GitHub'],
   },
   {
     host: 'embedded',
     options: { curriculum: publicOptions.curriculum },
-    links: ['Courses', ...shared],
+    links: ['Courses', 'Learning stats', ...shared],
   },
 ])('opens the pages about the app in the $host menu without a change', async (host) => {
   const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
