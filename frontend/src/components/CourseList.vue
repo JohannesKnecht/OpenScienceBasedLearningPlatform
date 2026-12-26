@@ -154,42 +154,6 @@ async function toggleGoal(event: MouseEvent, id: string, ids?: string[]) {
         <h2 :id="'course-' + course.id">{{ course.title }}</h2>
         <span class="browse">{{ t('Browse contents') }} <span aria-hidden="true">→</span></span>
       </RouterLink>
-      <p>{{ course.description }}</p>
-      <details v-if="course.dependencies.length" class="shared">
-        <summary>
-          {{ t('Prerequisites') }} ·
-          {{
-            course.dependencies.length === 1
-              ? t('1 course')
-              : t('{n} courses', { n: course.dependencies.length })
-          }}
-        </summary>
-        <RouterLink v-for="dep in course.dependencies" :key="dep.id" :to="dep.to">
-          <span>{{ dep.title }}</span
-          ><span>{{ dep.count === 1 ? t('1 lesson') : t('{n} lessons', { n: dep.count }) }} ↗</span>
-        </RouterLink>
-      </details>
-      <details v-if="course.entry || course.outline.length > 1" @toggle="content?.load([OUTLINES])">
-        <summary>{{ t('Course outline') }}</summary>
-        <p v-if="course.entry">{{ course.entry }}</p>
-        <ol>
-          <li v-for="unit in course.outline" :key="unit.id">
-            {{ unit.title }}<template v-if="unit.size"> · {{ unit.size }}</template>
-          </li>
-        </ol>
-      </details>
-      <div class="progress">
-        <span v-if="course.total && course.done === course.total">{{ t('✓ Studied') }}</span>
-        <progress :value="course.done" :max="course.total" :aria-label="course.title" />
-        {{
-          course.total > course.length + 1
-            ? t('{done} of {total} with everything it needs', {
-                done: course.done,
-                total: course.total,
-              })
-            : t('{done} of {total}', { done: course.done, total: course.total })
-        }}
-      </div>
       <div class="links">
         <button
           class="ui-button toggle"
@@ -230,6 +194,43 @@ async function toggleGoal(event: MouseEvent, id: string, ids?: string[]) {
           <path d="M4 12h16m-7-7 7 7-7 7" />
         </svg>
       </RouterLink>
+      <div class="progress">
+        <span v-if="course.total && course.done === course.total">{{ t('✓ Studied') }}</span>
+        <progress :value="course.done" :max="course.total" :aria-label="course.title" />
+        {{
+          course.total > course.length + 1
+            ? t('{done} of {total} with everything it needs', {
+                done: course.done,
+                total: course.total,
+              })
+            : t('{done} of {total}', { done: course.done, total: course.total })
+        }}
+      </div>
+      <details @toggle="content?.load([OUTLINES])">
+        <summary>{{ t('Course outline') }}</summary>
+        <p>{{ course.description }}</p>
+        <p v-if="course.entry">{{ course.entry }}</p>
+        <div v-if="course.dependencies.length" class="shared">
+          <strong>
+            {{ t('Prerequisites') }} ·
+            {{
+              course.dependencies.length === 1
+                ? t('1 course')
+                : t('{n} courses', { n: course.dependencies.length })
+            }}
+          </strong>
+          <RouterLink v-for="dep in course.dependencies" :key="dep.id" :to="dep.to">
+            <span>{{ dep.title }}</span><span
+              >{{ dep.count === 1 ? t('1 lesson') : t('{n} lessons', { n: dep.count }) }} ↗</span
+            >
+          </RouterLink>
+        </div>
+        <ol v-if="course.outline.length">
+          <li v-for="unit in course.outline" :key="unit.id">
+            {{ unit.title }}<template v-if="unit.size"> · {{ unit.size }}</template>
+          </li>
+        </ol>
+      </details>
       <CourseChallenges
         v-if="course.challenges?.length"
         :course-id="course.id"
@@ -255,12 +256,17 @@ async function toggleGoal(event: MouseEvent, id: string, ids?: string[]) {
   font-size: 12px;
 }
 summary {
+  padding: 10px 0;
   cursor: pointer;
   color: var(--color-accent-strong);
   font-weight: 700;
 }
 details {
   font-size: 14px;
+}
+details p,
+.shared {
+  margin-bottom: 8px;
 }
 ol {
   padding-left: 1.3rem;
@@ -275,13 +281,13 @@ ol {
 .courses {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-  gap: 20px;
+  gap: 14px;
 }
 article {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 20px;
+  gap: 6px;
+  padding: 14px;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -298,7 +304,7 @@ p,
   flex-wrap: wrap;
   row-gap: 6px;
   margin-top: auto;
-  padding-top: 6px;
+  padding-top: 4px;
   font-size: 13px;
 }
 progress {
@@ -320,6 +326,7 @@ progress::-moz-progress-bar {
   background: var(--color-accent);
 }
 .links {
+  margin-top: 6px;
   flex-wrap: wrap;
   font-size: 14px;
 }
@@ -336,23 +343,23 @@ progress::-moz-progress-bar {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  margin-top: 9px;
+  margin-top: 6px;
   font-size: 13px;
   font-weight: 720;
 }
 .subject {
   color: var(--color-heading);
   text-decoration: none;
-  margin: -20px -20px 4px;
-  padding: 20px;
-  min-height: 132px;
+  margin: -14px -14px 0;
+  padding: 14px;
+  min-height: 108px;
   border-radius: 19px 19px 0 0;
   background: #d6f5df;
   display: flex;
   flex-direction: column;
   justify-content: center;
   position: relative;
-  padding-right: 39%;
+  padding-right: 31%;
 }
 .subject[data-art='materials-science'],
 .subject[data-art='linear-algebra'],
@@ -389,7 +396,7 @@ progress::-moz-progress-bar {
   background: #ffe0e8;
 }
 .subject svg {
-  width: 30%;
+  width: 24%;
   position: absolute;
   right: 4%;
 }

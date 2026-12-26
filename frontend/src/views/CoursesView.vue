@@ -1,10 +1,15 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import ProgramCourses from '../components/ProgramCourses.vue'
 import FieldPicker from '../components/FieldPicker.vue'
 import { useLearningWorkspace } from '../lib/workspace'
 import { t } from '../lib/language'
 
 const { catalog, progress } = useLearningWorkspace()
+const route = useRoute()
+const fields = catalog.allTracks.filter((track) => track.tags.includes('first-semester'))
+const field = computed(() => fields.find((track) => track.id === route.query.field))
 const { targetLessonIds, selectedModules, clearTargetLessons, selectedPaths, toggleSelection } =
   progress
 </script>
@@ -57,10 +62,9 @@ const { targetLessonIds, selectedModules, clearTargetLessons, selectedPaths, tog
         </div>
       </div>
     </header>
-    <FieldPicker v-slot="{ field }">
-      <h2>{{ field?.title ?? t('All courses') }}</h2>
-      <ProgramCourses :field-id="field?.id" />
-    </FieldPicker>
+    <ProgramCourses :field-id="field?.id">
+      <FieldPicker :fields="fields" :selected="field" />
+    </ProgramCourses>
   </div>
 </template>
 
@@ -69,7 +73,7 @@ const { targetLessonIds, selectedModules, clearTargetLessons, selectedPaths, tog
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-height: 47px;
-  margin-top: 12px;
+  margin-top: 6px;
 }
 .plan > * {
   grid-area: 1 / 1;
@@ -111,7 +115,7 @@ const { targetLessonIds, selectedModules, clearTargetLessons, selectedPaths, tog
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
-  gap: 24px;
+  gap: 12px;
 }
 .catalog-heading {
   display: flex;
@@ -123,9 +127,6 @@ const { targetLessonIds, selectedModules, clearTargetLessons, selectedPaths, tog
 }
 .catalog-heading h1 {
   margin: 0;
-}
-h2 {
-  font-size: 21px;
 }
 .muted {
   margin: 0;

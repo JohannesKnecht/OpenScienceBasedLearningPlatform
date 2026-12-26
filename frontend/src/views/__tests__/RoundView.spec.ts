@@ -37,7 +37,7 @@ describe('the day of a learner', () => {
     // The course that this learner has chosen builds on another one, so the app promises no start from zero.
     expect(app.text()).not.toContain('You need no knowledge from school.')
     // One thing to do, one way for somebody who knows a part of it and one to something else.
-    expect(app.buttons()).toEqual(['Start', 'I know some of this', 'Choose another subject'])
+    expect(app.buttons()).toEqual(['Start', 'Choose a course', 'I know some of this'])
     await app.press('Start')
     expect(app.path()).toBe('/play/cs-structures/contract/alpha?session=active')
     expect(app.wrapper.find('nav[aria-label="Primary navigation"]').exists()).toBe(false)
@@ -102,7 +102,7 @@ describe('the day of a learner', () => {
     await app.press('This one')
     await app.press('Continue')
     const open = await openApp('/learn', app.stored())
-    expect(open.buttons()).toEqual(['Go on', 'I know some of this', 'Choose another subject'])
+    expect(open.buttons()).toEqual(['Go on', 'Choose a course', 'I know some of this'])
     app.wrapper.unmount()
     open.wrapper.unmount()
   })
