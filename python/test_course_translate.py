@@ -1,6 +1,9 @@
 """A translation must cover every text, keep formulas and code and stay bound to its original."""
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
 import json
 from pathlib import Path
+import shlex
 import shutil
 from tempfile import TemporaryDirectory
 from unittest import TestCase, skipUnless
@@ -112,6 +115,58 @@ class TranslationTests(TestCase):
         self.assertEqual(({"head": [at["part"], at["number"]], "rows": [[at["cups"], ["2"]], [at["all"], [at["plates"]]]]}, ["2", at["plates"]]), (table["fill"], table["from"]))
         self.assertEqual((rows[4]["place"], [[0.4, at["Go on."]]]), (place["place"], place["replies"]))
         self.assertEqual([[at["Where?"], at["At home."], [at["At sea."], at["On top."]]]], told["cards"])
+
+    def test_next_on_an_older_finished_translation_needs_no_workspace(self):
+        self.root.mkdir()
+        scope = {"course": "cups", "language": "de", "title": "Cups", "texts": [], "terms": {}, "known": {}}
+        (self.root / "scope.json").write_text(json.dumps(scope))
+        with redirect_stdout(StringIO()) as out:
+            course_run.main(["next", str(self.root)])
+        self.assertEqual(["python", "-m", "osblp.course_translate", "apply", str(self.root), "."], shlex.split(out.getvalue().splitlines()[-1]))
+
+    def test_small_batches_keep_the_glossary_and_resume_in_lesson_order(self):
+        step = {**LESSON, "teaches": {"wash": "A wash makes a thing clean."}}
+        last = {k: v for k, v in LESSON.items() if k in steps.JOINT}
+        bank = {"rows": {"steps": [{**step, "id": name, "checked": name} for name in ("done", "z", "a", "next")], **last, "checked": "end"}}
+        folder = self.repo / "content"
+        (folder / "steps").mkdir()
+        (folder / "steps/cups.json").write_text(json.dumps(bank))
+        (folder / "de/steps").mkdir(parents=True)
+        tr.write(folder / "de/steps/cups.json", {"rows/done": {"of": "done"}, "rows/z": {"of": "old"}})
+        tr.write(folder / "de/terms.json", {"wash": "Wäsche"})
+        path, text, _ = next(tr.owned(DOCUMENT, "cups"))
+        original = {path: [tr.digest(text), "Reihen"]}
+        tr.write(folder / "de/cups.json", original)
+        tr.main(["start", str(self.root), str(self.repo), "cups", "--small", "2"])
+        scope = json.loads((self.root / "scope.json").read_text())
+        self.assertEqual(["rows/z", "rows/a"], list(scope["small"]))
+        self.assertEqual([], scope["texts"])
+        self.assertEqual({"wash": "Wäsche"}, scope["known"])
+        self.assertEqual(step["teaches"], scope["terms"])
+        self.answer({"terms": {"wash": "Wäsche"}})
+        _, texts = lesson_texts.numbered([step, step])
+        self.answer({n: ["3", "drei"] if isinstance(t, list) else GERMAN[t] for n, t in texts.items()})
+        self.answer({"faults": []})
+        with redirect_stdout(StringIO()) as out:
+            course_run.main(["next", str(self.root)])
+        command = shlex.split(out.getvalue().splitlines()[-1])
+        self.assertEqual(["python", "-m", "osblp.course_translate", "apply", str(self.root), str(self.repo)], command)
+        tr.main(command[3:])
+        self.assertEqual(original, tr.stored(folder / "de", "cups"))
+        self.assertEqual(["rows/done", "rows/z", "rows/a"], list(tr.stored(folder / "de/steps", "cups")))
+        with redirect_stdout(StringIO()) as out:
+            tr.main(["status", str(self.repo)])
+        self.assertIn("3 of 5 small lessons", out.getvalue())
+        second = self.repo / "second"
+        tr.main(["start", str(second), str(self.repo), "cups", "-n", "4"])
+        self.assertEqual(["rows/next", "rows"], list(json.loads((second / "scope.json").read_text())["small"]))
+
+    def test_small_batch_size_must_be_a_positive_integer(self):
+        for size in ("0", "-1", "1.5"):
+            with self.subTest(size=size), redirect_stderr(StringIO()), self.assertRaises(SystemExit) as error:
+                tr.main(["start", str(self.root), str(self.repo), "cups", "--small", size])
+            self.assertEqual(2, error.exception.code)
+            self.assertFalse(self.root.exists())
 
     def test_small_lessons_are_told_as_a_whole(self):
         step = {"id": "wash", **LESSON, "teaches": {"wash": "A wash makes a thing clean."}}

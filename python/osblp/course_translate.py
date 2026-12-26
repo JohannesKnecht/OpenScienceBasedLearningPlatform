@@ -8,6 +8,7 @@ as a whole. Each one keeps the stamp of its English version in content/de/steps.
 import argparse
 from collections import Counter
 import hashlib
+from itertools import islice
 import json
 from pathlib import Path
 import re
@@ -344,7 +345,9 @@ def vocabulary(repo, document, course):
     return dict(sorted(own.items())), known
 
 
-def begin(root, repo, course):
+def begin(root, repo, course, limit=None):
+    if limit is not None and limit < 1:
+        raise ValueError("--small must be a positive number of lessons")
     document = load(repo)
     folder = repo / "content/de"
     row = next((r for key in ("degreeModules", "courses") for r in document[key] if r["id"] == course), None)
@@ -352,8 +355,16 @@ def begin(root, repo, course):
         row = {"title": "Names of all fields and courses, and single flashcards"}
     if not row:
         raise ValueError(f"unknown course: {course}")
-    texts, small = missing(document, folder, course), untold(repo, course)
+    texts = missing(document, folder, course) if limit is None else []
+    small = untold(repo, course)
     terms, known = vocabulary(repo, document, course) if course != CATALOG else ({}, {k: v for k, v in stored(folder, "terms").items() if ":" not in k})
+    if limit is not None:
+        small = dict(islice(small.items(), limit))
+        # Keep the words this batch teaches or uses, including terms introduced in an earlier lesson.
+        _, english = lesson_texts.numbered(small.values())
+        text = "\n".join(t if isinstance(t, str) else " ".join(t) for t in english.values())
+        taught = {word for lesson in small.values() for word in lesson["teaches"]}
+        terms = {k: v for k, v in terms.items() if k in taught or locate({"term": k}, text) is not None}
     shown = "\n".join([*(t if isinstance(t, str) else " ".join(t) for _, t, _ in texts), json.dumps(small, ensure_ascii=False), *terms]).casefold()
     # The screens of a published lesson lead to its task, which stands with the other texts of the course.
     modules = {m["id"] for m in document["modules"] if m["courseId"] == course}
@@ -364,7 +375,8 @@ def begin(root, repo, course):
     # A better prompt must not order finished parts again.
     shutil.copytree(PROMPTS, root / "prompts", dirs_exist_ok=True, ignore=lambda _, names: [n for n in names if not n.startswith("translate")])
     (root / "scope.json").write_text(json.dumps({
-        "course": course, "language": "de", "title": row["title"], "texts": texts, "small": small, "terms": terms,
+        "course": course, "language": "de", "repository": str(repo.resolve()), "title": row["title"],
+        "texts": texts, "small": small, "terms": terms,
         "known": {k: v for k, v in known.items() if k.casefold() in shown}}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
@@ -410,10 +422,14 @@ def main(argv=None):
         one.add_argument("repository", type=Path)
         if name == "start":
             one.add_argument("course")
+            one.add_argument("-n", "--small", type=int, metavar="N", help="Translate only the next N missing or changed small lessons")
     sub.add_parser("status").add_argument("repository", type=Path)
     args = cli.parse_args(argv)
     if args.action == "start":
-        begin(args.dir, args.repository, args.course)
+        try:
+            begin(args.dir, args.repository, args.course, args.small)
+        except ValueError as error:
+            cli.error(str(error))
     elif args.action == "apply":
         apply(args.dir, args.repository)
     else:
