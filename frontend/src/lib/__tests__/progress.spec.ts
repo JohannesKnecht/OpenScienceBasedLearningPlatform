@@ -51,6 +51,20 @@ describe('useLearningProgress', () => {
     expect(p.isLessonUnlocked('expressions')).toBe(true)
   })
 
+  it('notes the last use, also if the learner has only chosen a course', () => {
+    const p = useLearningProgress()
+    vi.useFakeTimers()
+    try {
+      for (const at of [5, 9]) {
+        vi.setSystemTime(at)
+        p.toggleModule('cs-structures')
+        expect(p.progressState.used).toBe(at)
+      }
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('diagnostic credits only direct answers and does not undo known material', () => {
     const p = useLearningProgress()
     for (const id of ['program', 'input-output', 'first-print', 'name-value', 'assignment'])

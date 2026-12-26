@@ -633,13 +633,6 @@ textarea {
 textarea[readonly] {
   background: #f3f5f2;
 }
-.ui-button:disabled {
-  cursor: default;
-  background: #e9eee9;
-  border-color: var(--color-border);
-  color: var(--color-text-muted);
-  box-shadow: none;
-}
 .comparison {
   padding: 18px;
   background: #edf7ee;

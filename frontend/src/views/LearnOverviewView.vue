@@ -16,6 +16,7 @@ import { useLearningWorkspace } from '../lib/workspace'
 const workspace = useLearningWorkspace()
 const { catalog, content, progress, rounds, progressDescription, allowReset } = workspace
 const router = useRouter()
+const hasBackup = router.hasRoute('backup')
 
 /** A phone keeps this page open over night. In the morning it has to show the new day. */
 const now = ref(Date.now())
@@ -219,6 +220,9 @@ function reset() {
     </p>
     <RouterLink v-if="next" class="others" to="/courses">{{
       t('Choose another subject')
+    }}</RouterLink>
+    <RouterLink v-if="fresh && hasBackup" class="others" to="/backup">{{
+      t('I was here before')
     }}</RouterLink>
 
     <details v-if="allowReset" class="settings">

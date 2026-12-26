@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch, watchEffect } from 'vue'
+import { RouterLink } from 'vue-router'
 import { learnersCourses } from '../lib/round'
 import { lessonsLearned } from '../lib/smallLessons'
 import { useLearningWorkspace } from '../lib/workspace'
@@ -11,19 +12,27 @@ import type { Backup } from './transfer'
 import { locale, t } from '../lib/language'
 
 const workspace = useLearningWorkspace()
-const { progress, deck } = workspace
+const { catalog, progress, deck } = workspace
 const title = ref<HTMLHeadingElement>()
 const shareResult = ref<HTMLElement>()
 const createLink = ref<HTMLButtonElement>()
 const linkInput = ref<HTMLInputElement>()
 const openFile = ref<HTMLButtonElement>()
 const fileInput = ref<HTMLInputElement>()
+/** A copy that waits for the decision of the learner. */
 const preview = ref<Backup>()
+/** A copy has just been added. */
+const back = ref(false)
 const notice = ref('')
 const status = ref<HTMLElement>()
+/** The link that waits for a tap. It is empty if there can be none, for example because it would be too long. */
+const ready = ref<string>()
 const link = ref('')
 const qr = ref('')
 const busy = ref(false)
+
+const mine = computed(() => lessonsLearned(progress.progressState))
+const blank = computed(() => !Object.keys(progress.progressState.ideas ?? {}).length)
 
 watch(
   notice,
@@ -47,15 +56,13 @@ function snapshot() {
         s.masteryCount,
     ),
   )
-  return JSON.stringify({
+  return {
     format: 'osblp-1',
     created: new Date().toISOString(),
     learning: { ...learning, skillProgress },
     cards: deck?.persistence?.load() ?? {},
-  })
+  }
 }
-const learnedIn = (state: Parameters<typeof lessonsLearned>[0]) =>
-  t('{n} lessons learned', { n: lessonsLearned(state) })
 async function run(action: () => Promise<void>, failure: string) {
   if (busy.value) return
   busy.value = true
@@ -79,12 +86,19 @@ async function hideLink() {
   createLink.value?.focus()
 }
 
-async function review(data: Backup) {
-  clearLink()
-  preview.value = data
+async function toTop() {
   await nextTick()
   title.value?.focus({ preventScroll: true })
   window.scrollTo({ top: 0 })
+}
+
+/** Nobody has to decide about a copy if this browser knows nothing yet. */
+async function open(read: () => Promise<Backup>, failure: string) {
+  clearLink()
+  await run(async () => {
+    preview.value = await read()
+  }, failure)
+  if (preview.value) await (blank.value ? add() : toTop())
 }
 
 async function cancel() {
@@ -94,13 +108,38 @@ async function cancel() {
   openFile.value?.focus()
 }
 
+const skillsOf = (key: string) => {
+  const [course, id] = key.split(':') as [string, string]
+  return (catalog.getCourse(course) && catalog.getLesson(id)?.skillIds) || []
+}
+/** The copy never replaces anything. Both records become one. */
+function add() {
+  return run(async () => {
+    const { mergeCards, mergeProgress } = await import('../lib/mergeProgress')
+    const { restore } = await import('./transfer')
+    const copy = preview.value!
+    const { learning, cards } = snapshot()
+    restore(
+      {
+        learning: mergeProgress(learning, copy.learning, skillsOf),
+        cards: mergeCards(cards, copy.cards),
+      },
+      localStorage,
+    )
+    workspace.reload()
+    preview.value = undefined
+    back.value = true
+    await toTop()
+  }, t('Could not save. Check available browser storage.'))
+}
+
 onMounted(() => {
   const incoming = takeIncoming()
-  if (incoming === undefined) return
-  run(async () => {
-    const { decode } = await import('./transfer')
-    await review(await decode(incoming))
-  }, t('Invalid transfer link. Try the backup file.'))
+  if (incoming !== undefined)
+    void open(async () => {
+      const { decode } = await import('./transfer')
+      return decode(incoming)
+    }, t('This link is not complete. Open the whole link or choose your file.'))
 })
 
 function saveFile(blob: Blob, name: string) {
@@ -113,7 +152,7 @@ function saveFile(blob: Blob, name: string) {
 
 function download() {
   saveFile(
-    new Blob([snapshot()], { type: 'application/json' }),
+    new Blob([JSON.stringify(snapshot())], { type: 'application/json' }),
     'osblp-' + new Date().toISOString().slice(0, 10) + '.json',
   )
 }
@@ -132,6 +171,7 @@ function downloadApp() {
   // Native URL downloads can bypass a service worker. Request the static file
   // from this page first so a saved copy also works without a connection.
   run(async () => {
+    notice.value = t('Working…')
     const response = await fetch('./offline.html', {
       credentials: 'omit',
       cache: 'no-store',
@@ -142,22 +182,47 @@ function downloadApp() {
       throw Error()
     const names = files.value[choice.value].map((row) => row.file)
     saveFile(await withTexts(await response.text(), names), 'OSBLP.html')
+    notice.value = ''
   }, t('Offline copy unavailable. Connect to the site and try the download again.'))
 }
 
+/**
+ * A phone opens its share sheet only right after a tap, so the link has to be there before. If the learner goes on in another
+ * tab, a new link takes the place of the old one.
+ */
+watchEffect(async (onCleanup) => {
+  let late = false
+  onCleanup(() => (late = true))
+  const copy = snapshot()
+  // No page shows the single answers of the past, and they would take most of the room.
+  delete copy.learning.evidence
+  const text = JSON.stringify(copy)
+  link.value = qr.value = ''
+  ready.value = undefined
+  let address = ''
+  // The address of a file on this device leads nowhere on another one.
+  if (!localFile)
+    try {
+      const { encode } = await import('./transfer')
+      const data = await encode(text)
+      address = data && location.origin + location.pathname + '#transfer=' + data
+    } catch {
+      // An older browser cannot make one. The file remains.
+    }
+  if (!late) ready.value = address
+})
+
 function share() {
+  link.value = ready.value!
+  // Whoever closes the sheet still finds the link on the page.
+  navigator.share?.({ title: workspace.shortName, url: link.value }).catch(() => {})
   run(async () => {
-    const { encode } = await import('./transfer')
-    const data = await encode(snapshot())
-    if (!data) throw Error()
-    link.value = location.origin + location.pathname + '#transfer=' + data
-    if (link.value.length < 1200) {
+    if (link.value.length < 1200)
       qr.value = await (await import('qrcode')).toDataURL(link.value, { width: 640, margin: 4 })
-    } else notice.value = t('Too much data for a QR code. Copy the full link or use a file.')
     await nextTick()
     shareResult.value?.focus({ preventScroll: true })
     shareResult.value?.scrollIntoView({ block: 'nearest' })
-  }, t('Link unavailable or too large. Download a file instead.'))
+  }, '')
 }
 
 async function copy() {
@@ -175,22 +240,11 @@ function load(event: Event) {
   const file = input.files?.[0]
   input.value = ''
   if (!file) return
-  clearLink()
-  run(async () => {
+  void open(async () => {
     const { maxBytes, parseBackup } = await import('./transfer')
     if (file.size > maxBytes) throw Error()
-    await review(parseBackup(await file.text()))
-  }, t('Invalid or oversized OSBLP file. Your progress is unchanged.'))
-}
-
-function apply() {
-  run(async () => {
-    if (!preview.value) return
-    const { restore } = await import('./transfer')
-    restore(preview.value, localStorage)
-    history.replaceState(null, '', localFile ? '#/learn' : location.pathname + '#/learn')
-    location.reload()
-  }, t('Could not save. Check available browser storage.'))
+    return parseBackup(await file.text())
+  }, t('This file does not hold progress of this app. Nothing has changed.'))
 }
 </script>
 
@@ -198,139 +252,118 @@ function apply() {
   <article class="backup-page">
     <header>
       <h1 ref="title" tabindex="-1" class="page-title">
-        {{ preview ? t('Restore progress?') : t('Backup & transfer') }}
+        {{
+          back
+            ? t('Your progress is back.')
+            : preview
+              ? t('Add this progress?')
+              : t('Your progress')
+        }}
       </h1>
-      <p class="muted" v-if="!preview && !localFile">
-        {{ t('Your progress lives in this browser. Save a copy or move it to another device.') }}
-      </p>
+      <p v-if="back">{{ t('Lessons learned: {n}', { n: mine }) }}</p>
     </header>
 
-    <section class="device" aria-labelledby="device-title">
-      <svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32">
-        <rect x="3" y="5" width="26" height="19" rx="3" />
-        <path d="M3 11h26M8 8h.1m3 0h.1M16 24v4m-5 0h10m-9-11 3 3 5-6" />
-      </svg>
-      <div>
-        <h2 id="device-title">{{ t('This browser') }}</h2>
-        <p>{{ learnedIn(progress.progressState) }}</p>
-      </div>
-    </section>
-
-    <section v-if="preview" class="panel restore" aria-labelledby="incoming-title">
-      <p class="eyebrow">{{ t('Incoming backup') }}</p>
-      <h2 id="incoming-title">{{ new Date(preview.created).toLocaleString(locale) }}</h2>
-      <p>{{ learnedIn(preview.learning) }}</p>
-      <p>
+    <RouterLink v-if="back" class="ui-button primary go" to="/learn">{{ t('Go on') }}</RouterLink>
+    <section v-else-if="preview" class="panel" aria-labelledby="copy-title">
+      <h2 id="copy-title">
         {{
-          t(
-            'Restoring replaces the progress in this browser. Close other learning tabs first. Download the current progress if you want to keep it.',
-          )
+          t('A copy from {date}', {
+            date: new Date(preview.created).toLocaleDateString(locale, { dateStyle: 'long' }),
+          })
         }}
+      </h2>
+      <p>
+        {{ t('Lessons in the copy: {n}', { n: lessonsLearned(preview.learning) }) }}<br />
+        {{ t('Lessons in this browser: {n}', { n: mine }) }}
       </p>
-      <button class="ui-button" type="button" :disabled="busy" @click="download">
-        {{ t('Download current progress') }}
-      </button>
-      <div class="restore-actions">
+      <p>{{ t('Both count afterwards. You lose no lesson.') }}</p>
+      <div class="actions">
         <button class="ui-button" type="button" :disabled="busy" @click="cancel">
           {{ t('Cancel') }}
         </button>
-        <button class="ui-button primary" type="button" :disabled="busy" @click="apply">
-          {{ t('Replace local progress') }}
+        <button class="ui-button primary" type="button" :disabled="busy" @click="add">
+          {{ t('Add it') }}
         </button>
       </div>
     </section>
 
     <div v-else class="methods">
-      <section class="panel" aria-labelledby="file-title">
-        <h2 id="file-title">
-          <span class="icon">
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24">
-              <path
-                d="M5 6V4a2 2 0 0 1 2-2h7l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6zm9-4v5h5m-7 3v8m-3-3 3 3 3-3"
-              />
-            </svg>
-          </span>
-          {{ t('Backup file') }}
-        </h2>
+      <section
+        v-if="!blank || progress.hasExplicitSelection.value"
+        class="panel"
+        aria-labelledby="copy-title"
+      >
+        <h2 id="copy-title">{{ t('Save a copy') }}</h2>
         <p>
           {{
             t(
-              'Save your lessons, goals and review dates in a JSON file. Open a file to preview it before restoring.',
+              'Your progress lives only in this browser. A copy brings it back, for example on a new phone.',
             )
           }}
-        </p>
-        <button class="ui-button primary" type="button" :disabled="busy" @click="download">
-          {{ t('Download backup file') }}
-        </button>
-        <button
-          ref="openFile"
-          class="ui-button"
-          type="button"
-          :disabled="busy"
-          @click="fileInput?.click()"
-        >
-          {{ t('Open backup file') }}
-        </button>
-        <input ref="fileInput" hidden type="file" accept=".json,application/json" @change="load" />
-      </section>
-      <section v-if="!localFile" class="panel transfer" aria-labelledby="transfer-title">
-        <h2 id="transfer-title">
-          <span class="icon">
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24">
-              <path
-                d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h3v3h4m-7 2v2h3m4-7h-.1M21 21h-.1"
-              />
-            </svg>
-          </span>
-          {{ t('Device transfer') }}
-        </h2>
-        <p>
-          {{
-            t(
-              'Scan the QR code or open the link on your other device to transfer a copy of your progress.',
-            )
-          }}
+          {{ t('Lessons learned: {n}', { n: mine }) }}
         </p>
         <button
-          v-if="!link"
+          v-if="ready !== '' && !link"
           ref="createLink"
-          class="ui-button"
+          class="ui-button primary"
           type="button"
-          :disabled="busy"
+          :disabled="!ready"
           @click="share"
         >
-          {{ t('Create link & QR code') }}
+          {{ t('Send myself a link') }}
         </button>
-        <div v-else ref="shareResult" tabindex="-1" class="share-result">
+        <div v-if="link" ref="shareResult" tabindex="-1" class="share-result">
+          <p>{{ t('Send this link to yourself and open it on the other device.') }}</p>
           <img v-if="qr" :src="qr" :alt="t('Scan to open your progress on another device')" />
           <input
             ref="linkInput"
-            :aria-label="t('Transfer link')"
+            :aria-label="t('Link with your progress')"
             readonly
             :value="link"
             @focus="linkInput?.select()"
           />
-          <div class="link-actions">
-            <button type="button" class="ui-button primary" :disabled="busy" @click="copy">
+          <div class="actions">
+            <button type="button" class="ui-button primary" @click="copy">
               {{ t('Copy link') }}
             </button>
-            <button type="button" class="ui-button" :disabled="busy" @click="hideLink">
-              {{ t('Hide link') }}
-            </button>
+            <button type="button" class="ui-button" @click="hideLink">{{ t('Hide link') }}</button>
           </div>
         </div>
+        <button class="ui-button" type="button" @click="download">{{ t('Save a file') }}</button>
+        <p class="privacy">
+          {{
+            t('Whoever has the link or the file can see what you have learned. Nobody else can.')
+          }}
+        </p>
+      </section>
+      <section class="panel" aria-labelledby="open-title">
+        <h2 id="open-title">{{ t('Bring it back') }}</h2>
+        <p>
+          {{
+            localFile
+              ? t('Choose the file that you have saved.')
+              : t('Open the link that you have sent yourself, or choose your file here.')
+          }}
+        </p>
+        <button
+          ref="openFile"
+          class="ui-button"
+          :class="{ primary: blank }"
+          type="button"
+          :disabled="busy"
+          @click="fileInput?.click()"
+        >
+          {{ t('Open my file') }}
+        </button>
+        <input ref="fileInput" hidden type="file" accept=".json,application/json" @change="load" />
       </section>
     </div>
 
-    <p
-      ref="status"
-      role="status"
-      :class="{ notice: busy || notice, 'before-methods': !link && !preview }"
-    >
-      {{ busy ? t('Working…') : notice }}
+    <p ref="status" role="status" :class="{ notice, 'before-methods': !link && !preview && !back }">
+      {{ notice }}
     </p>
     <section
-      v-if="!preview && (hasDownload || localFile)"
+      v-if="!preview && !back && (hasDownload || localFile)"
       class="panel offline"
       aria-labelledby="offline-title"
     >
@@ -338,7 +371,7 @@ function apply() {
       <p v-if="localFile">
         {{
           t(
-            'This file contains the app and the courses you chose. File storage varies by browser. Download a JSON backup before closing the file, and open it here to restore your progress.',
+            'This file holds the app and the courses that you have chosen. Save your progress before you close it, because not every browser keeps it.',
           )
         }}
       </p>
@@ -367,7 +400,7 @@ function apply() {
         <p>
           {{
             t(
-              'Download the app and courses as one HTML file. Open it in a browser without a connection. To bring your progress along, download a backup file and open it in the copy.',
+              'Get the app and your courses as one file. It works without the internet. To take your progress along, save it here and open it there.',
             )
           }}
         </p>
@@ -387,14 +420,6 @@ function apply() {
         </button>
       </template>
     </section>
-    <p v-if="!preview" class="privacy muted">
-      <strong>{{ t('Keep backups private.') }}</strong>
-      {{
-        t(
-          'Anyone with the file or link can read your history. Links can appear in browser history. No account or upload is required.',
-        )
-      }}
-    </p>
   </article>
 </template>
 
@@ -412,31 +437,6 @@ function apply() {
 .share-result {
   min-width: 0;
 }
-.device {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 20px;
-  color: #15533e;
-  background: #e2f5eb;
-  border-radius: 16px;
-}
-svg {
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-.device h2 {
-  font-size: 15px;
-  color: inherit;
-}
-.device p {
-  margin-top: 3px;
-  font-size: 14px;
-}
 .methods {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
@@ -452,26 +452,15 @@ svg {
   padding: clamp(16px, 3vw, 26px);
 }
 .panel h2 {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   font-size: 20px;
 }
-.icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 42px;
-  height: 42px;
-  border-radius: 13px;
-  background: #e8e4ff;
-  color: #4a3d92;
+.page-title {
+  outline: none;
 }
-.transfer .icon {
-  background: #ffebcc;
-  color: #804608;
+.go {
+  justify-self: start;
 }
-.panel p:not(.eyebrow) {
+.panel p {
   color: var(--color-text-soft);
 }
 .share-result img {
@@ -509,18 +498,12 @@ svg {
   gap: 8px;
   min-height: 44px;
 }
-.restore-actions,
-.link-actions {
+.actions {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
 }
-.restore-actions {
-  padding-top: 16px;
-  border-top: 1px solid var(--color-border);
-}
-.restore-actions button,
-.link-actions button {
+.actions button {
   flex: 1 1 auto;
 }
 .notice {
@@ -529,7 +512,7 @@ svg {
   border-radius: 12px;
 }
 .notice.before-methods {
-  grid-row: 3;
+  grid-row: 2;
 }
 [role='status']:empty {
   margin-block: -9px;

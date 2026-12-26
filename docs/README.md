@@ -88,13 +88,13 @@ npm run test:consumer
 
 ## Progress, privacy and backups
 
-The public app keeps progress in local storage on the current origin and browser profile. Clearing site data removes it. No learner account or progress API is required. Each solved lesson keeps the date of its next question, the gap so far and its misses. The round of a day also belongs to the progress, so it goes on after a reload or a transfer. A study day ends at four in the morning on the clock of the device. In earlier versions each card had a date of its own. The app [joins them](../frontend/src/lib/olderProgress.ts) to one date per lesson when it opens, and older backups still work. It retains up to 90 days of daily totals.
+The public app keeps progress in local storage on the current origin and browser profile. Clearing site data removes it. After the first lesson the app asks the browser to keep the data even when space runs out. Firefox would pass this question on to the learner, so the app does not ask there. No learner account or progress API is required. Each solved lesson keeps the date of its next question, the gap so far and its misses. The round of a day also belongs to the progress, so it goes on after a reload or a transfer. A study day ends at four in the morning on the clock of the device. In earlier versions each card had a date of its own. The app [joins them](../frontend/src/lib/olderProgress.ts) to one date per lesson when it opens, and older backups still work. It retains up to 90 days of daily totals.
 
 The response log of the assessments holds up to 2,000 recent answers. It stores outcomes and timing without the learner's free-text answers.
 
-1. Open the **Backup** tab on the sending device. Download the JSON file or create a link. Short enough links also get a QR code.
-2. On the receiving device, close other learning tabs. Import the file, open the link or scan the code. Review the date and counts, then download the current progress if you want a rollback copy.
-3. Confirm **Replace local progress** to restore course selections, finished lessons, the date of the next question about each of them and recent history. Transfers replace a snapshot. They do not merge changes or resume an unfinished screen.
+1. Open the **Backup** tab. **Send myself a link** opens the share sheet of a phone, and the page shows the link with a QR code if it is short enough. The link leaves out the response log. **Save a file** has room for any history.
+2. Open the link on the other device or choose the file there. A browser that knows no lesson yet takes the copy over at once. Any other one shows the number of lessons on both sides and asks before it adds the copy.
+3. [Both records become one](../frontend/src/lib/mergeProgress.ts), and neither replaces the other. Every solved lesson counts, and the later answer about a lesson decides when its next question comes. The chosen courses, the present course and the open round come from the side that was used last. One or two first lessons on a new device are only a look, so the learner goes on with the course of the other side. The same copy can arrive as often as it likes. An unfinished screen stays on its device.
 
 The [transfer format](../frontend/src/public/transfer.ts) puts compressed, unencrypted data in the URL fragment. Browsers omit that fragment from HTTP requests. Anyone with the file or link can read the data, including tools that sync browser history or clipboard contents. Prefer a file for larger histories.
 

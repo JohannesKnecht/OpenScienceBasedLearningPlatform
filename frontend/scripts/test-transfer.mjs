@@ -76,7 +76,7 @@ async function checkBackupTab(page) {
   )
   assert.equal(await page.getByRole('button', { name: /local.*backup/i }).count(), 0)
   await openTab(page, 'Backup')
-  await page.getByRole('heading', { name: 'Backup & transfer' }).waitFor()
+  await page.getByRole('heading', { level: 1, name: 'Your progress' }).waitFor()
   assert.equal(await page.getByRole('dialog').count(), 0)
   const visible = await nav.evaluate(async (element) => {
     await document.fonts.ready
@@ -99,7 +99,7 @@ async function checkStart(page) {
   await start(page).waitFor()
   assert.deepEqual(
     (await page.locator('main').locator('a, button').allInnerTexts()).map((text) => text.trim()),
-    ['Start', 'I know some of this', 'Choose another subject'],
+    ['Start', 'I know some of this', 'Choose another subject', 'I was here before'],
   )
   await checkWidth(page)
 }
@@ -327,6 +327,45 @@ async function checkRounds() {
   await checkWidth(page)
   await page.close()
 }
+/** Somebody has learned on two devices. Afterwards both lessons count on this one. */
+async function checkTwoDevices(link, theirs) {
+  const page = await device(320)
+  await page.goto(url + '#/courses?field=field-ee')
+  await page.locator('[data-program=ee-two-port] .toggle').tap()
+  await openTab(page, 'Learn')
+  await start(page).tap()
+  await page.getByRole('button', { name: 'Try the problem' }).tap()
+  await page.locator('.exercise').getByRole('textbox').fill('6')
+  await page.getByRole('button', { name: 'Check', exact: true }).tap()
+  await page.getByRole('button', { name: 'Save & continue' }).tap()
+  await page.getByRole('heading', { name: 'Done!' }).waitFor()
+  const before = await learned(page)
+  // The app is open in this tab, so the link changes only the fragment of the address.
+  await page.goto(link)
+  await page.getByRole('heading', { name: 'Add this progress?' }).waitFor()
+  await page.getByText('Lessons in the copy: 1').waitFor()
+  await page.getByText('Lessons in this browser: 1').waitFor()
+  await checkWidth(page)
+  await page.getByRole('button', { name: 'Cancel' }).tap()
+  await page.getByRole('button', { name: 'Open my file' }).waitFor()
+  assert.deepEqual((await learned(page)).ideas, before.ideas)
+  // Whoever has cancelled can still send their own progress.
+  await page.getByRole('button', { name: 'Send myself a link' }).tap()
+  const own = await page.getByLabel('Link with your progress').inputValue()
+  assert(own.startsWith(url + '#transfer=') && own !== link)
+  const both = { ...before.ideas, ...theirs.ideas }
+  for (const round of [1, 2]) {
+    await page.goto(link)
+    await page.getByText(`Lessons in this browser: ${round}`).waitFor()
+    await page.getByRole('button', { name: 'Add it' }).tap()
+    await page.getByRole('heading', { name: 'Your progress is back.' }).waitFor()
+    await page.getByText('Lessons learned: 2').waitFor()
+    const { ideas, selectedModules } = await learned(page)
+    assert.deepEqual(ideas, both)
+    assert.deepEqual(selectedModules, before.selectedModules)
+  }
+  await page.close()
+}
 async function checkModule() {
   const page = await device(320)
   await page.goto(url + '#/courses?field=field-ee')
@@ -517,6 +556,10 @@ try {
   await checkRounds()
   await checkNarrowScreen()
   const phone = await device(390)
+  await phone.addInitScript(() => {
+    navigator.share = async (data) => void (window.shared = data)
+    navigator.storage.persist = async () => (window.asked = true)
+  })
   await phone.goto(url)
   await checkStart(phone)
   await openTab(phone, 'Courses')
@@ -549,62 +592,62 @@ try {
   await phone.getByRole('button', { name: 'Clear selection' }).click()
   await openTab(phone, 'Learn')
   await start(phone).click()
+  assert.equal(await phone.evaluate(() => window.asked), undefined)
   await finishLesson(phone, 'program')
   await phone.getByRole('heading', { name: 'Done!' }).waitFor()
+  // Now there is something to lose, so the app asks the browser to keep it.
+  assert(await phone.evaluate(() => window.asked))
   await phone.getByRole('button', { name: 'Done for today' }).click()
   await phone.getByRole('heading', { name: 'See you tomorrow.' }).waitFor()
   await checkBackupTab(phone)
   const downloading = phone.waitForEvent('download')
-  await phone.getByText('Download backup file').click()
+  await phone.getByRole('button', { name: 'Save a file' }).click()
   const file = await readFile(await (await downloading).path())
-  await phone.getByText('Create link & QR code').click()
+  await phone.getByRole('button', { name: 'Send myself a link' }).click()
   await phone.getByRole('img', { name: 'Scan to open your progress on another device' }).waitFor()
   await checkWidth(phone)
-  const link = await phone.getByLabel('Transfer link').inputValue()
+  const link = await phone.getByLabel('Link with your progress').inputValue()
   assert(link.startsWith(url + '#transfer='))
+  assert.equal(await phone.evaluate(() => window.shared?.url), link)
   const mine = await learned(phone)
   assert.deepEqual(Object.keys(mine.ideas), ['computer-science:program'])
   for (const method of ['file', 'link']) {
     const receiver = await device(method === 'file' ? 320 : 1280)
     await receiver.goto(method === 'link' ? link : url)
     if (method === 'file') {
-      await checkBackupTab(receiver)
+      await receiver.getByRole('link', { name: 'I was here before' }).tap()
       const upload = (buffer) =>
         receiver
           .locator('input[type=file]')
           .setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer })
       await upload(Buffer.from('{}'))
-      await receiver.getByText(/Invalid or oversized/).waitFor()
-      await upload(file)
-      await receiver.getByRole('button', { name: 'Cancel' }).tap()
+      await receiver.getByText('This file does not hold progress of this app.').waitFor()
       assert.equal(await learned(receiver), null)
       await upload(file)
     }
-    await receiver.getByText('Restore progress?').waitFor()
+    // An empty browser has nothing to lose, so nobody has to decide anything.
+    await receiver.getByRole('heading', { name: 'Your progress is back.' }).waitFor()
+    await receiver.getByText('Lessons learned: 1').waitFor()
     assert.equal(new URL(receiver.url()).hash, '#/backup')
-    assert.equal(await receiver.getByRole('dialog').count(), 0)
-    assert.equal(await learned(receiver), null)
     await checkWidth(receiver)
-    await Promise.all([
-      receiver.waitForEvent('load'),
-      receiver.getByText('Replace local progress').click(),
-    ])
-    const { ideas, round, solvedUnits } = await learned(receiver)
-    assert.deepEqual([ideas, round, solvedUnits], [mine.ideas, mine.round, mine.solvedUnits])
-    assert.equal(new URL(receiver.url()).hash, '#/learn')
+    const theirs = await learned(receiver)
+    for (const key of ['ideas', 'round', 'dailyActivity']) assert.deepEqual(theirs[key], mine[key])
+    await receiver.getByRole('link', { name: 'Go on' }).click()
     await receiver.getByRole('heading', { name: 'See you tomorrow.' }).waitFor()
+    await receiver.close()
   }
+  await checkTwoDevices(link, mine)
   const invalid = await device(320)
   await invalid.goto(url + '#transfer=invalid!')
-  await invalid.getByRole('status').filter({ hasText: 'Invalid transfer link' }).waitFor()
+  await invalid.getByRole('status').filter({ hasText: 'This link is not complete.' }).waitFor()
   assert.equal(new URL(invalid.url()).hash, '#/backup')
   await openTab(invalid, 'Learn')
   await checkBackupTab(invalid)
-  assert.equal(await invalid.getByText(/Invalid transfer link/).count(), 0)
+  assert.equal(await invalid.getByText('This link is not complete.').count(), 0)
   await invalid.close()
   assert.deepEqual(errors, [])
   console.log(
-    'Navigation, How it works demo, university module self-check, multiple courses across fields, final problems, mobile graph, rounds with questions on later days, mobile backup and file and link restores passed.',
+    'Navigation, How it works demo, university module self-check, multiple courses across fields, final problems, mobile graph, rounds with questions on later days, mobile backup, file and link restores and two devices with different lessons passed.',
   )
 } finally {
   await browser.close()

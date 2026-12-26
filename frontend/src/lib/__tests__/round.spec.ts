@@ -858,6 +858,22 @@ describe('the next lesson', () => {
     }
   })
 
+  it('goes on with a course that the learner has only looked into once the present one is finished', () => {
+    const { catalog } = published()
+    const society = catalog.getOrderedCourseLessons('school-society').map((lesson) => lesson.id)
+    const life = catalog.getOrderedCourseLessons('school-life')[0]!.id
+    const after = (ids: string[]) => {
+      const w = published()
+      for (const id of [...ids, life]) pass(w, id)
+      // The lesson about life comes from another device, so it was only a look here.
+      w.progress.progressState.homes = [{ course: 'school-society', lessons: ids.length }]
+      w.progress.progressState.look = { course: 'school-life', lessons: 1 }
+      return nextLesson(w)!
+    }
+    expect(courseOf(after(society.slice(0, 4)))).toBe('school-society')
+    expect(courseOf(after(society))).toBe('school-life')
+  })
+
   it('goes on with the course of the plan after the learner has removed the plan', () => {
     const w = published()
     w.progress.toggleSelection(w.catalog.getOrderedCourseLessons('calculus').map(({ id }) => id))
