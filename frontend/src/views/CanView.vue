@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
+import LearningCalendar from '../components/LearningCalendar.vue'
 import StudyText from '../components/StudyText.vue'
 import { abilitiesOf, abilityOf } from '../lib/abilities'
-import { countDays } from '../lib/days'
 import { keepHere, keptHere } from '../lib/goBack'
 import { courseOf } from '../lib/goals'
 import { t } from '../lib/language'
@@ -50,22 +50,13 @@ function showMore() {
 }
 
 const lessons = computed(() => lessonsLearned(progress.progressState))
-const days = computed(() => countDays(progress.progressState.days))
 </script>
 
 <template>
   <div class="can">
     <h1 class="page-title">{{ t('What I can do') }}</h1>
+    <LearningCalendar :lessons="lessons" :days="progress.progressState.days" />
     <template v-if="all.length">
-      <p class="sum">
-        <strong>{{
-          lessons === 1 ? t('1 lesson learned') : t('{n} lessons learned', { n: lessons })
-        }}</strong>
-        <!-- A very old record has no days. -->
-        <strong v-if="days">{{
-          days === 1 ? t('1 day with learning') : t('{n} days with learning', { n: days })
-        }}</strong>
-      </p>
       <p class="muted">{{ t('Tap a line to try it again.') }}</p>
       <ul ref="list">
         <li v-for="line in lines" :key="line.key">
@@ -101,18 +92,6 @@ const days = computed(() => countDays(progress.progressState.days))
 .can h1,
 .can p {
   margin: 0;
-}
-.sum {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.sum strong {
-  padding: 5px 12px;
-  border-radius: 99px;
-  background: #e2f5eb;
-  color: #125541;
-  font-size: 14px;
 }
 ul {
   display: grid;

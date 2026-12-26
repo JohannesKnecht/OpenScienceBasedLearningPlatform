@@ -8,6 +8,7 @@ const { projectUrl, progressDescription } = useLearningWorkspace()
 const route = useRoute()
 const items = [
   { to: '/courses', title: t('Courses') },
+  { to: '/can', title: t('Learning stats') },
   ...(useRouter().hasRoute('backup') ? [{ to: '/backup', title: t('Save my progress') }] : []),
   { to: '/method', title: t('Why the app works this way') },
   { to: '/graph', title: t('How topics connect') },
