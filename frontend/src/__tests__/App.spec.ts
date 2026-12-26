@@ -240,7 +240,7 @@ it('sets an engineering goal and navigates to the lab and back', async () => {
   expect(workspace.progress.targetLessonIds.value).toContain('ee-divider')
   await click('Open lab')
   expect(el.querySelector('h1')?.textContent).toContain('Design a sensor input')
-  await click('← Subjects')
+  await click('← Courses')
   expect(router.currentRoute.value.name).toBe('courses')
   expect(el.querySelector('.courses .active h2')?.textContent).toBe('Electrical Engineering I')
 })

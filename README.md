@@ -73,7 +73,9 @@ A card asks **“What is a computer?”** Its entire answer is **“A machine th
 
 ## See what you can do
 
-After your first lesson, the app has three tabs. **Today** starts the next round. **Subjects** holds all courses. **What I can do** lists what you have learned in short sentences, the newest first. The small lessons of a finished topic share one sentence.
+Choose **Menu → Courses** at any time outside a lesson. On your first visit, **Choose a course** on the start page also opens the catalog. Search for a course and use **Add course** in the list or **Add to study plan** on the course page.
+
+After your first lesson, the app has three tabs. **Today** starts the next round. **Courses** opens the same catalog. **What I can do** lists what you have learned in short sentences, the newest first. The small lessons of a finished topic share one sentence.
 
 Tap on a sentence to try it again. You get one problem after another and stop whenever you like. A right answer does not move the next date, unless a question about the lesson was due anyway. After a miss the next question comes tomorrow. Only a lesson that you have missed three times in a row rests for two weeks.
 
@@ -130,7 +132,7 @@ Open a course title to explore all its lessons, flashcards, exercises and worked
 
 ## What can I study?
 
-Search the full catalog in **Subjects** or choose one of 13 university programs or School · K–12. Each university plan starts at Semester 1. Pick any combination across fields. If you finish Calculus I while studying physics, that progress carries over to engineering.
+Search the full catalog in **Courses** or choose one of 13 university programs or School · K–12. Each university plan starts at Semester 1. Pick any combination across fields. If you finish Calculus I while studying physics, that progress carries over to engineering.
 
 | Study program | Examples of courses |
 | --- | --- |
@@ -209,7 +211,7 @@ The courses vary in depth. Their labels describe suggested study stages. A short
 
 ## From practice to independent work
 
-In **Subjects**, choose **Try a challenge**. Make a prediction, work through the problem on paper or in code, then reveal the worked checks. The **Final problem** combines several skills. Reveal one solution at a time and score your reasoning. This self-assessment leaves your mastery record unchanged.
+In **Courses**, choose **Try a challenge**. Make a prediction, work through the problem on paper or in code, then reveal the worked checks. The **Final problem** combines several skills. Reveal one solution at a time and score your reasoning. This self-assessment leaves your mastery record unchanged.
 
 For example, the prototype in Electrical Engineering I delivers 10 W to a heater. Can a different choice of components guarantee at least 4 W in **every** unit that leaves the factory?
 
@@ -252,7 +254,7 @@ Coverage varies by course. The [coverage inventory](docs/teaching-coverage.md) s
 
 ### Can a teacher inspect the material before using it?
 
-Yes. Open **Subjects** and select a title. Browse its lessons, flashcards, exercises and solutions without adding it to a plan. The page **Why the app works this way** in the menu also includes an interactive example. The public app keeps your learning history on your device.
+Yes. Open **Courses** and select a title. Browse its lessons, flashcards, exercises and solutions without adding it to a plan. The page **Why the app works this way** in the menu also includes an interactive example. The public app keeps your learning history on your device.
 
 ## Technical details
 

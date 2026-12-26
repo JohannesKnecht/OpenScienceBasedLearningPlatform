@@ -24,6 +24,10 @@ const { catalog, progress } = workspace
 const route = useRoute()
 const course = computed(() => catalog.getCourse(String(route.params.courseId)))
 const rows = computed(() => (course.value ? courseContents(workspace, course.value.id) : []))
+const lessonIds = computed(() => rows.value.map(({ lesson }) => lesson.id))
+const inPlan = computed(
+  () => lessonIds.value.length > 0 && lessonIds.value.every(progress.isTargetLesson),
+)
 const divided = computed(() => rows.value.some((row) => row.lesson.size))
 const views = computed(() => {
   // The problems and cards of small lessons arrive later, so nobody can count them here.
@@ -122,7 +126,7 @@ const visited = computed(() => (visiting.value ? selected.value : undefined))
   </div>
   <div v-else-if="course" class="reader">
     <div class="top">
-      <RouterLink :to="{ name: 'courses', query: { field } }">{{ t('← Subjects') }}</RouterLink>
+      <RouterLink :to="{ name: 'courses', query: { field } }">{{ t('← Courses') }}</RouterLink>
       <RouterLink :to="{ name: 'graph', query: { course: course.id } }">{{
         t('Course graph ↗')
       }}</RouterLink>
@@ -135,12 +139,26 @@ const visited = computed(() => (visiting.value ? selected.value : undefined))
       </div>
       <SubjectArt :subject="course.id" />
     </header>
-    <RouterLink v-if="next" class="ui-button primary start" :to="playRoute(next.key)">{{
-      records.size
-        ? t('Continue with “{title}”', { title: next.title })
-        : t('Start with “{title}”', { title: next.title })
-    }}</RouterLink>
-    <p v-else class="hint">
+    <div v-if="lessonIds.length" class="actions">
+      <RouterLink v-if="next" class="ui-button primary start" :to="playRoute(next.key)">{{
+        records.size
+          ? t('Continue with “{title}”', { title: next.title })
+          : t('Start with “{title}”', { title: next.title })
+      }}</RouterLink>
+      <RouterLink v-else-if="inPlan" class="ui-button primary start" to="/learn">{{
+        t('Start learning')
+      }}</RouterLink>
+      <button
+        type="button"
+        class="ui-button"
+        :class="{ primary: !next && !inPlan }"
+        :aria-pressed="inPlan"
+        @click="progress.toggleSelection(lessonIds)"
+      >
+        {{ inPlan ? t('Remove from study plan') : t('Add to study plan') }}
+      </button>
+    </div>
+    <p v-if="!next" class="hint">
       {{
         t(
           'Browse freely. Opening lessons, answers and cards here leaves your study plan and review dates unchanged.',
@@ -291,6 +309,11 @@ header h1 {
 }
 .hint {
   color: var(--color-text-soft);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 .start,
 .back {
