@@ -266,12 +266,12 @@ class Translation(Run):
 
 
 def unread(keys, english, german):
-    """Names that nobody could read in a German picture although the English picture is clear."""
+    """What nobody could read in a German picture or formula although the English one is clear."""
     def spots(rows):
         found = figures.drawn([{"id": k, **row} for k, row in zip(keys, rows)])
         return {(k, x.rsplit(": ", 1)[0]): x for k, points in found.items() for x in points}
     have = spots(english)
-    return [f"{x}. Use shorter names ({k})" for (k, spot), x in spots(german).items() if (k, spot) not in have]
+    return [f"{figures.advice(x)} ({k})" for (k, spot), x in spots(german).items() if (k, spot) not in have]
 
 
 def packets(small):

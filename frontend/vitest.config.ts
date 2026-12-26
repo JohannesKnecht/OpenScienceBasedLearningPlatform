@@ -2,9 +2,19 @@ import { fileURLToPath } from 'node:url'
 import { mergeConfig, defineConfig, configDefaults } from 'vitest/config'
 import viteConfig from './vite.config.ts'
 
+const sample = (file: string) =>
+  fileURLToPath(new URL('./src/__tests__/sample/' + file, import.meta.url))
+
 export default mergeConfig(
   viteConfig,
   defineConfig({
+    resolve: {
+      // The unit tests run on their own sample of courses, so a new lesson never breaks them.
+      alias: [
+        { find: /^\.\/curriculum\.json$/, replacement: sample('curriculum.json') },
+        { find: 'virtual:osblp-content', replacement: sample('content.ts') },
+      ],
+    },
     test: {
       environment: 'jsdom',
       exclude: [...configDefaults.exclude, 'e2e/**'],

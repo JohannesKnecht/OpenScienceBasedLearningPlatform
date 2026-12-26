@@ -1,5 +1,5 @@
 /**
- * Draw every figure in these JSON files as the app does and report each label that a learner could not read:
+ * Draw every figure and every formula in these JSON files as the app does and report what a learner could not read:
  * node scripts/check-figures.ts FILE... prints one line per fault and ends with an error if there is one.
  * The files can be banks of small lessons, drafts or replies of the course factory. Without a name it checks all banks.
  * With --json it prints the faults of each lesson instead, and the course factory sends them back to the author.
@@ -7,6 +7,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { draw, textWidth, type Shape } from '../src/lib/figure.ts'
+import { drawFormula, MARKED } from '../src/lib/formula.ts'
 
 type Text = Extract<Shape, { type: 'text' }>
 interface Area {
@@ -79,26 +80,70 @@ function runs(d: string, box: Extract<Shape, { type: 'box' }>) {
   })
 }
 
-type Place = [lesson: string, spot: string, figure: Parameters<typeof draw>[0]]
-/** Each figure with its lesson and the place where it stands. A figure without a place belongs to the last task. */
-function* figures(value: unknown, lesson = '', spot = 'task'): Generator<Place> {
+/** The formulas of a text that the app would show as typed, and a dollar sign without a partner. A price is fine. */
+export function brokenFormulas(text: string) {
+  const found: string[] = []
+  const rest = text
+    .replace(/^```[^]*?^```/gm, '')
+    .replace(MARKED, (marked, code, display, short) => {
+      try {
+        if (code === undefined) drawFormula(display ?? short, display !== undefined)
+      } catch {
+        found.push(`“${marked}” cannot be drawn`)
+      }
+      return ''
+    })
+  if (/\$/.test(rest.replace(/\\\$|\$\d|\d[ \u00a0]?\$/g, '')))
+    found.push(`a single $ in “${text}”`)
+  return found
+}
+
+type Figure = Parameters<typeof draw>[0]
+type Place = [lesson: string, spot: string, part: Figure | string]
+/** Each figure and text with its lesson and the place where it stands. Without a place it belongs to the last task. */
+function* parts(value: unknown, lesson = '', spot = 'task'): Generator<Place> {
+  if (typeof value === 'string') yield [lesson, spot, value]
   if (!value || typeof value !== 'object') return
-  const { figure, id } = value as { figure?: Place[2]; id?: string }
+  const { figure, id } = value as { figure?: Figure; id?: string }
   if (figure?.kind) yield [id ?? lesson, spot, figure]
   for (const [key, part] of Object.entries(value)) {
     if (key === 'figure') continue
     if (Array.isArray(part))
       for (const [i, row] of part.entries()) {
         const place = { screens: `screen ${i + 1}`, reviews: `review ${i + 1}` }[key]
-        yield* figures(row, id ?? lesson, place ?? spot)
+        yield* parts(row, id ?? lesson, place ?? spot)
       }
     // In a bank the published lesson has no id of its own. It stands under its key.
-    else yield* figures(part, id ?? (Array.isArray(value) ? lesson : key), spot)
+    else {
+      const named = Array.isArray(value) || typeof part === 'string'
+      const outside = !lesson || lesson === 'lessons'
+      yield* parts(part, id ?? (outside && !named ? key : lesson), spot)
+    }
   }
 }
 
+/** What nobody could read, by lesson. */
+export function report(value: unknown) {
+  const found: Record<string, string[]> = {}
+  for (const [lesson, spot, part] of parts(value)) {
+    let kind = 'formula'
+    let bad: string[]
+    if (typeof part === 'string') bad = brokenFormulas(part)
+    else {
+      kind = part.kind
+      try {
+        bad = faults(part)
+      } catch (error) {
+        bad = [String(error)]
+      }
+    }
+    for (const fault of bad) (found[lesson] ??= []).push(`${spot}: ${kind}: ${fault}`)
+  }
+  return found
+}
+
 if (process.argv[1]?.endsWith('check-figures.ts')) {
-  // German names are often longer, so the figures of both languages count.
+  // German names are often longer, so both languages count.
   const all = ['steps', 'de/steps']
     .map((name) => join(import.meta.dirname, '../../content', name))
     .flatMap((folder) =>
@@ -106,26 +151,15 @@ if (process.argv[1]?.endsWith('check-figures.ts')) {
     )
     .filter((name) => name.endsWith('.json'))
   const given = process.argv.slice(2).filter((name) => name !== '--json')
-  const report: Record<string, string[]> = {}
-  let count = 0
-  let bad = 0
-  for (const file of given.length ? given : all)
-    for (const [lesson, spot, figure] of figures(JSON.parse(readFileSync(file, 'utf8')))) {
-      count++
-      let found: string[]
-      try {
-        found = faults(figure)
-      } catch (error) {
-        found = [String(error)]
-      }
-      if (found.length) bad++
-      for (const fault of found) (report[lesson] ??= []).push(`${spot}: ${figure.kind}: ${fault}`)
-    }
-  if (process.argv.includes('--json')) console.log(JSON.stringify(report))
+  const files = given.length ? given : all
+  const found = files.map((file) => report(JSON.parse(readFileSync(file, 'utf8'))))
+  if (process.argv.includes('--json')) console.log(JSON.stringify(Object.assign({}, ...found)))
   else {
-    for (const [lesson, found] of Object.entries(report))
-      for (const fault of found) console.log(`${lesson}, ${fault}`)
-    console.log(`${count} figures, ${bad} with a fault`)
-    if (bad) process.exitCode = 1
+    const lines = found.flatMap((lessons) =>
+      Object.entries(lessons).flatMap(([lesson, faults]) => faults.map((x) => `${lesson}, ${x}`)),
+    )
+    for (const line of lines) console.log(line)
+    console.log(`${files.length} files, ${lines.length} faults in figures and formulas`)
+    if (lines.length) process.exitCode = 1
   }
 }

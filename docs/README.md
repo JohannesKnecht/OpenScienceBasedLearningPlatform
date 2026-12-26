@@ -80,6 +80,7 @@ npm run test:consumer
 ```
 
 - `npm run check` compiles and checks the courses, runs Oxlint and ESLint, type-checks, builds and runs the unit tests.
+- The unit tests of the app run on a [sample](../frontend/src/__tests__/sample/curriculum.json) of the courses of December 2026 with shortened texts. So a new lesson cannot break them, and a test may rely on a course that it names. Only the tests in `frontend/src/content/__tests__` read the published courses.
 - The browser suite uses the production build and a local Chrome executable. Set `CHROME_BIN` if yours is outside `/usr/bin/google-chrome`, for example `CHROME_BIN=/usr/bin/chromium npm run test:browser`.
 - The E2E suite runs independently of the unit and broader browser suites against the compiled app, at its deployed subpath, in isolated phone and desktop browser profiles. It clicks course and program selection (including mixed selection, removal, reset and reload), starts real lessons, answers wrong and correct practice questions, goes through the questions of a round and advances the browser clock to a later study day. It does not seed storage or mock application logic. Both Chromium and WebKit must pass before publishing.
 - The Pages suite clicks **Browse contents** for every course in desktop Chromium and mobile WebKit under the production subpath. It removes access to further scripts and styles after loading the catalog to simulate a deployment. It also checks a cached entry document and an interrupted download. Run this against a fresh production build before pushing.

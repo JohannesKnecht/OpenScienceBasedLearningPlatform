@@ -41,13 +41,10 @@ export function contentBuild(): Plugin {
     if (!existsSync(source)) throw new Error('Compile the courses first: npm run content:generate')
     const document = JSON.parse(readFileSync(source, 'utf8')) as CurriculumDocument
     validateCurriculum(document)
-    const banks = process.env.VITEST ? {} : readSteps<StepBank>(stepFolder)
-    const other = process.env.VITEST ? undefined : translated(document, readGerman())
+    const banks = readSteps<StepBank>(stepFolder)
+    const other = translated(document, readGerman())
     addSteps(document, banks)
-    // Component tests start with every text in place. Loading has its own tests.
-    const { index, chunks }: ReturnType<typeof splitCurriculum> = process.env.VITEST
-      ? { index: document, chunks: [] }
-      : splitCurriculum(document)
+    const { index, chunks } = splitCurriculum(document)
     files.clear()
     const save = (value: unknown, owners: string[] = [], rows?: number) => {
       const text = JSON.stringify(value)
@@ -57,22 +54,16 @@ export function contentBuild(): Plugin {
       return { file, owners, rows, size: Buffer.byteLength(text) }
     }
     const list = chunks.map(({ owners, rows, part }) => save(part, owners, rows))
-    let german = { index: save({}), chunks: list, english: [] as string[] }
-    if (other) {
-      validateCurriculum(other.document)
-      const small = addSteps(
-        other.document,
-        banks,
-        readSteps<GermanSteps>(new URL('steps/', germanFolder)),
-      )
-      const parts = splitCurriculum(other.document)
-      german = {
-        index: save(parts.index),
-        chunks: parts.chunks.map(({ owners, rows, part }) => save(part, owners, rows)),
-        english: Object.keys(other.share).filter(
-          (owner) => Math.min(other.share[owner]!, small[owner] ?? 1) < 0.75,
-        ),
-      }
+    validateCurriculum(other.document)
+    const germanSteps = readSteps<GermanSteps>(new URL('steps/', germanFolder))
+    const small = addSteps(other.document, banks, germanSteps)
+    const parts = splitCurriculum(other.document)
+    const german = {
+      index: save(parts.index),
+      chunks: parts.chunks.map(({ owners, rows, part }) => save(part, owners, rows)),
+      english: Object.keys(other.share).filter(
+        (owner) => Math.min(other.share[owner]!, small[owner] ?? 1) < 0.75,
+      ),
     }
     const json = (value: unknown) => 'JSON.parse(' + JSON.stringify(JSON.stringify(value)) + ')'
     return (
