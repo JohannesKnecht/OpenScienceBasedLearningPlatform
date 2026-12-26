@@ -8,6 +8,8 @@ export interface ContentLoader {
   /** Fetch likely next texts without a loading message. */
   warm(courses: string[]): void
   retry(): void
+  /** The learner has gone to another page. Nobody waits for the texts of the page before any more. */
+  leave(): void
   /** Replaces the message about missing texts, for example in a file that holds only some courses. */
   failure?: string
 }
@@ -23,6 +25,7 @@ export function createContentLoader(
   const jobs = new Map<string, Promise<void>>()
   let blocked: (() => void)[] = []
   let waiting = 0
+  let page = 0
 
   function start(file: string, background: boolean) {
     let job = jobs.get(file)
@@ -58,6 +61,7 @@ export function createContentLoader(
     state,
     async load(courses) {
       if (!missing(courses).length) return
+      const asked = page
       waiting++
       state.waiting = true
       try {
@@ -66,17 +70,26 @@ export function createContentLoader(
             await Promise.all(missing(courses).map((file) => start(file, false)))
             return
           } catch {
-            state.failed = true
-            await new Promise<void>((resolve) => blocked.push(resolve))
+            await new Promise<void>((resolve) => {
+              if (asked !== page) return
+              state.failed = true
+              blocked.push(resolve)
+            })
           }
         }
       } finally {
-        state.waiting = --waiting > 0
+        if (asked === page) state.waiting = --waiting > 0
       }
     },
     warm(courses) {
       for (const file of missing(courses)) start(file, true).catch(() => {})
     },
     retry,
+    leave() {
+      page++
+      blocked = []
+      waiting = 0
+      state.waiting = state.failed = false
+    },
   }
 }

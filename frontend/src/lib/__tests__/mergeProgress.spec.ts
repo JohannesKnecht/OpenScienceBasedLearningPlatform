@@ -1,6 +1,5 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { activityDays, localDate } from '../activity'
 import type { SkillProgress } from '../learningEngine'
 import { assumed, type Idea } from '../memory'
 import { mergeCards, mergeProgress, type Copy } from '../mergeProgress'
@@ -222,23 +221,15 @@ it('counts a skill as known if one copy knows it, with the dates of the later on
     })
 })
 
-it('counts the answers of a day only once and keeps no more days than a copy may hold', () => {
-  const days = (count: number, from: number) =>
-    Object.fromEntries(
-      Array.from({ length: count }, (_, n) => [
-        localDate(now, n - from),
-        { cards: 0, answers: n + 1 },
-      ]),
-    )
-  for (const { dailyActivity = {} } of bothWays(
-    { dailyActivity: days(80, 100) },
-    { dailyActivity: days(30, 29) },
-  )) {
-    const kept = Object.keys(dailyActivity)
-    expect(kept).toHaveLength(activityDays)
-    expect([kept[0], kept[activityDays - 1]]).toEqual([localDate(now, -89), localDate(now)])
-    // On this day the first copy has 73 answers and the second one 2.
-    expect(dailyActivity[localDate(now, -28)]).toEqual({ cards: 0, answers: 73 })
+it('counts a day of both copies only once, also if one comes from an earlier version', () => {
+  const phone = { days: { '2026-01-01': 10, '2026-02-01': 1 } }
+  const dailyActivity = {
+    '2026-01-10': { cards: 0, answers: 3 },
+    '2026-01-11': { cards: 1, answers: 0 },
+  }
+  for (const both of bothWays(phone, { dailyActivity })) {
+    expect(both.days).toEqual({ '2026-01-01': 11, '2026-02-01': 1 })
+    expect(both.dailyActivity).toBeUndefined()
   }
 })
 

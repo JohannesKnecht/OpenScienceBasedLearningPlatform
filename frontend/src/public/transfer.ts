@@ -1,10 +1,12 @@
 import { z } from 'zod'
-import { activityDays } from '../lib/activity'
+import { countDays } from '../lib/days'
 import { STORAGE_KEY } from '../lib/learningEngine'
 import { flashcardStorageKey } from '../lib/flashcardEngine'
 import { rules } from '../lib/memory'
 
 export const maxBytes = 2_000_000
+/** Nobody learns on more days than a life has. */
+const longest = 40_000
 const count = z.int().nonnegative()
 const timestamp = count.max(8.64e15)
 const date = z.iso.datetime().nullable()
@@ -77,9 +79,13 @@ const schema = z.strictObject({
   cards: schedule,
   learning: z.strictObject({
     used: timestamp.optional(),
+    days: z
+      .record(z.iso.date(), count.min(1).max(longest))
+      .refine((days) => countDays(days) <= longest)
+      .optional(),
     dailyActivity: z
       .record(z.iso.date(), z.strictObject({ cards: count, answers: count }))
-      .refine((history) => Object.keys(history).length <= activityDays)
+      .refine((history) => Object.keys(history).length <= 90)
       .optional(),
     xp: count,
     streak: count,

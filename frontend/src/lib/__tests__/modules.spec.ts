@@ -175,9 +175,7 @@ describe('university modules', () => {
     expect(w.progress.masteredSkillCount.value).toBe(0)
     expect(w.progress.progressState.xp).toBe(0)
     expect(w.progress.progressState.completedModules).toEqual([unitId])
-    expect(Object.values(w.progress.progressState.dailyActivity!)).toEqual([
-      { cards: 0, answers: 1 },
-    ])
+    expect(Object.values(w.progress.progressState.days!)).toEqual([1])
     for (const u of units) w.progress.solveUnit(unitId, u.id)
     expect(nextLesson(w)).toBe('computer-science:program')
     const bank = w.catalog.getAssessment('program-check')!

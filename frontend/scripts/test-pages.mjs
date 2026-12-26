@@ -156,7 +156,7 @@ async function checkBrowser(engine, width) {
       await checkCatalog(async (page) => {
         for (const [i, course] of curriculum.courses.slice(start, start + 16).entries()) {
           await browse(page, course.id, i % 2 === 1)
-          await press(page.getByRole('link', { name: '← Courses', exact: true }))
+          await press(page.getByRole('link', { name: '← Subjects', exact: true }))
           await page.waitForURL(site + '#/courses')
         }
       })
@@ -168,12 +168,19 @@ async function checkBrowser(engine, width) {
       await browse(page, 'computer-science', true)
       await page.goBack()
       await page.waitForURL(site + '#/courses?field=field-cs')
-      for (const name of ['Graph', 'How it works', 'Backup', 'Learn', 'Courses']) {
-        await press(page.locator('.workspace-nav').getByRole('link', { name, exact: true }))
-        await page.waitForURL(
-          site + '#/' + (name === 'How it works' ? 'method' : name.toLowerCase()),
-        )
+      for (const [name, path] of [
+        ['How topics connect', 'graph'],
+        ['Why the app works this way', 'method'],
+        ['Save my progress', 'backup'],
+      ]) {
+        await press(page.getByRole('button', { name: 'Menu', exact: true }))
+        await press(page.locator('.menu').getByRole('link', { name, exact: true }))
+        await page.waitForURL(site + '#/' + path)
       }
+      await press(page.getByRole('link', { name: '← Start page' }))
+      await page.waitForURL(site + '#/learn')
+      await press(page.getByRole('link', { name: 'Choose another subject' }))
+      await page.waitForURL(site + '#/courses')
     })
     const fields = curriculum.tracks.filter((track) => track.tags.includes('first-semester'))
     assert.equal(fields.length, 14)
@@ -204,7 +211,7 @@ async function checkBrowser(engine, width) {
             )
           }
           await browse(page, field.courseIds[0], true)
-          await press(page.getByRole('link', { name: '← Courses', exact: true }))
+          await press(page.getByRole('link', { name: '← Subjects', exact: true }))
           await page.waitForURL(site + '#/courses?field=' + field.id)
           await press(page.getByRole('link', { name: 'All programs', exact: true }))
           await page.waitForURL(site + '#/courses')

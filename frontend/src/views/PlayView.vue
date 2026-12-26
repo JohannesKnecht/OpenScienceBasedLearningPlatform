@@ -8,10 +8,11 @@ import LessonCheck from '../components/LessonCheck.vue'
 import LessonPlayer from '../components/LessonPlayer.vue'
 import RoundEnd from '../components/RoundEnd.vue'
 import StudyText from '../components/StudyText.vue'
+import { canOf } from '../lib/abilities'
 import { t } from '../lib/language'
 import { morning } from '../lib/memory'
 import { keepPlace, place } from '../lib/place'
-import { canFindPlace } from '../lib/round'
+import { cameFrom, canFindPlace, wayBack } from '../lib/round'
 import {
   knownRoute,
   lessonAfter,
@@ -46,8 +47,8 @@ const baseTopic = computed(() => {
 /** The last lesson of such a topic checks its skills with several questions. */
 const base = computed(() => (key.value === rowKey(key.value) ? baseTopic.value : undefined))
 const inRound = computed(() => route.query.session === 'active')
-/** The learner looks at a lesson again in the middle of a round and then goes back to its questions. */
-const visiting = computed(() => route.query.from === 'round')
+/** The learner looks at a lesson again and then goes back to the questions of a round or to their list. */
+const visiting = computed(() => cameFrom(route))
 const again = computed(() => inRound.value && progress.progressState.ideas?.[key.value]?.again)
 const known = computed(() => route.query.known === 'yes')
 const list = computed(() => [...(row.value?.steps ?? []), ...(row.value ? [row.value] : [])])
@@ -120,7 +121,7 @@ const tomorrow = computed(
 )
 const home = computed(() =>
   inRound.value || visiting.value
-    ? { name: visiting.value ? 'round' : 'learn' }
+    ? { name: visiting.value ?? 'learn' }
     : base.value || catalog.getCourse(course.value)
       ? { name: 'course', params: { courseId: course.value } }
       : { name: 'module', params: { id: course.value } },
@@ -182,7 +183,7 @@ async function goOn() {
   leaving = true
   try {
     if (inRound.value || visiting.value) {
-      await router.replace({ name: 'round' })
+      await router.replace({ name: visiting.value ?? 'round' })
       return
     }
     const next = lessonAfter(catalog, key.value)
@@ -295,7 +296,7 @@ async function goOn() {
                 : t('Now you can')
           }}
         </p>
-        <h1><StudyText :text="lesson.can ?? lesson.title" /></h1>
+        <h1><StudyText :text="canOf(lesson) ?? lesson.title" /></h1>
         <p v-if="shown && tomorrow && !visiting">
           {{ t('Tomorrow you try it with another example.') }}
         </p>
@@ -310,7 +311,7 @@ async function goOn() {
         </template>
         <RoundEnd v-if="inRound && !rounds.step()" @more="router.replace({ name: 'round' })" />
         <button v-else type="button" class="ui-button primary go" @click="goOn">
-          {{ visiting ? t('Go on with the round') : t('Continue') }}
+          {{ visiting ? wayBack(visiting) : t('Continue') }}
         </button>
         <RouterLink v-if="!inRound && !visiting" class="quiet" :to="home">{{
           t('Back to the course')

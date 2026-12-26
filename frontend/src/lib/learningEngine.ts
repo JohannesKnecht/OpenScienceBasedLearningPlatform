@@ -1,10 +1,10 @@
 import type { FlashcardSchedule } from './flashcardEngine'
 import { computed, reactive, toRaw } from 'vue'
 import { settle, visit, type Home } from './goals'
-import { answered, assumed, known, learned, type Idea, type Ideas } from './memory'
+import { answered, assumed, known, learned, morning, type Idea, type Ideas } from './memory'
 import type { Round } from './round'
 import { rowKey, solvedRows } from './smallLessons'
-import { countActivity, fromEvidence, localDate, type ActivityHistory } from './activity'
+import { daysOf, localDate, withDay, type Days, type OlderDays } from './days'
 import type { CurriculumCatalog } from '../content/catalog'
 import type { AssessmentRunResult, LessonState, SkillState } from '../content/model'
 
@@ -38,7 +38,9 @@ export interface LearningProgress {
   /** The last time that the learner answered or chose something on this device. */
   used?: number
   evidence?: LearningEvidence[]
-  dailyActivity?: ActivityHistory
+  days?: Days
+  /** The time before `days`. */
+  dailyActivity?: OlderDays
   xp: number
   streak: number
   lastActiveDate: string | null
@@ -73,6 +75,14 @@ export interface LearningProgress {
   skillProgress: Record<string, SkillProgress>
   assessmentProgress: Record<string, AssessmentProgress>
 }
+
+/** The days with learning, also from a record of an earlier version. */
+export const daysIn = ({
+  days,
+  dailyActivity = {},
+  evidence = [],
+}: Pick<LearningProgress, 'days' | 'dailyActivity' | 'evidence'>) =>
+  days ?? daysOf([...Object.keys(dailyActivity), ...evidence.map(({ at }) => localDate(at))])
 
 export const STORAGE_KEY = 'osblp.learning.progress.v1'
 const LEGACY_KEY = 'osblp-software-demo-progress-v1'
@@ -186,7 +196,7 @@ export function createLearningProgress(
   function loadProgress(): LearningProgress {
     const stored = persistence.load()
     if (!stored) return structuredClone(defaultProgress)
-    const parsed = structuredClone(stored)
+    const { dailyActivity, ...parsed } = structuredClone(stored)
     const assessmentProgress = parsed.assessmentProgress ?? {}
     if (
       primaryEntryAssessment?.id &&
@@ -203,7 +213,7 @@ export function createLearningProgress(
       solvedUnits: Array.isArray(parsed.solvedUnits)
         ? [...new Set(parsed.solvedUnits.filter(isUnit))]
         : [],
-      dailyActivity: parsed.dailyActivity ?? fromEvidence(parsed.evidence ?? [], Date.now()),
+      days: daysIn({ ...parsed, dailyActivity }),
       targetLessonIds: parsed.targetLessonIds?.filter((id) => getLesson(id)) ?? [],
       skillProgress: parsed.skillProgress ?? {},
       assessmentProgress,
@@ -234,6 +244,7 @@ export function createLearningProgress(
   }
 
   function markActiveDay(at = Date.now()): void {
+    progressState.days = withDay(progressState.days, at)
     const today = localDate(at)
 
     if (!progressState.lastActiveDate) {
@@ -672,7 +683,20 @@ export function createLearningProgress(
         ...answered(idea, right, at),
         ...(miss.again && !right ? { again: true } : {}),
       }
-    countActivity((progressState.dailyActivity ??= {}), at, 'answers')
+    markActiveDay(at)
+    persist()
+  }
+
+  /**
+   * The learner practises a lesson of their own accord. A right answer shows little before the date has come. After a miss the next
+   * question comes tomorrow at the latest.
+   */
+  function practiseIdea(key: string, right: boolean, at = Date.now()) {
+    const idea = progressState.ideas?.[key]
+    if (idea && (idea.due <= at || (!right && idea.due > morning(at, 1)))) {
+      progressState.ideas![key] = { ...idea, due: Math.min(idea.due, at) }
+      return answerIdea(key, right, at)
+    }
     markActiveDay(at)
     persist()
   }
@@ -684,9 +708,7 @@ export function createLearningProgress(
 
   function recordCourseActivity(format: 'module' | 'lesson' = 'module') {
     progressState.lastStudyFormat = format
-    const at = Date.now()
-    countActivity((progressState.dailyActivity ??= {}), at, 'answers')
-    markActiveDay(at)
+    markActiveDay()
     persist()
   }
 
@@ -713,7 +735,6 @@ export function createLearningProgress(
   ) {
     const history = (progressState.evidence ??= [])
     const at = Date.now()
-    countActivity((progressState.dailyActivity ??= {}), at, 'answers')
     markActiveDay(at)
     const previous = [...history].reverse().find((e) => e.itemId === item.itemId)
     const skill = getSkillProgressRecord(item.skillId)
@@ -822,7 +843,7 @@ export function createLearningProgress(
 
   function resetProgress(): void {
     progressState.evidence = []
-    progressState.dailyActivity = {}
+    progressState.days = {}
     progressState.xp = 0
     progressState.streak = 0
     progressState.lastActiveDate = null
@@ -881,6 +902,7 @@ export function createLearningProgress(
     skipTopics,
     startAt,
     answerIdea,
+    practiseIdea,
     keepRound,
     removeTargetLesson,
     clearTargetLessons,

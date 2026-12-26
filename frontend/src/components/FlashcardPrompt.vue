@@ -12,6 +12,8 @@ const props = defineProps<{
   card: Flashcard
   /** The ID of a text that belongs to the button at the end. */
   note?: string
+  /** What the button at the end says. */
+  onward?: string
   /** There is something to read after a right answer. */
   stay?: boolean
 }>()
@@ -115,7 +117,7 @@ async function reveal() {
         :aria-describedby="note"
         @click="emit('next')"
       >
-        {{ t('Continue') }}
+        {{ onward ?? t('Continue') }}
       </button>
     </template>
   </section>

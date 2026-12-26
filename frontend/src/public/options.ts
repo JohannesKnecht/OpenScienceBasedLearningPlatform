@@ -40,9 +40,8 @@ export const publicOptions: LearningWorkspaceOptions = {
   },
   progress: {
     backupView: BackupControl,
-    label: t('Local progress'),
     description: localFile
-      ? t('Use Backup to save your progress before closing the file.')
+      ? t('Save your progress before you close this file.')
       : t('No account. Progress is saved in this browser.'),
   },
   courseAliases: {

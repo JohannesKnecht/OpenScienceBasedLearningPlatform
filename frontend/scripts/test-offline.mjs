@@ -18,6 +18,10 @@ async function checkDownload(file, app) {
   assert(html.match(texts)?.length, 'The file holds the texts of the chosen courses')
   assert.equal(hash(html.replace(texts, '').replace(' data-language="en"', '')), hash(app))
 }
+async function openBackup(page) {
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await page.getByRole('link', { name: 'Save my progress', exact: true }).click()
+}
 async function choose(page, site, course) {
   await page.goto(site + '#/courses/module/' + course)
   await page.getByRole('button', { name: 'Add to study plan', exact: true }).click()
@@ -158,7 +162,7 @@ export async function checkOffline(browser) {
     await page.reload()
     await page.locator('.chapter').first().waitFor()
     assert.deepEqual((await progress(page)).selectedModules, plan)
-    await page.getByRole('link', { name: 'Learn', exact: true }).click()
+    await page.getByRole('link', { name: 'Today', exact: true }).click()
     // The round starts with a question about the earlier lesson and keeps the answer without a connection.
     await page.getByRole('button', { name: 'Start', exact: true }).click()
     const curriculum = JSON.parse(await readFile('src/content/curriculum.json', 'utf8'))
@@ -173,8 +177,12 @@ export async function checkOffline(browser) {
     await page.reload()
     await page.getByRole('progressbar', { name: 'This round' }).waitFor()
     assert.deepEqual(await ideas(page), dates)
+    // The next lesson is not saved, but the pages that do not need it show no message about it.
+    const alert = page.getByRole('alert').filter({ hasText: 'could not be loaded' })
+    await alert.waitFor()
     await page.getByRole('link', { name: 'Close' }).click()
-    await page.getByRole('link', { name: 'Backup', exact: true }).click()
+    await openBackup(page)
+    assert.equal(await alert.count(), 0)
     // The courses that the plan gained without a connection are not saved yet.
     await page.getByText(/Some courses in your study plan still need a connection/).waitFor()
     await page.getByText('Download offline app', { exact: true }).click()
@@ -318,7 +326,7 @@ export async function checkStandalone(browser, site) {
     await page.getByRole('button', { name: 'Add course with all prerequisites' }).click()
     await page.getByText('Full path added to your study plan.').waitFor()
     const plan = (await progress(page)).selectedModules
-    await page.getByRole('link', { name: 'Backup', exact: true }).click()
+    await openBackup(page)
     await page.getByText(/not every browser keeps it/).waitFor()
     assert.equal(await page.getByText('Send myself a link').count(), 0)
     const saved = page.waitForEvent('download')

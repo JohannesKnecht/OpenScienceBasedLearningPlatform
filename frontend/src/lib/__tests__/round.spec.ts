@@ -240,9 +240,7 @@ describe('a round', () => {
     w.rounds.takeBack()
     expect(w.rounds.answer(true, shown)).toBeUndefined()
     other.rounds.answer(true)
-    // Both tries were work of this day. Everything else is as after one right answer.
-    const { dailyActivity } = w.progress.progressState
-    expect(w.progress.progressState).toEqual({ ...other.progress.progressState, dailyActivity })
+    expect(w.progress.progressState).toEqual(other.progress.progressState)
   })
 
   it('takes a miss back also if another tab went on in the meantime', () => {

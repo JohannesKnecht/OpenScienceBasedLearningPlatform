@@ -1,17 +1,24 @@
 <script setup lang="ts">
-import { RouterLink, type RouteLocationRaw } from 'vue-router'
+import { useRouter, type RouteLocationRaw } from 'vue-router'
+import { goBack } from '../lib/goBack'
 import { t } from '../lib/language'
 
-/** One thing fills the page: only a way out and how far it goes stand above it. */
-defineProps<{ to: RouteLocationRaw; value: number; label: string }>()
+/** One thing fills the page: only a way out and how far it goes stand above it. Practice has no end that a bar could show. */
+defineProps<{ to: RouteLocationRaw; value?: number; label?: string }>()
+const router = useRouter()
 </script>
 
 <template>
   <header class="focus-bar">
-    <RouterLink class="close" :to="to" :aria-label="t('Close')">
+    <a
+      class="close"
+      :href="router.resolve(to).href"
+      :aria-label="t('Close')"
+      @click.exact.prevent="goBack(router, to)"
+    >
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg>
-    </RouterLink>
-    <progress :value="value" max="1" :aria-label="label" />
+    </a>
+    <progress v-if="label" :value="value" max="1" :aria-label="label" />
   </header>
 </template>
 

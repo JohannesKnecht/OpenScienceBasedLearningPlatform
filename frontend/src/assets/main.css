@@ -2,42 +2,32 @@
 
 .workspace {
   min-height: 100svh;
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
 }
-/* A sticky sidebar misses clicks in WebKit after the page scrolls to an added course. */
-.workspace-sidebar {
-  position: fixed;
-  inset: 0 auto 0 0;
-  width: 220px;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  padding: 28px 17px;
-  background: #ffffff;
-  border-right: 1px solid var(--color-border);
-}
-.workspace-body {
-  grid-column: 2;
-}
-.workspace-brand,
-.mobile-brand {
+.workspace-topbar {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 8px;
+  min-height: 60px;
+  padding: calc(6px + env(safe-area-inset-top)) clamp(14px, 3.75vw, 46px) 6px;
+  border-bottom: 1px solid var(--color-border);
+  background: #fff;
+  color: var(--color-text-soft);
   font-size: 14px;
-  font-weight: 680;
-  color: var(--color-heading);
-  text-decoration: none;
-  line-height: 1.25;
 }
 .workspace-brand {
-  padding: 0 7px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-right: auto;
+  color: var(--color-heading);
+  font-weight: 680;
+  text-decoration: none;
 }
 .brand-mark {
   flex: none;
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
 }
 .eyebrow {
   font-size: 11px;
@@ -46,21 +36,18 @@
   font-weight: 720;
   color: var(--color-accent);
 }
-.sidebar-label {
-  margin: 42px 12px 12px;
-}
 .workspace-nav {
-  display: grid;
+  display: flex;
   gap: 5px;
+  margin-right: auto;
 }
 .workspace-nav a {
-  min-height: 45px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 14px;
   border-radius: 13px;
-  padding: 9px 13px;
-  font-size: 14px;
   color: var(--color-text-soft);
   text-decoration: none;
 }
@@ -68,39 +55,18 @@
   background: var(--color-surface-strong);
 }
 .workspace-nav a.is-active {
-  color: var(--color-accent-strong);
+  background: #e2f5eb;
+  color: #125541;
   font-weight: 700;
-  background: #fff;
-  box-shadow: var(--shadow-soft);
 }
 .nav-glyph {
+  flex: none;
   width: 20px;
-  text-align: center;
-  font-size: 21px;
-  line-height: 1;
-}
-.sidebar-footer {
-  display: grid;
-  gap: 6px;
-  margin-top: auto;
-  padding: 14px 7px 0;
-  font-size: 12px;
-  color: var(--color-text-soft);
-}
-.sidebar-footer strong {
-  color: var(--color-heading);
-}
-.workspace-topbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 66px;
-  padding: 10px clamp(18px, 3.75vw, 46px);
-  border-bottom: 1px solid var(--color-border);
-  color: var(--color-text-soft);
-  font-size: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linejoin: round;
+  stroke-linecap: round;
 }
 .local-pill {
   color: var(--color-accent-strong);
@@ -118,9 +84,6 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-}
-.mobile-brand {
-  display: none;
 }
 .workspace-content {
   outline: none;
@@ -190,53 +153,43 @@
   box-shadow: none;
 }
 
+@media (min-width: 761px) {
+  .workspace-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  html:has(.workspace-topbar) {
+    scroll-padding-top: 76px;
+  }
+}
+/* On a phone the tabs lie next to the thumb. */
 @media (max-width: 760px) {
-  .workspace {
-    display: block;
-  }
-  .workspace-body {
-    grid-column: auto;
-  }
-  .workspace-sidebar {
+  .workspace-nav {
     position: fixed;
     inset: auto 0 0;
-    width: auto;
     z-index: 20;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 4px;
+    margin: 0;
     padding: 5px 8px calc(5px + env(safe-area-inset-bottom));
-    border: 0;
     border-top: 1px solid var(--color-border);
     background: #fffffffa;
   }
-  .workspace-brand,
-  .desktop-topbar,
-  .sidebar-label,
-  .sidebar-footer {
-    display: none;
-  }
-  .mobile-brand {
-    display: flex;
-  }
-  .mobile-brand .brand-mark {
-    width: 30px;
-    height: 30px;
-  }
-  .workspace-nav {
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(max-content, 1fr);
-    gap: 4px;
-  }
   .workspace-nav a {
     flex-direction: column;
-    gap: 3px;
+    justify-content: center;
+    gap: 2px;
     padding: 5px 3px;
-    overflow-wrap: anywhere;
-    font-size: 11px;
-  }
-  .workspace-nav a.is-active {
-    background: var(--color-surface-strong);
+    font-size: 12px;
+    text-align: center;
   }
   .workspace-content {
     padding-top: 24px;
+  }
+  .tabbed .workspace-content {
     padding-bottom: calc(91px + env(safe-area-inset-bottom));
   }
   html {
@@ -245,48 +198,30 @@
 }
 
 /* A small lesson is the only thing on the page. */
-.workspace.focused {
-  display: block;
-}
 .workspace.focused .workspace-content {
   padding-top: 0;
   padding-bottom: calc(24px + env(safe-area-inset-bottom));
 }
 
 /* The graph owns the viewport. Its board and lesson details scroll independently. */
-.workspace:has(> .map-workspace) {
+.workspace.with-map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   height: 100dvh;
   min-height: 0;
-  grid-template-rows: minmax(0, 1fr);
   overflow: hidden;
 }
-.map-workspace {
-  min-height: 0;
-  min-width: 0;
-}
-.map-workspace .workspace-topbar {
-  display: none;
-}
-.map-workspace .workspace-content {
+.with-map .workspace-content {
+  width: 100%;
   height: 100%;
+  min-width: 0;
   max-width: none;
   padding: 0;
 }
-@media (min-width: 761px) {
-  .workspace:has(> .map-workspace) .workspace-sidebar {
-    height: 100%;
-    overflow: auto;
-  }
-}
 @media (max-width: 760px) {
-  .workspace:has(> .map-workspace) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
-  }
-  .workspace:has(> .map-workspace) .workspace-sidebar {
-    position: static;
-    grid-row: 2;
+  .with-map.tabbed {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
   }
 }
 
@@ -340,10 +275,6 @@
 .study-navigation a[aria-current='page'] {
   color: var(--color-accent-strong);
   border-color: var(--color-accent);
-}
-.workspace-nav a.is-active {
-  background: #e2f5eb;
-  color: #125541;
 }
 .ui-button {
   box-shadow: 0 2px 0 #152b221a;

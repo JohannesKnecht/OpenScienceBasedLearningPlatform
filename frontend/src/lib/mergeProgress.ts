@@ -1,7 +1,7 @@
-import { activityDays, type ActivityHistory } from './activity'
+import { joinDays } from './days'
 import type { FlashcardSchedule } from './flashcardEngine'
 import { joinHomes } from './goals'
-import type { LearningProgress } from './learningEngine'
+import { daysIn, type LearningProgress } from './learningEngine'
 import type { Idea } from './memory'
 import { solvedRows } from './smallLessons'
 
@@ -55,20 +55,6 @@ const joinedSkill = (a: Skill, b: Skill): Skill => ({
   state: states[Math.max(states.indexOf(a.state), states.indexOf(b.state))]!,
   masteryCount: Math.max(a.masteryCount, b.masteryCount),
 })
-
-/** The same answers can stand in both copies, so a day has the higher number of the two. */
-function joinedDays(older?: ActivityHistory, newer?: ActivityHistory): ActivityHistory {
-  const days = joined(older, newer, (a, b) => ({
-    cards: Math.max(a.cards, b.cards),
-    answers: Math.max(a.answers, b.answers),
-  }))
-  return Object.fromEntries(
-    Object.keys(days)
-      .sort()
-      .slice(-activityDays)
-      .map((day) => [day, days[day]!]),
-  )
-}
 
 /**
  * A topic that the learner has begun or opened again with the other copy is not known, although this copy assumes it. If they
@@ -125,7 +111,8 @@ export function mergeProgress(
     ideas,
     skillProgress: joined(older.skillProgress, newer.skillProgress, joinedSkill),
     assessmentProgress: { ...older.assessmentProgress, ...newer.assessmentProgress },
-    dailyActivity: joinedDays(older.dailyActivity, newer.dailyActivity),
+    days: joinDays(daysIn(older), daysIn(newer)),
+    dailyActivity: undefined,
     unitReviews: mergeCards(older.unitReviews, newer.unitReviews),
   }
 }

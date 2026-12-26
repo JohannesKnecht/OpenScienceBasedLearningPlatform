@@ -2,6 +2,7 @@ import { createApp } from 'vue'
 import { createWebHashHistory, type RouterHistory } from 'vue-router'
 import App from './App.vue'
 import { courseOf } from './lib/goals'
+import { textsOf } from './lib/round'
 import { rowKey } from './lib/smallLessons'
 import {
   createLearningWorkspace,
@@ -77,9 +78,8 @@ export function createLearningApp(
   router.beforeResolve(async (to) => {
     if (!workspace.content) return
     const { id, courseId, lessonSlug } = to.params
-    if (to.name === 'play') {
-      const course = String(to.params.course)
-      await workspace.content.load([course, course + ':' + to.params.row])
+    if (to.name === 'play' || to.name === 'again') {
+      await workspace.content.load(textsOf(to.params.course + ':' + to.params.row))
       return
     }
     const course =
@@ -91,6 +91,9 @@ export function createLearningApp(
             ? workspace.catalog.getLessonModule(lessonSlug)?.courseId
             : undefined
     if (typeof course === 'string') await workspace.content.load([course])
+  })
+  router.afterEach((to, from, failure) => {
+    if (!failure && to.path !== from.path) workspace.content?.leave()
   })
   const app = createApp(App)
   app.use(learningWorkspacePlugin(workspace))

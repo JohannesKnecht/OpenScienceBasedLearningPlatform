@@ -105,6 +105,36 @@ export function questionOf(learning: Learning, { key, kind }: RoundStep): Recall
   return problems[asked ? 1 : 0] ?? problems[0] ?? questions[asked % questions.length]
 }
 
+/** A question for somebody who practises of their own accord, and the lesson that it belongs to. */
+export interface Practice {
+  key: string
+  question: Recall
+}
+/**
+ * The larger problems of a topic come first, then those of its small lessons, each group in another order every time. Cards
+ * follow only if there are hardly any problems.
+ */
+export function practiceOf(learning: Learning, key: string): Practice[] {
+  const course = courseOf(key)
+  const steps = rowKey(key) === key ? (learning.catalog.getRow(key)?.steps ?? []) : []
+  function mixed(key: string, find: (learning: Learning, key: string) => Recall[]) {
+    const next = questionOf(learning, { key, kind: 'ask' })
+    // What the app asks next on its own should stay new for as long as possible.
+    const late = ({ question }: Practice) =>
+      question.kind === 'problem' && next?.kind === 'problem' && question.problem === next.problem
+    return find(learning, key)
+      .map((question) => ({ key, question }))
+      .map((row) => ({ row, place: Math.random() + Number(late(row)) }))
+  }
+  const inOrder = (rows: { row: Practice; place: number }[]) =>
+    rows.sort((a, b) => a.place - b.place).map(({ row }) => row)
+  const small = steps.flatMap((step) => mixed(course + ':' + step.id, problemsOf))
+  const problems = [...inOrder(mixed(key, problemsOf)), ...inOrder(small)]
+  if (problems.length > 2) return problems
+  const cards = mixed(key, questionsOf).filter(({ row }) => row.question.kind === 'card')
+  return [...problems, ...inOrder(cards)]
+}
+
 /** The course and the row whose texts a lesson needs. */
 export const textsOf = (key: string) =>
   key.startsWith('module:') ? [courseOf(key)] : [courseOf(key), rowKey(key)]
@@ -133,10 +163,23 @@ export function lessonPage({ catalog }: Learning, key: string, inRound = false) 
     ? { name: 'lesson', params: { lessonSlug: id } }
     : { name: 'course', params: { courseId: course }, query: { lesson: id } }
 }
-/** The same page for a learner who looks at a lesson again in the middle of a round. It shows the way back. */
-export function lookAgain(learning: Learning, key: string) {
+/** A learner can look at a lesson again after a question, in a round or from the list of what they can do. */
+export type From = 'round' | 'can'
+/** The same page shows the way back then. */
+export function lookAgain(learning: Learning, key: string, from: From = 'round') {
   const page = lessonPage(learning, key)
-  return { ...page, query: { ...page.query, from: 'round' } }
+  return { ...page, query: { ...page.query, from } }
+}
+export const cameFrom = ({ query: { from } }: { query: { from?: unknown } }): From | undefined =>
+  from === 'round' || from === 'can' ? from : undefined
+/** What the button says that leads back there. */
+export const wayBack = (from: From) =>
+  from === 'can' ? t('Back to my list') : t('Go on with the round')
+/** The page with questions about something that the learner can do. */
+export function practicePage(key: string) {
+  const [course, id] = key.split(':') as [string, string]
+  const [row, step] = id.split('/')
+  return { name: 'again', params: { course, row, step: step ?? '' } }
 }
 
 /** An older course can end with a case study, which has no row of its own. A small lesson is known once its texts are there. */
@@ -433,10 +476,14 @@ export function planRound(learning: Learning, now: number): Round {
 /** The round of this study day. It waits for the learner until the next morning. */
 export function createRounds(learning: Learning) {
   const { progress } = learning
-  function current(now = Date.now()) {
-    const { round } = progress.progressState
+  function current(now = Date.now()): Round | undefined {
+    const { ideas = {}, round } = progress.progressState
     if (!round || !isOfToday(round, now)) return undefined
-    return round.steps.every((step) => exists(learning, step.key)) ? round : undefined
+    if (!round.steps.every((step) => exists(learning, step.key))) return undefined
+    // The learner may have practised a lesson of their own accord since then. The round does not ask about it again.
+    const isLeft = ({ kind, key }: RoundStep, n: number) =>
+      n < round.done || kind !== 'ask' || (ideas[key]?.last ?? 0) <= round.at
+    return round.steps.every(isLeft) ? round : { ...round, steps: round.steps.filter(isLeft) }
   }
   const stepOf = (round?: Round) => round?.steps[round.done]
   /** What the last answer has changed. */
@@ -505,7 +552,7 @@ export function createRounds(learning: Learning) {
      * A page of yesterday keeps its bar.
      */
     share(part = 0) {
-      const { steps, done } = progress.progressState.round ?? { steps: [], done: 0 }
+      const { steps, done } = current() ?? progress.progressState.round ?? { steps: [], done: 0 }
       const planned = steps.map((step) => Number(step.kind !== 'repeat'))
       const sum = (list: number[]) => list.reduce((a, b) => a + b, 0)
       const all = sum(planned)
@@ -517,11 +564,13 @@ export function createRounds(learning: Learning) {
      * The page names its question. If the round is over since the night or went on in another tab, only the date changes.
      */
     answer(right: boolean, shown?: Shown, now = Date.now()): After | undefined {
-      const { ideas, round, tries } = progress.progressState
+      const { ideas, tries } = progress.progressState
+      const round = current(now)
       const step = stepOf(round)
       const asked = shown?.key ?? step?.key ?? ''
       before = { key: asked, idea: ideas?.[asked], round, tries }
-      const goesOn = round?.at === shown?.at && round?.done === shown?.done && !!current(now)
+      const goesOn =
+        round?.at === shown?.at && round?.done === shown?.done && step?.key === shown?.key
       if (shown && !goesOn) {
         progress.answerIdea(shown.key, right, now)
         return
@@ -562,6 +611,12 @@ export function createRounds(learning: Learning) {
       } else if (!right) after = 'tomorrow'
       progress.keepRound({ ...round, steps, done: round.done + 1 })
       return after
+    },
+    /** The answer to a question that the learner has asked for. It belongs to no round. */
+    practise(key: string, right: boolean, now = Date.now()) {
+      const { ideas, tries } = progress.progressState
+      before = { key, idea: ideas?.[key], tries }
+      progress.practiseIdea(key, right, now)
     },
     /** The learner meant the same with another word. The miss has never happened, and a right answer follows. */
     takeBack() {

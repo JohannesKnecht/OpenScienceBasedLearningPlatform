@@ -30,19 +30,40 @@ async function checkWidth(page) {
     `${page.url().split('#')[0]} is ${content}px wide on a ${width}px screen`,
   )
 }
+const paths = { Today: 'learn', Subjects: 'courses', 'What I can do': 'can' }
+const tabs = (page) => page.getByRole('navigation', { name: 'Primary navigation' })
+/** Before the first lesson there are no tabs. The start page leads to the subjects, and every other page leads back. */
 async function openTab(page, name) {
-  const tab = page
-    .getByRole('navigation', { name: 'Primary navigation' })
-    .getByRole('link', { name, exact: true })
-  await tab.click()
-  const route = name === 'How it works' ? 'method' : name.toLowerCase()
-  await page.waitForURL(`**/#/${route}`)
-  assert.equal(await tab.getAttribute('aria-current'), 'page')
+  await page.locator('.workspace-topbar').waitFor()
+  if (await tabs(page).count()) {
+    const tab = tabs(page).getByRole('link', { name, exact: true })
+    await tab.click()
+    await page.waitForURL(`**/#/${paths[name]}`)
+    assert.equal(await tab.getAttribute('aria-current'), 'page')
+  } else {
+    if (!page.url().endsWith('#/learn'))
+      await page.getByRole('link', { name: '← Start page' }).click()
+    await page.waitForURL('**/#/learn')
+    if (name === 'Subjects')
+      await page.getByRole('link', { name: 'Choose another subject' }).click()
+    await page.waitForURL(`**/#/${paths[name]}`)
+  }
   await checkWidth(page)
 }
-async function checkMethodTab(page) {
+/** The pages about the app stand in the menu. */
+async function openPage(page, name, path) {
+  await page.getByRole('button', { name: 'Menu', exact: true }).tap()
+  const link = page.getByRole('link', { name, exact: true })
+  await link.waitFor()
+  await checkWidth(page)
+  await link.tap()
+  await page.waitForURL(`**/#/${path}`)
+  await link.waitFor({ state: 'hidden' })
+  await checkWidth(page)
+}
+async function checkMethodPage(page) {
   const before = await page.evaluate(() => JSON.stringify(localStorage))
-  await openTab(page, 'How it works')
+  await openPage(page, 'Why the app works this way', 'method')
   await page
     .getByRole('heading', { level: 1, name: 'Why the app works this way', exact: true })
     .waitFor()
@@ -65,19 +86,12 @@ async function checkMethodTab(page) {
   await checkWidth(page)
   assert.equal(await page.evaluate(() => JSON.stringify(localStorage)), before)
 }
-async function checkBackupTab(page) {
-  const nav = page.getByRole('navigation', { name: 'Primary navigation' })
+async function checkTabs(page) {
+  const nav = tabs(page)
   assert.deepEqual(
-    await nav
-      .getByRole('link')
-      .allTextContents()
-      .then((items) => items.map((s) => s.trim())),
-    ['Learn', 'Courses', 'Graph', 'How it works', 'Backup'],
+    (await nav.getByRole('link').allInnerTexts()).map((name) => name.trim()),
+    Object.keys(paths),
   )
-  assert.equal(await page.getByRole('button', { name: /local.*backup/i }).count(), 0)
-  await openTab(page, 'Backup')
-  await page.getByRole('heading', { level: 1, name: 'Your progress' }).waitFor()
-  assert.equal(await page.getByRole('dialog').count(), 0)
   const visible = await nav.evaluate(async (element) => {
     await document.fonts.ready
     const links = Array.from(element.querySelectorAll('a'))
@@ -93,6 +107,78 @@ async function checkBackupTab(page) {
     })
   })
   assert(visible, 'All tabs must be inside the viewport and tappable')
+}
+async function checkBackupPage(page) {
+  await openPage(page, 'Save my progress', 'backup')
+  await page.getByRole('heading', { level: 1, name: 'Your progress' }).waitFor()
+  assert.equal(await page.getByRole('dialog').count(), 0)
+}
+/** After the first lesson the learner tries it again. The last line of a long list keeps its place. */
+async function checkList(page) {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await openTab(page, 'What I can do')
+  await checkTabs(page)
+  await page.getByText('1 lesson learned').waitFor()
+  await page.getByText('1 day with learning').waitFor()
+  const before = (await learned(page)).ideas
+  await page.getByRole('link', { name: /^What is a program\?/ }).tap()
+  await page.waitForURL('**/#/again/computer-science/program')
+  assert.equal(await tabs(page).count(), 0)
+  // The last lesson of a topic asks its questions. They cannot change the date of a lesson of today.
+  await page.getByRole('radio').first().check()
+  await page.getByRole('button', { name: 'Check answer', exact: true }).tap()
+  await page.getByRole('button', { name: 'Another question', exact: true }).waitFor()
+  await checkWidth(page)
+  await page.getByRole('link', { name: 'Close' }).tap()
+  await page.waitForURL('**/#/can')
+  assert.deepEqual((await learned(page)).ideas, before)
+  await page.setViewportSize({ width: 390, height: 800 })
+}
+/** Somebody who has learned for months has a long list. A step back leads to the same line. */
+async function checkLongList() {
+  const { degreeModules } = JSON.parse(await readFile('src/content/curriculum.json', 'utf8'))
+  const { id, units } = degreeModules.find((row) => row.id === 'cs-algorithms')
+  const keys = units.slice(0, 50).map((unit) => id + ':' + unit.id)
+  const page = await device(360)
+  await page.goto(url)
+  await start(page).waitFor()
+  await page.evaluate((keys) => {
+    const last = Date.now() - 86_400_000
+    const idea = { gap: 30, due: last + 30 * 86_400_000, last, asked: 1 }
+    const progress = {
+      skillProgress: {},
+      assessmentProgress: {},
+      days: { '2026-01-01': 100 },
+      solvedUnits: keys,
+      ideas: Object.fromEntries(keys.map((key) => [key, idea])),
+    }
+    localStorage.setItem('osblp.learning.progress.v1', JSON.stringify(progress))
+  }, keys)
+  await page.goto(url + '#/can')
+  await page.reload()
+  await page.getByText('50 lessons learned').waitFor()
+  await page.getByText('100 days with learning').waitFor()
+  const lines = page.locator('.can li')
+  assert.equal(await lines.count(), 20)
+  await page.getByRole('button', { name: 'Show more' }).tap()
+  assert.equal(await lines.count(), 40)
+  await checkWidth(page)
+  const line = lines.nth(33).getByRole('link')
+  await line.scrollIntoViewIfNeeded()
+  const place = () => line.evaluate((link) => Math.round(link.getBoundingClientRect().top))
+  const before = await place()
+  for (const way of ['Close', 'back']) {
+    await line.tap()
+    await page.waitForURL('**/#/again/cs-algorithms/**')
+    await page.locator('.again .body').waitFor()
+    if (way === 'back') await page.goBack()
+    else await page.getByRole('link', { name: way }).tap()
+    await page.waitForURL('**/#/can')
+    await line.waitFor()
+    await page.waitForFunction(() => scrollY > 100)
+    assert.equal(await place(), before)
+  }
+  await page.close()
 }
 /** The first page asks for one thing. */
 async function checkStart(page) {
@@ -220,7 +306,7 @@ async function checkSchoolStart() {
   await page.goBack()
   await page.getByRole('link', { name: 'Biology', exact: true }).tap()
   await page.locator('[data-program=biology] .toggle').tap()
-  await openTab(page, 'Learn')
+  await openTab(page, 'Today')
   await page.getByRole('heading', { name: 'What might be alive?' }).waitFor()
   await start(page).tap()
   await page.getByText(/A toy duck moves across a pond/).waitFor()
@@ -241,7 +327,7 @@ async function checkSelectionSwitch() {
   await page.getByRole('heading', { name: 'What is a program?' }).waitFor()
   assert.equal(await lesson(), 'computer-science:program')
   await page.getByRole('link', { name: 'Close' }).tap()
-  await openTab(page, 'Courses')
+  await openTab(page, 'Subjects')
   await page.getByRole('link', { name: 'Physics', exact: true }).tap()
   const physics = page.locator('[data-program=physics-1]')
   await physics.locator('.toggle').tap()
@@ -253,7 +339,7 @@ async function checkSelectionSwitch() {
   await checkWidth(page)
   await page.reload()
   await page.getByRole('link', { name: 'Close' }).tap()
-  await openTab(page, 'Courses')
+  await openTab(page, 'Subjects')
   await page.getByRole('link', { name: 'Physics', exact: true }).tap()
   const add = page.getByRole('button', { name: 'Add entire program' })
   await add.tap()
@@ -275,7 +361,7 @@ async function checkSelectionSwitch() {
   await checkWidth(page)
   await page.reload()
   await page.getByRole('button', { name: 'Remove program courses' }).waitFor()
-  await openTab(page, 'Learn')
+  await openTab(page, 'Today')
   await start(page).tap()
   await page.waitForURL(/#\/learn\//)
   assert.equal(await lesson(), replacement)
@@ -304,7 +390,7 @@ async function checkRounds() {
   const page = await device(320)
   await page.goto(url + '#/courses?field=field-ee')
   await page.locator('[data-program=ee-two-port] .toggle').tap()
-  await openTab(page, 'Learn')
+  await openTab(page, 'Today')
   await start(page).tap()
   for (const [n, id] of ['node-balance', 'floating-source'].entries()) {
     await page.waitForURL('**/#/courses/module/ee-two-port?session=active')
@@ -332,7 +418,7 @@ async function checkTwoDevices(link, theirs) {
   const page = await device(320)
   await page.goto(url + '#/courses?field=field-ee')
   await page.locator('[data-program=ee-two-port] .toggle').tap()
-  await openTab(page, 'Learn')
+  await openTab(page, 'Today')
   await start(page).tap()
   await page.getByRole('button', { name: 'Try the problem' }).tap()
   await page.locator('.exercise').getByRole('textbox').fill('6')
@@ -375,7 +461,7 @@ async function checkModule() {
   await page
     .getByRole('button', { name: 'Remove from plan, Linear Networks and Circuit Dynamics' })
     .waitFor()
-  await openTab(page, 'Learn')
+  await openTab(page, 'Today')
   await start(page).tap()
   await page.waitForURL('**/#/courses/module/ee-two-port?session=active')
   const attempt = page.getByRole('button', { name: 'Try the problem' })
@@ -457,8 +543,8 @@ async function checkModule() {
 async function checkNarrowScreen() {
   const page = await device(320)
   await page.goto(url)
-  await checkMethodTab(page)
-  await openTab(page, 'Courses')
+  await checkMethodPage(page)
+  await openTab(page, 'Subjects')
   const semester = page.getByRole('region', { name: 'Study programs' })
   const biology = page.getByRole('article', { name: 'Introduction to Biology' })
   await biology.waitFor()
@@ -555,6 +641,7 @@ try {
   await checkModule()
   await checkRounds()
   await checkNarrowScreen()
+  await checkLongList()
   const phone = await device(390)
   await phone.addInitScript(() => {
     navigator.share = async (data) => void (window.shared = data)
@@ -562,10 +649,10 @@ try {
   })
   await phone.goto(url)
   await checkStart(phone)
-  await openTab(phone, 'Courses')
+  await openTab(phone, 'Subjects')
   await phone.getByRole('button', { name: 'Add course, Engineering Mathematics' }).click()
   await phone.getByRole('link', { name: 'Start learning', exact: true }).waitFor()
-  await openTab(phone, 'Graph')
+  await openPage(phone, 'How topics connect', 'graph')
   await phone.getByRole('heading', { name: 'Knowledge graph' }).waitFor()
   await phone.getByRole('combobox', { name: 'Course focus' }).selectOption('electrical-engineering')
   assert.equal(await phone.locator('.path-panel').count(), 0)
@@ -581,16 +668,16 @@ try {
   await path.getByRole('button', { name: /^Electric field,/ }).waitFor({ state: 'attached' })
   assert.equal(await path.getByRole('button', { name: /^Resistor conventions,/ }).count(), 0)
   await checkWidth(phone)
-  await openTab(phone, 'Learn')
+  await openTab(phone, 'Today')
   // Engineering Mathematics starts with the number skills its first equation needs.
   await phone.getByRole('heading', { name: 'Counting and comparing' }).waitFor()
   await checkStart(phone)
-  await openTab(phone, 'Courses')
+  await openTab(phone, 'Subjects')
   await phone
     .getByRole('button', { name: 'Remove course, Engineering Mathematics', pressed: true })
     .waitFor()
   await phone.getByRole('button', { name: 'Clear selection' }).click()
-  await openTab(phone, 'Learn')
+  await openTab(phone, 'Today')
   await start(phone).click()
   assert.equal(await phone.evaluate(() => window.asked), undefined)
   await finishLesson(phone, 'program')
@@ -599,7 +686,8 @@ try {
   assert(await phone.evaluate(() => window.asked))
   await phone.getByRole('button', { name: 'Done for today' }).click()
   await phone.getByRole('heading', { name: 'See you tomorrow.' }).waitFor()
-  await checkBackupTab(phone)
+  await checkList(phone)
+  await checkBackupPage(phone)
   const downloading = phone.waitForEvent('download')
   await phone.getByRole('button', { name: 'Save a file' }).click()
   const file = await readFile(await (await downloading).path())
@@ -631,7 +719,7 @@ try {
     assert.equal(new URL(receiver.url()).hash, '#/backup')
     await checkWidth(receiver)
     const theirs = await learned(receiver)
-    for (const key of ['ideas', 'round', 'dailyActivity']) assert.deepEqual(theirs[key], mine[key])
+    for (const key of ['ideas', 'round', 'days']) assert.deepEqual(theirs[key], mine[key])
     await receiver.getByRole('link', { name: 'Go on' }).click()
     await receiver.getByRole('heading', { name: 'See you tomorrow.' }).waitFor()
     await receiver.close()
@@ -641,13 +729,13 @@ try {
   await invalid.goto(url + '#transfer=invalid!')
   await invalid.getByRole('status').filter({ hasText: 'This link is not complete.' }).waitFor()
   assert.equal(new URL(invalid.url()).hash, '#/backup')
-  await openTab(invalid, 'Learn')
-  await checkBackupTab(invalid)
+  await openTab(invalid, 'Today')
+  await checkBackupPage(invalid)
   assert.equal(await invalid.getByText('This link is not complete.').count(), 0)
   await invalid.close()
   assert.deepEqual(errors, [])
   console.log(
-    'Navigation, How it works demo, university module self-check, multiple courses across fields, final problems, mobile graph, rounds with questions on later days, mobile backup, file and link restores and two devices with different lessons passed.',
+    'Navigation, the list of what the learner can do, How it works demo, university module self-check, multiple courses across fields, final problems, mobile graph, rounds with questions on later days, mobile backup, file and link restores and two devices with different lessons passed.',
   )
 } finally {
   await browser.close()

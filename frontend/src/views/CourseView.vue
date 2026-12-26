@@ -15,6 +15,7 @@ import StepMaterial from '../components/StepMaterial.vue'
 import { useLearningWorkspace } from '../lib/workspace'
 import { courseContents } from '../lib/courseContents'
 import { t } from '../lib/language'
+import { cameFrom, wayBack } from '../lib/round'
 import { nextInRow, playRoute, solvedInRow, solvedRows } from '../lib/smallLessons'
 
 const workspace = useLearningWorkspace()
@@ -106,8 +107,9 @@ watch(
   { immediate: true },
 )
 const field = computed(() => catalog.allTracks.find((track) => track.id === route.query.field)?.id)
-/** A learner in the middle of a round looks at one lesson again and then goes back to the questions. */
-const visited = computed(() => (route.query.from === 'round' ? selected.value : undefined))
+/** A learner looks at one lesson again and then goes back to the questions of a round or to their list. */
+const visiting = computed(() => cameFrom(route))
+const visited = computed(() => (visiting.value ? selected.value : undefined))
 </script>
 
 <template>
@@ -115,13 +117,13 @@ const visited = computed(() => (route.query.from === 'round' ? selected.value : 
     <h1 class="page-title"><StudyText :text="visited.lesson.title" /></h1>
     <!-- After a miss somebody wants the explanation and not more questions. -->
     <MaterialReader :lesson="visited.lesson" :cards="[]" />
-    <RouterLink class="ui-button back" :to="{ name: 'round' }" replace>{{
-      t('Go on with the round')
+    <RouterLink class="ui-button back" :to="{ name: visiting }" replace>{{
+      wayBack(visiting!)
     }}</RouterLink>
   </div>
   <div v-else-if="course" class="reader">
     <div class="top">
-      <RouterLink :to="{ name: 'courses', query: { field } }">{{ t('← Courses') }}</RouterLink>
+      <RouterLink :to="{ name: 'courses', query: { field } }">{{ t('← Subjects') }}</RouterLink>
       <RouterLink :to="{ name: 'graph', query: { course: course.id } }">{{
         t('Course graph ↗')
       }}</RouterLink>

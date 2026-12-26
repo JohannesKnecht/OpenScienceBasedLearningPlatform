@@ -57,6 +57,36 @@ describe('content loader', () => {
     expect(loader.state).toEqual({ waiting: false, failed: false, loaded: 2 })
   })
 
+  it('forgets what a page needed once the learner has left it', async () => {
+    const stop: ((error: Error) => void)[] = []
+    let online = false
+    const loader = createContentLoader(files, (file) =>
+      online ? Promise.resolve() : new Promise((_, fail) => file && stop.push(fail)),
+    )
+    const old = vi.fn<() => void>()
+    void loader.load(['one']).then(old)
+    stop[0]!(Error('offline'))
+    void loader.load(['three']).then(old)
+    await flush()
+    expect(loader.state).toEqual({ waiting: true, failed: true, loaded: 0 })
+    loader.leave()
+    expect(loader.state).toEqual({ waiting: false, failed: false, loaded: 0 })
+    // The second file fails only now. The next page does not need it, so it says nothing.
+    stop[1]!(Error('offline'))
+    await flush()
+    expect(loader.state).toEqual({ waiting: false, failed: false, loaded: 0 })
+    // The next page asks for its own texts, and its message comes and goes as before.
+    const next = loader.load(['one'])
+    stop[2]!(Error('offline'))
+    await flush()
+    expect(loader.state).toEqual({ waiting: true, failed: true, loaded: 0 })
+    online = true
+    loader.retry()
+    await next
+    expect(loader.state).toEqual({ waiting: false, failed: false, loaded: 1 })
+    expect(old).not.toHaveBeenCalled()
+  })
+
   it('shows no error message for a file that it fetches ahead', async () => {
     const loader = createContentLoader(files, async () => {
       throw Error('offline')
