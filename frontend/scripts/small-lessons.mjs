@@ -15,22 +15,27 @@ export const lessonsOf = (course) =>
     steps.map((lesson) => ({ ...lesson, course, row })),
   )
 
+function current(german, course, key, source) {
+  const other = german[key]
+  assert(
+    other?.of && other.of === source.checked,
+    `Missing or stale German lesson: ${course}:${key}`,
+  )
+  return other
+}
+
+export function inGerman(lesson, german = read(translations, lesson.course)) {
+  return {
+    ...lesson,
+    ...current(german, lesson.course, lesson.row + '/' + lesson.id, lesson),
+  }
+}
+
 /** Both the small steps and the final task of each topic need a current translation. */
 export function germanLessonsOf(course) {
   const german = read(translations, course)
-  const checked = (key, source) => {
-    const other = german[key]
-    assert(
-      other?.of && other.of === source.checked,
-      `Missing or stale German lesson: ${course}:${key}`,
-    )
-    return other
-  }
-  for (const [row, topic] of Object.entries(read(banks, course))) checked(row, topic)
-  return lessonsOf(course).map((lesson) => ({
-    ...lesson,
-    ...checked(lesson.row + '/' + lesson.id, lesson),
-  }))
+  for (const [row, topic] of Object.entries(read(banks, course))) current(german, course, row, topic)
+  return lessonsOf(course).map((lesson) => inGerman(lesson, german))
 }
 
 /** The larger problems at the end of the topics of a course. They tell whether somebody knows a topic. */

@@ -13,6 +13,7 @@ import {
   err,
   germanLessonsOf,
   german as germanWords,
+  inGerman,
   learn,
   lessonsOf,
   oneOfEach,
@@ -438,8 +439,7 @@ test(`${engine.name()}: every kind of computer science question can be answered 
 })
 
 test(`${engine.name()}: a small lesson and its question on the next day in German`, async () => {
-  const [lesson] = germanLessonsOf('computer-science')
-  assert(lesson.of, 'The first lesson has a German version')
+  const lesson = inGerman(lessonsOf('computer-science')[0])
   await journey(360, async (tools) => {
     const { page, press } = tools
     await page.clock.setFixedTime(new Date('2026-01-12T19:00:00+01:00'))
@@ -456,6 +456,10 @@ test(`${engine.name()}: a small lesson and its question on the next day in Germa
     await press(start(page))
     await recall(tools, [lesson], { words: germanWords })
   })
+})
+
+test('Every small computer science lesson and topic check has a current German version', () => {
+  germanLessonsOf('computer-science')
 })
 
 for (const words of [english, germanWords]) {
