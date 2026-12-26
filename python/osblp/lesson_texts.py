@@ -126,7 +126,7 @@ def faults(english, german):
     for (question, answer, *wrong), (_, old, *others) in zip(german.get("cards", []), english.get("cards", [])):
         if words(question) > 24 or any(words(x) > 18 for x in _texts([answer, *wrong])):
             found.append(f"a card is too long: {question[:60]}")
-        if not others and screens.typed(old) and not screens.typed(answer, 24):
+        if not others and screens.typed(old) and not screens.typed(re.sub(r"(?<=\d),(?=\d)", ".", answer), 24):
             found.append(f"learners type the answer “{answer}”. Ask so that one word is enough: {question[:60]}")
         # Alone on a card, 1.365 could also be a decimal number for the app.
         elif not others and re.search(r"[1-9][.\s]\d{3}(?!\d)", answer) and not re.search(r"\d\.\d", old):
