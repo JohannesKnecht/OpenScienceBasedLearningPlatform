@@ -2,7 +2,11 @@
 
 ## Take over and hand over
 
-Read [current work](docs/current-work.md) before you start. It says what is published, what is under way, what comes next and which decisions hold. Bring it up to date in every pull request, so that another person or another coding agent can take over at any time. Name work there that exists only on your machine, and publish it soon.
+[Current work](docs/current-work.md) is the to-do list of this project. Read it before you start. It says what is published, what is under way, what comes next and which decisions hold. The owner changes between coding agents, so all of them keep it by the same rules:
+
+- **Keep it up to date on `main`.** A newer version of the page never waits in a feature branch. When you start, finish or drop a piece of work, change the page in a small pull request of its own and merge it at once. The long checks skip a change of this page alone.
+- **Link what is under way.** Each piece of work names its branch or pull request there, together with its state and its next step. Name work that exists only on your machine too, and push it soon.
+- **Push early and often.** Give each larger piece of work a branch and a draft pull request as soon as a first part of it runs. Push every stable state. Merge it when it is complete and every check is green.
 
 ## The goal
 
