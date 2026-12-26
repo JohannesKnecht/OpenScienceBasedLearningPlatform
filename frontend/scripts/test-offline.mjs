@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { preview } from 'vite'
+import { curriculum, smallCS } from './questions.mjs'
 
 const base = '/OpenScienceBasedLearningPlatform/'
 const progress = (page) =>
@@ -89,11 +90,13 @@ export async function checkOffline(browser) {
     await checkDownload(await (await direct).path(), previous)
     await choose(first, site, 'cs-pipelines')
     // An earlier version of the app taught one lesson outside of the plan. Its questions get saved as well.
-    await first.evaluate(() => {
+    const lesson = smallCS ? 'bio-cell' : 'program'
+    const idea = smallCS ? 'biology:bio-cell' : 'computer-science:program'
+    await first.evaluate((lesson) => {
       const state = JSON.parse(localStorage.getItem('osblp.learning.progress.v1'))
       const before = new Date(Date.now() - 3 * 86_400_000).toISOString()
       delete state.ideas
-      state.skillProgress['bio-cell'] = {
+      state.skillProgress[lesson] = {
         state: 'mastered',
         masteryCount: 1,
         masteryAchievedAt: before,
@@ -104,9 +107,9 @@ export async function checkOffline(browser) {
       localStorage.setItem('osblp.learning.progress.v1', JSON.stringify(state))
       localStorage.setItem(
         'osblp.flashcards.schedule.v1',
-        JSON.stringify({ 'fact-bio-cell': { streak: 1, dueAt: Date.now() - 1 } }),
+        JSON.stringify({ ['fact-' + lesson]: { streak: 1, dueAt: Date.now() - 1 } }),
       )
-    })
+    }, lesson)
     await first.evaluate(async () => {
       await caches.open('another-project-cache')
       await caches.open('osblp-public-shell:' + location.origin + '/unrelated/:earlier')
@@ -165,15 +168,16 @@ export async function checkOffline(browser) {
     await page.getByRole('link', { name: 'Today', exact: true }).click()
     // The round starts with a question about the earlier lesson and keeps the answer without a connection.
     await page.getByRole('button', { name: 'Start', exact: true }).click()
-    const curriculum = JSON.parse(await readFile('src/content/curriculum.json', 'utf8'))
-    const bank = curriculum.assessments.find((row) => row.id === 'bio-cell-review-check')
+    const bank = curriculum.assessments.find((row) => row.id === lesson + '-review-check')
     await page.getByRole('radio', { name: bank.items[0].correctAnswer, exact: true }).check()
     await page.getByRole('button', { name: 'Check answer', exact: true }).click()
-    await page.getByText('This was: Where a cell begins').waitFor()
+    await page
+      .getByText(smallCS ? 'This was: Where a cell begins' : 'This was: What is a program?')
+      .waitFor()
     const dates = await ideas(page)
-    assert.deepEqual(Object.keys(dates), ['biology:bio-cell'])
-    assert.equal(dates['biology:bio-cell'].asked, 1)
-    assert(dates['biology:bio-cell'].gap > 1)
+    assert.deepEqual(Object.keys(dates), [idea])
+    assert.equal(dates[idea].asked, 1)
+    assert(dates[idea].gap > 1)
     await page.reload()
     await page.getByRole('progressbar', { name: 'This round' }).waitFor()
     assert.deepEqual(await ideas(page), dates)

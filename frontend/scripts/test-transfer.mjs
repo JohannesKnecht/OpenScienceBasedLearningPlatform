@@ -2,6 +2,7 @@ import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 import { strict as assert } from 'node:assert'
 import { readFile } from 'node:fs/promises'
+import { curriculum, program, reply, smallCS } from './questions.mjs'
 import { english, learn, lessonsOf, plain, questionOn, solve } from './small-lessons.mjs'
 
 const browser = await chromium.launch({
@@ -10,15 +11,20 @@ const browser = await chromium.launch({
 const server = await preview({ preview: { host: '127.0.0.1', port: 4175, strictPort: true } })
 const url = 'http://127.0.0.1:4175/'
 const errors = []
-const [first] = lessonsOf('computer-science')
-const key = `${first.course}:${first.row}/${first.id}`
+const first = smallCS ? lessonsOf('computer-science')[0] : program
+const lessonPath = smallCS ? `${first.row}/${first.id}` : first.id
+const key = 'computer-science:' + lessonPath
 const toolsOf = (page) => ({
   page,
   press: (target) => target.tap(),
   widthCheck: () => checkWidth(page),
 })
 /** Work through the first lesson of all. */
-const learnFirst = (page) => learn(toolsOf(page), first)
+async function learnFirst(page) {
+  if (smallCS) return learn(toolsOf(page), first)
+  await finishLesson(page, 'program')
+  await page.getByRole('heading', { name: 'Done!' }).waitFor()
+}
 const start = (page) => page.getByRole('button', { name: 'Start', exact: true })
 const learned = (page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('osblp.learning.progress.v1')))
@@ -54,8 +60,7 @@ async function openTab(page, name) {
     if (!page.url().endsWith('#/learn'))
       await page.getByRole('link', { name: '← Start page' }).click()
     await page.waitForURL('**/#/learn')
-    if (name === 'Subjects')
-      await page.getByRole('link', { name: 'Choose a course' }).click()
+    if (name === 'Subjects') await page.getByRole('link', { name: 'Choose a course' }).click()
     await page.waitForURL(`**/#/${paths[name]}`)
   }
   await checkWidth(page)
@@ -131,12 +136,14 @@ async function checkList(page) {
   await page.getByText('1 lesson learned').waitFor()
   await page.getByText('1 day with learning').waitFor()
   const before = (await learned(page)).ideas
-  await page.locator('.can li').getByRole('link').tap()
-  await page.waitForURL(`**/#/again/computer-science/${first.row}/${first.id}`)
+  if (smallCS) await page.locator('.can li').getByRole('link').tap()
+  else await page.getByRole('link', { name: /^What is a program\?/ }).tap()
+  await page.waitForURL(`**/#/again/computer-science/${lessonPath}`)
   assert.equal(await tabs(page).count(), 0)
   // An answer cannot change the date of a lesson of today.
   const area = page.locator('.again .body')
-  await solve(toolsOf(page), area, await questionOn(area, first.reviews), english)
+  if (smallCS) await solve(toolsOf(page), area, await questionOn(area, first.reviews), english)
+  else await reply(page, toolsOf(page).press, curriculum, false)
   await page.getByRole('button', { name: 'Another question', exact: true }).waitFor()
   await checkWidth(page)
   await page.getByRole('link', { name: 'Close' }).tap()
@@ -159,7 +166,7 @@ async function checkSideways(page) {
 }
 /** Somebody who has learned for months has a long list. A step back leads to the same line. */
 async function checkLongList() {
-  const { degreeModules } = JSON.parse(await readFile('src/content/curriculum.json', 'utf8'))
+  const { degreeModules } = curriculum
   const { id, units } = degreeModules.find((row) => row.id === 'cs-algorithms')
   const keys = units.slice(0, 50).map((unit) => id + ':' + unit.id)
   const page = await device(360)
@@ -310,7 +317,6 @@ async function checkReader() {
   await page.close()
 }
 async function finishLesson(page, id) {
-  const curriculum = JSON.parse(await readFile('src/content/curriculum.json', 'utf8'))
   assert.equal(await page.locator('.flashcard').count(), 0)
   await page.getByRole('link', { name: /Start practice/ }).click()
   const bank = curriculum.assessments.find((a) => a.id === id + '-check')
@@ -345,7 +351,6 @@ async function checkSelectionSwitch() {
   const page = await device(320)
   const progress = () =>
     page.evaluate(() => JSON.parse(localStorage.getItem('osblp.learning.progress.v1')))
-  const curriculum = JSON.parse(await readFile('src/content/curriculum.json', 'utf8'))
   const field = curriculum.tracks.find((t) => t.id === 'field-physics')
   const lesson = async () => (await progress()).round.steps.at(-1).key
   await page.goto(url + '#/learn')
@@ -359,7 +364,7 @@ async function checkSelectionSwitch() {
   await physics.locator('.toggle').tap()
   await physics.getByRole('link', { name: 'Start learning' }).tap()
   await start(page).tap()
-  await page.waitForURL(/#\/(learn|play)\/./)
+  await page.waitForURL(smallCS ? /#\/(learn|play)\/./ : /#\/learn\//)
   const replacement = await lesson()
   assert.notEqual(replacement, key)
   await checkWidth(page)
@@ -389,7 +394,7 @@ async function checkSelectionSwitch() {
   await page.getByRole('button', { name: 'Remove program courses' }).waitFor()
   await openTab(page, 'Today')
   await start(page).tap()
-  await page.waitForURL(/#\/(learn|play)\/./)
+  await page.waitForURL(smallCS ? /#\/(learn|play)\/./ : /#\/learn\//)
   assert.equal(await lesson(), replacement)
   await page.close()
 }
@@ -409,7 +414,9 @@ async function checkFullPath() {
   assert(state.targetLessonIds.includes('program'))
   // An old link into a round leads to the lesson that comes now.
   await page.goto(url + '#/courses/module/cs-pipelines?session=active')
-  await page.waitForURL(`**/#/play/computer-science/${first.row}/${first.id}?session=active`)
+  await page.waitForURL(
+    smallCS ? `**/#/play/computer-science/${lessonPath}?session=active` : '**/#/learn/program',
+  )
   await page.close()
 }
 async function checkRounds() {
@@ -624,7 +631,9 @@ async function checkNarrowScreen() {
   const strip = graph.getByRole('slider', { name: 'Scroll through the lesson map' })
   const whole = graph.getByRole('group', { name: 'Complete knowledge graph' })
   await strip.tap({ position: { x: 2, y: 1 } })
-  assert(await whole.evaluate((element) => element.scrollTop < element.scrollHeight / 20))
+  if (smallCS)
+    assert(await whole.evaluate((element) => element.scrollTop < element.scrollHeight / 20))
+  else assert.equal(await whole.evaluate((element) => element.scrollTop), 0)
   await strip.press('End')
   assert(await whole.evaluate((element) => element.scrollTop > 0))
   await graph.getByRole('button', { name: 'Centre selected lesson' }).tap()
