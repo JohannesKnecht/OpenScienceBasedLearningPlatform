@@ -81,6 +81,13 @@ class TranslationTests(TestCase):
         self.assertTrue(found("1365.", "1.365."))
         self.assertFalse(found("1365.", "1365.") or found("1.365", "1,365") or found("0.125", "0,125"))
 
+    def test_learners_can_type_a_german_decimal_number(self):
+        def found(old, new):
+            english, german = ({**LESSON, "cards": [["What is 58 % as a decimal number?", x]]} for x in (old, new))
+            return [x for x in lesson_texts.faults(english, german) if "one word is enough" in x]
+        self.assertEqual([], found("0.58", "0,58") + found("-2.5", "-2,5"))
+        self.assertTrue(found("0.58", "0,58 oder 58 %"))
+
     def test_a_drawing_keeps_its_hidden_points_and_formulas(self):
         plane = {"kind": "draw", "points": {"A": [0, 0], "the door": [4, 0], "_h": [2, 0]}, "lines": [["A", "the door", "4.5 m"], ["_h", "A"]]}
         plot = {"kind": "plot", "x": ["hours", 0, 6], "y": ["km", 0, 30], "curves": [["2.5x", "walk"]], "points": [[2, 10, "A"]], "slider": ["a", 0, 3, 1]}
