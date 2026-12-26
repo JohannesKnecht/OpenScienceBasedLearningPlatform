@@ -46,9 +46,9 @@ async function checkWidth(page) {
     `${page.url().split('#')[0]} is ${content}px wide on a ${width}px screen`,
   )
 }
-const paths = { Today: 'learn', Subjects: 'courses', 'What I can do': 'can' }
+const paths = { Today: 'learn', Courses: 'courses', 'What I can do': 'can' }
 const tabs = (page) => page.getByRole('navigation', { name: 'Primary navigation' })
-/** Before the first lesson there are no tabs. The start page leads to the subjects, and every other page leads back. */
+/** Before the first lesson there are no tabs. The start page leads to the courses, and every other page leads back. */
 async function openTab(page, name) {
   await page.locator('.workspace-topbar').waitFor()
   if (await tabs(page).count()) {
@@ -60,7 +60,7 @@ async function openTab(page, name) {
     if (!page.url().endsWith('#/learn'))
       await page.getByRole('link', { name: '← Start page' }).click()
     await page.waitForURL('**/#/learn')
-    if (name === 'Subjects') await page.getByRole('link', { name: 'Choose a course' }).click()
+    if (name === 'Courses') await page.getByRole('link', { name: 'Choose a course' }).click()
     await page.waitForURL(`**/#/${paths[name]}`)
   }
   await checkWidth(page)
@@ -358,7 +358,7 @@ async function checkSelectionSwitch() {
   await page.getByRole('heading', { name: plain(first.title), exact: true }).waitFor()
   assert.equal(await lesson(), key)
   await page.getByRole('link', { name: 'Close' }).tap()
-  await openTab(page, 'Subjects')
+  await openTab(page, 'Courses')
   await page.getByRole('link', { name: 'Physics', exact: true }).tap()
   const physics = page.locator('[data-program=physics-1]')
   await physics.locator('.toggle').tap()
@@ -370,7 +370,7 @@ async function checkSelectionSwitch() {
   await checkWidth(page)
   await page.reload()
   await page.getByRole('link', { name: 'Close' }).tap()
-  await openTab(page, 'Subjects')
+  await openTab(page, 'Courses')
   await page.getByRole('link', { name: 'Physics', exact: true }).tap()
   const add = page.getByRole('button', { name: 'Add entire program' })
   await add.tap()
@@ -577,7 +577,7 @@ async function checkNarrowScreen() {
   const page = await device(320)
   await page.goto(url)
   await checkMethodPage(page)
-  await openTab(page, 'Subjects')
+  await openTab(page, 'Courses')
   const semester = page.getByRole('region', { name: 'Study programs' })
   const biology = page.getByRole('article', { name: 'Introduction to Biology' })
   await biology.waitFor()
@@ -684,7 +684,7 @@ try {
   })
   await phone.goto(url)
   await checkStart(phone)
-  await openTab(phone, 'Subjects')
+  await openTab(phone, 'Courses')
   await phone.getByRole('button', { name: 'Add course, Engineering Mathematics' }).click()
   await phone.getByRole('link', { name: 'Start learning', exact: true }).waitFor()
   await openPage(phone, 'How topics connect', 'graph')
@@ -709,7 +709,7 @@ try {
   await phone.locator('.start h1').waitFor()
   assert((await phone.locator('.start h1').innerText()).trim())
   await checkStart(phone)
-  await openTab(phone, 'Subjects')
+  await openTab(phone, 'Courses')
   await phone
     .getByRole('button', { name: 'Remove course, Engineering Mathematics', pressed: true })
     .waitFor()

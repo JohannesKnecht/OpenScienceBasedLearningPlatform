@@ -156,15 +156,15 @@ async function journey(width, run, expected) {
     }
   }
   const tabs = page.getByRole('navigation', { name: 'Primary navigation' })
-  const paths = { Today: 'learn', Subjects: 'courses', 'What I can do': 'can' }
-  /** Before the first lesson there are no tabs. The start page leads to the subjects, and every other page leads back. */
+  const paths = { Today: 'learn', Courses: 'courses', 'What I can do': 'can' }
+  /** Before the first lesson there are no tabs. The start page leads to the courses, and every other page leads back. */
   const tab = async (name) => {
     await page.locator('.workspace-topbar').waitFor()
     if (await tabs.count())
       return follow(tabs.getByRole('link', { name, exact: true }), paths[name])
     if (!page.url().endsWith('#/learn'))
       await follow(page.getByRole('link', { name: '← Start page' }), 'learn')
-    if (name === 'Subjects')
+    if (name === 'Courses')
       await follow(page.getByRole('link', { name: 'Choose a course' }), 'courses')
   }
   const widthCheck = async () => {
@@ -222,6 +222,46 @@ test(`${engine.name()} 360px: choose a course and search without scrolling on fi
   })
 })
 
+for (const [de, width, title] of [
+  [true, 320, 'Schulmathematik'],
+  [false, 320, 'Physics I · Mechanics'],
+  [true, 1280, 'Physik I · Mechanik'],
+  [false, 1280, 'School Mathematics'],
+]) {
+  const language = de ? 'German' : 'English'
+  test(`${engine.name()} ${language} ${width}px: choose a course from the menu before the first lesson`, async () => {
+    await journey(width, async ({ page, press, widthCheck }) => {
+      await openLearn(page)
+      if (de) await press(page.getByRole('button', { name: 'Deutsch' }))
+      const menu = page.getByRole('button', { name: de ? 'Menü' : 'Menu', exact: true })
+      const courses = de ? 'Kurse' : 'Courses'
+      await press(menu)
+      await widthCheck()
+      await press(page.getByRole('link', { name: courses, exact: true }))
+      await page.getByRole('heading', { name: courses, exact: true }).waitFor()
+      assert.equal(await menu.getAttribute('aria-expanded'), 'false')
+      await page.getByRole('searchbox').fill(title)
+      await press(page.getByRole('link', { name: title, exact: true }))
+      await page.getByRole('heading', { name: title, exact: true }).waitFor()
+      const add = de ? 'Zum Lernplan hinzufügen' : 'Add to study plan'
+      const added = de ? 'Aus dem Lernplan entfernen' : 'Remove from study plan'
+      const toggle = (name, pressed) => page.getByRole('button', { name, exact: true, pressed })
+      await press(toggle(add, false))
+      await widthCheck()
+      await press(toggle(added, true))
+      await press(toggle(add, false))
+      await toggle(added, true).waitFor()
+      await press(page.getByRole('link', { name: '← ' + courses, exact: true }))
+      const remove = de ? 'Aus dem Plan entfernen: ' : 'Remove from plan, '
+      const chosen = page.getByRole('button', { name: remove + title, exact: true })
+      await chosen.waitFor()
+      await page.reload()
+      await chosen.waitFor()
+      await widthCheck()
+    })
+  })
+}
+
 for (const width of [320, 1280]) {
   test(`${engine.name()} ${width}px: select, mix, remove and reset courses and programs`, async () => {
     await journey(width, async ({ page, press, tab, widthCheck }) => {
@@ -277,7 +317,7 @@ for (const width of [320, 1280]) {
       await chosen('Physics I · Mechanics')
       // The new plan replaces the open round, and its first lesson can be learned.
       assert.notEqual(await begin(), firstTopic)
-      await tab('Subjects')
+      await tab('Courses')
       await press(page.getByRole('link', { name: 'Physics', exact: true }))
       const bulk = page.getByRole('group', { name: 'Entire study program' })
       await press(bulk.getByRole('button', { name: 'Add entire program' }))
@@ -287,7 +327,7 @@ for (const width of [320, 1280]) {
       const all = await plan.count()
       assert(all > 5, 'The whole program is in the plan')
       await widthCheck()
-      await tab('Subjects')
+      await tab('Courses')
       await search.fill('Introduction to Biology')
       await press(page.getByRole('button', { name: 'Add course, Introduction to Biology' }))
       await plan.nth(all).waitFor()
@@ -297,7 +337,7 @@ for (const width of [320, 1280]) {
       await chosen('Introduction to Biology')
       await begin()
       await page.reload()
-      await tab('Subjects')
+      await tab('Courses')
       await chosen('Introduction to Biology')
       await press(page.getByRole('button', { name: 'Clear selection' }))
       assert.equal(await plan.count(), 0)
@@ -305,7 +345,7 @@ for (const width of [320, 1280]) {
       await start(page).waitFor()
       await widthCheck()
       // The default all-program selection must also be focusable directly.
-      await tab('Subjects')
+      await tab('Courses')
       await press(page.getByRole('link', { name: 'Physics', exact: true }))
       await press(bulk.getByRole('button', { name: 'Focus this program' }))
       await bulk.getByRole('button', { name: 'Remove program courses', pressed: true }).waitFor()
@@ -517,6 +557,14 @@ test(`${engine.name()}: a new learner, a wrong answer, the end of a round and th
     await page.getByText('Last seen yesterday').waitFor()
     if (smallCS) await revisitSmallLessons(tools, bar, tabs)
     else await revisitOriginalLesson(tools, bar, tabs)
+    // The catalog stays reachable from the menu after the first lesson.
+    const ideas = () =>
+      page.evaluate(() => JSON.parse(localStorage.getItem('osblp.learning.progress.v1')).ideas)
+    const before = await ideas()
+    await press(page.getByRole('button', { name: 'Menu', exact: true }))
+    await press(page.locator('.menu').getByRole('link', { name: 'Courses', exact: true }))
+    await page.getByRole('searchbox', { name: 'Search courses and topics' }).waitFor()
+    assert.deepEqual(await ideas(), before)
     // The pages about the app stay out of the way, but everybody finds them.
     await press(page.getByRole('button', { name: 'Menu', exact: true }))
     await press(page.getByRole('link', { name: 'Save my progress' }))

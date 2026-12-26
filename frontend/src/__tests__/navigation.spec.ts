@@ -15,13 +15,13 @@ const learned = {
 it('shows three places as soon as the learner has learned something', async () => {
   const app = await openApp('/learn', learned)
   const tabs = app.wrapper.findAll(`${nav} a`)
-  expect(tabs.map((link) => link.text())).toEqual(['Today', 'Subjects', 'What I can do'])
+  expect(tabs.map((link) => link.text())).toEqual(['Today', 'Courses', 'What I can do'])
   const present = () =>
     tabs.filter((link) => link.attributes('aria-current') === 'page').map((link) => link.text())
   expect(present()).toEqual(['Today'])
-  await app.press('Subjects')
+  await app.press('Courses')
   expect(app.path()).toBe('/courses')
-  expect(present()).toEqual(['Subjects'])
+  expect(present()).toEqual(['Courses'])
   await app.press('What I can do')
   expect(app.path()).toBe('/can')
   expect(present()).toEqual(['What I can do'])
@@ -63,11 +63,29 @@ it('takes the message about missing texts away with the page that needs them', a
   await vi.waitFor(() => expect(alert().exists()).toBe(true))
   expect(alert().text()).toContain('Some texts could not be loaded.')
   expect(app.path()).toBe('/learn')
-  await app.press('Subjects')
+  await app.press('Courses')
   expect(app.path()).toBe('/courses')
   expect(alert().exists()).toBe(false)
   app.wrapper.unmount()
 })
+
+it.each([null, learned])(
+  'opens the catalog from the menu at any level of progress (%#)',
+  async (state) => {
+    const app = await openApp('/method', state)
+    const menu = app.wrapper.get('.menu button')
+    await menu.trigger('click')
+    const courses = app.wrapper.get('.menu a[href="/courses"]')
+    expect(courses.text()).toBe('Courses')
+    await courses.trigger('click')
+    await flushPromises()
+    expect(app.path()).toBe('/courses')
+    expect(menu.attributes('aria-expanded')).toBe('false')
+    expect(app.wrapper.get('main h1').text()).toBe('Courses')
+    expect(app.wrapper.get('input[type="search"]').isVisible()).toBe(true)
+    app.wrapper.unmount()
+  },
+)
 
 it('has a menu that closes again', async () => {
   const app = await openApp('/learn')
@@ -116,9 +134,13 @@ it.each([
   {
     host: 'local',
     options: publicOptions,
-    links: ['Save my progress', ...shared, 'The project on GitHub'],
+    links: ['Courses', 'Save my progress', ...shared, 'The project on GitHub'],
   },
-  { host: 'embedded', options: { curriculum: publicOptions.curriculum }, links: shared },
+  {
+    host: 'embedded',
+    options: { curriculum: publicOptions.curriculum },
+    links: ['Courses', ...shared],
+  },
 ])('opens the pages about the app in the $host menu without a change', async (host) => {
   const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
   const save = vi.fn<LearningPersistence['save']>()
