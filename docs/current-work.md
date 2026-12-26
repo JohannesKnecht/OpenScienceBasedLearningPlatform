@@ -1,8 +1,8 @@
 # Current work
 
-This page tells what is published, what is under way and what comes next, so that another person or another coding agent can take over at any time. Every pull request brings it up to date. The rules stand in [AGENTS.md](../AGENTS.md).
+This page is the to-do list of the project. It tells what is published, what is under way and what comes next, so that another person or another coding agent can take over at any time. The version on `main` counts. [AGENTS.md](../AGENTS.md#take-over-and-hand-over) says how to keep it.
 
-Last change: 26 December 2026, after #218.
+Last change: 26 December 2026, 08:00 UTC.
 
 ## What is published
 
@@ -20,13 +20,13 @@ The app and the factory can handle small lessons already. No course with them is
 
 ## Under way
 
-| Work | State |
-| --- | --- |
-| Navigation with three tabs: Today, Subjects, What I can do. Everything else moves into a menu. | Built and tested. A review found faults, which are being repaired. It comes with the next pull request. |
-| Introduction to Computer Science as 589 small lessons and School Mathematics as 555 | English is finished and checked. The German translation is running. Both languages come in one pull request, because German learners would see English otherwise. |
-| Small lessons for the other 456 courses | A [line of courses](course-run.md#a-line-of-courses) works through them. `school-measurement`, `school-society` and `school-geometry` have begun. |
+| Work | Where | State | Next step |
+| --- | --- | --- | --- |
+| Navigation with three tabs: Today, Subjects, What I can do. Everything else moves into a menu. | [#220](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/pull/220), branch `claude/three-tabs` | Built and tested. A review found faults, which the pull request lists. | Repair them, each with a test, and merge |
+| Introduction to Computer Science as 589 small lessons and School Mathematics as 555 | [#221](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/pull/221), branch `claude/small-lessons`, starts from #220 | English is finished and checked. The German translation is running. | Add the German, run all checks and merge. Both languages come together, because German learners would see English otherwise. |
+| Small lessons for the other 456 courses | Not pushed yet, because no course is finished | A [line of courses](course-run.md#a-line-of-courses) works through them. `school-measurement`, `school-society`, `school-geometry` and `cs-number-systems` have begun. | Push each course when it is finished |
 
-The runs of the factory and the finished drafts lie outside the repository, on the machine of the session that made them. If that machine is gone, start the open courses again. Merged work is never affected.
+The runs of unfinished courses lie outside the repository, on the machine of the session that makes them. If that machine is gone, start these courses again. Pushed work is never affected.
 
 ## Go on with the courses
 
