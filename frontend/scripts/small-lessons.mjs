@@ -1,6 +1,7 @@
 /** Work through small lessons in the browser as a learner does. The banks tell the right answers. */
 import { strict as assert } from 'node:assert'
-import { readdirSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { formula } from '../src/lib/figure.ts'
 
 const banks = new URL('../../content/steps/', import.meta.url)
 const translations = new URL('../../content/de/steps/', import.meta.url)
@@ -14,26 +15,34 @@ export const lessonsOf = (course) =>
     steps.map((lesson) => ({ ...lesson, course, row })),
   )
 
-/** The same lessons in German. A translation of an older version does not count. */
+/** Both the small steps and the final task of each topic need a current translation. */
 export function germanLessonsOf(course) {
   const german = read(translations, course)
-  return lessonsOf(course).map((lesson) => {
-    const other = german[lesson.row + '/' + lesson.id]
-    return other?.of === lesson.checked ? { ...lesson, ...other } : lesson
-  })
+  const checked = (key, source) => {
+    const other = german[key]
+    assert(
+      other?.of && other.of === source.checked,
+      `Missing or stale German lesson: ${course}:${key}`,
+    )
+    return other
+  }
+  for (const [row, topic] of Object.entries(read(banks, course))) checked(row, topic)
+  return lessonsOf(course).map((lesson) => ({
+    ...lesson,
+    ...checked(lesson.row + '/' + lesson.id, lesson),
+  }))
 }
 
 /** The larger problems at the end of the topics of a course. They tell whether somebody knows a topic. */
 export const problemsOf = (course) =>
   Object.values(read(banks, course)).flatMap(({ reviews }) => reviews)
 
-/** For each kind of question the first published lesson that has it. */
-export function oneOfEach() {
+/** For each kind of question the first lesson in this course that has it. */
+export function oneOfEach(course) {
   const found = new Map()
-  for (const file of readdirSync(banks).sort())
-    for (const lesson of lessonsOf(file.replace('.json', '')))
-      for (const screen of lesson.screens)
-        if (!found.has(kindOf(screen))) found.set(kindOf(screen), lesson)
+  for (const lesson of lessonsOf(course))
+    for (const screen of lesson.screens)
+      if (!found.has(kindOf(screen))) found.set(kindOf(screen), lesson)
   return new Set(found.values())
 }
 
@@ -62,11 +71,13 @@ async function pick({ press }, options, text) {
 
 /** Which boxes have to be on. The boxes count together, or a formula in a, b, c and d gives the result. */
 function switched({ figure, switch: goal }) {
+  if (figure.kind === 'grid') return Array(goal).fill(true)
   const { boxes, rule } = figure
+  const evaluate = rule && formula(rule)
   const values = (state) => boxes.map(([, value = 1], i) => (state & (1 << i) ? value : 0))
   const total = (state) =>
     rule
-      ? Function(...'abcd', `return ${rule.replace(/\^/g, '**')}`)(...values(state))
+      ? evaluate(Object.fromEntries(values(state).map((n, i) => [String.fromCharCode(97 + i), n])))
       : values(state).reduce((sum, value) => sum + value, 0)
   for (let state = 0; state < 1 << boxes.length; state++)
     if (Math.abs(total(state) - goal) < 1e-9) return boxes.map((_, i) => !!(state & (1 << i)))
@@ -115,7 +126,7 @@ export async function solve(tools, item, question, words) {
     await check()
   } else {
     // The sliders below the figure do the same as a finger on it.
-    for (const [i, value] of [question.place].flat().entries())
+    for (const [i, value] of [question.place.at].flat().entries())
       await item
         .getByRole('slider')
         .nth(i)
@@ -179,6 +190,8 @@ export const english = {
   can: 'Now you can',
   unknown: 'I don’t know yet',
   way: 'The way to the answer',
+  done: 'Done for today',
+  rest: 'See you tomorrow.',
 }
 export const german = {
   next: 'Weiter',
@@ -189,6 +202,8 @@ export const german = {
   can: 'Das kannst du jetzt',
   unknown: 'Das weiß ich noch nicht',
   way: 'Der Weg zur Antwort',
+  done: 'Fertig für heute',
+  rest: 'Bis morgen.',
 }
 
 /** Work through the small lesson on the page and solve its problem alone. With `misses` the learner errs on the way. */
