@@ -1,13 +1,19 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useLearningWorkspace } from '../lib/workspace'
-import { useRoute } from 'vue-router'
+import type { Track } from '../content/model'
 import { t } from '../lib/language'
 import SubjectArt, { fieldArt } from './SubjectArt.vue'
 
 const { catalog, progress } = useLearningWorkspace()
-const route = useRoute()
-const fields = catalog.allTracks.filter((track) => track.tags.includes('first-semester'))
+const props = defineProps<{ fields: Track[]; selected?: Track }>()
+const expanded = ref(false)
+// On a phone the chosen program would otherwise be off the right edge after navigation.
+const programs = computed(() =>
+  props.selected
+    ? [props.selected, ...props.fields.filter((item) => item !== props.selected)]
+    : props.fields,
+)
 /** All lessons of a program, the small ones included. */
 const count = (id: string) =>
   [
@@ -16,12 +22,8 @@ const count = (id: string) =>
       .flatMap((course) => course.units ?? []),
     ...catalog.getTrackCourses(id).flatMap((course) => catalog.getOrderedCourseLessons(course.id)),
   ].reduce((n, row) => n + (row.size ?? 1), 0)
-const selected = computed(() => fields.find((track) => track.id === route.query.field))
 const selection = computed(() =>
-  selected.value ? progress.programSelection(selected.value.id) : null,
-)
-const courses = computed(() =>
-  selected.value ? catalog.getTrackCourses(selected.value.id) : catalog.allCourses,
+  props.selected ? progress.programSelection(props.selected.id) : null,
 )
 </script>
 
@@ -31,11 +33,42 @@ const courses = computed(() =>
       <h2 id="study-fields">{{ t('Study programs') }}</h2>
       <RouterLink v-if="selected" to="/courses">{{ t('All programs') }}</RouterLink>
     </div>
-    <p class="muted">
-      {{
-        t('Choose a program or search all courses below. You can mix subjects in the same session.')
-      }}
-    </p>
+    <div id="program-tiles" class="fields" :class="{ expanded }">
+      <RouterLink
+        v-for="field in programs"
+        :key="field.id"
+        :to="{ name: 'courses', query: selected === field ? {} : { field: field.id } }"
+        :class="{ chosen: selected === field }"
+        :aria-current="selected === field ? 'true' : undefined"
+        :data-field="field.id"
+      >
+        <SubjectArt :subject="fieldArt(field)" />
+        <span
+          >{{ field.title
+          }}<small aria-hidden="true">{{ t('{n} lessons', { n: count(field.id) }) }}</small></span
+        >
+      </RouterLink>
+    </div>
+    <button
+      type="button"
+      class="show-programs"
+      aria-controls="program-tiles"
+      :aria-expanded="expanded"
+      @click="expanded = !expanded"
+    >
+      {{ expanded ? t('Show fewer programs') : t('Show all {n} programs', { n: fields.length }) }}
+      <svg
+        aria-hidden="true"
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path d="m3 6 5 5 5-5" />
+      </svg>
+    </button>
     <div
       v-if="selected && selection"
       class="program-selection"
@@ -77,24 +110,7 @@ const courses = computed(() =>
         }}
       </button>
     </div>
-    <div class="fields">
-      <RouterLink
-        v-for="field in fields"
-        :key="field.id"
-        :to="{ name: 'courses', query: selected === field ? {} : { field: field.id } }"
-        :class="{ chosen: selected === field }"
-        :aria-current="selected === field ? 'true' : undefined"
-        :data-field="field.id"
-      >
-        <SubjectArt :subject="fieldArt(field)" />
-        <span
-          >{{ field.title
-          }}<small aria-hidden="true">{{ t('{n} lessons', { n: count(field.id) }) }}</small></span
-        >
-      </RouterLink>
-    </div>
   </section>
-  <slot :courses="courses" :field="selected" />
 </template>
 <style scoped>
 small {
@@ -113,6 +129,7 @@ section {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
+  margin-bottom: 8px;
 }
 h2 {
   font-size: 21px;
@@ -122,7 +139,6 @@ h2 {
   font-weight: 650;
 }
 .muted {
-  margin: 6px 0 15px;
   font-size: 14px;
 }
 .program-selection {
@@ -135,7 +151,7 @@ h2 {
   border: 1px solid var(--color-border);
   border-radius: 14px;
   background: var(--color-surface);
-  margin-bottom: 14px;
+  margin-top: 12px;
 }
 .program-selection p {
   margin: 4px 0 0;
@@ -157,7 +173,7 @@ h2 {
   border-radius: 17px;
   background: white;
   border: 1px solid var(--color-border);
-  padding: 12px 10px;
+  padding: 8px;
   font-size: 14px;
   font-weight: 720;
   line-height: 1.26;
@@ -166,7 +182,7 @@ h2 {
   hyphens: auto;
   overflow-wrap: anywhere;
   text-wrap: balance;
-  min-height: 72px;
+  min-height: 60px;
 }
 .fields a:hover {
   border-color: var(--color-accent);
@@ -178,7 +194,7 @@ h2 {
 }
 .fields svg {
   flex: none;
-  width: 45px;
+  width: 36px;
 }
 @container (min-width: 860px) {
   .fields {
@@ -188,11 +204,41 @@ h2 {
     gap: 8px;
     padding: 10px;
   }
-  .fields svg {
-    width: 36px;
-  }
+}
+.show-programs {
+  display: none;
 }
 @container (max-width: 760px) {
+  .fields:not(.expanded) {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    margin: -6px;
+    padding: 6px;
+  }
+  .fields:not(.expanded) a {
+    flex-basis: min(174px, 72%);
+  }
+  .show-programs {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    width: 100%;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    color: var(--color-accent-strong);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .show-programs[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+  .show-programs:hover {
+    text-decoration: underline;
+  }
   .fields {
     --columns: 3;
   }

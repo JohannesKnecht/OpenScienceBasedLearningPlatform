@@ -127,3 +127,17 @@ it('makes the recommended first semester part of the same searchable program', a
   expect(view.find('[data-course="computer-science"]').exists()).toBe(false)
   view.unmount()
 })
+
+it('puts a matching course name ahead of mentions in lessons across the catalog', async () => {
+  const { view } = await openProgram()
+  await view.setProps({ fieldId: undefined })
+  await view.get('input').setValue('computer science')
+  expect(view.get('article').attributes('data-program')).toBe('computer-science')
+  await view.get('input').setValue('  Physics I   Mechanics ')
+  expect(view.get('article').attributes('data-program')).toBe('physics-1')
+  await view.get('input').setValue('Algorithms')
+  expect(view.get('article h2').text()).toMatch(/Algorithms/i)
+  await view.get('input').setValue('   ')
+  expect(view.get('article').attributes('data-program')).toBe('computer-science')
+  view.unmount()
+})

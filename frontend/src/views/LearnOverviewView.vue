@@ -188,6 +188,22 @@ function reset() {
               : t('Start')
         }}
       </button>
+      <!-- Once a lesson is complete, the tabs give direct access to the catalog. -->
+      <RouterLink v-if="next && !learned" class="ui-button course-choice" to="/courses">
+        <svg
+          aria-hidden="true"
+          width="21"
+          height="21"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+        >
+          <path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14" />
+        </svg>
+        {{ t('Choose a course') }}
+      </RouterLink>
     </article>
     <p v-if="change" class="goal">
       {{ t('You have finished “{before}”. Now comes “{title}”.', change) }}
@@ -217,10 +233,6 @@ function reset() {
       }}
       <strong><StudyText :text="next.can" /></strong>
     </p>
-    <!-- Later the tabs lead there. -->
-    <RouterLink v-if="next && !learned" class="others" to="/courses">{{
-      t('Choose another subject')
-    }}</RouterLink>
     <RouterLink v-if="fresh && hasBackup" class="others" to="/backup">{{
       t('I was here before')
     }}</RouterLink>
@@ -262,7 +274,7 @@ function reset() {
   overflow-wrap: anywhere;
 }
 .journey {
-  width: min(62%, 230px);
+  width: min(48%, 200px);
   margin-bottom: 6px;
 }
 .start .eyebrow {
@@ -281,6 +293,21 @@ function reset() {
   min-height: 54px;
   margin-top: 12px;
   font-size: 17px;
+}
+.start .course-choice {
+  margin-top: 4px;
+  gap: 9px;
+  color: white;
+  border: 1px solid #a6d6c3;
+  background: transparent;
+  font-weight: 700;
+}
+.start .course-choice:hover {
+  background: #ffffff19;
+}
+.start .course-choice:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
 }
 .start .primary {
   border: 0;

@@ -43,7 +43,7 @@ it('asks a new learner for no decision, but every other page has a way back', as
   const app = await openApp('/learn')
   expect(app.wrapper.find(nav).exists()).toBe(false)
   expect(app.wrapper.get('.workspace-brand').text()).not.toContain('Start page')
-  await app.press('Choose another subject')
+  await app.press('Choose a course')
   expect(app.path()).toBe('/courses')
   expect(app.wrapper.find(nav).exists()).toBe(false)
   await app.press('← Start page')
