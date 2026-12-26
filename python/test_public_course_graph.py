@@ -9,16 +9,6 @@ from osblp.graph import prerequisite_closure, redundant_prerequisites
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def keys(value):
-    """Every name of a field in this document. In a list of words the names are words."""
-    if isinstance(value, dict):
-        yield from value
-        value = [part for key, part in value.items() if key not in ("teaches", "words")]
-    if isinstance(value, list):
-        for part in value:
-            yield from keys(part)
-
-
 class PublicCourseGraph(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -36,14 +26,14 @@ class PublicCourseGraph(unittest.TestCase):
         self.assertEqual(document["flashcards"], [
             {key: value for key, value in card.items() if key != "source"} for card in bank["cards"]
         ])
-        self.assertFalse({"source", "project"} & set(keys(document)))
-        self.assertNotRegex(json.dumps(document), r'https?://')
+        self.assertNotRegex(json.dumps(document), r'"(?:source|project)":|https?://')
         self.assertIn("source", self.workspace["lessons"][0]["metadata"])
 
     def test_examples_need_prior_skills_not_just_topical_neighbors(self):
         self.assertIn("value-types", self.ancestors["input-conversion"])
-        self.assertLessEqual({"list-slices", "list-updates"}, self.ancestors["list-aliases"])
-        self.assertLessEqual({"dictionaries", "conditionals"}, self.ancestors["key-membership"])
+        self.assertEqual(set(self.graph["list-aliases"]), {"list-slices", "list-updates"})
+        self.assertEqual(set(self.graph["key-membership"]), {"dictionaries", "conditionals"})
+        self.assertNotIn("loops", self.ancestors["while-loops"])
         self.assertEqual(redundant_prerequisites(self.graph, ancestors=self.ancestors), {})
 
     def test_capstone_follows_real_file_accounting_and_design_skills(self):

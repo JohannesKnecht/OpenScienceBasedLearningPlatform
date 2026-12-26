@@ -8,7 +8,7 @@ A structural inventory and review suggestions. A clean row does not establish ac
 
 | Lessons in a course | Under 10 | 10–24 | 25–49 | 50–99 | 100–149 | 150–199 | 200+ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Courses | 329 | 97 | 13 | 6 | 2 | 2 | 9 |
+| Courses | 329 | 97 | 14 | 6 | 2 | 2 | 8 |
 
 A lesson counts in the last column when it has a recorded introduction, a guided example, a separate review and an explicit application target. The target still requires a reader to verify the reasoning.
 
@@ -28,8 +28,8 @@ A lesson counts in the last column when it has a recorded introduction, a guided
 | physics | 31 | 29 | 157 | 219 | 5 | 4–62 | 81 |
 | psychology | 32 | 25 | 136 | 200 | 5 | 4–25 | 64 |
 | school | 13 | 0 | 0 | 179 | 14 | 12–16 | 12 |
-| shared courses | 27 | 10 | 34 | 1637 | 14 | 6–636 | 1403 |
-| All | 458 | 329 | 1775 | 7137 | 5 | 4–636 | 4815 |
+| shared courses | 27 | 10 | 34 | 1048 | 14 | 6–595 | 813 |
+| All | 458 | 329 | 1775 | 6548 | 5 | 4–595 | 4225 |
 
 The final three columns count review suggestions. Inspect the specific evidence and proposed repair in the JSON report. A compact course may omit topics entirely. Compare its independent learning goals before assessing readiness.
 
@@ -472,7 +472,7 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Calculus I | 30 | 30 | 30 | 30 | 166 | 0 | 0 | 0 |
 | Introduction to Chemistry | 7 | 7 | 7 | 3 | 34 | 0 | 0 | 0 |
 | Introduction to Civil Engineering | 6 | 6 | 6 | 3 | 25 | 0 | 0 | 0 |
-| Introduction to Computer Science | 636 | 636 | 636 | 609 | 1963 | 0 | 0 | 5 |
+| Introduction to Computer Science | 47 | 47 | 47 | 20 | 196 | 0 | 0 | 1 |
 | Data Science I | 10 | 10 | 10 | 7 | 41 | 0 | 0 | 0 |
 | Discrete Mathematics | 33 | 33 | 33 | 33 | 187 | 0 | 0 | 0 |
 | Principles of Economics | 10 | 10 | 10 | 7 | 41 | 0 | 0 | 0 |

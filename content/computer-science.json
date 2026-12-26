@@ -5,8 +5,7 @@
     "shortTitle": "Binary representation",
     "objective": "Convert between unsigned binary and decimal and check whether a value fits.",
     "prerequisites": [
-      "capstone-python",
-      "school-variable"
+      "program"
     ],
     "estimatedMinutes": 12,
     "source": {
@@ -18,71 +17,97 @@
         "term": "Bit",
         "meaning": "One binary digit with value 0 or 1.",
         "question": "Which values can one binary digit hold?",
-        "answer": "0 or 1.",
-        "wrong": [
-          "1 or 2.",
-          "0 to 9."
-        ]
+        "answer": "0 or 1."
       },
       {
         "term": "Unsigned binary",
         "meaning": "A way to represent nonnegative whole numbers using zeros and ones.",
-        "question": "Which whole numbers can unsigned binary write if there are enough bits?",
-        "answer": "Zero and all positive whole numbers.",
-        "wrong": [
-          "Only positive whole numbers, not zero.",
-          "All whole numbers and their opposites."
-        ]
+        "question": "Which whole numbers can unsigned binary represent if enough bits are available?",
+        "answer": "All nonnegative whole numbers."
       }
     ],
+    "introduction": "A ticket scanner sends a row of zeros and ones. How can the receiver tell whether the row means thirteen or thirty-one? Both machines need to agree on a rule for reading the digits.",
+    "explanation": [
+      "A digit is one written number sign. In 25 the 2 counts tens and the 5 counts ones. A computer can use just two signs, 0 and 1. This way of writing numbers is called binary. A register is a small place in the computer that keeps a row of these signs.",
+      "A register holds a fixed number of bits. In unsigned binary, the weights double from right to left. In an unsigned register with four positions, write the weights 8, 4, 2, 1 above the digits from left to right. A 1 keeps a weight and a 0 skips it. So 0101 means 4 + 1 = 5.",
+      "To work backwards, start at the largest weight. If it fits the amount left, write 1 and subtract the weight. Otherwise write 0. Keep every position, including zeros.",
+      "Adding a bit gives each old pattern two possibilities. For n bits there are 2ⁿ patterns, meaning 2 multiplied by itself n times. Zero takes one of them, so the largest unsigned value is 2ⁿ − 1."
+    ],
+    "example": {
+      "prompt": "Encode 13 in a four-bit register. Use weights 8, 4, 2, 1 in that order.",
+      "steps": [
+        "Eight fits, so the first digit is 1. Subtract 8 from 13.",
+        "Four fits in the remaining 5. Take it, leaving 1.",
+        "Skip 2 and take 1. Check the sum of the selected weights. It is 8 + 4 + 1 = 13."
+      ],
+      "trace": [
+        {
+          "instruction": "Choose the 8 digit",
+          "label": "Amount left",
+          "result": "5",
+          "alternative": "13"
+        },
+        {
+          "instruction": "Choose the 4 digit",
+          "label": "First two digits",
+          "result": "11",
+          "alternative": "10"
+        },
+        {
+          "instruction": "Consider the 2 and 1 digits",
+          "label": "Complete pattern",
+          "result": "1101",
+          "alternative": "1110"
+        }
+      ]
+    },
     "practice": [
       {
-        "prompt": "Which number does the row 10110 stand for in unsigned binary?",
+        "prompt": "Decode unsigned 10110.",
         "choices": [
           "22",
           "11",
           "26"
         ],
-        "explanation": "The weights for five places are 16, 8, 4, 2, 1.\nThe ones stand below 16, 4 and 2.\n16 + 4 + 2 = 22"
+        "explanation": "The five positions carry 16, 8, 4, 2, 1. The ones select 16 + 4 + 2 = 22."
       },
       {
-        "prompt": "Which row of five bits stands for nine in unsigned binary?",
+        "prompt": "Which five-bit pattern represents nine?",
         "choices": [
           "01001",
           "10010",
           "01010"
         ],
-        "explanation": "The weights are 16, 8, 4, 2, 1.\n16 does not fit into 9: 0.\n8 fits: 1, and 1 is left.\n4 and 2 do not fit: 0 and 0.\n1 fits: 1.\nThe row is 01001. The 0 on the left fills the fifth place."
+        "explanation": "Nine is eight plus one. The leading zero fills the register."
       },
       {
-        "prompt": "Each station needs a different label of bits. All labels have the same length. What is the smallest number of bits per label for 33 stations?",
+        "prompt": "Each station needs a different label of the same length. What is the smallest number of bits per label for 33 stations?",
         "choices": [
           "6",
           "5",
           "33"
         ],
-        "explanation": "Five bits make 2⁵ = 32 patterns. That is one too few.\nSix bits make 2⁶ = 64 patterns. That is enough.\nThe smallest number of bits is 6."
+        "explanation": "Five positions give only 32 patterns. Six give 64."
       }
     ],
     "review": {
-      "prompt": "A machine sends a number in six bits, in unsigned binary. All six bits are 1. Which number is it?",
+      "prompt": "A sensor sends all ones in an unsigned six-bit field. What is the reading?",
       "choices": [
         "63",
         "64",
         "32"
       ],
-      "explanation": "Six bits make 2⁶ = 64 patterns.\nThe first one stands for 0, so the last one stands for 64 − 1 = 63.\nThe weights give the same: 32 + 16 + 8 + 4 + 2 + 1 = 63."
+      "explanation": "Six bits have 64 patterns. The first represents zero, so the last gives 63. Adding 32 + 16 + 8 + 4 + 2 + 1 gives the same answer."
     },
     "diagnostic": {
-      "prompt": "You append a 0 on the right of 101 in unsigned binary. There are enough places. How many times as large is the new value?",
+      "prompt": "What happens to the unsigned value of 101 if you append a zero on the right with enough space?",
       "choices": [
-        "2",
-        "1",
-        "10"
+        "It doubles",
+        "It stays fixed",
+        "It increases by one"
       ],
-      "explanation": "101 is worth 4 + 1 = 5.\n1010 is worth 8 + 2 = 10.\nEach 1 moved to twice its old weight.\nThe new value is 2 times as large."
-    },
-    "lesson": "In unsigned binary each 1 counts the weight of its place. n bits make 2ⁿ patterns, and the largest value is 2ⁿ − 1."
+      "explanation": "Each active digit moves to twice its previous weight."
+    }
   },
   {
     "id": "cs-logic",
@@ -90,7 +115,7 @@
     "shortTitle": "Logic equivalence",
     "objective": "Prove two Boolean rules equivalent or produce one counterexample.",
     "prerequisites": [
-      "cs-bits"
+      "booleans"
     ],
     "estimatedMinutes": 12,
     "source": {
@@ -102,33 +127,55 @@
         "term": "Truth table",
         "meaning": "A table showing a result for each possible combination of inputs.",
         "question": "What does one row of a truth table show?",
-        "answer": "The result for one input combination.",
-        "wrong": [
-          "The results for all input combinations.",
-          "The number of input combinations."
-        ]
+        "answer": "The result for one input combination."
       },
       {
         "term": "Logical equivalence",
         "meaning": "Two rules give the same result for every allowed input.",
         "question": "What must two rules do to be logically equivalent?",
-        "answer": "Give the same result for every allowed input.",
-        "wrong": [
-          "Give the same result for one allowed input.",
-          "Give the result True for every allowed input."
-        ]
+        "answer": "Give identical results for every allowed input."
       },
       {
         "term": "Counterexample",
         "meaning": "An allowed case in which a general claim fails.",
         "question": "What makes an input a counterexample to a general claim?",
-        "answer": "The input is allowed but the claim fails.",
-        "wrong": [
-          "The input is allowed and the claim holds.",
-          "The input is not allowed and the claim fails."
-        ]
+        "answer": "The input is allowed but the claim fails."
       }
     ],
+    "introduction": "Two tests can agree on familiar inputs and still give different access decisions.",
+    "explanation": [
+      "With inputs A and B, list the pairs (False, False), (False, True), (True, False) and (True, True). Each extra independent Boolean input doubles the number of rows.",
+      "Add one result column per rule. Evaluate parentheses first. To prove equivalence by a table, compare every row. To disprove it, stop at the first disagreement.",
+      "For example, (A OR B) fails only when both inputs are false. So NOT (A OR B) has the same result as (NOT A) AND (NOT B). Try reversing AND and OR in both expressions."
+    ],
+    "example": {
+      "prompt": "Does NOT (A AND B) always agree with (NOT A) AND (NOT B)? Try A true and B false.",
+      "steps": [
+        "AND needs both inputs true. B is false.",
+        "NOT reverses the result of the entire expression.",
+        "NOT A is false and NOT B is true. AND gives false, so this row disproves equivalence."
+      ],
+      "trace": [
+        {
+          "instruction": "A AND B",
+          "label": "Result",
+          "result": "False",
+          "alternative": "True"
+        },
+        {
+          "instruction": "NOT (A AND B)",
+          "label": "Left side",
+          "result": "True",
+          "alternative": "False"
+        },
+        {
+          "instruction": "(NOT A) AND (NOT B)",
+          "label": "Right side",
+          "result": "False",
+          "alternative": "True"
+        }
+      ]
+    },
     "practice": [
       {
         "prompt": "A door opens if either a badge or a code works, including when both work. When does it stay shut?",
@@ -137,46 +184,45 @@
           "Exactly one works",
           "Both work"
         ],
-        "explanation": "The rule for opening is badge OR code.\nOR gives True as soon as one of the two works.\nIt gives False only when neither works.\nSo only then the door stays shut."
+        "explanation": "When even one credential works, OR gives true. Only two failed credentials leave the door shut."
       },
       {
-        "prompt": "In which row do A OR B and A AND B give different results?",
+        "prompt": "Which row separates A OR B from A AND B?",
         "choices": [
           "A true, B false",
           "Both true",
           "Both false"
         ],
-        "explanation": "Both true: OR gives True and AND gives True.\nBoth false: OR gives False and AND gives False.\nA true, B false: OR gives True, but AND gives False.\nSo this row shows the difference."
+        "explanation": "One true input satisfies OR but leaves AND false."
       },
       {
-        "prompt": "A rule has three Boolean inputs, and every combination of them is possible. How many rows does its truth table need?",
+        "prompt": "How many rows cover three independent Boolean inputs?",
         "choices": [
           "8",
           "6",
           "3"
         ],
-        "explanation": "One input gives 2 rows.\nEach further input doubles the number of rows.\nTwo inputs give 4 rows.\nThree inputs give 8 rows."
+        "explanation": "Each additional input doubles the number of cases."
       }
     ],
     "review": {
-      "prompt": "A program rejects a form exactly when NOT (paid AND signed) is True. Unpaid means NOT paid. Unsigned means NOT signed. Which rule rejects exactly the same forms?",
+      "prompt": "A test rejects exactly when NOT (paid AND signed). Which condition also rejects?",
       "choices": [
         "Unpaid OR unsigned",
         "Unpaid AND unsigned",
         "Paid OR signed"
       ],
-      "explanation": "A form is fine only if it is paid and also signed.\nSo it is rejected if at least one of the two is missing.\nA missing payment is enough. A missing signature is enough. Both missing is enough too.\nThat is unpaid OR unsigned."
+      "explanation": "The payment and signature must both be present to avoid rejection. A missing payment alone, a missing signature alone or both missing are enough to reject."
     },
     "diagnostic": {
-      "prompt": "Two rules have ten possible inputs. They agree for nine of them and differ for the last one. What do you know about the rules?",
+      "prompt": "Two rules agree for nine cases out of ten possible inputs and differ on the last. What follows?",
       "choices": [
-        "They are not equivalent",
+        "They are inequivalent",
         "They are equivalent",
         "More cases are needed"
       ],
-      "explanation": "Equivalent rules agree for every possible input.\nThe last input gives a difference.\nIt is a counterexample, and one is enough.\nSo the rules are not equivalent."
-    },
-    "lesson": "To show that two rules are equivalent, compare every row. To show that they are not, one row with a difference is enough."
+      "explanation": "One disagreement is a complete counterexample."
+    }
   },
   {
     "id": "cs-proof",
@@ -184,7 +230,8 @@
     "shortTitle": "Loop invariants",
     "objective": "Prove the result of a loop and show that it stops.",
     "prerequisites": [
-      "cs-logic"
+      "while-loops",
+      "lists"
     ],
     "estimatedMinutes": 12,
     "source": {
@@ -196,71 +243,104 @@
         "term": "Loop invariant",
         "meaning": "A claim that holds at every loop test, including the final one.",
         "question": "How often must a loop invariant hold at the loop test?",
-        "answer": "At every test, including the final one.",
-        "wrong": [
-          "At every test, except the final one.",
-          "At the first test and the final one only."
-        ]
+        "answer": "At every test, including the final one."
       },
       {
         "term": "Termination measure",
         "meaning": "A nonnegative integer that strictly decreases on each pass through a loop.",
         "question": "How must a nonnegative integer change to show that a loop eventually stops?",
-        "answer": "It must get smaller on every pass.",
-        "wrong": [
-          "It must get bigger on every pass.",
-          "It must get smaller on some passes."
-        ]
+        "answer": "It must strictly decrease on every pass."
       }
     ],
+    "introduction": "A successful trace covers one input. A proof must account for every allowed input, including an empty list.",
+    "explanation": [
+      "Let n be the length of a list and i the number of entries processed. The first i entries form a prefix. At i = 0 that prefix is empty.",
+      "For a proof, first establish the claim before the loop. Then assume it holds at a test that lets the loop run. Show that one pass restores the claim for the next test.",
+      "When the test becomes false, combine that fact with the invariant to show that the result is correct. Make sure the proof covers a loop that never starts.",
+      "Finally, prove the loop reaches an exit. A nonnegative whole number cannot keep shrinking by at least one forever. A claim can stay true in an infinite loop, so preservation alone is insufficient."
+    ],
+    "example": {
+      "prompt": "Why does this program add every entry of any finite list of integers exactly once?\nn = len(a)\ni = 0\ntotal = 0\nwhile i < n:\n    total = total + a[i]\n    i = i + 1",
+      "steps": [
+        "The invariant is that 0 ≤ i ≤ n and total equals the sum of the first i entries. Before the first test i = 0, so total = 0 is the sum of an empty prefix.",
+        "The first i entries end just before index i. The test makes a[i] a valid entry. Adding it and increasing i by one restores the invariant for the next test.",
+        "Every pass decreases n − i by one and leaves it nonnegative. This must stop. The sum could rise, fall or stay fixed depending on the entries.",
+        "A failed test gives i ≥ n and the invariant gives i ≤ n. Thus i = n, so the sum covers all n entries. For an empty list the first test already fails with i = n = 0."
+      ],
+      "trace": [
+        {
+          "instruction": "Inspect the first test",
+          "label": "Entries covered by total",
+          "result": "None",
+          "alternative": "First entry"
+        },
+        {
+          "instruction": "Assume the invariant and i < n",
+          "label": "Entry added on this pass",
+          "result": "a[i]",
+          "alternative": "a[i + 1]"
+        },
+        {
+          "instruction": "Look for a quantity that always falls",
+          "label": "Termination measure",
+          "result": "n − i",
+          "alternative": "total"
+        },
+        {
+          "instruction": "Combine the failed test with the invariant",
+          "label": "Value of i at exit",
+          "result": "n",
+          "alternative": "n − 1"
+        }
+      ]
+    },
     "practice": [
       {
-        "prompt": "A loop counts the negative entries among the first i entries of a list. Which count makes this claim true at i = 0?",
+        "prompt": "A loop counts negative entries in the first i positions. At i = 0 which count establishes the claim?",
         "choices": [
           "0",
           "1",
           "Length of the list"
         ],
-        "explanation": "At i = 0 the prefix is empty.\nThe empty prefix holds no negative entries.\nSo the count is 0."
+        "explanation": "The empty prefix contains no negatives."
       },
       {
-        "prompt": "At each loop test total should be the sum of the first i entries. But a pass first raises i by one and only then adds a[i]. What goes wrong in the first pass when i starts at 0 and the list has at least two entries?",
+        "prompt": "Before a pass, total is the sum of the first i entries. The update increments i and only then adds a[i]. What goes wrong on the first pass when i starts at zero and the list has at least two entries?",
         "choices": [
           "It skips the first entry",
           "It adds the first entry twice",
           "It never changes i"
         ],
-        "explanation": "Index 0 holds the first entry.\nThe pass raises i to 1 before it reads, so it reads a[1].\nFor [4, 8] total becomes 8.\nThe sum of the first 1 entries is 4."
+        "explanation": "Index 0 holds the first entry. Incrementing i before the read starts at index 1. For [4, 8] this gives 8 where the one-entry sum should be 4."
       },
       {
-        "prompt": "A loop starts with i = 0 and runs while i is below 20. Each pass raises i by one. Which value proves termination?",
+        "prompt": "While i is below 20 it increases by one from zero. Which quantity proves termination?",
         "choices": [
           "20 − i",
           "20 + i",
           "20"
         ],
-        "explanation": "20 − i is the remaining distance.\nIt starts at 20 and loses 1 in every pass.\nIt never falls below 0, so the loop must stop."
+        "explanation": "The remaining distance falls strictly to zero."
       }
     ],
     "review": {
-      "prompt": "At each loop test 0 ≤ i ≤ n holds, and count is the number of positive entries among the first i entries. The list has n entries. The loop ends because i < n is false. What follows?",
+      "prompt": "At each test, 0 ≤ i ≤ n and count is the number of positive entries among the first i items. The loop ends because i < n is false. What follows?",
       "choices": [
         "The count covers all n entries",
         "Exactly one entry remains unchecked",
         "Every entry is positive"
       ],
-      "explanation": "The false test gives i ≥ n.\nTogether with i ≤ n this gives i = n.\nSo the claim now speaks about the whole list."
+      "explanation": "The failed test gives i ≥ n. Together with i ≤ n this forces i = n. The claim now describes the whole list."
     },
     "diagnostic": {
-      "prompt": "A loop runs while x > 0. It starts with a positive x, and no pass changes x. So the claim x ≥ 0 is preserved. What is missing?",
+      "prompt": "A loop preserves x ≥ 0 by leaving x unchanged while x > 0. What is missing for a positive start?",
       "choices": [
-        "Progress toward the end",
-        "A claim that holds at the start",
+        "Progress toward exit",
+        "Initialization of the claim",
         "A negative input"
       ],
-      "explanation": "The claim holds at the start and stays true.\nBut x never changes, so x > 0 stays true.\nThe loop never ends, because no pass makes progress."
-    },
-    "lesson": "Prove that the claim holds at the start and that each pass preserves it. Show that the loop stops. Then the claim and the false test together give the result."
+      "explanation": "The condition stays true indefinitely despite preservation."
+    }
   },
   {
     "id": "cs-cost",
@@ -268,7 +348,7 @@
     "shortTitle": "Growth of running time",
     "objective": "Classify running time from a count of constant-cost operations.",
     "prerequisites": [
-      "cs-proof"
+      "loops"
     ],
     "estimatedMinutes": 12,
     "source": {
@@ -280,71 +360,96 @@
         "term": "Tight bound",
         "meaning": "The cost lies between two positive constant multiples of f(n) for sufficiently large n.",
         "question": "What does a tight bound Θ(f(n)) say about a cost for sufficiently large n?",
-        "answer": "It stays between two positive constant multiples of f(n).",
-        "wrong": [
-          "It is always exactly equal to f(n) from some size on.",
-          "It always stays below f(n) itself, however large n gets."
-        ]
+        "answer": "It stays between two positive constant multiples of f(n)."
       },
       {
         "term": "Base-two logarithm",
         "meaning": "The power to which two must be raised to give n.",
-        "question": "What does log₂ n mean for positive n?",
-        "answer": "The exponent that 2 needs to give n.",
-        "wrong": [
-          "The exponent that n needs to give 2.",
-          "The number that must be doubled to give n."
-        ]
+        "question": "What does log₂ n mean for positive n?"
       }
     ],
+    "introduction": "Compare work as input size n grows. Count elementary operations under a fixed cost model, independently of processor speed.",
+    "explanation": [
+      "Let n count input entries. Write f(n) for a rule such as n or n² that gives a number for each input size. The symbol Θ(f(n)) describes costs that grow at the same rate as f(n). Suppose each comparison takes one unit of work. A fixed positive number of comparisons costs Θ(1), while comparing every entry once costs Θ(n).",
+      "For consecutive phases add their counts. Inside a loop, count the inner work on each pass. If it stays the same on every pass, multiply the two counts. If it varies, add the actual counts.",
+      "Removing half the candidates at a time gives a different pattern. Start at 16 and the sizes go 8, 4, 2, 1. Four halvings undo four doublings, so the count grows like log₂ n.",
+      "A tight bound describes growth, so fixed factors can change the time measured on a clock without changing the class. To justify dropping a smaller term, bound the whole expression on both sides."
+    ],
+    "example": {
+      "prompt": "Two lists each have n entries. A program checks every pair consisting of one entry from each list, then scans the first list once. Count one unit per pair and one per entry scanned. How does the work grow?",
+      "steps": [
+        "Each of n choices from the first list has n partners in the second. With three entries per list that gives nine pairs. Two separate scans would visit just six entries.",
+        "The final scan runs once after all pairs have been checked. Add its n units to n². Multiplication by n would mean repeating that scan for every pair.",
+        "For n ≥ 1 we have n ≤ n². The work lies between n² and 2n². Both bounds grow quadratically, so the last scan does not change the growth class."
+      ],
+      "trace": [
+        {
+          "instruction": "Count the pair checks",
+          "label": "Number of pairs",
+          "result": "n²",
+          "alternative": "2n"
+        },
+        {
+          "instruction": "Include the final scan",
+          "label": "Total work",
+          "result": "n² + n",
+          "alternative": "n³"
+        },
+        {
+          "instruction": "Compare with a constant multiple of n²",
+          "label": "Tight bound",
+          "result": "Θ(n²)",
+          "alternative": "Θ(n)"
+        }
+      ]
+    },
     "practice": [
       {
-        "prompt": "Which tight bound describes 7n + 20 operations?",
+        "prompt": "Which tight bound describes 7n + 20 steps?",
         "choices": [
           "Θ(n)",
           "Θ(1)",
           "Θ(n²)"
         ],
-        "explanation": "For n ≥ 1 we have 20 ≤ 20n.\n7n ≤ 7n + 20 ≤ 7n + 20n = 27n\nThe cost lies between 7n and 27n. Both are constant multiples of n, so the bound is Θ(n)."
+        "explanation": "For n ≥ 1, the cost is at least 7n and at most 27n because 20 ≤ 20n. Both bounds are constant multiples of n."
       },
       {
-        "prompt": "A program scans all n records of a file. Then it scans all of them a second time. It does one operation for each record in each scan. How many operations are there?",
+        "prompt": "Two consecutive full scans of n records each do one operation per record. How many operations?",
         "choices": [
           "2n",
           "n²",
           "n + 2"
         ],
-        "explanation": "The second scan starts after the first has ended, so the counts are added.\nn + n = 2n"
+        "explanation": "The counts add because the scans run in sequence."
       },
       {
-        "prompt": "A list has 64 entries. How many halvings are needed until one entry is left?",
+        "prompt": "Starting with 64 candidates, how many exact halvings leave one?",
         "choices": [
           "6",
           "32",
           "7"
         ],
-        "explanation": "The sizes after each halving are 32, 16, 8, 4, 2 and 1.\nThese are 6 halvings."
+        "explanation": "Successive sizes are 32, 16, 8, 4, 2 and 1."
       }
     ],
     "review": {
-      "prompt": "A loop makes n passes. In each pass a program scans n entries with one check for each. Then, still in the same pass, it makes two extra checks. Which expression counts all checks?",
+      "prompt": "On each of n passes a program scans n items and then performs two extra checks. Which expression counts all checks if each item takes one check?",
       "choices": [
         "n² + 2n",
         "n² + 2",
         "3n"
       ],
-      "explanation": "Each pass has n + 2 checks.\nThere are n passes.\nThe scans make n × n = n² checks.\nThe two extra checks come n times, so they make 2n.\nTogether: n² + 2n"
+      "explanation": "Each pass takes n + 2 checks. There are n passes, so the two extra checks also occur n times."
     },
     "diagnostic": {
-      "prompt": "A loop makes five checks for every entry of a list with n entries. Each check has the same fixed cost. What is the tight bound of the whole cost?",
+      "prompt": "A loop runs five constant-cost checks for every entry of an n-entry list. What is its tight bound?",
       "choices": [
         "Θ(n)",
         "Θ(n²)",
         "Θ(1)"
       ],
-      "explanation": "The work for one entry is fixed at five checks.\nFor n entries this makes 5n checks.\n5n is a constant times n, so the bound is Θ(n)."
-    },
-    "lesson": "Add jobs that follow each other. Multiply passes by equal work inside. Then find f(n) with constant multiples below and above the cost. This is the tight bound Θ(f(n))."
+      "explanation": "The inner count is fixed, giving 5n checks."
+    }
   },
   {
     "id": "cs-search",
@@ -352,6 +457,7 @@
     "shortTitle": "Binary search",
     "objective": "Derive a halving search for the first qualifying index in a nondecreasing list.",
     "prerequisites": [
+      "cs-proof",
       "cs-cost"
     ],
     "estimatedMinutes": 12,
@@ -363,23 +469,55 @@
       {
         "term": "Lower bound index",
         "meaning": "The first index with value ≥ target, or the list length if no value qualifies.",
-        "question": "Which index is the lower bound for a target in a nondecreasing list that has a qualifying entry?",
-        "answer": "The first index with value ≥ target.",
-        "wrong": [
-          "The first index with value > target.",
-          "The last index with value < target."
-        ]
+        "question": "Which index is the lower bound for a target in a nondecreasing list?",
+        "answer": "First index with value ≥ target, otherwise the list length."
       }
     ],
+    "introduction": "A timetable lists departures in order, and two buses may leave at the same time. To display all suitable departures, find the first entry at or after the requested time.",
+    "explanation": [
+      "A nondecreasing list may have equal neighbors but never falls. Let n be its length. Start with lo = 0 and hi = n. Maintain this invariant. Entries before lo are too small, and entries from hi onwards meet the target. Initially both groups are empty.",
+      "While lo < hi, choose m halfway between the bounds, rounding down. In Python, the expression `(lo + hi) // 2` performs this whole-number division.",
+      "If a[m] is too small, so are all earlier entries. Set lo = m + 1. Otherwise a[m] and all later entries qualify. Set hi = m, even on equality, because an earlier match might exist.",
+      "Each comparison leaves at most half the gap hi − lo. When the bounds meet, lo is the first qualifying index. If none qualify, lo = n. On an empty list both bounds already equal zero.",
+      "Each remaining test cuts the gap at least in half, giving at most ⌊log₂ n⌋ + 1 comparisons for n ≥ 1. The brackets ⌊ ⌋ mean round down. When all values qualify, each update leaves the rounded-down half of the previous gap. This attains the bound, giving Θ(log₂ n) worst-case comparisons."
+    ],
+    "example": {
+      "prompt": "Find the first index with value at least 4 in [1, 4, 4, 9]. Use zero-based indices and start with lo = 0, hi = 4.",
+      "steps": [
+        "Index 2 holds 4. That entry qualifies, so move hi to 2 and keep searching to its left.",
+        "Index 1 also holds 4. Move hi to 1, keeping index 0 undecided.",
+        "Index 0 holds 1, below the target. Move lo to 1. The bounds agree, so return 1, the first qualifying index."
+      ],
+      "trace": [
+        {
+          "instruction": "Compare at the middle index",
+          "label": "New (lo, hi)",
+          "result": "(0, 2)",
+          "alternative": "(3, 4)"
+        },
+        {
+          "instruction": "Compare within the remaining gap",
+          "label": "New (lo, hi)",
+          "result": "(0, 1)",
+          "alternative": "(2, 2)"
+        },
+        {
+          "instruction": "Check the final undecided entry",
+          "label": "Returned index",
+          "result": "1",
+          "alternative": "0"
+        }
+      ]
+    },
     "practice": [
       {
-        "prompt": "A sorted list has 12 entries, all below the target. A binary search looks for the first qualifying index. Which index is returned?",
+        "prompt": "A sorted list has 12 entries all below the target. Which index is returned?",
         "choices": [
           "12",
           "11",
           "0"
         ],
-        "explanation": "No entry reaches the target.\nSo lo moves on until it meets hi at the list length.\nThe list has 12 entries.\nThe search returns 12."
+        "explanation": "The insertion point lies after all entries."
       },
       {
         "prompt": "With lo = 2 and hi = 7 the middle entry is too small. What is the next lo?",
@@ -388,16 +526,16 @@
           "4",
           "3"
         ],
-        "explanation": "m = (2 + 7) // 2 = 9 // 2 = 4\nIndex 4 and all earlier entries are too small.\nlo = 4 + 1 = 5"
+        "explanation": "The middle is 4. Discard it along with earlier positions."
       },
       {
-        "prompt": "A binary search looks for the first entry that reaches 5 in the list [8, 1, 6]. Why can it fail on this list?",
+        "prompt": "Why can the method fail on [8,1,6] for target 5?",
         "choices": [
           "The middle wrongly rules out index 0",
           "The list length is odd",
           "There is no exact match"
         ],
-        "explanation": "m = (0 + 3) // 2 = 1\nIndex 1 holds 1, which is too small.\nSo the search drops the indexes 0 and 1.\nIndex 0 holds 8, which reaches 5.\nIt is lost because the list is not sorted."
+        "explanation": "The 1 hides an earlier qualifying 8 because order is broken."
       }
     ],
     "review": {
@@ -407,18 +545,17 @@
         "3",
         "5"
       ],
-      "explanation": "The indexes 0 and 1 hold 2 and 3, which are too small.\nThe next index is 2, and it holds the first 7.\nA search that stops at any equal entry could end at a later 7."
+      "explanation": "Indices 0 and 1 hold 2 and 3. The next index is 2, which holds the first 7. A search that stops on any equality could land on a later 7."
     },
     "diagnostic": {
-      "prompt": "A search uses m = (lo + hi) // 2. Now hi = lo + 1, and a[m] is too small. Why is it a mistake to set lo = m?",
+      "prompt": "The search uses m = (lo + hi) // 2. When hi = lo + 1 and a[m] is too small, why is setting lo = m unsafe?",
       "choices": [
         "The gap never shrinks",
         "It skips two entries",
         "It makes hi negative"
       ],
-      "explanation": "The gap hi − lo is 1.\nRounding down makes m equal to lo.\nSo lo = m does not change lo.\nThe gap stays 1, and the same pass repeats forever."
-    },
-    "lesson": "Check the middle of the sorted list. Too small moves lo to m + 1. Everything else moves hi to m. Where the bounds meet is the first qualifying index."
+      "explanation": "Rounding down gives m equal to lo, repeating the same state."
+    }
   },
   {
     "id": "cs-queue",
@@ -426,7 +563,7 @@
     "shortTitle": "Queues",
     "objective": "Trace insertions and removals in a first-in, first-out collection.",
     "prerequisites": [
-      "cs-search"
+      "lists"
     ],
     "estimatedMinutes": 12,
     "source": {
@@ -438,33 +575,55 @@
         "term": "Queue",
         "meaning": "A collection that serves the oldest waiting entry first.",
         "question": "Which waiting entry does a queue serve next?",
-        "answer": "The oldest remaining entry.",
-        "wrong": [
-          "The newest remaining entry.",
-          "The smallest remaining entry."
-        ]
+        "answer": "The oldest remaining entry."
       },
       {
         "term": "Enqueue",
         "meaning": "Add one entry at the back of a queue.",
         "question": "What happens when you enqueue an entry?",
-        "answer": "It joins the back of the queue.",
-        "wrong": [
-          "It joins the front of the queue.",
-          "It leaves the back of the queue."
-        ]
+        "answer": "It joins the back of the queue."
       },
       {
         "term": "Dequeue",
         "meaning": "Remove the front entry of a nonempty queue.",
         "question": "What does dequeue do to a nonempty queue?",
-        "answer": "It removes the front entry.",
-        "wrong": [
-          "It removes the back entry.",
-          "It only shows the front entry."
-        ]
+        "answer": "It removes the front entry."
       }
     ],
+    "introduction": "When a printer is busy, new jobs join the back. The next job comes from the front.",
+    "explanation": [
+      "Write the oldest pending job at the left of a list. A new job joins on the right. Serving a job removes it from the left. Check for an empty queue before serving.",
+      "A queue specifies the order of service. The way the program stores the entries determines how much work is needed.",
+      "In a list packed from index 0, removing the first entry shifts every remaining entry left. A queue can instead remember the position of the front and advance that position when it serves a job."
+    ],
+    "example": {
+      "prompt": "A printer starts with an empty queue. Show the pending jobs from front to back.",
+      "steps": [
+        "P arrived first and stays at the front. Q joins behind P.",
+        "The printer takes P. Q is now the oldest waiting job.",
+        "R goes behind Q. Serving another job now would remove Q."
+      ],
+      "trace": [
+        {
+          "instruction": "Enqueue P, then Q",
+          "label": "Pending jobs",
+          "result": "P, Q",
+          "alternative": "Q, P"
+        },
+        {
+          "instruction": "Dequeue once",
+          "label": "Pending jobs",
+          "result": "Q",
+          "alternative": "P"
+        },
+        {
+          "instruction": "Enqueue R",
+          "label": "Pending jobs",
+          "result": "Q, R",
+          "alternative": "R, Q"
+        }
+      ]
+    },
     "practice": [
       {
         "prompt": "From front to back the line is M, N, O. Which entry leaves next?",
@@ -473,46 +632,45 @@
           "N",
           "O"
         ],
-        "explanation": "The next entry leaves at the front.\nM stands at the front, because it has waited longest."
+        "explanation": "The front holds the earliest pending arrival."
       },
       {
-        "prompt": "Jobs J and K arrive in that order. One job leaves, L arrives, then another job leaves. Which job left second?",
+        "prompt": "Jobs J and K arrive in that order. One job leaves, L arrives, then another job leaves. Which job just left second?",
         "choices": [
           "K",
           "J",
           "L"
         ],
-        "explanation": "After two arrivals: J, K\nJ leaves first: K\nL joins behind K: K, L\nK leaves second.\nThe number of jobs alone does not tell their order."
+        "explanation": "J leaves first. L joins behind K, so K is still next. Counting jobs alone cannot tell you their order."
       },
       {
-        "prompt": "A program must never try to remove an entry from an empty queue. What prevents this?",
+        "prompt": "What prevents removal from a queue with no entries?",
         "choices": [
-          "Check first if the queue is empty",
+          "Check for emptiness first",
           "Read the last entry",
           "Reverse the order"
         ],
-        "explanation": "An empty queue has no front entry to remove.\nA check before the dequeue finds this out in time."
+        "explanation": "An empty collection has no front item to remove."
       }
     ],
     "review": {
-      "prompt": "A then B are added to an empty queue. The service gives out B first. Which requirement is not met?",
+      "prompt": "After adding A then B to an empty line, a service returns B first. Which requirement failed?",
       "choices": [
         "Oldest first",
-        "No entry twice",
-        "At most two entries"
+        "No duplicates",
+        "Capacity of two"
       ],
-      "explanation": "A joined before B.\nA was still waiting ahead of B.\nSo the oldest entry was not served first."
+      "explanation": "A was still waiting ahead of B."
     },
     "diagnostic": {
-      "prompt": "A queue keeps its jobs in a packed list that begins at index 0. Why can removing the front job take more work when the queue is long?",
+      "prompt": "A queue keeps jobs in consecutive positions beginning at index 0. Why can removing the front job take more work when the queue is long?",
       "choices": [
-        "The other entries must shift to close the gap",
+        "Other entries must shift to close the gap",
         "The front is unknown",
         "The values need sorting"
       ],
-      "explanation": "The front job leaves a gap at index 0.\nTo keep the list packed, each remaining entry shifts one place.\nA longer queue has more remaining entries."
-    },
-    "lesson": "A queue fixes the order, oldest first. How the program stores the entries decides how much work a dequeue takes."
+      "explanation": "Keeping the remaining entries packed from position zero moves each of them."
+    }
   },
   {
     "id": "cs-bfs",
@@ -520,7 +678,9 @@
     "shortTitle": "Breadth-first search",
     "objective": "Find minimum edge counts from one starting vertex and explain the cost.",
     "prerequisites": [
-      "cs-queue"
+      "cs-queue",
+      "cs-cost",
+      "key-membership"
     ],
     "estimatedMinutes": 12,
     "source": {
@@ -532,84 +692,114 @@
         "term": "Graph",
         "meaning": "A collection of points called vertices and connections called edges.",
         "question": "How does a graph represent connections between points?",
-        "answer": "Edges connect vertices.",
-        "wrong": [
-          "Edges stand for the points.",
-          "Vertices are the connections."
-        ]
+        "answer": "Edges connect vertices."
       },
       {
         "term": "Directed edge",
         "meaning": "A connection that specifies travel in one direction.",
         "question": "What does a directed edge from A to B say about travel from B to A?",
-        "answer": "Nothing.",
-        "wrong": [
-          "It is allowed.",
-          "It is forbidden."
-        ]
+        "answer": "The reverse connection is unspecified."
       },
       {
         "term": "Path length in an unweighted graph",
         "meaning": "The number of edges traversed along a path.",
         "question": "How do you measure path length in an unweighted graph?",
-        "answer": "Count the edges along the path.",
-        "wrong": [
-          "Count the vertices along the path.",
-          "Measure the lines along the path."
-        ]
+        "answer": "Count the edges traversed."
       }
     ],
+    "introduction": "A campus shuttle map gives connections but no travel times. We want the fewest rides, with each edge counting as one ride.",
+    "explanation": [
+      "An arrow A → B means you can ride from A to B. B is an outgoing neighbor of A. A path follows arrows in order. An adjacency list records the outgoing neighbors of each vertex.",
+      "Keep discovered distances in a dictionary. Record the start at distance 0 and enqueue it. A vertex is unseen exactly when its key is missing. A distance of zero is a valid entry.",
+      "Dequeue the front vertex. For each unseen outgoing neighbor, record the current distance plus one and enqueue that neighbor immediately. Repeat until the queue is empty.",
+      "Why is the first distance final? All stops one ride away enter the queue before any two-ride stop. In general, stops in the next layer join behind all the remaining stops in this layer. A shorter route would have reached the stop from an earlier layer.",
+      "With V vertices and E directed edges, each reachable vertex enters the queue once, and its outgoing list is scanned once. With constant-time queue and dictionary operations, a fully reachable graph takes Θ(V + E) time and Θ(V) extra space. The distances count rides, even when rides take different times."
+    ],
+    "example": {
+      "prompt": "Use edges A → B, A → C, B → D and C → D. Process neighbors alphabetically. Begin with A in the queue at distance 0.",
+      "steps": [
+        "Remove A. Mark both B and C at distance 1 and enqueue them in alphabetical order.",
+        "Remove B. Its neighbor D is new, so record distance 2 and put D behind C.",
+        "D is already a key in the distance dictionary. Skip it even though it has yet to leave the queue.",
+        "D has no outgoing neighbors. The queue is empty. D is two rides away along either route, even though four stops have been processed."
+      ],
+      "trace": [
+        {
+          "instruction": "Process A",
+          "label": "Queue from the front",
+          "result": "B, C",
+          "alternative": "A, B, C"
+        },
+        {
+          "instruction": "Process B",
+          "label": "Queue from the front",
+          "result": "C, D",
+          "alternative": "D, C"
+        },
+        {
+          "instruction": "Process C",
+          "label": "Queue from the front",
+          "result": "D",
+          "alternative": "D, D"
+        },
+        {
+          "instruction": "Process D",
+          "label": "Distance to D",
+          "result": "2",
+          "alternative": "3"
+        }
+      ]
+    },
     "practice": [
       {
-        "prompt": "A breadth-first search starts at S. From S there are edges to P and Q. P leads to R, and R leads to Q. Which distance is recorded for Q?",
+        "prompt": "From S there are edges to P and Q. P leads to R and R to Q. What distance is assigned to Q?",
         "choices": [
           "1",
           "2",
           "3"
         ],
-        "explanation": "S has distance 0.\nS is expanded first and leads straight to Q.\nQ gets 0 + 1 = 1.\nThe longer way by P and R comes later and changes nothing."
+        "explanation": "The direct connection wins regardless of the longer alternative."
       },
       {
-        "prompt": "A search starts at X with distance 0. Y has an arrow back to X. When Y is expanded, which test keeps X out of the queue a second time?",
+        "prompt": "A route starts at X with distance 0. Y has an arrow back to X. When processing Y, which test keeps X out of the queue a second time?",
         "choices": [
           "Check whether X is already a key in the distance dictionary",
-          "Check whether the distance of X is greater than 0",
+          "Check whether the distance to X is positive",
           "Check whether X is still in the queue"
         ],
-        "explanation": "X was recorded with distance 0.\nZero is a real distance, so a test for more than 0 mistakes X for new.\nX has already left the queue, so a look into the queue does not help.\nThe key X is still in the dictionary. It shows that X was discovered."
+        "explanation": "X was recorded at distance 0. Zero is a valid distance and X can already have left the queue. Key membership still records the discovery."
       },
       {
-        "prompt": "No path leads from the start to an island. A breadth-first search records a distance only when it discovers a vertex. What is recorded for the island at the end?",
+        "prompt": "A disconnected island has no path from the start. What distance is recorded there if unseen vertices start unmarked?",
         "choices": [
-          "Nothing, its key stays missing",
-          "The distance 0",
-          "The distance 1"
+          "It stays unmarked",
+          "Zero",
+          "One"
         ],
-        "explanation": "Only vertices that are reachable from the start join the queue.\nThe island is not reachable, so it is never discovered.\nIts key stays missing.\nThe distance 0 belongs to the start."
+        "explanation": "Only vertices reached from the start enter the queue."
       }
     ],
     "review": {
-      "prompt": "One direct ride takes 40 minutes. Another way has two rides of 5 minutes each. Which way does a search for the fewest rides choose?",
+      "prompt": "One direct ride takes 40 minutes. Two rides via a hub take 5 minutes each. What does minimum ride count select?",
       "choices": [
         "The direct ride",
-        "The way with two rides",
-        "Both, since they count as equal"
+        "The hub route",
+        "Both as equal"
       ],
-      "explanation": "The search counts edges and leaves out the times.\nThe direct way has 1 edge.\nThe other way has 2 edges.\nSo it chooses the direct ride, although it takes longer."
+      "explanation": "The search counts edges and ignores time."
     },
     "diagnostic": {
-      "prompt": "A breadth-first search gets to n vertices. Each of them lists two outgoing neighbors. How many neighbor entries does the search look at?",
+      "prompt": "A breadth-first search visits n reachable vertices. Each lists two outgoing neighbors. How many neighbor entries does the search examine?",
       "choices": [
         "2n",
         "n²",
-        "2"
+        "Two"
       ],
-      "explanation": "Each vertex leaves the queue once.\nEach time, the search looks at 2 entries.\nFor n vertices this makes 2 × n, written 2n."
+      "explanation": "Each vertex leaves the queue once, exposing two entries."
     },
     "project": {
       "label": "Campus transit programming lab",
       "url": "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/blob/main/examples/transit/README.md"
-    },
-    "lesson": "Breadth-first search records each new neighbor with the current distance plus one and enqueues it at once. The result is the fewest edges from the start."
+    }
   }
 ]

@@ -209,9 +209,9 @@ class CourseQuality(unittest.TestCase):
         tasks = plans["electrical-engineering"]["challenges"]
         tasks[:] = [task for task in tasks if "ee-design" not in task["targets"]]
         self.write("challenges.json", plans)
-        lessons = self.read("intro/psychology.json")
+        lessons = self.read("foundations.json")
         del lessons[0]["example"]["trace"]
-        self.write("intro/psychology.json", lessons)
+        self.write("foundations.json", lessons)
         flags = audit_workspace(self.path)["flags"]
         self.assertIn({"lesson": "program", "check": "missing written application"}, flags)
         self.assertTrue(any("ee-design" in f.get("lessons", []) for f in flags))
@@ -223,7 +223,7 @@ class CourseQuality(unittest.TestCase):
         for field, value, message in [
             ("targets", {"ee-filter": []}, "invalid target"),
             ("checks", ["Yes"], "worked checks"),
-            ("task", self.read("foundations.json")[0]["review"]["prompt"], "repeats"),
+            ("task", self.read("foundations.json")[0]["example"]["prompt"], "repeats"),
         ]:
             with self.subTest(field=field):
                 before = task[field]

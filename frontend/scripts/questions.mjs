@@ -1,12 +1,4 @@
 import { strict as assert } from 'node:assert'
-import { readFileSync } from 'node:fs'
-
-// A staged course can sit beside a build that still teaches the original lessons.
-export const curriculum = JSON.parse(
-  readFileSync(new URL('../src/content/curriculum.json', import.meta.url), 'utf8'),
-)
-export const program = curriculum.lessons.find((lesson) => lesson.id === 'program')
-export const smallCS = Boolean(program.steps?.length)
 
 /** Answers the question on the page. The app shuffles them, and some have a choice while others ask for a number. */
 export async function reply(page, press, { assessments }, right) {

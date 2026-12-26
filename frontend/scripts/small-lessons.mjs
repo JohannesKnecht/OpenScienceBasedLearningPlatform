@@ -15,32 +15,23 @@ export const lessonsOf = (course) =>
     steps.map((lesson) => ({ ...lesson, course, row })),
   )
 
-function current(german, course, key, source) {
-  const other = german[key]
-  assert(
-    other?.of && other.of === source.checked,
-    `Missing or stale German lesson: ${course}:${key}`,
-  )
-  return other
-}
-
-export function inGerman(lesson, german = read(translations, lesson.course)) {
-  return {
-    ...lesson,
-    ...current(german, lesson.course, lesson.row + '/' + lesson.id, lesson),
-  }
-}
-
 /** Both the small steps and the final task of each topic need a current translation. */
 export function germanLessonsOf(course) {
   const german = read(translations, course)
-  for (const [row, topic] of Object.entries(read(banks, course))) current(german, course, row, topic)
-  return lessonsOf(course).map((lesson) => inGerman(lesson, german))
+  const checked = (key, source) => {
+    const other = german[key]
+    assert(
+      other?.of && other.of === source.checked,
+      `Missing or stale German lesson: ${course}:${key}`,
+    )
+    return other
+  }
+  for (const [row, topic] of Object.entries(read(banks, course))) checked(row, topic)
+  return lessonsOf(course).map((lesson) => ({
+    ...lesson,
+    ...checked(lesson.row + '/' + lesson.id, lesson),
+  }))
 }
-
-/** The larger problems at the end of the topics of a course. They tell whether somebody knows a topic. */
-export const problemsOf = (course) =>
-  Object.values(read(banks, course)).flatMap(({ reviews }) => reviews)
 
 /** For each kind of question the first lesson in this course that has it. */
 export function oneOfEach(course) {
@@ -98,7 +89,7 @@ function partOf(item, { kind, lines }, name) {
 }
 
 /** Give the right answer to a question of any kind. */
-export async function solve(tools, item, question, words) {
+async function solve(tools, item, question, words) {
   const { press } = tools
   const check = () => press(item.getByRole('button', { name: words.check, exact: true }))
   const kind = kindOf(question)
@@ -143,40 +134,8 @@ export async function solve(tools, item, question, words) {
   }
 }
 
-/** Give a wrong answer to a question of any kind. */
-export async function err(tools, item, question, words) {
-  const { press } = tools
-  const check = () => press(item.getByRole('button', { name: words.check, exact: true }))
-  const kind = kindOf(question)
-  if (kind === 'choices')
-    await pick(tools, item.locator('.options .option'), question.choices[1][0])
-  else if (kind === 'answers' || (kind === 'fill' && !question.from)) {
-    await item.getByRole('textbox').fill('-987')
-    await check()
-  } else if (kind === 'fill') {
-    const [[answer]] = question.fill.rows.flat().filter(Array.isArray)
-    const wrong = question.from.find((tile) => tile !== answer)
-    await pick(tools, item.locator('.pool .option'), wrong)
-  } else if (kind === 'order' || kind === 'build') {
-    for (const tile of [...question[kind]].reverse())
-      await pick(tools, item.locator('.pool .option'), tile)
-    await check()
-  } else if (kind === 'pairs')
-    for (const [side, pair] of [question.pairs[0], question.pairs[1]].entries())
-      await pick(tools, item.locator('.pairs > div').nth(side).locator('.option'), pair[side])
-  else if (kind === 'tap') {
-    const names = [question.tap].flat().map(String)
-    const others = await item
-      .locator('svg [aria-label][role=button]')
-      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label')))
-    const wrong = others.findIndex((name) => !names.includes(name))
-    await press(item.locator('svg [aria-label][role=button]').nth(wrong))
-    if (Array.isArray(question.tap)) await check()
-  } else await check()
-}
-
 /** The question on the page, found by its words. */
-export async function questionOn(area, questions) {
+async function questionOn(area, questions) {
   const asked = area.locator('.task, .card-prompt')
   await asked.waitFor()
   const text = bare((await seen(asked))[0])
@@ -193,8 +152,6 @@ export const english = {
   save: 'Save & continue',
   first: 'Not yet. A first step:',
   can: 'Now you can',
-  unknown: 'I don’t know yet',
-  way: 'The way to the answer',
   done: 'Done for today',
   rest: 'See you tomorrow.',
 }
@@ -205,8 +162,6 @@ export const german = {
   save: 'Speichern und weiter',
   first: 'Noch nicht. Ein erster Schritt:',
   can: 'Das kannst du jetzt',
-  unknown: 'Das weiß ich noch nicht',
-  way: 'Der Weg zur Antwort',
   done: 'Fertig für heute',
   rest: 'Bis morgen.',
 }
@@ -257,35 +212,19 @@ export async function learn(tools, lesson, { misses = false, words = english } =
   await page.locator('.play .end h1').getByText(able(lesson), { exact: true }).waitFor()
 }
 
-/**
- * Answer the question of a round. It belongs to one of these lessons, and the function returns this lesson. With `reload` the
- * phone drops the page before the learner goes on.
- */
-export async function recall(
-  tools,
-  lessons,
-  { miss = false, reload = false, words = english } = {},
-) {
+/** Find yesterday's question by its words and answer it in the chosen language. */
+export async function recall(tools, lesson, words) {
   const { page, press, widthCheck } = tools
   const area = page.locator('.round .body')
   const card = ([front, back, wrong]) => ({
     task: front,
     ...(wrong ? { choices: [back, ...wrong].map((choice) => [choice]) } : { answers: [back] }),
   })
-  const { lesson, ...question } = await questionOn(
-    area,
-    lessons.flatMap((lesson) =>
-      [...lesson.reviews, ...lesson.cards.map(card)].map((entry) => ({ ...entry, lesson })),
-    ),
-  )
+  const question = await questionOn(area, [...lesson.reviews, ...lesson.cards.map(card)])
   await widthCheck()
-  if (miss) {
-    await press(area.getByRole('button', { name: words.unknown, exact: true }))
-    await area.getByText(plain(lesson.title), { exact: true }).waitFor()
-  } else await solve(tools, area, question, words)
+  await solve(tools, area, question, words)
   const next = area.getByRole('button', { name: words.next, exact: true })
   await next.waitFor()
   await widthCheck()
-  await (reload ? page.reload() : press(next))
-  return lesson
+  await press(next)
 }
