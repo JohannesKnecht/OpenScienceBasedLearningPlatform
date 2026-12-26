@@ -70,6 +70,22 @@ class QuestionTests(TestCase):
         # A program that nobody can run here keeps the order of its author.
         self.assertEqual([], others("lines", "import math", "print(math.pi)", "print(2)"))
 
+    def test_instructions_that_look_like_python_names_keep_their_order(self):
+        row = {"as": "lines", "build": ["RED", "BLUE", "BLUE", "RED"]}
+        self.assertEqual(row, questions.complete(row))
+        self.assertTrue(questions.right("build", row, "acbd", range(4), agrees))  # The two blue tiles are alike.
+        self.assertFalse(questions.right("build", row, "bacd", range(4), agrees))
+        self.assertFalse(questions.arrangements(("x = 2", "LEFT", "RIGHT"), "lines"))
+        self.assertFalse(questions.arrangements(("abs(1)", "abs(2)", "abs(3)"), "lines"))
+        # Explicit alternatives and independent assignments still count.
+        explicit = {**row, "also": [["BLUE", "RED", "RED", "BLUE"]]}
+        self.assertEqual(explicit, questions.complete(explicit))
+        self.assertEqual((("b = 4", "a = 3"),), questions.arrangements(("a = 3", "b = 4"), "lines"))
+
+    def test_the_value_of_a_code_expression_matters_even_without_print(self):
+        self.assertFalse(questions.arrangements(("a", "-", "b"), "code"))
+        self.assertEqual((("b", "+", "a"),), questions.arrangements(("a", "+", "b"), "code"))
+
     def test_a_spare_tile_may_mean_something_else_only_at_the_border(self):
         def same(tile, *tiles, form="code"):
             return any("is right too" in x for x in questions.faults({"build": list(tiles), "as": form, "spare": [[tile, "It says something else."]], "ask": "?"}, agrees))
