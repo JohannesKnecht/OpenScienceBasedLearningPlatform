@@ -18,7 +18,7 @@ const curve = computed(() =>
 </script>
 <template>
   <article class="lab">
-    <RouterLink :to="{ name: 'courses' }">{{ t('← Subjects') }}</RouterLink>
+    <RouterLink :to="{ name: 'courses' }">{{ t('← Courses') }}</RouterLink>
     <header>
       <p class="eyebrow">{{ t('Electrical Engineering I · Simulation') }}</p>
       <h1 class="page-title">{{ t('Design a sensor input') }}</h1>

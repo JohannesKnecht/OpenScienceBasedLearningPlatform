@@ -4,10 +4,10 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { t } from '../lib/language'
 import { useLearningWorkspace } from '../lib/workspace'
 
-/** What nobody needs for learning, but somebody may look for. */
 const { projectUrl, progressDescription } = useLearningWorkspace()
 const route = useRoute()
 const items = [
+  { to: '/courses', title: t('Courses') },
   ...(useRouter().hasRoute('backup') ? [{ to: '/backup', title: t('Save my progress') }] : []),
   { to: '/method', title: t('Why the app works this way') },
   { to: '/graph', title: t('How topics connect') },
@@ -98,6 +98,8 @@ svg {
   z-index: 25;
   width: max-content;
   max-width: min(20rem, calc(100% - 28px));
+  max-height: calc(100dvh - 100% - 16px);
+  overflow-y: auto;
   padding: 6px;
   border: 1px solid var(--color-border);
   border-radius: 14px;

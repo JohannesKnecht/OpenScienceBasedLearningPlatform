@@ -63,7 +63,7 @@ const destinations = [
   },
   {
     to: '/courses',
-    title: t('Subjects'),
+    title: t('Courses'),
     icon: 'M3 4h5v16H3zM8 4h5v16H8zM14 5l4-1 4 15-4 1zM4 8h3m2 8h3',
     names: ['courses', 'module', 'course'],
   },
@@ -74,7 +74,7 @@ const destinations = [
     names: ['can'],
   },
 ]
-/** Before the first lesson there is one thing to do. Tabs would only ask for decisions. */
+/** Courses are available from the start page and menu before there is progress to show. */
 const hasTabs = computed(() => lessonsLearned(progress.progressState) > 0)
 const isAway = computed(() => !hasTabs.value && activePage.value !== 'learn')
 </script>

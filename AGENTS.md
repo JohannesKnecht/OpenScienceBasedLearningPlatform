@@ -4,9 +4,9 @@
 
 [Current work](docs/current-work.md) is the to-do list of this project. Read it before you start. It says what is published, what is under way, what comes next and which decisions hold. The owner changes between coding agents, so all of them keep it by the same rules:
 
-- **Keep it up to date on `main`.** A newer version of the page never waits in a feature branch. When you start, finish or drop a piece of work, change the page in a small pull request of its own and merge it at once. The long checks skip a change of this page alone.
-- **Link what is under way.** Each piece of work names its branch or pull request there, together with its state and its next step. Name work that exists only on your machine too, and push it soon.
-- **Push early and often.** Give each larger piece of work a branch and a draft pull request as soon as a first part of it runs. Push every stable state. Merge it when it is complete and every check is green.
+- **Keep main release-ready.** Only finished, verified work belongs on `main`. Keep intermediate states, experiments, incomplete translations and work in progress on feature branches. A green build alone cannot establish that the app is ready.
+- **Preserve course choice.** Courses must be easy to find in the hamburger menu before and after the first lesson, as well as on the start page for new learners. Confirm that people can open the catalog, select a course and keep their selection after a reload in German and English, on a phone and on a desktop. Repair regressions before release.
+- **Hand over on the branch.** Push stable checkpoints with the remaining steps to the feature branch. Update the published record on `main` when work is complete, including links to any continuing work on its own branch. Open a pull request for a complete change, verify the built app and merge only after every required check passes. Retain useful work when a pull request is superseded.
 
 ## The goal
 

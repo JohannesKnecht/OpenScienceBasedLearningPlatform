@@ -156,7 +156,7 @@ async function checkBrowser(engine, width) {
       await checkCatalog(async (page) => {
         for (const [i, course] of curriculum.courses.slice(start, start + 16).entries()) {
           await browse(page, course.id, i % 2 === 1)
-          await press(page.getByRole('link', { name: '← Subjects', exact: true }))
+          await press(page.getByRole('link', { name: '← Courses', exact: true }))
           await page.waitForURL(site + '#/courses')
         }
       })
@@ -211,7 +211,7 @@ async function checkBrowser(engine, width) {
             )
           }
           await browse(page, field.courseIds[0], true)
-          await press(page.getByRole('link', { name: '← Subjects', exact: true }))
+          await press(page.getByRole('link', { name: '← Courses', exact: true }))
           await page.waitForURL(site + '#/courses?field=' + field.id)
           await press(page.getByRole('link', { name: 'All programs', exact: true }))
           await page.waitForURL(site + '#/courses')
