@@ -46,6 +46,17 @@ python -m osblp.course_translate start /outside/de-cs-02 . computer-science -n 4
 
 Each new folder takes the first missing or changed small lessons in course order. The glossary covers the words they teach or use. Other course texts wait for an unrestricted run. Resume an interrupted batch with `course_run run` on its existing folder. Start the next one after applying the previous one, so it sees the translations and their terms. If a course has 636 untranslated small lessons, the first four raise its count to 4 of 636. The total stays the same.
 
+### Translate one topic with its exercises
+
+Use the row ID from `content/steps/<course>.json` to complete a whole topic. For example, the school mathematics topic on counting has a series of small lessons and a final check. The same run asks for the missing companion texts of the topic, including its assessments.
+
+```sh
+python -m osblp.course_translate start /outside/de-counting . school-math --topic school-counting
+python -m osblp.course_run next /outside/de-counting
+```
+
+Answer the requests in the external run folder. Have an independent reader compare both versions, then inspect `open.json`, the answers, the figures and the titles in the outline and on each step. Apply the run as above. Only missing or stale entries are requested. Use either `--topic` for one row or `--small` for a number of steps. A final unrestricted run still needs to cover any course-wide text and a separate catalog check.
+
 ## Where the texts are
 
 Each file in [content/de](../content/de/) belongs to one course. An entry names the way to a text, a short hash of its English version and the German text. A file in `content/de/steps/` holds the small lessons of a course as a whole, each with the stamp of its English version.

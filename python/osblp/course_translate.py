@@ -345,7 +345,9 @@ def vocabulary(repo, document, course):
     return dict(sorted(own.items())), known
 
 
-def begin(root, repo, course, limit=None):
+def begin(root, repo, course, limit=None, *, topic=None):
+    if topic is not None and limit is not None:
+        raise ValueError("choose a topic or a number of small lessons")
     if limit is not None and limit < 1:
         raise ValueError("--small must be a positive number of lessons")
     document = load(repo)
@@ -357,12 +359,21 @@ def begin(root, repo, course, limit=None):
         raise ValueError(f"unknown course: {course}")
     texts = missing(document, folder, course) if limit is None else []
     small = untold(repo, course)
+    if topic is not None:
+        if topic not in stored(repo / "content/steps", course):
+            raise ValueError(f"unknown topic in {course}: {topic}")
+        small = {k: v for k, v in small.items() if k.partition("/")[0] == topic}
+        # A regular lesson and a degree module give their topic different paths.
+        owner = f"units/{topic}" if "units" in row else topic
+        texts = [item for item in texts if item[2] == owner]
     terms, known = vocabulary(repo, document, course) if course != CATALOG else ({}, {k: v for k, v in stored(folder, "terms").items() if ":" not in k})
     if limit is not None:
         small = dict(islice(small.items(), limit))
+    if limit is not None or topic is not None:
         # Keep the words this batch teaches or uses, including terms introduced in an earlier lesson.
         _, english = lesson_texts.numbered(small.values())
-        text = "\n".join(t if isinstance(t, str) else " ".join(t) for t in english.values())
+        sample = [*english.values(), *(t for _, t, _ in texts)]
+        text = "\n".join(t if isinstance(t, str) else " ".join(t) for t in sample)
         taught = {word for lesson in small.values() for word in lesson["teaches"]}
         terms = {k: v for k, v in terms.items() if k in taught or locate({"term": k}, text) is not None}
     shown = "\n".join([*(t if isinstance(t, str) else " ".join(t) for _, t, _ in texts), json.dumps(small, ensure_ascii=False), *terms]).casefold()
@@ -422,12 +433,14 @@ def main(argv=None):
         one.add_argument("repository", type=Path)
         if name == "start":
             one.add_argument("course")
-            one.add_argument("-n", "--small", type=int, metavar="N", help="Translate only the next N missing or changed small lessons")
+            batch = one.add_mutually_exclusive_group()
+            batch.add_argument("--topic", metavar="ID", help="Translate missing small lessons and companion texts of a single topic")
+            batch.add_argument("-n", "--small", type=int, metavar="N", help="Translate only the next N missing or changed small lessons")
     sub.add_parser("status").add_argument("repository", type=Path)
     args = cli.parse_args(argv)
     if args.action == "start":
         try:
-            begin(args.dir, args.repository, args.course, args.small)
+            begin(args.dir, args.repository, args.course, args.small, topic=args.topic)
         except ValueError as error:
             cli.error(str(error))
     elif args.action == "apply":
