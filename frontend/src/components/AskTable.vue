@@ -4,7 +4,7 @@ import type { Question } from '../content/model'
 import { acceptsAnswer } from '../lib/answers'
 import { t } from '../lib/language'
 import { boxesOf, keyboard, replyTo } from '../lib/questions'
-import { remark } from '../lib/remarks'
+import { remark, widthHint } from '../lib/remarks'
 import StudyText from './StudyText.vue'
 
 /** Complete a small table, one box after the other. Each box is checked at once, so a mistake never runs through the table. */
@@ -33,7 +33,7 @@ function check(entry = value.value) {
   }
   const almost = !props.question.from && remark(answers, entry)
   if (almost) return emit('say', almost)
-  emit('miss', replyTo(props.question, entry))
+  emit('miss', replyTo(props.question, entry) ?? widthHint(answers, entry))
   // The second miss in a box fills it in, so that nobody gets stuck in the middle of a table.
   if (failed.value++) void put(answers[0]!)
 }

@@ -4,7 +4,7 @@ import type { Question } from '../content/model'
 import { acceptsAnswer } from '../lib/answers'
 import { t } from '../lib/language'
 import { keyboard, replyTo } from '../lib/questions'
-import { remark } from '../lib/remarks'
+import { remark, widthHint } from '../lib/remarks'
 
 /** Type a number, a sign or one word. */
 const props = defineProps<{
@@ -27,7 +27,7 @@ function check() {
   if (right(value.value)) return emit('solve')
   const almost = remark(answers.value, value.value, props.asked)
   if (almost) emit('say', almost)
-  else emit('miss', replyTo(props.question, value.value))
+  else emit('miss', replyTo(props.question, value.value) ?? widthHint(answers.value, value.value))
 }
 </script>
 
