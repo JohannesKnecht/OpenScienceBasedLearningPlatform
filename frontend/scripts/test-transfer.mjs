@@ -686,8 +686,10 @@ try {
   assert.equal(await path.getByRole('button', { name: /^Resistor conventions,/ }).count(), 0)
   await checkWidth(phone)
   await openTab(phone, 'Today')
-  // Engineering Mathematics starts with the number skills its first equation needs.
-  await phone.getByRole('heading', { name: 'Counting and comparing' }).waitFor()
+  // The suggested lesson can change as the prerequisite courses grow.
+  await phone.getByText('You need this for “Engineering Mathematics”.', { exact: true }).waitFor()
+  await phone.locator('.start h1').waitFor()
+  assert((await phone.locator('.start h1').innerText()).trim())
   await checkStart(phone)
   await openTab(phone, 'Subjects')
   await phone

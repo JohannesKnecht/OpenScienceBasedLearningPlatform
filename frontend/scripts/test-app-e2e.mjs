@@ -8,6 +8,16 @@ import { pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { preview } from 'vite'
 import { reply } from './questions.mjs'
+import {
+  english,
+  german,
+  germanLessonsOf,
+  learn,
+  lessonsOf,
+  oneOfEach,
+  plain,
+  recall,
+} from './small-lessons.mjs'
 
 // Exercise the real compiled public app from a new, isolated browser profile.
 // Do not inject a learner state, mock the scheduler, or call Vue internals.
@@ -430,6 +440,50 @@ test(`${engine.name()}: a new learner, a wrong answer, the end of a round and th
     await widthCheck()
     await tab('Today')
     await page.getByRole('button', { name: 'Go on', exact: true }).waitFor()
+  })
+})
+
+for (const words of [english, german]) {
+  const inGerman = words === german
+  test(`${engine.name()}: choose school mathematics, learn and recall in ${inGerman ? 'German' : 'English'}`, async () => {
+    const [first, second] = (inGerman ? germanLessonsOf : lessonsOf)('school-math')
+    await journey(360, async (tools) => {
+      const { page, press, tab, widthCheck } = tools
+      await page.setViewportSize({ width: 360, height: 640 })
+      await page.clock.setFixedTime(new Date('2026-01-12T19:00:00+01:00'))
+      await openLearn(page)
+      await page.goto(url + '#/courses')
+      await page
+        .getByRole('searchbox', { name: 'Search courses and topics' })
+        .fill('School Mathematics')
+      await press(page.getByRole('button', { name: 'Add course, School Mathematics', exact: true }))
+      await page
+        .getByRole('button', { name: 'Remove course, School Mathematics', pressed: true })
+        .waitFor()
+      await tab('Today')
+      if (inGerman) await press(page.getByRole('button', { name: 'Deutsch' }))
+      await page.getByRole('heading', { name: plain(first.title), exact: true }).waitFor()
+      await widthCheck()
+      await press(start(page))
+      await learn(tools, first, { misses: true, words })
+      await press(page.getByRole('button', { name: words.done, exact: true }))
+      await page.getByRole('heading', { name: words.rest }).waitFor()
+      await page.clock.setFixedTime(new Date('2026-01-13T19:00:00+01:00'))
+      await page.reload()
+      await press(start(page))
+      await recall(tools, first, words)
+      await page.locator('.play h1').getByText(plain(second.title), { exact: true }).waitFor()
+      await widthCheck()
+    })
+  })
+}
+
+test(`${engine.name()}: each kind of school mathematics question on a narrow phone`, async () => {
+  await journey(320, async (tools) => {
+    for (const lesson of oneOfEach('school-math')) {
+      await tools.page.goto(`${url}#/play/${lesson.course}/${lesson.row}/${lesson.id}`)
+      await learn(tools, lesson)
+    }
   })
 })
 
