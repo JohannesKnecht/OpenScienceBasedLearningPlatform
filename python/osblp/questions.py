@@ -136,7 +136,19 @@ def _alike(tiles, form):
         goal = _math(tiles)
         return goal and (lambda way: _math(way) == goal)
     joined = ("\n" if form == "lines" else " ").join
-    tree = runs.parsed(joined(tiles))
+
+    def program(way):
+        source = joined(way)
+        tree = runs.parsed(source)
+        # Python discards the value of a standalone expression. Compare it for a single line of code.
+        if tree and form == "code" and len(tree.body) == 1 and isinstance(tree.body[0], ast.Expr):
+            return runs.parsed(f"print(({source}))")
+        # A line such as RED can be a machine instruction. Python reads it as a name and does nothing.
+        if tree and any(isinstance(n, ast.Expr) and not isinstance(n.value, ast.Call) for n in ast.walk(tree)):
+            return None
+        return tree
+
+    tree = program(tiles)
     names = _given(tree) if tree else None
     if names is None:
         return None
@@ -145,8 +157,12 @@ def _alike(tiles, form):
     if any(isinstance(goal, str) for goal in goals[:2]):
         return None
 
+    # Matching silence is not evidence that the orders mean the same thing.
+    if not any(goal != ("", given) for goal, given in zip(goals, trials) if not isinstance(goal, str)):
+        return None
+
     def alike(way):
-        other = runs.parsed(joined(way))
+        other = program(way)
         return other is not None and all(_result(other, given) == goal for given, goal in zip(trials, goals))
     return alike
 
