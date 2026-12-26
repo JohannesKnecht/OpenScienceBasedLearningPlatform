@@ -222,6 +222,37 @@ test(`${engine.name()} 360px: choose a course and search without scrolling on fi
   })
 })
 
+for (const de of [false, true]) {
+  test(`${engine.name()}: open the learning calendar from home and menu in ${de ? 'German' : 'English'}`, async () => {
+    await journey(de ? 320 : 1280, async ({ page, press, widthCheck }) => {
+      await page.clock.setFixedTime(new Date('2026-03-01T04:00:00+01:00'))
+      await openLearn(page)
+      if (de) await press(page.getByRole('button', { name: 'Deutsch' }))
+      const calendar = page.getByRole('link', { name: de ? 'Kalender ansehen' : 'View calendar' })
+      await calendar.waitFor()
+      assert.equal(await page.locator('.week time').count(), 7)
+      assert.equal(await page.locator('.week time.active').count(), 0)
+      await press(calendar)
+      const current = page.locator('time[aria-current="date"]')
+      await current.waitFor()
+      assert.equal(await current.getAttribute('datetime'), '2026-03-01')
+      const next = page.getByRole('button', { name: de ? 'Nächster Monat' : 'Next month' })
+      assert(await next.isDisabled())
+      await press(page.getByRole('button', { name: de ? 'Vorheriger Monat' : 'Previous month' }))
+      await page.locator('time[datetime="2026-02-28"]').waitFor()
+      assert.equal(await page.locator('table time').count(), 28)
+      await widthCheck()
+      await press(next)
+      await current.waitFor()
+      await press(page.getByRole('link', { name: de ? '← Startseite' : '← Start page' }))
+      await press(page.getByRole('button', { name: de ? 'Menü' : 'Menu', exact: true }))
+      await press(page.getByRole('link', { name: de ? 'Lernstatistik' : 'Learning stats' }))
+      await current.waitFor()
+      await widthCheck()
+    })
+  })
+}
+
 for (const [de, width, title] of [
   [true, 320, 'Schulmathematik'],
   [false, 320, 'Physics I · Mechanics'],
@@ -409,6 +440,12 @@ async function revisitOriginalLesson({ page, press, tab, widthCheck }, bar, tabs
   await tab('What I can do')
   await page.getByText('1 lesson learned').waitFor()
   await page.getByText('2 days with learning').waitFor()
+  assert.deepEqual(
+    await page
+      .locator('.calendar time.learned')
+      .evaluateAll((days) => days.map((day) => day.getAttribute('datetime'))),
+    ['2026-01-12', '2026-01-13'],
+  )
   await widthCheck()
   const idea = () =>
     page.evaluate(
@@ -466,6 +503,12 @@ async function revisitSmallLessons(tools, bar, tabs) {
   await tab('What I can do')
   await page.getByText('3 lessons learned').waitFor()
   await page.getByText('2 days with learning').waitFor()
+  assert.deepEqual(
+    await page
+      .locator('.calendar time.learned')
+      .evaluateAll((days) => days.map((day) => day.getAttribute('datetime'))),
+    ['2026-01-12', '2026-01-13'],
+  )
   assert.equal(await page.locator('.can li').count(), 3)
   await widthCheck()
   const ideas = () =>
@@ -544,6 +587,8 @@ test(`${engine.name()}: a new learner, a wrong answer, the end of a round and th
     await rest.waitFor()
     await page.reload()
     await rest.waitFor()
+    assert.equal(await page.locator('.week time.active').count(), 1)
+    assert.equal(await page.locator('.week time.active').getAttribute('datetime'), '2026-01-12')
     // Advance the browser clock, not the database: the real rules bring the questions on the next day. A study day ends
     // at four in the morning, so a late evening belongs to the day before.
     await page.clock.setFixedTime(new Date('2026-01-13T03:00:00+01:00'))

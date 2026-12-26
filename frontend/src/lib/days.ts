@@ -17,7 +17,7 @@ export function localDate(at: number, offset = 0): string {
 }
 const after = (date: string, days: number) => localDate(Date.parse(date + 'T12:00'), days)
 
-const datesOf = (days: Days = {}) =>
+export const datesOf = (days: Days = {}) =>
   Object.entries(days).flatMap(([first, count]) =>
     Array.from({ length: count }, (_, n) => after(first, n)),
   )

@@ -53,6 +53,10 @@ Both programs use the same four instructions. Changing their order changes the r
 
 </details>
 
+## Learning stats
+
+The start page shows your completed lessons, learning days and activity over the last seven days. Choose **View calendar** or **Menu → Learning stats** to see a month at a time and practise skills you have already learned. A day begins at 4 am local time. If an old backup has no dates, the calendar cannot place those lessons on particular days.
+
 ## How a round works
 
 Open **Today** and choose **Start**. A round has a few questions about earlier lessons and then usually one new lesson. After each round you decide whether to go on or to stop for today.

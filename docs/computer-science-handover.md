@@ -60,6 +60,8 @@ Recheck three older assignment items with a fresh solver. The numbers refer to t
 
 ## Verify before release
 
+This branch includes the [new start page and calendar](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/pull/236). With the shorter computer science lessons, the two-day browser test now checks three completed lessons, two active dates and the same dates in the calendar. All 518 front-end tests, the 13 selected Chromium tests below and the browser transfer suite passed on this branch.
+
 For a local check of the built app, run the following from the root with Chromium installed at the given path. This exercises the two revised number lessons at 320 pixels in both languages, along with course choice, German recall and other question types.
 
 ```sh
@@ -67,8 +69,9 @@ npm --prefix frontend run check
 (
   cd frontend
   CHROME_BIN=/usr/bin/chromium node --test \
-    --test-name-pattern='count whole values|a small lesson and its question|every kind of computer science|from the menu|switch to German' \
+    --test-name-pattern='a new learner|learning calendar|360px|from the menu|count whole values|a small lesson and its question|every kind of computer science|switch to German' \
     scripts/test-app-e2e.mjs
+  CHROME_BIN=/usr/bin/chromium npm run test:browser
 )
 ```
 
