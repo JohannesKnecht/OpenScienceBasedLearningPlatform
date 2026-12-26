@@ -11,14 +11,20 @@ const NUMBER = /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/
 const GROUPED = /^[+-]?[1-9]\d{0,2}([., '’])\d{3}(?:\1\d{3})*$/
 
 function plain(text: string) {
-  return text
-    .trim()
-    .toLowerCase()
-    .replace(/[−–]/g, '-')
-    .replace(/\s+/g, ' ')
-    .replace(/^([+-]) /, '$1')
-    .replace(/^(?:an?|the|der|die|das|den|ein|eine|einen) (?=\p{L}{2})/u, '')
-    .replace(/(?<=[\p{L}\d])[.!]$/u, '')
+  return (
+    text
+      .trim()
+      .toLowerCase()
+      .replace(/[−–]/g, '-')
+      // Some keyboards offer ½ as one sign.
+      .replace(/(\d)(?=[¼-¾⅐-⅞])/g, '$1 ')
+      .replace(/[¼-¾⅐-⅞]/g, (sign) => sign.normalize('NFKC'))
+      .replace(/(\d) ?[/⁄] ?(?=\d)/g, '$1/')
+      .replace(/\s+/g, ' ')
+      .replace(/^([+-]) /, '$1')
+      .replace(/^(?:an?|the|der|die|das|den|ein|eine|einen) (?=\p{L}{2})/u, '')
+      .replace(/(?<=[\p{L}\d])[.!]$/u, '')
+  )
 }
 
 const joined = (groups: string) => groups.replace(/[^\d-]/g, '')
@@ -81,7 +87,7 @@ function bare(question: string, input: string) {
   const value = plain(input)
   const [, name, result] = /^([\p{L}][\p{L}\p{N}]*) ?= ?(.+)$/u.exec(value) ?? []
   if (name && result) return named(question, name) ? result : undefined
-  const [, number, unit] = /^([+-]?[\d., ]*\d) ?([^\d\s.,].*)$/u.exec(value) ?? []
+  const [, number, unit] = /^([+-]?[\d., /]*\d) ?([^\d\s.,/].*)$/u.exec(value) ?? []
   return number && unit && named(question, unit) ? number : undefined
 }
 
@@ -95,6 +101,36 @@ export function acceptsAnswer(
   if (accepts(input, task)) return true
   const number = bare(task, input)
   return number !== undefined && accepts(number)
+}
+
+/** The value of a number, how it is written and into how many parts its whole is divided. */
+function numberIn(text: string) {
+  const [, sign, number, percent, whole, top, bottom] =
+    /^([+-]?)(?:(\d+(?:[.,]\d+)?|[.,]\d+)( ?%)?|(?:(\d+) )?(\d+)\/(\d+))$/.exec(text) ?? []
+  if (!number && !Number(bottom)) return
+  const size = number
+    ? Number(number.replace(',', '.')) / (percent ? 100 : 1)
+    : Number(whole ?? 0) + Number(top) / Number(bottom)
+  const digits = /[.,]/.test(number ?? '') ? 'decimal' : 'whole'
+  const form = number ? (percent ? 'percent' : digits) : whole ? 'mixed' : 'fraction'
+  return { value: sign === '-' ? -size : size, form, parts: Number(bottom ?? 1) } as const
+}
+
+/**
+ * The form that the answer needs, if the learner typed the same number in another one. Somebody who writes 1/5 for 0.2 knows
+ * the number. Where a program shows 3.0 or a division has to be written down, the form itself is the answer.
+ */
+export function wantedForm(
+  { answers = [], task = '' }: { answers?: string[]; task?: string },
+  input: string,
+) {
+  const goal = numberIn(plain(answers[0] ?? ''))
+  const given = numberIn(plain(input)) ?? numberIn(bare(task, input) ?? '')
+  if (!goal || !given || Math.abs(goal.value - given.value) > 1e-12 * Math.abs(goal.value)) return
+  if (/[.,]\d*0$/.test(plain(answers[0]!))) return
+  if (goal.form !== given.form)
+    return goal.form === 'fraction' && Number.isInteger(goal.value) ? undefined : goal.form
+  return given.parts > goal.parts ? 'smaller' : undefined
 }
 
 /** Whether one letter is missing, wrong or too much in a word. The learner knows the answer then. */
