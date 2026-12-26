@@ -7,312 +7,326 @@
     "explanation": "CLEAR removes both earlier dots. The last DOT leaves exactly one."
   },
   "input-output": {
-    "prompt": "A lift controller takes a floor number as input, adds 2 and displays the result. The display reads 9. What number did the controller receive?",
+    "prompt": "A lift program takes a floor number as input, adds 2 and shows the result. The screen shows 9. What number did the program receive?",
     "acceptedAnswers": [
       "7"
     ],
-    "explanation": "Undo the addition to recover the input. Starting on floor 7 and going up two floors gives 9."
+    "explanation": "Undo the adding to find the input.\n9 − 2 is 7.\nCheck it: 7 + 2 is 9."
   },
   "first-print": {
     "prompt": "What is the last number shown?\nprint(8 + 1)\nprint(1 + 4)",
     "acceptedAnswers": [
       "5"
     ],
-    "explanation": "The first line shows 9. The next line calculates 1 + 4 and shows 5."
+    "explanation": "Find the print line that runs last.\nIt calculates 1 + 4 before it shows something.\n1 + 4 is 5, so the last number is 5."
   },
   "name-value": {
     "prompt": "Which number must replace the question mark for the screen to show 12?\nboxes = ?\nprint(boxes + 5)",
     "acceptedAnswers": [
       "7"
     ],
-    "explanation": "The name must stand for 7 because 7 + 5 gives the displayed 12."
+    "explanation": "The program adds 5, so take 5 away from the number shown.\n12 − 5 gives 7.\nCheck it. 7 + 5 gives 12."
   },
   "assignment": {
     "prompt": "What number appears on the screen?\ncups = 6\nreserved = cups\ncups = cups + 3\nprint(reserved + cups)",
     "acceptedAnswers": [
       "15"
     ],
-    "explanation": "When Python reads `reserved = cups`, both names refer to 6. Only `cups` changes to 9, so the last line adds 6 and 9."
+    "explanation": "When Python runs `reserved = cups`, both names refer to 6.\nThe next line changes only `cups`, to 6 + 3 = 9.\n`reserved` is still 6.\nThe last line shows 6 + 9 = 15."
   },
   "value-types": {
     "prompt": "After these two assignments, what is the Python type name of the value in `room`?\nroom = 42\nroom = \"42\"",
     "acceptedAnswers": [
       "str"
     ],
-    "explanation": "The second assignment replaces the integer with quoted text. Python calls the type of this new value `str`."
+    "explanation": "The second assignment replaces the integer 42.\nThe new value stands in quotes, so it is a text.\nPython calls the type of a text str."
   },
   "expressions": {
     "prompt": "A van seats six. A group of 47 people fills as many vans as possible. What number does Python produce for the number of people left over?\n47 % 6",
     "acceptedAnswers": [
       "5"
     ],
-    "explanation": "Seven full vans take 42 people. The remainder is 47 − 42 = 5, so `47 % 6` gives 5."
+    "explanation": "First find how many people sit in full vans. Count in sixes.\nSeven full vans take 7 * 6 people, which is 42.\nThe remainder is 47 - 42, so `47 % 6` gives 5."
   },
   "comparisons": {
-    "prompt": "A parcel must weigh strictly less than 10 kg. Enter the Python comparison operator that completes weight ___ 10.",
+    "prompt": "A parcel must weigh less than 10 kg. Exactly 10 kg is too much. Type the Python sign that belongs in the gap: weight ___ 10",
     "acceptedAnswers": [
       "<"
     ],
-    "explanation": "A value of exactly 10 must fail, so use < without an equals sign."
+    "explanation": "Ask which numbers the rule wants and whether 10 itself is allowed.\nThe rule wants numbers less than 10, so the sign begins with <.\nExactly 10 must give False, so no = follows.\nThe sign is <."
   },
   "booleans": {
-    "prompt": "What Python Boolean value does this display?\npaid = True\ncancelled = True\nprint(paid and not cancelled)",
+    "prompt": "Which Boolean value does this program display?\n\n```\npaid = True\ncancelled = True\nprint(paid and not cancelled)\n```",
     "acceptedAnswers": [
       "False"
     ],
-    "explanation": "The expression `not cancelled` is False. An `and` expression with these two Boolean inputs is true only when both inputs are true."
+    "explanation": "Work out the part with `not` first.\n`cancelled` is `True`, so `not cancelled` is `False`.\nThis leaves `True and False`.\n`and` gives `True` only when both sides are `True`.\nSo the screen shows `False`."
   },
   "conditionals": {
     "prompt": "What is the final value of `fee`?\ntrips = 3\nif trips > 3:\n    fee = 5\nelif trips > 1:\n    fee = 8\nelse:\n    fee = 12\nfee = fee + 2",
     "acceptedAnswers": [
       "10"
     ],
-    "explanation": "Three fails the first test and passes the second. The selected branch sets `fee` to 8. The final unindented line adds 2, giving 10."
+    "explanation": "3 > 3 is False.\n3 > 1 is True, so `fee` becomes 8.\nThe last line is not indented, so it runs after the chain.\n8 + 2 = 10"
   },
   "compound-branches": {
-    "prompt": "A gate admits a member OR a guest with a pass. A non-member is a guest but has no pass. Enter True or False for admission.",
+    "prompt": "A gate lets in a member. It also lets in a guest with a pass. Kim is not a member. Kim is a guest but has no pass. Does the gate let Kim in? Type True for yes or False for no.",
     "acceptedAnswers": [
-      "False"
+      "False",
+      "false"
     ],
-    "explanation": "Membership fails and the guest condition lacks the required pass."
+    "explanation": "The rule is: member or (guest and pass)\nKim is a guest without a pass. True and False gives False.\nKim is not a member, so the other side is False too.\nFalse or False gives False."
   },
   "strings": {
-    "prompt": "A ticket code joins the strings \"03\" and \"7\" in that order. Type the code exactly, without quotes.",
+    "prompt": "A ticket code joins the strings `\"03\"` and `\"7\"` in that order. Type the code exactly, without quotes.",
     "acceptedAnswers": [
       "037"
     ],
-    "explanation": "String concatenation keeps the leading zero. No arithmetic occurs."
+    "explanation": "Both values are strings, so Python joins them and does not add.\n03 comes first and keeps its 0.\n7 follows directly.\nThe code is 037."
   },
   "lists": {
-    "prompt": "A robot must visit the third stop in `stops = [\"A\", \"D\", \"C\", \"B\"]`. Which nonnegative index goes inside `stops[...]`?",
+    "prompt": "A robot must visit the third stop in `stops = [\"A\", \"D\", \"C\", \"B\"]`. Which nonnegative index goes inside `stops[ ]`?",
     "acceptedAnswers": [
-      "2"
+      "2",
+      "two"
     ],
-    "explanation": "Starting from the left, A has index 0, D has index 1 and C has index 2."
+    "explanation": "Start from the left.\nA has the index 0.\nD has the index 1.\nC is the third stop and has the index 2."
   },
   "list-slices": {
-    "prompt": "A list named `trace` has ten entries. Which nonnegative integer replaces the question mark in `trace[3:?]` to select exactly four entries?",
+    "prompt": "A list named `marks` has ten entries. Which nonnegative integer replaces the question mark in `marks[3:?]` to take exactly four entries?",
     "acceptedAnswers": [
-      "7"
+      "7",
+      "seven"
     ],
-    "explanation": "The selected indices are 3, 4, 5 and 6. The stop is excluded, so `trace[3:7]` gives those four entries."
+    "explanation": "The slice begins at index 3.\nFour entries have index 3, 4, 5 and 6.\nThe stop is one later, so it is 7.\nCheck: 7 - 3 = 4."
   },
   "dictionaries": {
-    "prompt": "What number appears after this update?\nstock = {\"s\": 9, \"m\": 4}\nstock[\"s\"] = stock[\"m\"]\nprint(stock[\"s\"])",
+    "prompt": "What number does this program show?\nstock = {\"s\": 9, \"m\": 4}\nstock[\"s\"] = stock[\"m\"]\nprint(stock[\"s\"])",
     "acceptedAnswers": [
-      "4"
+      "4",
+      "four"
     ],
-    "explanation": "The lookup on the right reads 4. Python replaces the old value 9 at key \"s\" with 4."
+    "explanation": "Begin with the right side of line 2.\nThe lookup there gives 4.\nPython replaces the old value 9 for the key \"s\" with 4.\nThe program shows 4."
   },
   "loops": {
     "prompt": "What is the final value of `total`?\ntotal = 2\nfor n in [1, 3, 2]:\n    total = total + n",
     "acceptedAnswers": [
       "8"
     ],
-    "explanation": "Start at 2, add 1 to get 3, then add 3 to get 6. The last pass adds 2 to reach 8."
+    "explanation": "Begin with the starting value and go pass by pass.\nPass 1: 2 + 1 = 3\nPass 2: 3 + 3 = 6\nPass 3: 6 + 2 = 8"
   },
   "range-loops": {
     "prompt": "A dash is drawn once for each i in range(3, 11). How many dashes are drawn?",
     "acceptedAnswers": [
       "8"
     ],
-    "explanation": "The values start at 3 and end at 10. There are 11 − 3 = 8 passes."
+    "explanation": "Each pass draws one dash, so count the passes.\nThe start is 3 and the stop is 11.\n11 - 3 = 8"
   },
   "functions": {
     "prompt": "What number does this program display?\ndef triple(number):\n    return 3 * number\nprint(triple(2) + triple(4))",
     "acceptedAnswers": [
       "18"
     ],
-    "explanation": "The definition prepares the function. The calls return 6 and 12. Python adds those values and displays 18."
+    "explanation": "The definition stores the function under its name.\n`triple(2)` returns 3 * 2 = 6.\n`triple(4)` returns 3 * 4 = 12.\nPython adds 6 + 12 and displays 18."
   },
   "return-values": {
-    "prompt": "A function prints 9 and then returns 2. After n = f(), which number is stored under n?",
+    "prompt": "A function named f prints 9 and then returns 2. After n = f(), which number is stored under n?",
     "acceptedAnswers": [
       "2"
     ],
-    "explanation": "The printed 9 goes to the screen. The returned 2 goes to the caller."
+    "explanation": "The printed 9 goes to the screen.\nThe returned 2 goes to the caller.\nThe caller stores 2 under n."
   },
   "tracing": {
-    "prompt": "Which value of n first makes total exceed 5?\ntotal = 1\nfor n in [2,3,4]:\n    total = total + n",
+    "prompt": "Which value of n first makes total exceed 5?\ntotal = 1\nfor n in [2, 3, 4]:\n    total = total + n",
     "acceptedAnswers": [
       "3"
     ],
-    "explanation": "The first update gives 3. Adding the second input, 3, raises the total to 6."
+    "explanation": "total starts at 1.\nPass 1: 1 + 2 = 3, not greater than 5.\nPass 2: 3 + 3 = 6, greater than 5.\nIn pass 2, n holds 3."
   },
   "parameters": {
     "prompt": "What number does `cost(price=6, count=4)` return?\ndef cost(count, price):\n    return count * price + count",
     "acceptedAnswers": [
       "28"
     ],
-    "explanation": "The keywords bind `count` to 4 and `price` to 6, even though the call names price first. The expression gives 4 × 6 + 4 = 28."
+    "explanation": "The names in the call decide.\n`count` receives 4 and `price` receives 6.\nThe body becomes 4 × 6 + 4.\n4 × 6 = 24.\n24 + 4 = 28."
   },
   "list-updates": {
     "prompt": "What is the final value of `items[1]`?\nitems = [3, 5]\nitems[1] = 8\nitems.append(2)",
     "acceptedAnswers": [
       "8"
     ],
-    "explanation": "The replacement changes the list to [3, 8]. Appending 2 creates a new last entry and leaves index 1 unchanged."
+    "explanation": "Write down the whole list after each line.\nThe second line replaces 5 with 8, so the list is [3, 8].\nThen 2 is added at the end.\nThe item at index 1 is still 8."
   },
   "list-aliases": {
     "prompt": "What number is displayed?\na = [2]\nb = a\nc = b[:]\na[0] = 7\nprint(b[0] + c[0])",
     "acceptedAnswers": [
       "9"
     ],
-    "explanation": "The shared list supplies 7 while the copied list still supplies 2."
+    "explanation": "b shares the list of a.\nc is a copy, made while the item was still 2.\na[0] = 7 changes the shared list, so b[0] is 7.\nThe copy still has c[0] as 2.\n7 + 2 = 9"
   },
   "key-membership": {
     "prompt": "Given stock = {\"red\": 0}, what Boolean does \"red\" in stock produce?",
     "acceptedAnswers": [
       "True"
     ],
-    "explanation": "The key exists even though its value is zero."
+    "explanation": "A Boolean is True or False.\n\"red\" is a key in stock.\nThe value 0 does not matter.\nThe result is True."
   },
   "while-loops": {
-    "prompt": "Begin at 2. While the value is less than 9, double it. Which value first stops the loop?",
+    "prompt": "Begin at 2. While the value is less than 9, multiply it by 2. Which value first stops the loop?",
     "acceptedAnswers": [
       "16"
     ],
-    "explanation": "The updates produce 4, 8 and 16. Only 16 fails the continuation test."
+    "explanation": "2 is less than 9, so the value becomes 4.\n4 is less than 9, so the value becomes 8.\n8 is less than 9, so the value becomes 16.\n16 is not less than 9, so the loop stops at 16."
   },
   "looping-collections": {
-    "prompt": "A machine accepts readings at least 3. How many values in [3,2,3,5,0] does it accept?",
+    "prompt": "A machine accepts numbers of at least 3. How many items in `[3, 2, 3, 5, 0]` does it accept?",
     "acceptedAnswers": [
-      "3"
+      "3",
+      "three"
     ],
-    "explanation": "Both occurrences of 3 qualify, as does 5."
+    "explanation": "The words \"at least\" let the smallest allowed number through too.\nThe number 3 is there twice, and both items match.\n5 matches too.\n2 and 0 are too small.\nThat makes 3 items."
   },
   "input-conversion": {
     "prompt": "A terminal returns the text \"08\". What number does int(\"08\") + 2 produce?",
     "acceptedAnswers": [
       "10"
     ],
-    "explanation": "Decimal conversion gives 8. Numeric addition then gives 10."
+    "explanation": "Work out the conversion first.\nint drops the zero in front and gives 8.\nThen 8 + 2 = 10."
   },
   "exceptions": {
     "prompt": "What number appears on the screen?\ncount = 6\ntry:\n    count = int(\"unknown\")\n    count = 9\nexcept ValueError:\n    count = count + 1\nprint(count)",
     "acceptedAnswers": [
       "7"
     ],
-    "explanation": "The conversion raises `ValueError` before an assignment can take place. Python skips the rest of the try block. The handler adds 1 to the original 6."
+    "explanation": "Find the line that fails and ask what count holds then.\nThe conversion raises a `ValueError` before anything new is stored.\nPython skips the rest of the try block, so count still holds 6.\nThe handler gives 6 + 1 = 7."
   },
   "modules": {
     "prompt": "Only `import math` has run. Which name replaces the question mark so that `?.sqrt(81)` calls the square-root function?",
     "acceptedAnswers": [
       "math"
     ],
-    "explanation": "The import binds the name `math`. The dot selects `sqrt` from that module, giving `math.sqrt(81)`."
+    "explanation": "Read the import line and find the name it binds.\nThe import binds the name `math`.\nThe dot selects `sqrt` from that module.\nThis gives `math.sqrt(81)`."
   },
   "text-files": {
     "prompt": "The file holds the word wet with no newline. What word appears?\nwith open(\"rain.txt\", encoding=\"utf-8\") as file:\n    report = file.read()\nprint(report)",
     "acceptedAnswers": [
       "wet"
     ],
-    "explanation": "The read produces the string \"wet\". Leaving the block closes the file, but the variable `report` still holds the string. Printing it displays wet."
+    "explanation": "Ask what the variable report gets in the block.\nThe read returns the string \"wet\".\nLeaving the block closes the file, but the variable `report` still holds the string.\nPrinting it displays wet."
   },
   "file-lines": {
     "prompt": "A freshly opened text file contains A on the first line, two blank lines and B on the last line, with no newline after B. How many entries does `file.readlines()` return?",
     "acceptedAnswers": [
       "4"
     ],
-    "explanation": "The first line and each of the two blank lines produce separate strings. The last B also counts even without a newline, giving four entries."
+    "explanation": "Go through the file line by line.\nThe A line gives one string.\nEach of the two blank lines gives one string.\nThe B line counts too, although it has no newline.\n1 + 2 + 1 = 4"
   },
   "write-text": {
-    "prompt": "An existing log contains earlier records. Which single-letter mode writes new records at the end without discarding the old ones?",
+    "prompt": "A log contains earlier records. Which mode writes new records at the end and keeps the old ones? Type its single letter.",
     "acceptedAnswers": [
-      "a"
+      "a",
+      "\"a\""
     ],
-    "explanation": "Append mode a preserves existing contents and writes at the end."
+    "explanation": "Mode \"w\" would clear the old records.\nMode \"a\" keeps them and writes at the end.\nThe letter is a."
   },
   "decompose-functions": {
-    "prompt": "A shared function subtracts a fee. One app displays the result and another saves it. Which Python keyword lets the function hand the result back to either caller?",
+    "prompt": "A shared function subtracts a fee from an amount. One app shows the result, and another app saves it. Which Python word must stand at the start of the function's last line, so that both apps get the result?",
     "acceptedAnswers": [
       "return"
     ],
-    "explanation": "Use `return gross - fee` in a function with parameters `gross` and `fee`. Both apps can use the number and decide how to present or store it."
+    "explanation": "The function has the parameters amount and fee.\nIts last line is `return amount - fee`.\nBoth apps get the number.\nOne can show it, and the other can save it."
   },
   "capstone-python": {
-    "prompt": "A study log accepts each nonnegative integer as one valid entry. How many valid entries does the report count for these six lines, including the blank line?\n12\n\n-4\nx\n0\n8",
+    "prompt": "A study log accepts each nonnegative integer as one valid entry. How many valid entries does the report count for these six lines, including the blank line?\n```\n12\n\n-4\nx\n0\n8\n```",
     "acceptedAnswers": [
       "3"
     ],
-    "explanation": "The blank line and x fail integer conversion. The negative duration is rejected. The remaining entries are 12, 0 and 8. Zero adds no minutes but still counts as a valid entry."
+    "explanation": "The blank line and x cannot be converted to an integer.\n-4 is negative, so it is rejected.\n12, 0 and 8 are left.\nZero adds no minutes but still counts as a valid entry.\nThat makes 3 valid entries."
   },
   "cs-bits": {
-    "prompt": "A sensor encodes 100 distinct readings and one error code. Find the minimum fixed bit width.",
+    "prompt": "A machine can send 100 different results and one special code for an error. Each needs its own pattern of bits. What is the smallest bit width?",
     "acceptedAnswers": [
       "7"
     ],
-    "explanation": "Six bits give only 64 codes. Seven give 128, covering all 101 states."
+    "explanation": "100 + 1 = 101 patterns are needed.\nSix bits make only 2⁶ = 64 patterns.\nSeven bits make 2⁷ = 128 patterns, which is enough.\nThe bit width is 7."
   },
   "cs-logic": {
-    "prompt": "The rules `A or B` and `A and B` disagree for some Boolean pairs. Fix A to True. Which value of B makes this pair a counterexample to equivalence?",
+    "prompt": "The claim is: The rules `A or B` and `A and B` are equivalent. Keep A at True. Which value of B gives a counterexample to the claim? Type True or False.",
     "acceptedAnswers": [
-      "False"
+      "False",
+      "false"
     ],
-    "explanation": "With A true, the first rule is already true. B must be False to make the second rule false. A single disagreement disproves equivalence."
+    "explanation": "A is True, so `A or B` gives True for each value of B.\nWith B True, `A and B` gives True too. The rules agree.\nWith B False, `A and B` gives False. The rules differ.\nSo the counterexample has B False."
   },
   "cs-proof": {
-    "prompt": "At a loop head the running sum covers exactly the first i entries of [4,2,7,9]. Its value is 13. Find i.",
+    "prompt": "At a loop test total is the sum of exactly the first i entries of [4, 2, 7, 9]. Its value is 13. Find i.",
     "acceptedAnswers": [
       "3"
     ],
-    "explanation": "The prefix sums are 0, 4, 6, 13 and 22. Only the first three entries sum to 13."
+    "explanation": "i = 0 gives 0.\ni = 1 gives 4.\ni = 2 gives 4 + 2 = 6.\ni = 3 gives 6 + 7 = 13.\nSo i is 3."
   },
   "cs-cost": {
-    "prompt": "A process halves a list of 128 candidates until one remains, then scans the original list once. Count one operation per halving and per scanned entry. How many operations?",
+    "prompt": "A list has 128 entries. A program halves it until one entry is left. Then it scans the original list of 128 entries once. Each halving and each scanned entry is one operation. How many operations are there?",
     "acceptedAnswers": [
-      "135"
+      "135",
+      "135 operations"
     ],
-    "explanation": "Seven halvings leave one item. The subsequent 128 visits bring the total to 135."
+    "explanation": "The sizes after each halving are 64, 32, 16, 8, 4, 2 and 1.\nThese are 7 halvings.\nThe scan makes 128 operations.\n7 + 128 = 135 operations"
   },
   "cs-search": {
-    "prompt": "Departure times in minutes are [3, 5, 5, 5, 9, 12]. Arriving at minute 5 lets you catch any departure at or after 5. What is the first qualifying zero-based index?",
+    "prompt": "Departure times in minutes are [3, 5, 5, 5, 9, 12]. You arrive at minute 5 and can catch any departure at minute 5 or later. What is the first qualifying zero-based index?",
     "acceptedAnswers": [
-      "1"
+      "1",
+      "one"
     ],
-    "explanation": "Index 0 is too early and indices 1, 2 and 3 all qualify. When a midpoint equals 5, keep that candidate and continue checking smaller indices for an earlier match."
+    "explanation": "Index 0 holds 3, which is too early.\nThe indexes 1, 2 and 3 all hold 5 and qualify.\nThe first of them is 1.\nWhen a middle entry equals 5, the search keeps its place and goes on to the left."
   },
   "cs-queue": {
-    "prompt": "A printer serves jobs in order. Jobs A, B and C arrive, two finish, D arrives, then one finishes. Which job is next? Enter its letter.",
+    "prompt": "A printer serves jobs in the order of arrival. Jobs A, B and C arrive, two finish, D arrives, then one finishes. Which job is next? Enter its letter.",
     "acceptedAnswers": [
       "D"
     ],
-    "explanation": "A and B finish first. C finishes after D arrives, leaving D alone."
+    "explanation": "After three arrivals: A, B, C\nA and B finish: C\nD arrives: C, D\nC finishes: D\nD is next."
   },
   "cs-bfs": {
-    "prompt": "Directed links are A→B, A→C, B→D, D→E, C→E and E→A. How many links are in the shortest route from B to C?",
+    "prompt": "The directed edges are A → B, A → C, B → D, D → E, C → E and E → A. How many edges does a shortest path from B to C have?",
     "acceptedAnswers": [
-      "4"
+      "4",
+      "four"
     ],
-    "explanation": "B must go to D, then E, then A. From A one more link reaches C."
+    "explanation": "From B the only edge leads to D.\nFrom D the only edge leads to E.\nFrom E the only edge leads to A.\nFrom A one edge leads to C.\nB → D → E → A → C has 4 edges."
   },
   "reproduce-bug": {
-    "prompt": "A ticket costs €2. A machine charges €4 for one ticket and €6 for two. To report the smallest positive failing input, what observed charge in euros should you record?",
+    "prompt": "A ticket costs 2 euros. A machine asks for 4 euros for one ticket and 6 euros for two. You report the smallest failing input, and at least one ticket has to be bought. Which actual price in euros do you write down?",
     "acceptedAnswers": [
-      "4"
+      "4",
+      "4 euros",
+      "€4",
+      "4 €",
+      "four"
     ],
-    "explanation": "One ticket reproduces the defect. Record an expected price of €2 and an observed price of €4. The extra ticket is unnecessary."
+    "explanation": "Work out the right price for one ticket and for two.\nOne ticket should cost 2 euros, but the machine asks for 4.\nTwo tickets should cost 4 euros, but the machine asks for 6.\nBoth fail, and one ticket is the smaller input.\nSo the report says: expected 2 euros, got 4 euros."
   },
   "unit-tests": {
     "prompt": "A fee is €3 for each full hour plus €2 once per booking. Which expected integer result belongs in a unit test for four full hours?",
     "acceptedAnswers": [
       "14"
     ],
-    "explanation": "Four hours cost €12. Add the single booking charge to get €14."
+    "explanation": "First work out the price of the hours alone.\nFour hours cost €12.\nAdd the single booking charge to get €14."
   },
   "boundary-cases": {
-    "prompt": "A rule accepts ages at least 18. An implementation uses age > 18. Which integer age distinguishes them?",
+    "prompt": "A rule accepts ages of at least 18. A program tests `age > 18`. For which whole-number age do the rule and the program give different results?",
     "acceptedAnswers": [
       "18"
     ],
-    "explanation": "At 18 the intended rule accepts and the implementation rejects. All other integer ages agree."
+    "explanation": "Check the rule and the program at the cutoff and on both sides of it.\nAt 18 the rule accepts, because “at least 18” includes 18.\n18 is not greater than 18, so the program rejects.\nBelow 18 both reject. Above 18 both accept.\nSo they differ only at 18."
   },
   "version-control": {
-    "prompt": "A staged file contains 4. You edit it to 9 without staging again. Which number goes into a plain git commit?",
+    "prompt": "A staged file contains 4. You edit it to 9 and save without staging again. Which number goes into a plain commit?",
     "acceptedAnswers": [
       "4"
     ],
-    "explanation": "A plain commit records the staged version, not later working edits."
+    "explanation": "A plain commit records the staged version.\nThe staged version contains 4.\nThe edit to 9 came later and was not staged."
   },
   "small-commits": {
     "prompt": "You fix a calculation, add a test for that fix and independently replace the site logo. How many focused commits group these changes by purpose?",
@@ -322,11 +336,11 @@
     "explanation": "The fix and its test share one purpose. The logo is unrelated."
   },
   "regression-tests": {
-    "prompt": "Seats cost €2 each with €3 off for five or more. The old code only discounted orders above five. What price in euros should a test expect for the failing order size?",
+    "prompt": "Seats cost €2 each. For five or more seats, €3 is taken off the bill. The old code took the €3 off only for more than five seats. What price in euros should a test expect for the number of seats that failed?",
     "acceptedAnswers": [
       "7"
     ],
-    "explanation": "Exactly five seats trigger the old bug. The correct bill is 5 × €2 − €3 = €7. The old code charged €10, so this test will detect the same mistake if it returns."
+    "explanation": "First find the number of seats that the old code got wrong.\nExactly five seats show the old bug.\nThe right bill is 5 × €2 − €3 = €7.\nThe old code asked for €10, so this test notices the same mistake if it returns."
   },
   "eng-linear": {
     "prompt": "Two parcels together weigh 12 kg. The first weighs 3 kg more than twice the second. Find the first mass in kg.",
@@ -1186,206 +1200,234 @@
     "acceptedAnswers": [
       "47"
     ],
-    "explanation": "Four tens make 40. Counting on seven more gives 47."
+    "explanation": "Look at the boxes first. Each one holds ten buttons.\nFour tens make 40.\nCounting on seven more gives 47."
   },
   "school-addition": {
     "prompt": "A string has 26 blue beads and 8 green beads. How many beads are on the string?",
     "acceptedAnswers": [
       "34"
     ],
-    "explanation": "Take 4 of the green beads to reach 30. The other 4 bring the count to 34."
+    "explanation": "Take 4 of the green beads to reach 30.\nThe other 4 bring the count to 34."
   },
   "school-subtraction": {
     "prompt": "There were 42 seats on the bus. After some children sat down, 17 seats were empty. How many seats were taken?",
     "acceptedAnswers": [
       "25"
     ],
-    "explanation": "Take 10 away from 42 to get 32. Take 7 more away to get 25. Check that $25+17=42$."
+    "explanation": "Take 10 away from 42 to get 32.\nTake 7 more away to get 25.\nCheck that $25+17=42$."
   },
   "school-multiplication": {
     "prompt": "A baker makes 8 trays with 6 rolls on each. How many rolls does the baker make?",
     "acceptedAnswers": [
       "48"
     ],
-    "explanation": "Four trays hold 24 rolls. Four more trays hold another 24, making 48."
+    "explanation": "Split 8 trays into 4 and 4.\nFour trays give 6, 12, 18, 24 rolls.\nFour more trays hold another 24 rolls.\n$24+24=48$"
   },
   "school-division": {
-    "prompt": "A team shares 53 counters into bags of 8. After making as many full bags as possible, how many counters are loose?",
+    "prompt": "A team packs 53 counters into bags of 8. It makes as many full bags as possible. How many counters are loose?",
     "acceptedAnswers": [
-      "5"
+      "5",
+      "five",
+      "5 counters"
     ],
-    "explanation": "Six bags hold 48 counters. Five remain, too few for another bag."
+    "explanation": "The multiples of 8 are 8, 16, 24, 32, 40, 48, 56.\n56 goes past 53, so take 48.\n6 full bags hold these 48 counters.\n$53 - 48 = 5$\n5 counters are loose, too few for another bag."
   },
   "school-fractions": {
     "prompt": "You share 28 grapes equally among 4 plates. How many grapes are on three of those plates together?",
     "acceptedAnswers": [
-      "21"
+      "21",
+      "twenty-one",
+      "twenty one",
+      "21 grapes"
     ],
-    "explanation": "One plate holds 7 grapes. Three plates hold $7+7+7=21$ grapes."
+    "explanation": "One plate holds $28\\div4=7$ grapes.\nThree plates hold $7+7+7=21$ grapes."
   },
   "school-equivalent": {
     "prompt": "Two fifths of a strip is painted. You fold it into 20 equal parts. How many parts are painted?",
     "acceptedAnswers": [
       "8"
     ],
-    "explanation": "Each fifth contains 4 of the new parts. Two fifths contain 8."
+    "explanation": "First find how many new parts one fifth contains.\nEach fifth contains 4 of the new parts.\nTwo fifths contain 8."
   },
   "school-decimals": {
     "prompt": "A ribbon covers $0.7$ of a metre. How many hundredths of a metre does it cover?",
     "acceptedAnswers": [
-      "70"
+      "70",
+      "seventy",
+      "70 hundredths"
     ],
-    "explanation": "Seven tenths cover the same distance as seventy hundredths."
+    "explanation": "One tenth is ten hundredths.\n$7\\times10=70$\nSeven tenths cover the same distance as seventy hundredths."
   },
   "school-perimeter": {
     "prompt": "A rectangle has a perimeter of 34 cm. Each long side is 11 cm. How long is one short side in centimetres?",
     "acceptedAnswers": [
       "6"
     ],
-    "explanation": "The two long sides use 22 cm. The two short sides share the remaining 12 cm equally, so each measures 6 cm."
+    "explanation": "The two long sides use 22 cm.\nThe two short sides share the remaining 12 cm equally.\nSo each measures 6 cm."
   },
   "school-signs": {
     "prompt": "A lift starts at floor $-4$, climbs 9 floors and descends 7 floors. At which floor does it stop?",
     "acceptedAnswers": [
-      "-2"
+      "-2",
+      "−2"
     ],
-    "explanation": "The climb reaches floor $5$. Moving down seven steps passes zero and ends at $-2$."
+    "explanation": "Start at floor $-4$ and do one move at a time.\nFour floors up lead to floor $0$. Five more lead to floor $5$.\nMoving down seven floors passes zero and ends at $-2$."
   },
   "school-fraction-sums": {
-    "prompt": "A jug starts full. You pour out $1/3$ of its capacity and then $1/4$ of its capacity. How many twelfths of the jug remain?",
+    "prompt": "A jug starts full. You pour out 1/3 of its capacity and then 1/4 of its capacity. How many twelfths of its capacity remain in the jug?",
     "acceptedAnswers": [
-      "5"
+      "5",
+      "five",
+      "5 twelfths",
+      "five twelfths"
     ],
-    "explanation": "A full jug contains 12 twelfths. Subtract 4 twelfths and 3 twelfths, leaving 5 twelfths."
+    "explanation": "The full jug is 12 twelfths.\n$12÷3=4$, so 1/3 is 4 twelfths.\n$12÷4=3$, so 1/4 is 3 twelfths.\n$12-4=8$ and $8-3=5$\nSo 5 twelfths remain."
   },
   "school-fraction-products": {
     "prompt": "A bottle holds $3/4$ of a litre of juice. Each small cup takes $1/8$ of a litre. How many full cups can you pour?",
     "acceptedAnswers": [
-      "6"
+      "6",
+      "six",
+      "6 cups"
     ],
-    "explanation": "There are six eighths in three quarters. Dividing by $1/8$ counts those six pieces."
+    "explanation": "The question is 3/4 ÷ 1/8.\nCut the quarters finer: 3/4 = 6/8.\nOne cup takes 1 eighth.\n6 ÷ 1 = 6 cups"
   },
   "school-ratio": {
     "prompt": "A paint mix uses 2 cups of yellow for every 5 cups of blue. How many yellow cups go into 28 cups of this mix?",
     "acceptedAnswers": [
-      "8"
+      "8",
+      "8 cups",
+      "eight"
     ],
-    "explanation": "One batch makes 7 cups. Four batches make 28 cups and need 8 cups of yellow."
+    "explanation": "One batch: 2 + 5 = 7 cups.\nBatches: 28 ÷ 7 = 4.\nEach batch has 2 cups of yellow.\nYellow: 4 × 2 = 8 cups."
   },
   "school-percent": {
-    "prompt": "A price rises from 80 to 92 credits. By what percentage did it rise? Enter the number before the percent sign.",
+    "prompt": "A price rises from 80 to 92 coins. By how many percent did it rise? Type the number before the percent sign.",
     "acceptedAnswers": [
-      "15"
+      "15",
+      "15%",
+      "15 %"
     ],
-    "explanation": "The increase was 12 credits. Compare it with the original 80 to get $12/80=0.15$."
+    "explanation": "The rise is $92-80=12$ coins.\nThe base is the old price of 80 coins.\n$\\frac{12}{80}=\\frac{3}{20}$\n$\\frac{3}{20}\\cdot100=15$ percent"
   },
   "school-variable": {
     "prompt": "Each game costs 3 tokens. A pass also costs 5 tokens once. If you play 7 games with one pass, how many tokens do you spend?",
     "acceptedAnswers": [
-      "26"
+      "26",
+      "26 tokens"
     ],
-    "explanation": "For $n$ games the cost is $3n+5$. Putting in $7$ gives $21+5=26$."
+    "explanation": "For $n$ games the cost is $3n+5$.\nPut in 7 for $n$. $3\\times7+5$\n$21+5=26$ tokens."
   },
   "school-distribute": {
-    "prompt": "What number multiplies $x$ after expanding $4(3x+2)-5x$ and combining like terms?",
+    "prompt": "Expand $4(3x+2)-5x$ and combine the like terms. Which number stands before $x$?",
     "acceptedAnswers": [
-      "7"
+      "7",
+      "7x",
+      "seven"
     ],
-    "explanation": "Distribution gives $12x+8-5x$. Combining the terms containing $x$ gives $7x+8$."
+    "explanation": "Expand: $4\\cdot 3x=12x$ and $4\\cdot 2=8$.\nThis gives $12x+8-5x$.\n$12x-5x=7x$\nThe result is $7x+8$. The number before $x$ is 7."
   },
   "school-equation": {
-    "prompt": "A notebook costs $x$ credits. Three notebooks and a 4-credit pen cost 25 credits. How many credits does one notebook cost?",
+    "prompt": "A notebook costs $x$ euros. Three notebooks and a pen for 4 euros cost 25 euros. How many euros does one notebook cost?",
     "acceptedAnswers": [
       "7"
     ],
-    "explanation": "Removing the pen leaves 21 credits for three notebooks. Division by three gives 7."
+    "explanation": "Take the price of the pen away first.\nWithout the pen, 21 euros are left for three notebooks.\nDividing by three gives 7."
   },
   "school-coordinates": {
-    "prompt": "A marker moves 6 units right and 2 units down to reach $(1,3)$. What was its starting horizontal coordinate?",
+    "prompt": "A marker moves 6 steps right and 2 steps down to reach $(1,3)$. What was its first coordinate at the start?",
     "acceptedAnswers": [
-      "-5"
+      "-5",
+      "−5",
+      "minus 5"
     ],
-    "explanation": "Undo the rightward movement. The starting coordinate was $1-6=-5$. Vertical movement leaves that coordinate unchanged."
+    "explanation": "The steps down do not change the first coordinate.\nUndo the 6 steps right by going 6 steps left from 1.\n1 step leads to 0, and 5 more lead to $-5$.\nSo $1-6=-5$."
   },
   "school-line": {
     "prompt": "A straight line goes through $(2,9)$ and $(6,17)$. What is its height at $x=0$?",
     "acceptedAnswers": [
       "5"
     ],
-    "explanation": "The slope is $(17-9)/(6-2)=2$. Moving two horizontal units back from $(2,9)$ lowers the height by 4, to 5."
+    "explanation": "Vertical change: $17-9=8$\nHorizontal change: $6-2=4$\nSlope: $\\frac84=2$\nFrom $x=2$ back to $x=0$ are 2 steps.\nThey take away $2\\cdot2=4$.\n$9-4=5$"
   },
   "school-powers": {
-    "prompt": "A memory block holds $2^{12}$ bits. How many blocks of $2^8$ bits fit inside it?",
+    "prompt": "A memory block holds $2^{12}$ bits. How many blocks of $2^8$ bits fit inside it? Type an ordinary number.",
     "acceptedAnswers": [
       "16"
     ],
-    "explanation": "Divide by the smaller block size. The number of blocks is $2^{12-8}=2^4=16$."
+    "explanation": "Divide by the smaller block size.\nThe number of blocks is $2^{12-8}=2^4$.\n$2 \\times 2 \\times 2 \\times 2 = 16$"
   },
   "school-roots": {
     "prompt": "A game squares a positive whole number and displays 169. Which number went in?",
     "acceptedAnswers": [
       "13"
     ],
-    "explanation": "Both $13$ and $-13$ give 169 when squared. The input must be positive, so choose $13$."
+    "explanation": "Look for a number that gives 169 when multiplied by itself.\nBoth $13$ and $-13$ give 169 when squared.\nThe input must be positive, so choose $13$."
   },
   "school-pythagoras": {
-    "prompt": "A rectangular display has a diagonal of 25 cm and a height of 7 cm. What is its width in centimetres?",
+    "prompt": "A rectangular screen has a diagonal of 25 cm and a height of 7 cm. What is its width in centimetres?",
     "acceptedAnswers": [
-      "24"
+      "24",
+      "24 cm"
     ],
-    "explanation": "The square of the width is $25^2-7^2=576$. Its positive square root is 24."
+    "explanation": "The diagonal is the hypotenuse, so the width is a missing leg. Subtract.\n$25^2 - 7^2 = 625 - 49 = 576$\n$24 \\cdot 24 = 576$\nSo the width is 24 cm."
   },
   "school-similarity": {
-    "prompt": "Two similar triangles have corresponding shortest sides of 8 and 14 cm. The smaller triangle has a longest side of 12 cm. What is the longer triangle’s longest side in centimetres?",
+    "prompt": "Two similar triangles have corresponding shortest sides of 8 cm and 14 cm. The smaller triangle has a longest side of 12 cm. How many cm long is the longest side of the larger triangle?",
     "acceptedAnswers": [
-      "21"
+      "21",
+      "21 cm"
     ],
-    "explanation": "The length multiplier is $14/8$. The corresponding length is $12(14/8)=21$."
+    "explanation": "The shortest sides match.\nThe scale factor is $\\frac{14}{8} = \\frac{7}{4}$.\nMultiply the 12 cm side by it.\n12 ÷ 4 = 3\n7 × 3 = 21"
   },
   "school-trig": {
-    "prompt": "A straight ramp rises 3 m in 5 m measured along the ramp. What is the cosine of its angle with the horizontal? Give a decimal.",
+    "prompt": "A straight ramp rises 3 m. It is 5 m long, measured along the ramp. What is the cosine of its angle with the horizontal? Give a decimal.",
     "acceptedAnswers": [
-      "0.8"
+      "0.8",
+      ".8",
+      "0,8"
     ],
-    "explanation": "The horizontal distance is $\\sqrt{5^2-3^2}=4$. The cosine is adjacent over hypotenuse, $4/5=0.8$."
+    "explanation": "The cosine needs the horizontal distance. It is missing.\n5 · 5 = 25 and 3 · 3 = 9\n25 − 9 = 16, and 4 · 4 = 16. So it is 4 m.\nThe cosine is the adjacent leg divided by the hypotenuse.\n4 ÷ 5 = 0.8"
   },
   "school-quadratic": {
     "prompt": "Two positive whole numbers differ by 3. Their product is 54. What is the smaller number?",
     "acceptedAnswers": [
       "6"
     ],
-    "explanation": "Let the smaller number be $x$. Then $x(x+3)=54$, so $(x-6)(x+9)=0$. Only $6$ is positive."
+    "explanation": "Call the smaller number $x$. The larger one is $x + 3$.\n$x(x + 3) = 54$\n$x^2 + 3x - 54 = 0$\n9 and $-6$ have the product $-54$ and the sum 3.\n$(x - 6)(x + 9) = 0$ gives 6 and $-9$.\nOnly 6 is positive."
   },
   "school-exponential": {
-    "prompt": "A tank initially holds 500 litres. Each hour one fifth of the remaining water drains out. How many litres remain after three hours?",
+    "prompt": "A tank holds 500 litres at first. Each hour one fifth of the water that is left runs out. How many litres are left after three hours?",
     "acceptedAnswers": [
-      "256"
+      "256",
+      "256 litres",
+      "256 l"
     ],
-    "explanation": "Four fifths remain each hour. Apply that factor three times, giving $500(0.8)^3=256$."
+    "explanation": "One fifth is lost, so four fifths stay. The factor is 0.8.\nAfter hour 1: 500 × 0.8 = 400.\nAfter hour 2: 400 × 0.8 = 320.\nAfter hour 3: 320 × 0.8 = 256."
   },
   "school-log": {
     "prompt": "A tile pattern starts with 7 tiles and triples after each step. After how many steps does it have 567 tiles?",
     "acceptedAnswers": [
       "4"
     ],
-    "explanation": "We need $3^n=567/7=81$. Taking a logarithm to base 3 gives $n=4$."
+    "explanation": "After $n$ steps there are $7 \\times 3^n$ tiles.\nThe equation is $7 \\times 3^n = 567$.\nDivide both sides by 7: $3^n = 81$.\n$3 \\times 3 \\times 3 \\times 3 = 81$, so $n = \\log_{3} 81 = 4$."
   },
   "school-probability": {
-    "prompt": "Each of two independent lights switches on with probability $3/5$. What is the probability that neither switches on? Enter a simplified fraction.",
+    "prompt": "Each of two independent lights switches on with probability 3/5. What is the probability that neither switches on? Type a fraction in simplest form.",
     "acceptedAnswers": [
       "4/25",
       "4 / 25",
       "0.16",
       "0,16"
     ],
-    "explanation": "Each light stays off with probability $2/5$. Independence gives $(2/5)(2/5)=4/25$."
+    "explanation": "One light stays off with probability 1 − 3/5 = 2/5.\nThe lights are independent, so multiply.\nBoth stay off: 2/5 × 2/5 = 4/25."
   },
   "school-slope": {
     "prompt": "A track follows $y=x^2$. At the point with $x=3$, a straight ramp must have the same slope as the track. How much does that ramp rise over 4 horizontal units?",
     "acceptedAnswers": [
       "24"
     ],
-    "explanation": "The track has slope $2x=6$ at the join. The straight ramp keeps that slope throughout, rising $6\\times4=24$ units."
+    "explanation": "Find the slope of the track at the join first.\nThe track has slope $2x=6$ there.\nThe straight ramp keeps that slope throughout, rising $6\\times4=24$ units."
   },
   "ce1-site": {
     "prompt": "A $1:400$ plan shows a rectangular plot $3$ by $6$ centimetres. Give its ground area as a number of square metres.",
@@ -2388,31 +2430,32 @@
     "explanation": "Different poles pull. An S end facing an N end gives a pull."
   },
   "school-fraction-wholes": {
-    "prompt": "Each roll of tape is cut into eight equal pieces. You have three full rolls and five pieces. How many eighths of a roll is that in all?",
+    "prompt": "Each roll of tape is cut into eight equal pieces. Each piece is an eighth of a roll. You have three full rolls and five pieces. How many eighths of a roll is that in all?",
     "acceptedAnswers": [
       "29",
       "29 eighths",
-      "twenty-nine"
+      "twenty-nine",
+      "twenty nine"
     ],
-    "explanation": "Three rolls give three lots of eight pieces. Add the five loose pieces to twenty-four to get twenty-nine eighths."
+    "explanation": "Each full roll gives eight pieces.\n3 × 8 = 24\nAdd the five loose pieces.\n24 + 5 = 29\nThat is 29 eighths of a roll."
   },
   "school-sign-products": {
-    "prompt": "A scoreboard removes four mistaken changes of $-7$ points each. What signed change does the correction make to the total?",
+    "prompt": "A scoreboard removes four mistaken changes of $-7$ points each. By how many points does the total change? Type a minus sign if it falls.",
     "acceptedAnswers": [
       "28",
       "+28",
       "28 points",
       "+28 points"
     ],
-    "explanation": "The mistaken changes lowered the total by twenty-eight. Removing them raises it by twenty-eight."
+    "explanation": "The four mistaken changes lowered the total by twenty-eight, because $4\\times(-7)=-28$.\nRemoving them raises it by twenty-eight, because $(-4)\\times(-7)=28$."
   },
   "school-inequality": {
-    "prompt": "Count the whole steps on the number line, including negative steps and zero, that pass $-4<\\square\\le3$ and $\\square\\ne1$. Enter the count.",
+    "prompt": "Count the integers on the number line, including negative numbers and zero, that pass $-4<\\square\\le3$ and $\\square\\ne1$. Enter the count.",
     "acceptedAnswers": [
       "6",
       "six"
     ],
-    "explanation": "The first tests allow negative three, negative two, negative one, zero, one, two and three. Removing one leaves six numbers."
+    "explanation": "Test both ends first. Then list the integers from left to right.\nThe first two tests allow negative three, negative two, negative one, zero, one, two and three.\nThese are seven numbers.\nThe extra rule removes the number one.\nThat leaves six numbers."
   },
   "school-decimal-sums": {
     "prompt": "A bottle starts full. You pour out $0.38$ of the bottle, then $0.2$ of the original full bottle. What fraction of the full bottle remains? Write a decimal.",
@@ -2424,7 +2467,7 @@
     "explanation": "You used thirty-eight plus twenty hundredths of the original amount. One hundred minus fifty-eight leaves forty-two hundredths."
   },
   "school-decimal-products": {
-    "prompt": "A jar holds $0.9$ of a bag of beads. You use $0.3$ of the beads in the jar. What part of one full bag is left? Write a decimal.",
+    "prompt": "A jar holds $0.9$ of a bag of beads. You use $0.3$ of the beads in the jar. What part of one full bag is still in the jar? Write a decimal.",
     "acceptedAnswers": [
       "0.63",
       ".63",
@@ -2439,15 +2482,15 @@
       "42 points",
       "forty-two"
     ],
-    "explanation": "Two products of $3n$ were left out. Six times seven gives forty-two. Check by comparing ten times ten with forty-nine plus nine."
+    "explanation": "Two products of $3n$ were left out.\nSix times seven gives forty-two.\nCheck by comparing ten times ten with forty-nine plus nine."
   },
   "school-difference-squares": {
-    "prompt": "For a number $z$ different from seven, simplify $\\frac{z^2-49}{z-7}$. Then use the simpler rule at $z=8$ and enter the value.",
+    "prompt": "For a number $z$ different from 7, simplify $\\frac{z^2-49}{z-7}$. Then use the simpler rule at $z=8$ and enter the value.",
     "acceptedAnswers": [
       "15",
       "fifteen"
     ],
-    "explanation": "Factoring the top gives $(z-7)(z+7)$. The shared factor is one at eight, so you can cancel it. The result is eight plus seven."
+    "explanation": "7 · 7 = 49, so the top is (z − 7)(z + 7).\nAt z = 8 the shared factor z − 7 is 1. It is not zero, so it cancels.\nz + 7 is left.\n8 + 7 = 15"
   },
   "school-function": {
     "prompt": "For $r(x)=x^2+1$ and $a=3$, find $r(a+2)-r(a)$. Enter the number.",
@@ -2455,7 +2498,7 @@
       "16",
       "sixteen"
     ],
-    "explanation": "The first input is five. Its output is $25+1=26$. The other output is $9+1=10$. Their difference is sixteen."
+    "explanation": "Find both outputs before you subtract.\nThe first input is five. Its output is $25+1=26$.\nThe other output is $9+1=10$.\nTheir difference is sixteen."
   },
   "school-domain": {
     "prompt": "A graph follows $v(x)=(x-2)^2$ only at inputs $0,1,2,3,4$. How many different values are in its range?",
@@ -2471,7 +2514,7 @@
       "1",
       "one"
     ],
-    "explanation": "Four belongs to the second piece, giving eight. Three belongs to the first, giving seven. Subtract seven from eight."
+    "explanation": "The second condition includes 4: 12 − 4 = 8\n3 is less than 4: 2 × 3 + 1 = 7\n8 − 7 = 1"
   },
   "measure-standard": {
     "prompt": "A cart moves 2400 cm in 6 s. Give its average speed in metres per second as a number.",

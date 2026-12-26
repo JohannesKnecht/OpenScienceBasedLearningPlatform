@@ -93,7 +93,7 @@ export async function checkOffline(browser) {
       const state = JSON.parse(localStorage.getItem('osblp.learning.progress.v1'))
       const before = new Date(Date.now() - 3 * 86_400_000).toISOString()
       delete state.ideas
-      state.skillProgress.program = {
+      state.skillProgress['bio-cell'] = {
         state: 'mastered',
         masteryCount: 1,
         masteryAchievedAt: before,
@@ -104,7 +104,7 @@ export async function checkOffline(browser) {
       localStorage.setItem('osblp.learning.progress.v1', JSON.stringify(state))
       localStorage.setItem(
         'osblp.flashcards.schedule.v1',
-        JSON.stringify({ 'fact-program': { streak: 1, dueAt: Date.now() - 1 } }),
+        JSON.stringify({ 'fact-bio-cell': { streak: 1, dueAt: Date.now() - 1 } }),
       )
     })
     await first.evaluate(async () => {
@@ -166,14 +166,14 @@ export async function checkOffline(browser) {
     // The round starts with a question about the earlier lesson and keeps the answer without a connection.
     await page.getByRole('button', { name: 'Start', exact: true }).click()
     const curriculum = JSON.parse(await readFile('src/content/curriculum.json', 'utf8'))
-    const bank = curriculum.assessments.find((row) => row.id === 'program-review-check')
+    const bank = curriculum.assessments.find((row) => row.id === 'bio-cell-review-check')
     await page.getByRole('radio', { name: bank.items[0].correctAnswer, exact: true }).check()
     await page.getByRole('button', { name: 'Check answer', exact: true }).click()
-    await page.getByText('This was: What is a program?').waitFor()
+    await page.getByText('This was: Where a cell begins').waitFor()
     const dates = await ideas(page)
-    assert.deepEqual(Object.keys(dates), ['computer-science:program'])
-    assert.equal(dates['computer-science:program'].asked, 1)
-    assert(dates['computer-science:program'].gap > 1)
+    assert.deepEqual(Object.keys(dates), ['biology:bio-cell'])
+    assert.equal(dates['biology:bio-cell'].asked, 1)
+    assert(dates['biology:bio-cell'].gap > 1)
     await page.reload()
     await page.getByRole('progressbar', { name: 'This round' }).waitFor()
     assert.deepEqual(await ideas(page), dates)
