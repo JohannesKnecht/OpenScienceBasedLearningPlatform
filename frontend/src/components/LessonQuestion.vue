@@ -33,7 +33,12 @@ const props = defineProps<{
   /** Only one try counts, for example on a card. The question then ends with the first miss. */
   once?: boolean
 }>()
-const emit = defineEmits<{ miss: []; done: [alone: boolean]; word: [word: string] }>()
+/** `alone` says that the first try was right, `shown` that the learner saw the way instead of finding the answer. */
+const emit = defineEmits<{
+  miss: []
+  done: [alone: boolean, shown: boolean]
+  word: [word: string]
+}>()
 
 const kind = computed(() => kindOf(props.question))
 const onFigure = computed(() => ['tap', 'switch', 'place'].includes(kind.value ?? ''))
@@ -54,7 +59,7 @@ function finish(alone: boolean) {
   done.value = true
   note.value = undefined
   if (alone) learned(props.question)
-  emit('done', alone && !misses.value)
+  emit('done', alone && !misses.value, !alone)
 }
 function miss(text?: string, lead?: string) {
   misses.value++
@@ -114,6 +119,10 @@ const offer = computed(() => {
           @click="choose(index)"
         >
           <StudyText :text="question.choices[index]![0]" />
+          <span v-if="done && !index" class="sign" role="img" :aria-label="t('Right')">✓</span>
+          <span v-else-if="tried.has(index)" class="sign" role="img" :aria-label="t('Wrong')"
+            >✗</span
+          >
         </button>
       </div>
       <AskTyped
@@ -219,6 +228,17 @@ const offer = computed(() => {
   border-color: #e5b48f;
   background: #fff3ea;
   color: #8d401c;
+}
+.options .right,
+.options .wrong {
+  padding-right: 40px;
+}
+.sign {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  font-weight: 800;
+  transform: translateY(-50%);
 }
 .reply {
   scroll-margin: 72px 0 calc(80px + env(safe-area-inset-bottom));

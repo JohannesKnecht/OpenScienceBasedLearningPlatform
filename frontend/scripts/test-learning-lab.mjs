@@ -1,90 +1,85 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { blueprint, compare, policies, profiles, recall, simulate } from './learning-lab.mjs'
+import { change, compare, laws, live, names, settings, train } from './learning-lab.mjs'
+import { rules } from '../src/lib/memory.ts'
 
-const doc = JSON.parse(
-  readFileSync(new URL('../src/content/curriculum.json', import.meta.url), 'utf8'),
-)
-const sequence = blueprint(doc, 'linear-algebra')
-const lesson = { id: 'step', cards: 2, seconds: 60, required: 2, review: true }
-const minute = 60_000
+const memory = (more) => ({ days: 4, hard: 5, last: 0, talent: 1, ...more })
+const row = (options, name = 'round') => compare(options, 2, [name])[0]
 
-test('time, spacing and the day budget have physical bounds', () => {
-  for (const profile of profiles) {
-    for (const policy of policies) {
-      const row = simulate(sequence, policy, profile, 3, { days: 6, minutes: 12 })
-      assert.ok(row.maxSpent <= 12 * 60 && row.seconds <= 12 * 60 * 6)
-      assert.ok(row.completed <= row.started && row.independent <= row.first)
-      assert.ok(row.first <= row.started && row.completed <= 6 * policy.goal)
-      assert.ok(row.day28 <= row.day7 && row.day7 <= row.completed)
-      assert.ok(row.attempts >= row.completed * 2)
-      if (policy.spacing === 'none') assert.equal(row.reviews, 0)
-    }
+test('each law of memory forgets with time and holds longer after a right answer', () => {
+  for (const [name, law] of Object.entries(laws)) {
+    assert.equal(law.chance(memory(), 0), 1, name)
+    assert.ok(Math.abs(law.chance(memory(), 4) - 0.9) < 1e-9, name)
+    assert.ok(law.chance(memory(), 40) < law.chance(memory(), 10), name)
+    const [whole, part, early, missed] = [memory(), memory(), memory(), memory({ days: 30 })]
+    train(law, whole, 4, true)
+    train(law, part, 4, true, 1 / 3)
+    assert.ok(whole.days > part.days && part.days > 4, name)
+    assert.ok(whole.last > part.last && part.last > 0, name)
+    // Asked again at once, a question teaches nothing.
+    train(law, early, 0, true)
+    assert.equal(early.days, 4, name)
+    train(law, missed, 30, false)
+    assert.ok(missed.days < 30 && missed.last === 30, name)
+  }
+  const doubled = memory()
+  train(laws.doubling, doubled, 400, true)
+  assert.equal(doubled.days, 8)
+})
+
+test('a learner lives the same life twice and never solves more than was taught', () => {
+  const options = { days: 60, minutes: 10 }
+  for (const name of names) {
+    const life = live(name, options, 5)
+    assert.deepEqual(life, live(name, options, 5))
+    assert.notDeepEqual(life, live(name, options, 6))
+    assert.ok(life.later <= life.now && life.now <= life.lessons, name)
+    // Ten minutes a day are enough for two and a half lessons and not for more.
+    assert.ok(life.lessons <= 60 * 2.5 + 2, name)
   }
 })
 
-test('the first card cannot grant completion or delayed credit', () => {
-  const x = simulate([lesson], policies[0], profiles[0], 5, { days: 1, minutes: 1 })
-  assert.equal(x.seconds, 60)
-  assert.equal(x.completed, 0)
-  assert.equal(x.day7, 0)
-  assert.equal(x.attempts, 0)
-})
-
-test('initial errors prevent independent credit even after a successful retry', () => {
-  const x = simulate([lesson], policies.at(-1), { ...profiles[0], aptitude: 0 }, 3, { days: 60 })
-  assert.equal(x.first, 0)
-  assert.equal(x.independent, 0)
-  assert.ok(x.attempts > 2)
-  assert.equal(x.completed, 1)
-})
-
-test('a rehearsal with the same wording cannot stand in for transfer', () => {
-  const x = simulate(
-    [{ ...lesson, review: false }],
-    policies[0],
-    { ...profiles[2], halfLife: 1e5 },
-    6,
-  )
-  assert.equal(x.completed, 1)
-  assert.equal(x.day7, 0)
-  assert.equal(x.day28, 0)
-})
-
-test('use the course graph, every fact, and the actual pass requirement', () => {
-  assert.ok(sequence.every((l) => l.required === 2))
-  const p = blueprint(doc, 'computer-science').find((l) => l.id === 'program')
-  assert.equal(p.cards, 4)
-  const u = blueprint(doc, 'ee-analog')[0]
-  assert.equal(u.required, 1)
-  const c = doc.degreeModules.find((m) => m.id === 'ee-analog')
-  assert.equal(u.cards, c.units[0].cards.length)
-  assert.throws(() => blueprint(doc, 'does-not-exist'), /Unknown/)
-})
-
-test('a held-out probe does not update the simulated memory', () => {
-  const state = Object.freeze({ at: 0, halfLife: 1 })
-  for (const law of ['power', 'exponential']) {
-    assert.equal(recall(null, 0, law), 0)
-    assert.equal(recall(state, 0, law), 1)
-    assert.equal(recall(state, 24 * 60 * minute, law), 0.5)
-    assert.ok(recall(state, 48 * 60 * minute, law) < 0.5)
+test('the rounds of the app beat the ways that they replaced, whatever law memory follows', () => {
+  for (const memory of Object.keys(laws)) {
+    const rows = compare({ memory, minutes: 10, talent: 0.7, days: 500 })
+    const { round, scheduler, fixed, dates, none } = Object.fromEntries(
+      rows.map((entry) => [entry.name, entry]),
+    )
+    assert.ok(round.later > 1.15 * dates.later, memory)
+    assert.ok(round.later > 1.1 * fixed.later, memory)
+    assert.ok(round.later > 1.5 * none.later, memory)
+    assert.ok(round.later > 0.9 * scheduler.later, memory)
+    // Nothing piles up, and no round is long.
+    assert.ok(round.waiting < 40 && fixed.waiting > 80, memory)
+    assert.ok(round.minutes < 16, memory)
   }
 })
 
-test('experiments repeat exactly and keep validation results out of selection', () => {
-  const options = { days: 6, minutes: 12, trials: 2 }
-  const a = compare(sequence, options)
-  assert.deepEqual(a, compare(sequence, options))
-  assert.equal(a.training.length, policies.length)
-  assert.equal(a.holdout.length, policies.length)
-  assert.equal(
-    a.training.find((x) => x.id === a.selected).day28,
-    Math.max(...a.training.map((x) => x.day28)),
-  )
-  const { wins, losses, ties } = a.paired28vsOne
-  assert.equal(wins + losses + ties, 6)
-  assert.throws(() => compare(sequence, { trials: 0 }), /1–100/)
-  assert.throws(() => simulate(sequence, policies[0], profiles[0], 0, { days: -2 }), /1–365/)
+test('something new comes often, and a break does not stop it', () => {
+  const usual = row({ minutes: 15 })
+  assert.ok(usual.newDays > 0.85 && usual.longestDry <= rules.patience)
+  const away = row({ minutes: 15, days: 425, away: 60 })
+  assert.ok(away.newDays > 0.85 && away.waiting < 20)
+  assert.ok(away.later > 0.8 * usual.later)
+})
+
+test('somebody whom a right answer helps only a quarter as much still gets something new every few rounds', () => {
+  for (const memory of ['measured', 'steep']) {
+    const options = { talent: 0.25, minutes: 15, memory }
+    const [round, dates] = compare(options, 2, ['round', 'dates'])
+    // A lesson that comes again is nothing new. Without a limit it took up to 84 rounds.
+    assert.ok(round.longestDry <= rules.patience, memory)
+    assert.ok(round.newDays > 0.6, memory)
+    assert.ok(round.later > 1.3 * dates.later, memory)
+  }
+})
+
+test('an experiment can change the numbers of the app and puts them back', () => {
+  const before = { ...rules }
+  const list = settings.main.filter((options) => options.memory === 'doubling').slice(0, 2)
+  // Where a right answer only doubles the time, gaps that grow four times as fast end in misses.
+  const { mean, worst } = change(list, { growth: 3 })
+  assert.ok(worst <= mean && mean < -0.3)
+  assert.deepEqual(rules, before)
+  assert.deepEqual(change(list, {}), { mean: 0, worst: 0 })
 })

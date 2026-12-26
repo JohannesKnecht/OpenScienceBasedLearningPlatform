@@ -36,6 +36,23 @@ describe('language', () => {
     expect(lost).toEqual([])
   })
 
+  it.each([
+    ['de-AT', undefined, 'Kurse'],
+    ['fr', undefined, 'Courses'],
+    // Somebody who has learned in English so far finds the app in English.
+    ['de', '{}', 'Courses'],
+  ])('starts in the language of a phone in %s', async (phone, progress, title) => {
+    vi.spyOn(navigator, 'language', 'get').mockReturnValue(phone)
+    if (progress) localStorage.setItem('osblp.learning.progress.v1', progress)
+    vi.resetModules()
+    expect((await import('../lib/language')).t('Courses')).toBe(title)
+    // The first lesson saves progress. The language stays.
+    localStorage.setItem('osblp.learning.progress.v1', '{}')
+    vi.resetModules()
+    expect((await import('../lib/language')).t('Courses')).toBe(title)
+    vi.restoreAllMocks()
+  })
+
   it('starts in English and follows the saved choice', async () => {
     expect(language).toBe('en')
     expect(translate('Courses', {}, 'de')).toBe('Kurse')

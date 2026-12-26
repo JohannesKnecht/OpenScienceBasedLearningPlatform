@@ -2,28 +2,22 @@
 import { describe, expect, it, vi } from 'vitest'
 import { curriculum } from '../../content'
 import { courseContents } from '../courseContents'
-import type { Flashcard, FlashcardPersistence } from '../flashcardEngine'
+import type { Flashcard } from '../flashcardEngine'
 import { flashcards } from '../flashcards'
 import type { LearningPersistence } from '../learningEngine'
 import { createLearningWorkspace } from '../workspace'
 
 function create(cards: readonly Flashcard[] = flashcards) {
   const learning = { load: () => null, save: vi.fn<LearningPersistence['save']>() }
-  const persistence = {
-    load: vi.fn<FlashcardPersistence['load']>(() => ({})),
-    save: vi.fn<FlashcardPersistence['save']>(() => true),
-  }
-  const workspace = createLearningWorkspace({
-    curriculum,
+  return {
+    workspace: createLearningWorkspace({ curriculum, learning, flashcards: { cards } }),
     learning,
-    flashcards: { cards, persistence },
-  })
-  return { workspace, learning, persistence }
+  }
 }
 
 describe('open course contents', () => {
   it('covers every public lesson, assessment and course card without touching progress', () => {
-    const { workspace, learning, persistence } = create()
+    const { workspace, learning } = create()
     const before = JSON.stringify(workspace.progress.progressState)
     expect(curriculum.courses).toHaveLength(27)
     expect(curriculum.degreeModules!.length).toBeGreaterThanOrEqual(357)
@@ -124,8 +118,6 @@ describe('open course contents', () => {
     expect(new Set([...courseIds, ...moduleIds])).toEqual(new Set(flashcards.map((c) => c.id)))
     expect(JSON.stringify(workspace.progress.progressState)).toBe(before)
     expect(learning.save).not.toHaveBeenCalled()
-    expect(persistence.load).not.toHaveBeenCalled()
-    expect(persistence.save).not.toHaveBeenCalled()
   })
 
   it('follows nested prerequisites in any deck order and places shared cards once per course', () => {

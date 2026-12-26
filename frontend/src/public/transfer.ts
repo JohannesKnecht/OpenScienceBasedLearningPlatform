@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import { activityDays } from '../lib/activity'
-import { maxDailyLessons, STORAGE_KEY } from '../lib/learningEngine'
+import { STORAGE_KEY } from '../lib/learningEngine'
 import { flashcardStorageKey } from '../lib/flashcardEngine'
+import { rules } from '../lib/memory'
 
 export const maxBytes = 2_000_000
 const count = z.int().nonnegative()
@@ -36,6 +37,36 @@ const schedule = z.record(
     memory: memory.optional(),
   }),
 )
+const ideas = z.record(
+  id,
+  z.strictObject({
+    gap: z.number().min(1).max(rules.longest),
+    due: timestamp,
+    last: timestamp,
+    asked: count,
+    misses: count.max(2).optional(),
+    lost: count.optional(),
+    again: z.literal(true).optional(),
+  }),
+)
+const round = z.strictObject({
+  at: timestamp,
+  count,
+  steps: z
+    .array(
+      z.strictObject({
+        key: id,
+        kind: z.enum(['ask', 'repeat', 'lesson']),
+        back: z.literal(true).optional(),
+        right: flag.optional(),
+      }),
+    )
+    .max(20),
+  done: count,
+  dry: count.optional(),
+})
+/** The daily goal of earlier versions. */
+const goal = count.max(30)
 const schema = z.strictObject({
   format: z.literal('osblp-1'),
   created: z.iso.datetime(),
@@ -53,13 +84,19 @@ const schema = z.strictObject({
     selectedModules: z.array(id).optional(),
     completedModules: z.array(id).optional(),
     solvedUnits: z.array(id).optional(),
+    ideas: ideas.optional(),
+    round: round.optional(),
+    tries: z
+      .string()
+      .regex(/^[01]{0,100}$/)
+      .optional(),
     unitReviews: schedule.optional(),
-    dailyLessonGoal: count.max(maxDailyLessons).optional(),
+    dailyLessonGoal: goal.optional(),
     dailyLesson: z
       .strictObject({
         date: z.iso.date(),
         key: id,
-        completedBefore: count.max(maxDailyLessons - 1).optional(),
+        completedBefore: goal.optional(),
       })
       .optional(),
     lastStudyFormat: z.enum(['lesson', 'module']).optional(),

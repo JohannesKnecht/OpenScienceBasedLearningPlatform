@@ -16,9 +16,10 @@ const props = defineProps<{
 const emit = defineEmits<{ solve: []; miss: [reply?: string]; say: [text: string]; go: [] }>()
 
 const answers = computed(() => props.question.answers!)
-const value = ref('')
+// A step that was solved before the page was loaded again shows its answer.
+const value = ref(props.done ? answers.value[0]! : '')
 const right = (text: string) => acceptsAnswer({ answers: answers.value, task: props.asked }, text)
-const shown = computed(() => props.done && !right(value.value))
+const wrong = computed(() => props.done && !right(value.value))
 
 function check() {
   if (props.done || !value.value.trim()) return
@@ -32,13 +33,14 @@ function check() {
 <template>
   <form @submit.prevent="check">
     <input
-      :value="shown ? answers[0] : value"
+      v-if="!wrong || value"
+      :value="value"
       type="text"
       maxlength="120"
       :aria-labelledby="label"
       :inputmode="keyboard(answers)"
       :readonly="done"
-      :class="{ right: done }"
+      :class="{ right: done && !wrong, wrong }"
       autocomplete="off"
       autocapitalize="off"
       spellcheck="false"
@@ -47,6 +49,9 @@ function check() {
     <button v-if="!done" class="ui-button primary" :disabled="!value.trim()">
       {{ t('Check') }}
     </button>
+    <p v-if="wrong" class="answer">
+      {{ t('The answer is:') }} <strong>{{ answers[0] }}</strong>
+    </p>
   </form>
 </template>
 
@@ -71,5 +76,13 @@ input {
 input.right {
   border-color: #2f8f63;
   background: #e2f5ea;
+}
+input.wrong {
+  border-color: #e5b48f;
+  background: #fff3ea;
+  color: #8d401c;
+}
+.answer {
+  flex: 1 1 100%;
 }
 </style>

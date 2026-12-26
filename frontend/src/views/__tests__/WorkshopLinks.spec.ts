@@ -4,26 +4,19 @@ import { createMemoryHistory } from 'vue-router'
 import { publicOptions } from '../../public/options'
 import { createLearningApp } from '../../workspaceApp'
 
-it('keeps practice in the app and omits authoring links once a lesson unlocks', async () => {
+it('keeps practice in the app and omits authoring links', async () => {
   const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+  const target = 'exceptions'
   const { app, router, workspace } = createLearningApp(
-    { ...publicOptions, learning: { load: () => null, save: () => undefined } },
+    {
+      ...publicOptions,
+      learning: { load: () => ({ targetLessonIds: [target] }), save: () => undefined },
+    },
     createMemoryHistory(),
   )
-  const target = 'exceptions'
   const root = document.createElement('div')
   document.body.append(root)
   try {
-    workspace.session.start()
-    workspace.session.select('lesson', 'Lesson', target)
-    await router.push('/learn/' + target)
-    await router.isReady()
-    app.mount(root)
-    await flushPromises()
-    expect(root.textContent).toContain('Learn these first')
-    const externalLinks = () => root.querySelectorAll('.study-flow a[href^="http"]')
-    expect(externalLinks()).toHaveLength(0)
-    expect(root.textContent).not.toContain('Start practice')
     const { catalog, progress } = workspace
     const parents = catalog.getLessonGraphPathLessonIds([target]).filter((id) => id !== target)
     for (const id of parents) {
@@ -40,8 +33,14 @@ it('keeps practice in the app and omits authoring links once a lesson unlocks', 
         })),
       })
     }
+    await router.push('/round')
+    await router.isReady()
+    app.mount(root)
     await flushPromises()
-    expect(externalLinks()).toHaveLength(0)
+    await vi.dynamicImportSettled()
+    await flushPromises()
+    expect(router.currentRoute.value.path).toBe('/learn/' + target)
+    expect(root.querySelectorAll('.study-flow a[href^="http"]')).toHaveLength(0)
     expect(root.querySelector('.study-flow a[href="/practice/exceptions"]')?.textContent).toContain(
       'Start practice',
     )

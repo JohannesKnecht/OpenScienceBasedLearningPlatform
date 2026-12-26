@@ -35,7 +35,10 @@ export const small = (id: string, n: number): CourseUnit => ({
   ...texts(id),
 })
 
-/** The first lesson of a base course and of a degree course get two small lessons each. */
+/**
+ * The first lesson of a base course and of a degree course get two small lessons each. So does a topic of another course
+ * that has the same ID as a base lesson.
+ */
 export const rows = { program: 'computer-science:program', contract: 'cs-structures:contract' }
 export function dividedCurriculum() {
   const document: CurriculumDocument = structuredClone(curriculum)
@@ -44,11 +47,14 @@ export function dividedCurriculum() {
   const banks: Record<string, StepBank> = {
     'computer-science': { program: entry },
     'cs-structures': { contract: entry },
+    'civil-delay': { assignment: entry },
   }
   const lesson = document.lessons.find((row) => row.id === 'program')!
-  const unit = document.degreeModules!.find((row) => row.id === 'cs-structures')!.units![0]!
+  const unitOf = (course: string, id: string) =>
+    document.degreeModules!.find((row) => row.id === course)!.units!.find((row) => row.id === id)!
+  const units = [unitOf('cs-structures', 'contract'), unitOf('civil-delay', 'assignment')]
   // The compiled curriculum knows only the titles.
-  for (const row of [lesson, unit])
+  for (const row of [lesson, ...units])
     row.steps = steps.map(({ id, title, can }) => ({ id, title, can }) as CourseUnit)
   const add = (german?: Record<string, GermanSteps>) => addSteps(document, banks, german)
   return { document, banks, add }

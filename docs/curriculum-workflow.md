@@ -55,7 +55,7 @@ Keep the lesson ID and term stable to preserve the browser schedule. The [public
 - **Rules.** Add a focused theorem card to [flashcards.json](../content/flashcards.json) for each important assertion. Give it a stable ID, prerequisites, source and concise answer. State the conditions in the question. Ask what holds, when it holds or where it breaks.
 - **Written application.** Map each skill ID in [application.json](../content/application.json) to a fresh `prompt`, a list of `acceptedAnswers` and a worked `explanation`. Require a short answer without options. Give units and any rounding convention in the prompt. Write accepted answers as single-line strings and test plausible alternatives. The manifest field is `applications`.
 
-The first delayed skill check uses the review question. A success switches the next check to the written task, then the two alternate. A retry stays on the same item. The recall panel separates guided predictions, practice, delayed review and independent application. Its first-attempt measures exclude quick retries and opened prediction hints. See [progress and backups](README.md#progress-privacy-and-backups) for the exact rules.
+A solved lesson has one date for its next question, the first one on the next day. The review question, the written task and the cards take turns, whatever the last answer was. The first try decides about the next date. See [how a round works](../README.md#how-a-round-works) for the exact rules.
 
 ## Check transfer and publish
 

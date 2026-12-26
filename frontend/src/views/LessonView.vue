@@ -7,119 +7,88 @@ import { t } from '../lib/language'
 import { useLearningProgress, useLearningWorkspace } from '../lib/workspace'
 
 const { catalog } = useLearningWorkspace()
-const {
-  getCourse,
-  getLesson,
-  getLessonGraphPathLessonIds,
-  getLessonModule,
-  getLessonPrerequisites,
-} = catalog
+const { getCourse, getLesson, getLessonModule } = catalog
 
 const route = useRoute()
 const router = useRouter()
-const { recordEvidence, touchLesson, isLessonUnlocked, isSkillMastered, getLessonState } =
-  useLearningProgress()
+const { recordEvidence, touchLesson } = useLearningProgress()
 const lessonId = computed(() => String(route.params.lessonSlug))
 const lesson = computed(() => getLesson(lessonId.value))
 const course = computed(() => {
   const module = getLessonModule(lessonId.value)
   return module ? getCourse(module.courseId) : undefined
 })
-const missingPrerequisites = computed(() =>
-  getLessonPrerequisites(lessonId.value).filter((skill) => !isSkillMastered(skill.id)),
-)
-const firstRequiredLesson = computed(() =>
-  getLessonGraphPathLessonIds([lessonId.value])
-    .filter((id) => id !== lessonId.value)
-    .find((id) => ['ready', 'learning'].includes(getLessonState(id))),
-)
 
 watchEffect(() => {
   if (!lesson.value) {
     void router.replace('/learn')
     return
   }
-  if (isLessonUnlocked(lesson.value.id)) touchLesson(lesson.value.id)
+  touchLesson(lesson.value.id)
 })
 </script>
 
 <template>
   <article v-if="lesson" class="study-flow">
     <header>
-      <RouterLink to="/learn">{{ t('← Learn') }}</RouterLink>
       <p class="eyebrow">
         {{ course?.title ?? t('Lesson') }} · {{ t('{n} min', { n: lesson.estimatedMinutes }) }}
       </p>
       <h1 class="page-title">{{ lesson.title }}</h1>
     </header>
 
-    <section v-if="!isLessonUnlocked(lesson.id)" class="panel study-card">
-      <h2>{{ t('Learn these first') }}</h2>
-      <ul>
-        <li v-for="skill in missingPrerequisites" :key="skill.id">{{ skill.title }}</li>
-      </ul>
-      <RouterLink
-        v-if="firstRequiredLesson"
-        class="ui-button primary"
-        :to="`/learn/${firstRequiredLesson}`"
-        >{{ t('Start prerequisite →') }}</RouterLink
-      >
+    <div class="study-steps" :aria-label="t('Lesson steps')">
+      <span>{{ t('1 · Understand') }}</span
+      ><span>{{ t('2 · See an example') }}</span
+      ><span>{{ t('3 · Recall') }}</span>
+    </div>
+    <section v-if="lesson.sections[0]" class="panel study-card">
+      <p class="eyebrow">{{ lesson.sections[0].title }}</p>
+      <p class="objective">
+        <strong>{{ t('Goal:') }}</strong> <StudyText :text="lesson.objective" />
+      </p>
+      <dl class="term-list">
+        <div v-for="definition in lesson.definitions" :key="definition.term">
+          <dt><StudyText :text="definition.term" /></dt>
+          <dd><StudyText :text="definition.meaning" /></dd>
+        </div>
+      </dl>
+      <p v-for="(paragraph, index) in lesson.sections[0]?.body ?? []" :key="index">
+        <StudyText :text="paragraph" />
+      </p>
     </section>
-
-    <template v-else>
-      <div class="study-steps" :aria-label="t('Lesson steps')">
-        <span>{{ t('1 · Understand') }}</span
-        ><span>{{ t('2 · See an example') }}</span
-        ><span>{{ t('3 · Recall') }}</span>
-      </div>
-      <section v-if="lesson.sections[0]" class="panel study-card">
-        <p class="eyebrow">{{ lesson.sections[0].title }}</p>
-        <p class="objective">
-          <strong>{{ t('Goal:') }}</strong> <StudyText :text="lesson.objective" />
-        </p>
-        <dl class="term-list">
-          <div v-for="definition in lesson.definitions" :key="definition.term">
-            <dt><StudyText :text="definition.term" /></dt>
-            <dd><StudyText :text="definition.meaning" /></dd>
-          </div>
-        </dl>
-        <p v-for="(paragraph, index) in lesson.sections[0]?.body ?? []" :key="index">
-          <StudyText :text="paragraph" />
-        </p>
-      </section>
-      <section v-if="lesson.sections[1]" class="panel study-card">
-        <p class="eyebrow">{{ lesson.sections[1].title }}</p>
-        <p v-for="(paragraph, index) in lesson.sections[1]?.body ?? []" :key="index">
-          <StudyText :text="paragraph" />
-        </p>
-      </section>
-      <section
-        v-for="example in lesson.workedExamples"
-        :key="example.id"
-        class="panel study-card study-example"
-      >
-        <p class="eyebrow">{{ t('Worked example') }}</p>
-        <h2><StudyText :text="example.prompt" /></h2>
-        <ExampleTrace
-          v-if="example.trace?.length"
-          :example="example"
-          @prediction="
-            (n, correct, helped) =>
-              recordEvidence(
-                { skillId: lesson!.skillIds[0]!, itemId: example.id + '-' + n, correct },
-                'guided',
-                helped,
-              )
-          "
-        />
-        <ol v-else class="worked-steps">
-          <li v-for="(step, index) in example.steps" :key="index"><StudyText :text="step" /></li>
-        </ol>
-      </section>
-      <RouterLink class="ui-button primary study-action" :to="`/practice/${lesson.id}`">{{
-        t('Start practice →')
-      }}</RouterLink>
-    </template>
+    <section v-if="lesson.sections[1]" class="panel study-card">
+      <p class="eyebrow">{{ lesson.sections[1].title }}</p>
+      <p v-for="(paragraph, index) in lesson.sections[1]?.body ?? []" :key="index">
+        <StudyText :text="paragraph" />
+      </p>
+    </section>
+    <section
+      v-for="example in lesson.workedExamples"
+      :key="example.id"
+      class="panel study-card study-example"
+    >
+      <p class="eyebrow">{{ t('Worked example') }}</p>
+      <h2><StudyText :text="example.prompt" /></h2>
+      <ExampleTrace
+        v-if="example.trace?.length"
+        :example="example"
+        @prediction="
+          (n, correct, helped) =>
+            recordEvidence(
+              { skillId: lesson!.skillIds[0]!, itemId: example.id + '-' + n, correct },
+              'guided',
+              helped,
+            )
+        "
+      />
+      <ol v-else class="worked-steps">
+        <li v-for="(step, index) in example.steps" :key="index"><StudyText :text="step" /></li>
+      </ol>
+    </section>
+    <RouterLink class="ui-button primary study-action" :to="`/practice/${lesson.id}`">{{
+      t('Start practice →')
+    }}</RouterLink>
 
     <RouterLink :to="{ name: 'graph', query: { lesson: lesson.id } }">{{
       t('See this lesson in the graph')

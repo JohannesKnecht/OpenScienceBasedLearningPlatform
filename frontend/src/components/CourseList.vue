@@ -3,6 +3,7 @@ import CourseChallenges from './CourseChallenges.vue'
 import SubjectArt, { fieldArt } from './SubjectArt.vue'
 import { OUTLINES } from '../content/split'
 import { courseStatus } from '../lib/programCourse'
+import { solvedInRow, solvedRows } from '../lib/smallLessons'
 import { computed, nextTick } from 'vue'
 import { useLearningWorkspace } from '../lib/workspace'
 import { t } from '../lib/language'
@@ -10,6 +11,25 @@ import { t } from '../lib/language'
 const props = defineProps<{ courseIds?: string[] }>()
 const { catalog, content, progress } = useLearningWorkspace()
 const program = new Map((catalog.curriculum.degreeModules ?? []).map((item) => [item.id, item]))
+/** The small lessons of these topics, and how many of them the learner has solved. */
+function count(ids: string[]) {
+  const records = solvedRows(progress.progressState.solvedUnits)
+  let done = 0
+  let total = 0
+  for (const id of ids) {
+    const lesson = catalog.getLesson(id)!
+    const size = lesson.size ?? 1
+    const record = records.get(catalog.getLessonModule(id)?.courseId + ':' + id)
+    total += size
+    done += progress.getLessonState(id) === 'mastered' ? size : solvedInRow(lesson, record)
+  }
+  return { done, total }
+}
+function lengthOf(id: string) {
+  const course = program.get(id)
+  if (course) return courseStatus(course, progress.progressState).total
+  return count(catalog.getOrderedCourseLessons(id).map((lesson) => lesson.id)).total
+}
 function describe(id: string) {
   const course = catalog.getCourse(id)
   if (course) {
@@ -26,7 +46,7 @@ function describe(id: string) {
     const dependencies = Array.from(shared, ([courseId, required]) => ({
       id: courseId,
       title: catalog.getCourse(courseId)?.title,
-      count: required.length,
+      count: count(required).total,
       to: {
         name: 'graph',
         query: {
@@ -45,10 +65,9 @@ function describe(id: string) {
       units: undefined,
       outline: catalog
         .getCourseModules(id)
-        .map((m) => ({ id: m.id, title: m.title, size: m.lessonIds.length })),
-      done: path.filter((key) => progress.getLessonState(key) === 'mastered').length,
-      length: ids.length,
-      total: path.length,
+        .map((m) => ({ id: m.id, title: m.title, size: count(m.lessonIds).total })),
+      length: lengthOf(id),
+      ...count(path),
       active: ids.length > 0 && ids.every(progress.isTargetLesson),
       fieldId: undefined,
     }
@@ -64,15 +83,15 @@ function describe(id: string) {
     ids: undefined,
     subject: field ? fieldArt(field) : id,
     description: item.outcome ?? item.caseTitle,
-    length: units.length,
-    total: units.length + 1,
+    length: status.total,
+    total: status.total + 1,
     done: status.solved + Number(status.caseStudied),
     active: progress.progressState.selectedModules?.includes(id) ?? false,
     outline: units.map((u) => ({ id: u.id, title: u.title, size: undefined })),
     dependencies: item.requires.map((key) => ({
       id: key,
       title: catalog.getCourse(key)?.title ?? program.get(key)?.title,
-      count: program.get(key)?.units?.length ?? catalog.getOrderedCourseLessons(key).length,
+      count: lengthOf(key),
       to: program.has(key)
         ? { name: 'module', params: { id: key } }
         : { name: 'course', params: { courseId: key } },
@@ -161,10 +180,15 @@ async function toggleGoal(event: MouseEvent, id: string, ids?: string[]) {
       </details>
       <div class="progress">
         <span v-if="course.total && course.done === course.total">{{ t('✓ Studied') }}</span>
-        <progress :value="course.done" :max="course.total" :aria-label="course.title" />{{
-          course.done
+        <progress :value="course.done" :max="course.total" :aria-label="course.title" />
+        {{
+          course.total > course.length + 1
+            ? t('{done} of {total} with everything it needs', {
+                done: course.done,
+                total: course.total,
+              })
+            : t('{done} of {total}', { done: course.done, total: course.total })
         }}
-        / {{ course.total }}
       </div>
       <div class="links">
         <button
@@ -190,11 +214,7 @@ async function toggleGoal(event: MouseEvent, id: string, ids?: string[]) {
           >{{ t('Open lab') }}</RouterLink
         >
       </div>
-      <RouterLink
-        v-if="course.active"
-        class="ui-button primary start"
-        :to="{ name: 'learn', query: { session: 'active' } }"
-      >
+      <RouterLink v-if="course.active" class="ui-button primary start" to="/learn">
         {{ t('Start learning') }}
         <svg
           width="20"
@@ -275,13 +295,14 @@ p,
   font-size: 14px;
 }
 .progress {
+  flex-wrap: wrap;
+  row-gap: 6px;
   margin-top: auto;
   padding-top: 6px;
   font-size: 13px;
 }
 progress {
-  flex: 1;
-  min-width: 0;
+  flex: 1 1 130px;
   height: 7px;
   appearance: none;
   border: none;
@@ -377,6 +398,7 @@ progress::-moz-progress-bar {
   letter-spacing: -0.03em;
   font-size: 20px;
   font-weight: 800;
+  hyphens: auto;
   overflow-wrap: anywhere;
 }
 .subject .eyebrow {

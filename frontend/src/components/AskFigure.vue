@@ -146,6 +146,7 @@ function check() {
       />
     </label>
   </div>
+  <p v-if="several && !done" class="hint">{{ t('Several may fit.') }}</p>
   <button
     v-if="!done && (several || switching || place)"
     type="button"
@@ -174,6 +175,11 @@ input {
   width: 100%;
   min-height: 44px;
   accent-color: var(--color-accent);
+}
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
 }
 .ui-button {
   justify-self: start;

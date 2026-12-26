@@ -22,8 +22,8 @@ Open the URL Vite prints. The Vue and TypeScript app runs entirely in the browse
 | --- | --- |
 | [Browser workspace](../frontend/src/) | Learn, Courses, Graph, worked examples and assessments |
 | [Skill symbols](../frontend/src/components/SkillSymbol.vue) | SVG paths keyed by lesson ID. New IDs use a book symbol until an illustration is available. |
-| [Study selection](../frontend/src/lib/studySession.ts) | The same eligibility rules drive the daily plan and the next step |
-| [Flashcards](../frontend/src/lib/flashcardEngine.ts) and [skills](../frontend/src/lib/learningEngine.ts) | FSRS ratings and a separate assessment-based review schedule |
+| [Rounds](../frontend/src/lib/round.ts) and [dates](../frontend/src/lib/memory.ts) | Which questions and which lesson come now, and when a lesson comes back |
+| [Flashcards](../frontend/src/lib/flashcardEngine.ts) and [progress](../frontend/src/lib/learningEngine.ts) | The cards of all courses, solved lessons, assessments and the plan of the learner |
 | [Workspace manifest](../content/workspace.json) | Public course order, lesson banks, flashcards, written applications and challenges |
 | [Compiler](../scripts/build-curriculum.py) | Builds `frontend/src/content/curriculum.json` from the source banks. Git ignores this file |
 | [German texts](../content/de/) | One [translation file](translation.md) per course and the German words for technical terms |
@@ -81,20 +81,20 @@ npm run test:consumer
 
 - `npm run check` compiles and checks the courses, runs Oxlint and ESLint, type-checks, builds and runs the unit tests.
 - The browser suite uses the production build and a local Chrome executable. Set `CHROME_BIN` if yours is outside `/usr/bin/google-chrome`, for example `CHROME_BIN=/usr/bin/chromium npm run test:browser`.
-- The E2E suite runs independently of the unit and broader browser suites against the compiled app, at its deployed subpath, in isolated phone and desktop browser profiles. It clicks course and program selection (including mixed selection, removal, reset and reload), starts real lessons, answers wrong and correct practice questions, rates flashcards, checks progress and recall navigation, and advances the browser clock to a later study day. It does not seed storage or mock application logic. Both Chromium and WebKit must pass before publishing.
+- The E2E suite runs independently of the unit and broader browser suites against the compiled app, at its deployed subpath, in isolated phone and desktop browser profiles. It clicks course and program selection (including mixed selection, removal, reset and reload), starts real lessons, answers wrong and correct practice questions, goes through the questions of a round and advances the browser clock to a later study day. It does not seed storage or mock application logic. Both Chromium and WebKit must pass before publishing.
 - The Pages suite clicks **Browse contents** for every course in desktop Chromium and mobile WebKit under the production subpath. It removes access to further scripts and styles after loading the catalog to simulate a deployment. It also checks a cached entry document and an interrupted download. Run this against a fresh production build before pushing.
 - The consumer test installs the packed workspace into a temporary project and checks isolation between learners.
 - [Dependabot](../.github/dependabot.yml) checks weekly for updates. The npm overrides for the test dependency `js-beautify` keep its transitive glob and editorconfig packages patched. Recheck them when upgrading the test tools.
 
 ## Progress, privacy and backups
 
-The public app keeps progress in local storage on the current origin and browser profile. Clearing site data removes it. No learner account or progress API is required. One new lesson includes all of its new cards. Daily goals allow reviews only or one to ten new lessons across all courses. The count resets on the device's local calendar. The default is one lesson. A transfer preserves the goal, the completed count and the current lesson. Older backups still work. The activity chart counts ratings and answer attempts, including retries. The app retains up to 90 days of daily totals. Older backups can reconstruct activity from timestamped answers, with no invented card-rating history.
+The public app keeps progress in local storage on the current origin and browser profile. Clearing site data removes it. No learner account or progress API is required. Each solved lesson keeps the date of its next question, the gap so far and its misses. The round of a day also belongs to the progress, so it goes on after a reload or a transfer. A study day ends at four in the morning on the clock of the device. In earlier versions each card had a date of its own. The app [joins them](../frontend/src/lib/olderProgress.ts) to one date per lesson when it opens, and older backups still work. It retains up to 90 days of daily totals.
 
-The [recall panel](../frontend/src/components/RecallEvidence.vue) uses up to 2,000 recent responses. It excludes self-rated cards, guided predictions with hints and repeats of the same item within 24 hours. Delayed checks and written applications additionally require a day since the previous assessment of that skill. The response log stores outcomes and timing without the learner's free-text answers.
+The response log of the assessments holds up to 2,000 recent answers. It stores outcomes and timing without the learner's free-text answers.
 
 1. Open the **Backup** tab on the sending device. Download the JSON file or create a link. Short enough links also get a QR code.
 2. On the receiving device, close other learning tabs. Import the file, open the link or scan the code. Review the date and counts, then download the current progress if you want a rollback copy.
-3. Confirm **Replace local progress** to restore course selections, studied modules, assessments, recent history and card schedules. Transfers replace a snapshot. They do not merge changes or resume an unfinished screen.
+3. Confirm **Replace local progress** to restore course selections, finished lessons, the date of the next question about each of them and recent history. Transfers replace a snapshot. They do not merge changes or resume an unfinished screen.
 
 The [transfer format](../frontend/src/public/transfer.ts) puts compressed, unencrypted data in the URL fragment. Browsers omit that fragment from HTTP requests. Anyone with the file or link can read the data, including tools that sync browser history or clipboard contents. Prefer a file for larger histories.
 

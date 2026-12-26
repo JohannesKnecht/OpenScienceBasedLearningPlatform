@@ -10,15 +10,15 @@
 
 ## The learning science behind OSBLP
 
-**What helps someone remember an idea, use it without help and recognise it in a new problem weeks later?** I built OSBLP around that question. Each part of a study session follows from a learning principle.
+**What helps someone remember an idea, use it without help and recognise it in a new problem weeks later?** I built OSBLP around that question. Each part of a round follows from a learning principle.
 
 | Learning principle | Why it matters | How it shapes the app |
 | --- | --- | --- |
-| **Retrieval practice** | Recognising an answer can feel like knowing it. Trying to produce it from memory reveals what you can actually recall. | After the lesson, recall one fact at a time before revealing the answer. |
-| **Spaced repetition** | A gap between attempts gives you practice retrieving an idea after it has started to fade. | Due reviews follow the new lesson. Each card gets its own schedule. Solving problems has a separate review schedule. |
+| **Retrieval practice** | Recognising an answer can feel like knowing it. Trying to produce it from memory reveals what you can actually recall. | A round starts with questions about earlier lessons. You answer before you see anything. |
+| **Spaced repetition** | A gap between attempts gives you practice retrieving an idea after it has started to fade. | Each lesson has one date for its next question. A right answer doubles the time until then. |
 | **Cognitive load reduction** | Beginners can lose track of a new idea when too many unfamiliar steps compete for attention. | In guided examples, predict one move at a time and see why it works. Then put the example away. |
 | **Prior knowledge** | A missing earlier skill can make a new explanation hard to follow. | A shared [knowledge graph](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph) connects ideas across subjects. Authors check where each required term first gets explained. |
-| **Mastery learning** | Feedback is most useful when you can act on it before moving on. | Practise, correct mistakes and show you can solve different questions. Rating a definition *Easy* cannot pass the skill check. |
+| **Mastery learning** | Feedback is most useful when you can act on it before moving on. | Practise, correct mistakes and solve a problem alone. If many earlier questions wait, nothing new comes until you have caught up. |
 | **Interleaving** | Mixing related problems can help you learn which method to choose. | Challenges combine skills. You can also rotate among several courses in one study plan. |
 | **Transfer** | Knowing a familiar example leaves an open question. Can you spot the same idea in a different setting? | Try an unfamiliar application and explain your reasoning before opening the solution. |
 
@@ -26,7 +26,7 @@
 
 Suppose a photograph shrinks from 100 pixels to 80. Will enlarging it by 20% restore its width? You need 20 pixels, but the base is now 80. It takes a **25%** increase.
 
-**You can get the flashcard right and the problem wrong.** The definition can wait longer while the calculation gets more practice. If dividing 20 by 80 is the obstacle, the graph can take you back to division. Later, try the idea with a price instead of a photograph. Can you still identify the base?
+**You can get the flashcard right and the problem wrong.** So problems and cards take turns, and each date brings another question about the same lesson. If dividing 20 by 80 is the obstacle, the graph can take you back to division. Later, try the idea with a price instead of a photograph. Can you still identify the base?
 
 [Try the interactive guide](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/method) · [See the research and its limits](#what-the-evidence-supports) · [Choose courses](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses)
 
@@ -53,30 +53,31 @@ Both programs use the same four instructions. Changing their order changes the r
 
 </details>
 
-## How a study session works
+## How a round works
 
-**[Try the interactive guide](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/method)**. Predict what happens after a 20% price rise and a 20% discount. Then rate the same flashcard several times and see when the scheduler would bring it back. The demonstration leaves your learning record untouched.
+Open **Learn** and choose **Start**. A round has a few questions about earlier lessons and then usually one new lesson. After each round you decide whether to go on or to stop for today.
 
-Open **Learn** and select **Start Learning Session**. Start with a new lesson, then finish the due reviews and new flashcards for that lesson. The progress bar shows what is left in each phase. Start with one new lesson a day, change the pace or choose reviews only. Interrupted flashcard rounds resume before another lesson opens. The daily count is shared across courses and resets at local midnight.
-
-| When | What you do | What the platform learns |
+| Part | What you do | What the platform does |
 | --- | --- | --- |
-| **Each lesson** | Learn the idea, trace a worked example, put it away and solve a different problem. | Two different correct answers in a row mark an assessed skill *Mastered*. A solved course exercise and a self-checked case are recorded separately. |
-| **Due cards** | Recall the answer before revealing it. Rate how hard it was to remember. | The rating sets the next review date for that card. After teaching, overdue cards from every course are reviewed oldest first. |
-| **Problem reviews** | Attempt an earlier problem without the example. | A miss reveals the worked solution. Course problems have their own FSRS schedules. |
-| **New flashcards** | Recall each new fact introduced in today’s lesson. | Each card has its own interval. You can resume the same lesson after a reload or backup transfer. |
+| **Questions about earlier lessons** | Solve a problem or answer a card without looking anything up. Each date brings another question about the lesson. | The first try counts. A right answer doubles the days until the next date. After a miss you see the way to the answer, and another question follows later in the round. The next date is tomorrow. |
+| **One new lesson** | Take small steps, do something on each screen and solve a problem alone at the end. | The first question about it comes the next day. |
+| **A lesson that is gone** | After two misses in a row go through a small lesson again. The longer lessons only get a link. | Each miss lets the gaps of this lesson grow a little slower from then on. After a third miss in a row it rests for two weeks. |
 
-A card asks **“What is a computer?”** Its entire answer is **“A machine that follows steps to process information.”** The lamp experiment belongs in the lesson. The stamp machine asks you to apply the idea in a new setting. Keeping these separate makes it clear what you are rating.
+If more than five questions wait, the round has only questions, at most eight. The next lessons build on the earlier ones, so it pays to catch up first. After three rounds without a lesson something new comes all the same, unless many answers were wrong. After six rounds it comes in any case. After a week or more away, the round starts with things that you know well. A [comparison with simulated learners](docs/studies/daily-round/README.md) led to these numbers.
 
-**Remembering a definition and applying it are separate achievements.** Giving a card an *Easy* rating cannot unlock a lesson. A hint can help you understand a worked example, but the practice questions still ask you to solve a problem independently.
+**[Try the interactive guide](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/method)** and see when the questions about a lesson would come back. It leaves your learning record untouched.
 
-The first skill review comes two days after mastery. Flashcards follow their own schedule using the [Free Spaced Repetition Scheduler (FSRS)](https://github.com/open-spaced-repetition/ts-fsrs). The app previews the next interval for each rating.
+A card asks **“What is a computer?”** Its entire answer is **“A machine that follows steps to process information.”** The lamp experiment belongs in the lesson. The stamp machine asks you to apply the idea in a new setting. Keeping these separate makes it clear what each question checks.
+
+**Remembering a definition and applying it are separate achievements.** Knowing a card cannot unlock a lesson. A hint can help you understand a worked example, but the practice questions still ask you to solve a problem independently.
 
 ## Studying more than one subject
 
-By default, the study plan includes all programs and their courses. Choose **Add course** or focus an entire program to narrow the plan, then add other courses or programs as desired. Shared courses are selected once. Learn shows whole programs with their illustrations and only additional individual courses. For example, combine computer science and biology. After a successful lesson, the next course with a ready skill gets a turn. This is a form of **interleaving**. The first lesson in each course can be completely different, yet the session keeps both moving. If courses share a prerequisite, you learn it once.
+You can start without choosing anything. The app then begins with computer science and stays with a course until you have finished it. If a course needs something from another subject, that comes first, and the app tells you what you need it for. If you know such a topic already and it has small lessons, you can prove it with a short check and go on.
 
-The daily goal is shared across all courses. Returning to Learn preserves the active lesson. If you remove its course from your plan, the next session starts an eligible lesson from the new selection without losing completed work. Removing a course preserves completed work and scheduled reviews. Browse freely outside a study session. In the recall round, returning to the lesson is blocked.
+Or make your own plan with **Add course** or with an entire program. For example, combine computer science and biology. Then you finish the topic that you have begun, and the subject that waited longest gets the next turn. This is a form of **interleaving**. The questions of a round come from all subjects. If courses share a prerequisite, you learn it once.
+
+An open round waits for you until the next morning, also after a reload. If you remove a course from your plan, your finished lessons and their dates stay. You can look into every course at any time.
 
 ## Why the learning path crosses courses
 
@@ -113,7 +114,7 @@ New and changed lessons also carry a [term record](docs/term-extraction.md). A l
 
 ## Browse everything in a course
 
-Open a course title to explore all its lessons, flashcards, exercises and worked solutions. Use the four tabs to browse lessons, exercises, flashcards and challenges. Search in the first three tabs and choose **Expand all** to read matching lessons together. A time with a tilde is a rough estimate for a first attempt. Try recalling each answer before you open it. For example, [preview the cards on dictionaries](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/computer-science?lesson=dictionaries). You can also [browse the Calculus I challenges](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/calculus?view=challenges) and expand any solution. No prerequisite or daily limit applies while browsing. Only a study session schedules new cards. In the [module graph](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph?field=field-me), select a topic to see what it builds on and where it leads.
+Open a course title to explore all its lessons, flashcards, exercises and worked solutions. Use the four tabs to browse lessons, exercises, flashcards and challenges. Search in the first three tabs and choose **Expand all** to read matching lessons together. A time with a tilde is a rough estimate for a first attempt. Try recalling each answer before you open it. For example, [preview the cards on dictionaries](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/computer-science?lesson=dictionaries). You can also [browse the Calculus I challenges](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/calculus?view=challenges) and expand any solution. No prerequisite applies while browsing. Only a solved lesson gets a date for later questions. In the [module graph](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph?field=field-me), select a topic to see what it builds on and where it leads.
 
 ## What can I study?
 
@@ -137,7 +138,7 @@ Search the full catalog in **Courses** or choose one of 13 university programs o
 
 ### What do I need to know to start?
 
-The starting point I design for is reading short English sentences, adding, subtracting and knowing the small times tables. [School · K–12](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-school) also offers earlier counting practice. School grades and university semesters are suggestions.
+You only need to read everyday language. Each lesson should use nothing but what earlier lessons have taught, counting and calculating included. Many older lessons do not reach this goal yet. They still expect adding, subtracting and the small times tables, and small lessons replace them course by course. [School · K–12](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-school) also offers earlier counting practice. School grades and university semesters are suggestions.
 
 Try adding [Introduction to Biology](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/biology). A toy duck moves, a tree stays put. Which is alive? The path starts with signs of life. It brings in a ruler before comparing the sizes of living things, then builds up to cells and membranes. Geometry and ratios arrive when a later lesson uses them.
 
@@ -209,10 +210,6 @@ Component tolerances can move the circuit away from resonance. Even the best cho
 
 For a longer investigation, [build a campus route planner](examples/transit/README.md), [test a design in the sensor lab](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/lab/electrical-engineering) or use the [engineering problem sheets](examples/engineering/README.md) to check assumptions, derivations, units and independent verification.
 
-## How to read your progress
-
-**Learning activity** shows how many cards you rated and questions you answered on each day. Select a bar for the breakdown. **Recall and application** shows how often you answered correctly without a hint or an immediate retry. A busy day and successful recall after a delay answer different questions.
-
 ## What the evidence supports
 
 [Roediger and Karpicke (2006)](https://pubmed.ncbi.nlm.nih.gov/16507066/) found that students who practised retrieving passages remembered more on delayed tests than students who reread them. [Cepeda and colleagues (2006)](https://pubmed.ncbi.nlm.nih.gov/16719566/) found that the benefit of spacing study sessions depends partly on how long learners need to retain the material.
@@ -221,7 +218,7 @@ For a longer investigation, [build a campus route planner](examples/transit/READ
 
 [Research on prior knowledge](https://doi.org/10.1080/00461520.2021.1939700) motivates checking what a lesson assumes. The knowledge graph is how I represent those assumptions. [Kulik, Kulik and Bangert-Drowns (1990)](https://doi.org/10.3102/00346543060002265) found benefits across mastery learning programs, with results varying by subject and procedure.
 
-[Research on transfer](https://doi.org/10.1037/bul0000151) also shows that the benefits of retrieval practice vary when the final task changes. That’s why I want to know whether a student can solve a **new** problem **after a delay**. The precise combination of techniques, daily goal and mastery threshold in OSBLP still needs evaluation with learners.
+[Research on transfer](https://doi.org/10.1037/bul0000151) also shows that the benefits of retrieval practice vary when the final task changes. That’s why I want to know whether a student can solve a **new** problem **after a delay**. The precise combination of techniques, dates and round sizes in OSBLP still needs evaluation with learners.
 
 ## FAQ
 
@@ -231,7 +228,7 @@ Spaced repetition addresses **when** to practise. Retrieval practice determines 
 
 ### Why keep flashcards if the goal is solving unfamiliar problems?
 
-A short question makes it easy to isolate a missing fact. If “What is the percentage base?” is easy but the photograph is hard, work on identifying the base. When the fact itself is missing, a separate review schedule lets you practise it without repeating an entire lesson.
+A short question makes it easy to isolate a missing fact. If “What is the percentage base?” is easy but the photograph is hard, work on identifying the base. When the fact itself is missing, one short question brings it back without a repetition of the entire lesson.
 
 ### How do I know if I’m getting better?
 
@@ -243,7 +240,7 @@ Coverage varies by course. The [coverage inventory](docs/teaching-coverage.md) s
 
 ### Can a teacher inspect the material before using it?
 
-Yes. Open **Courses** and select a title. Browse its lessons, flashcards, exercises and solutions without adding it to a plan. The **How it works** tab also includes an interactive example and an FAQ. The public app keeps your learning history on your device.
+Yes. Open **Courses** and select a title. Browse its lessons, flashcards, exercises and solutions without adding it to a plan. The **How it works** page also includes an interactive example. The public app keeps your learning history on your device.
 
 ## Technical details
 

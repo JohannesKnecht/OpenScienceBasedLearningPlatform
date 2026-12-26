@@ -1,7 +1,8 @@
-import { t } from './lib/language'
 import { createApp } from 'vue'
 import { createWebHashHistory, type RouterHistory } from 'vue-router'
 import App from './App.vue'
+import { courseOf } from './lib/round'
+import { rowKey } from './lib/smallLessons'
 import {
   createLearningWorkspace,
   learningWorkspacePlugin,
@@ -29,83 +30,48 @@ export function createLearningApp(
     })
   }
   router.beforeEach((to) => {
-    const currentPhase = workspace.session.state.phase
-    // Browser Back and direct lesson URLs must not reveal teaching during recall.
-    // Leaving via the main navigation still ends the session normally.
-    if (
-      workspace.session.state.active &&
-      (currentPhase === 'review' || currentPhase === 'newCards') &&
-      ['lesson', 'lesson-legacy', 'practice', 'practice-legacy', 'module', 'play'].includes(
-        String(to.name),
-      )
-    ) {
-      return { name: 'learn', query: { session: 'active' }, replace: true }
-    }
-
+    const { catalog, rounds } = workspace
     const course = to.query.course
     if (to.name === 'graph' && typeof course === 'string') {
       const target = options.courseAliases?.[course]
-      if (typeof target === 'string' && target !== course && workspace.catalog.getCourse(target))
+      if (typeof target === 'string' && target !== course && catalog.getCourse(target))
         return { name: 'graph', query: { ...to.query, course: target }, replace: true }
     }
-    if (
-      to.meta.workshop ||
-      to.name === 'courses' ||
-      to.name === 'course' ||
-      to.name === 'backup' ||
-      to.name === 'graph' ||
-      ((to.name === 'learn' || to.name === 'module' || to.name === 'play') &&
-        to.query.session !== 'active')
-    ) {
-      workspace.session.stop()
+
+    // The page of a lesson can come from a round of another day, or a phone drops it after the last answer and loads it
+    // again. Then the round knows how to go on.
+    const round = { name: 'round', replace: true }
+    const active = to.query.session === 'active'
+    const step = rounds.step()
+    const taught = step?.kind === 'lesson' && rounds.ahead().lesson === step.key ? step.key : ''
+    if (to.name === 'learn' && active) return round
+    if (to.name === 'play' && active) {
+      const { course: owner, row, step: id } = to.params
+      const key = `${owner}:${row}${id ? '/' + id : ''}`
+      if (!taught || (key !== taught && key !== rowKey(taught))) return round
     }
-    if (to.name === 'play' && to.query.session === 'active') {
-      const { course: owner, row, step } = to.params
-      const { state } = workspace.session
-      const { dailyLesson } = workspace.progress.progressState
-      const base = !step && !!workspace.catalog.getLesson(String(row))
-      const key = base ? 'lesson:' + row : `unit:${owner}:${row}${step ? '/' + step : ''}`
-      if (!state.active && dailyLesson?.key === key) {
-        // A phone drops the page as soon as the learner looks at another app. The lesson of the
-        // day then goes on in its session. After its last answer the next step follows.
-        const solved = base
-          ? workspace.progress.getLessonState(String(row)) === 'mastered'
-          : workspace.progress.isUnitSolved(key.slice(5))
-        if (solved) return { name: 'learn', query: { session: 'active' }, replace: true }
-      } else if (!state.active || state.lessonId !== `play:${owner}:${row}`)
-        return { name: 'play', params: to.params, replace: true }
-    }
-    if (
-      to.name === 'module' &&
-      to.query.session === 'active' &&
-      (!workspace.session.state.active ||
-        workspace.session.state.lessonId !== 'module:' + to.params.id)
-    ) {
-      return { name: 'module', params: to.params, replace: true }
-    }
+    if (to.name === 'module' && active && (!taught || courseOf(taught) !== to.params.id))
+      return round
     if (['lesson', 'lesson-legacy', 'practice', 'practice-legacy'].includes(String(to.name))) {
       const lessonId = typeof to.params.lessonSlug === 'string' ? to.params.lessonSlug : ''
-      const owner = workspace.catalog.getLessonModule(lessonId)?.courseId
+      const owner = catalog.getLessonModule(lessonId)?.courseId
+      if (!owner) return { name: 'courses' }
       // The small lessons took the place of this page.
-      if (owner && workspace.catalog.getLesson(lessonId)?.size)
+      if (catalog.getLesson(lessonId)?.size)
         return { name: 'play', params: { course: owner, row: lessonId }, replace: true }
-      if (!workspace.session.state.active || workspace.session.state.lessonId !== lessonId) {
-        const courseId = workspace.catalog.getLessonModule(lessonId)?.courseId
-        if (!courseId) return { name: 'courses' }
-        return {
-          name: 'course',
-          params: { courseId },
-          query: {
-            lesson: lessonId,
-            view: String(to.name).startsWith('practice') ? 'exercises' : undefined,
-          },
-        }
+      const key = owner + ':' + lessonId
+      if (key === taught) return
+      // Also a lesson that the learner has just finished belongs to the round, which knows how to go on.
+      if (rounds.current()?.steps.some((row) => row.kind === 'lesson' && row.key === key))
+        return round
+      return {
+        name: 'course',
+        params: { courseId: owner },
+        query: {
+          lesson: lessonId,
+          view: String(to.name).startsWith('practice') ? 'exercises' : undefined,
+        },
       }
-      workspace.session.select(
-        'lesson',
-        String(to.name).startsWith('practice') ? t('Practice') : t('Lesson'),
-        lessonId,
-      )
     }
   })
   router.beforeResolve(async (to) => {

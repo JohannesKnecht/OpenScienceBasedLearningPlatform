@@ -70,19 +70,21 @@ describe('useLearningProgress', () => {
     expect(p.isSkillMastered('comparisons')).toBe(false)
   })
 
-  it('keeps failed reviews due and permits postponing without changing mastery', () => {
+  it('keeps a lesson after a missed question and asks again on the next day', () => {
     const p = useLearningProgress()
-    for (const id of ['program', 'input-output', 'first-print', 'name-value', 'assignment'])
-      p.completeAssessment(id + '-check', proof(id))
-    p.completeAssessment(
-      'assignment-review-check',
-      result('assignment-review-item', 'assignment', false),
-    )
-    expect(p.isSkillMastered('assignment')).toBe(false)
-    expect(p.dueReviewSkillIds.value).toContain('assignment')
-    p.postponeReview('assignment')
-    expect(p.dueReviewSkillIds.value).not.toContain('assignment')
-    expect(p.isSkillMastered('assignment')).toBe(false)
+    const key = 'computer-science:program'
+    const now = Date.now()
+    p.completeAssessment('program-check', proof('program'))
+    const { due } = p.progressState.ideas![key]!
+    expect(due).toBeGreaterThan(now)
+    p.answerIdea(key, false, due)
+    expect(p.isSkillMastered('program')).toBe(true)
+    expect(p.isLessonUnlocked('input-output')).toBe(true)
+    expect(p.progressState.ideas![key]).toMatchObject({ gap: 1, misses: 1, last: due })
+    expect(p.progressState.ideas![key]!.due).toBeGreaterThan(due)
+    // An idea that nobody has learned gets no date.
+    p.answerIdea('computer-science:assignment', true, due)
+    expect(Object.keys(p.progressState.ideas!)).toEqual([key])
   })
 
   it('restores mastery, targets, and a skipped diagnostic after reload', async () => {
@@ -97,7 +99,7 @@ describe('useLearningProgress', () => {
     expect(restored.isSkillMastered('assignment')).toBe(true)
     expect(restored.progressState.targetLessonIds).toEqual(['functions'])
     expect(restored.progressState.diagnosticSkipped).toBe(true)
-    expect(restored.nextRecommendedAction.value.route).toBe('/learn/value-types')
+    expect(Object.keys(restored.progressState.ideas!)).toHaveLength(5)
   })
 
   it('keeps previously earned expressions mastery without crediting its new prerequisite', async () => {

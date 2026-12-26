@@ -1,11 +1,19 @@
 import { inject, type Component, type InjectionKey, type Plugin } from 'vue'
-import { createSessionRun } from './sessionRun'
-import { createCurriculumCatalog } from '../content/catalog'
+import { createCurriculumCatalog, type CurriculumCatalog } from '../content/catalog'
 import type { CurriculumDocument } from '../content/model'
 import type { ContentLoader } from './contentLoader'
 import type { Flashcard, FlashcardPersistence } from './flashcardEngine'
 import { createLearningProgress, type LearningPersistence } from './learningEngine'
+import { inTime } from './memory'
+import { ideasOfOlderProgress } from './olderProgress'
+import { createRounds } from './round'
 import { stepCard } from './smallLessons'
+
+export interface Deck {
+  cards: readonly Flashcard[]
+  /** The dates that cards had of their own before each lesson got one date. The app only reads them. */
+  persistence?: FlashcardPersistence
+}
 
 export interface LearningWorkspaceOptions {
   curriculum: CurriculumDocument
@@ -14,10 +22,7 @@ export interface LearningWorkspaceOptions {
   /** Courses whose texts are not yet available in the chosen language. */
   untranslated?: ReadonlySet<string>
   learning: LearningPersistence
-  flashcards?: {
-    cards: readonly Flashcard[]
-    persistence: FlashcardPersistence
-  }
+  flashcards?: Deck
   branding?: { shortName?: string; projectUrl?: string }
   progress?: {
     control?: Component
@@ -26,9 +31,17 @@ export interface LearningWorkspaceOptions {
     description?: string
     allowReset?: boolean
   }
-  warmupIntro?: Component
   courseAliases?: Record<string, string>
   workshops?: Record<string, Component>
+}
+
+/** The courses, the cards and what the learner has done with them. */
+export interface Learning {
+  catalog: CurriculumCatalog
+  progress: ReturnType<typeof createLearningProgress>
+  deck?: Deck
+  /** A card of the deck or of a small lesson. */
+  findCard(id: string): Flashcard | undefined
 }
 
 export function createLearningWorkspace(options: LearningWorkspaceOptions) {
@@ -44,20 +57,33 @@ export function createLearningWorkspace(options: LearningWorkspaceOptions) {
       }
     }
   }
-  return {
+  const learning: Learning = {
     catalog,
-    content: options.content,
-    untranslated: options.untranslated,
-    session: createSessionRun(),
     progress: createLearningProgress(catalog, options.learning),
     deck: options.flashcards,
-    /** A card of the deck or of a small lesson. */
-    findCard(id: string) {
+    findCard(id) {
       const cards = options.flashcards?.cards ?? []
       if (deckIndex?.cards !== cards)
         deckIndex = { cards, byId: new Map(cards.map((card) => [card.id, card])) }
       return deckIndex.byId.get(id) ?? stepCard(catalog, id)
     },
+  }
+  /** Every solved lesson gets a date. The next answer saves them. */
+  function date() {
+    const { progressState: state } = learning.progress
+    const now = Date.now()
+    state.ideas = { ...ideasOfOlderProgress(learning, now), ...inTime(state.ideas ?? {}, now) }
+  }
+  date()
+  options.learning.watch?.(() => {
+    learning.progress.reload()
+    date()
+  })
+  return {
+    ...learning,
+    rounds: createRounds(learning),
+    content: options.content,
+    untranslated: options.untranslated,
     projectName: options.curriculum.metadata.projectName,
     shortName: options.branding?.shortName ?? options.curriculum.metadata.projectName,
     projectUrl: options.branding?.projectUrl,
@@ -65,7 +91,6 @@ export function createLearningWorkspace(options: LearningWorkspaceOptions) {
     progressLabel: options.progress?.label,
     progressDescription: options.progress?.description,
     allowReset: options.progress?.allowReset === true,
-    warmupIntro: options.warmupIntro,
   }
 }
 

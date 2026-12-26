@@ -53,8 +53,18 @@ describe('help after a miss', () => {
     expect(wrapper.text()).toContain('Every layer becomes two.')
     expect(wrapper.text()).not.toContain('= 8')
     await press('Show me how')
-    expect(wrapper.get('input').element.value).toBe('8')
+    // The learner sees the own answer next to the right one.
+    expect(wrapper.get('input').element.value).toBe('6')
+    expect(wrapper.get('input').classes()).toContain('wrong')
+    expect(wrapper.get('.answer').text()).toBe('The answer is: 8')
     expect(ended()).toEqual([false])
+  })
+
+  it('shows no empty field to somebody who has typed nothing', async () => {
+    const { wrapper, press } = open(question)
+    await press('I don’t know yet')
+    expect(wrapper.find('input').exists()).toBe(false)
+    expect(wrapper.get('.answer').text()).toBe('The answer is: 8')
   })
 
   it('counts a slip in the spelling as nothing and a right first try as solved alone', async () => {
@@ -328,6 +338,8 @@ describe('a problem', () => {
     expect(wrapper.emitted('reviewed')).toEqual([[false]])
     await type('8')
     expect(wrapper.emitted('reviewed')).toEqual([[false]])
+    // The round itself says what comes next.
+    expect(wrapper.text()).not.toContain('This comes back soon')
     await press('Continue')
     expect(wrapper.emitted('next')).toHaveLength(1)
   })
@@ -343,9 +355,8 @@ describe('a card that the app checks', () => {
     keep: 'A power has equal factors.',
     prerequisites: [],
   }
-  const intervals = { again: '1 min', hard: '6 min', good: '10 min', easy: '8 d' }
   const ask = (more: object) => {
-    const wrapper = mount(FlashcardPrompt, { props: { card: { ...card, ...more }, intervals } })
+    const wrapper = mount(FlashcardPrompt, { props: { card: { ...card, ...more } } })
     const press = (name: string) =>
       wrapper
         .findAll('button')
@@ -354,21 +365,29 @@ describe('a card that the app checks', () => {
     return { wrapper, press }
   }
 
-  it('rates a choice itself', async () => {
+  it('judges a choice itself', async () => {
     const { wrapper, press } = ask({})
     expect(wrapper.text()).not.toContain('Reveal answer')
     await press('Its factors are not equal.')
+    expect(wrapper.get('[role=status]').text()).toBe('Correct')
     await press('Continue')
-    expect(wrapper.emitted('rated')).toEqual([['good']])
+    expect(wrapper.emitted()).toMatchObject({ reviewed: [[true]], next: [[]] })
   })
 
   it('shows the answer and the idea after a miss', async () => {
     const { wrapper, press } = ask({})
     await press('It has only two factors.')
-    expect(wrapper.get('.option.right').text()).toBe('Its factors are not equal.')
+    // Somebody who sees no colours finds a sign, and a screen reader says the answer.
+    expect(wrapper.get('.option.right').text()).toBe('Its factors are not equal.✓')
+    expect(wrapper.get('.option.right [role=img]').attributes('aria-label')).toBe('Right')
+    expect(wrapper.get('.option.wrong').text()).toBe('It has only two factors.✗')
+    expect(wrapper.get('[role=status].verdict').text()).toContain(
+      'The answer is: Its factors are not equal.',
+    )
     expect(wrapper.text()).toContain('A power has equal factors.')
+    expect(wrapper.text()).not.toContain('My answer means the same')
     await press('Continue')
-    expect(wrapper.emitted('rated')).toEqual([['again']])
+    expect(wrapper.emitted()).toMatchObject({ reviewed: [[false]], next: [[]] })
   })
 
   it('lets the learner type one word', async () => {
@@ -376,6 +395,66 @@ describe('a card that the app checks', () => {
     await wrapper.get('input').setValue('exponent')
     await wrapper.get('form').trigger('submit')
     await press('Continue')
-    expect(wrapper.emitted('rated')).toEqual([['good']])
+    expect(wrapper.emitted()).toMatchObject({ reviewed: [[true]], next: [[]] })
+  })
+
+  it('counts another word for the same thing if the learner says so', async () => {
+    const word = { wrong: undefined, typed: true, front: 'What does SIT tell a cat?' }
+    const { wrapper, press } = ask({ ...word, back: 'Nothing.' })
+    await wrapper.get('input').setValue('no effect at all')
+    await wrapper.get('form').trigger('submit')
+    expect(wrapper.text()).toContain('The answer is: Nothing')
+    expect(wrapper.get('.verdict').text()).toContain('Not yet.')
+    await press('My answer means the same')
+    expect(wrapper.get('.verdict').text()).toBe('Correct')
+    expect(wrapper.text()).not.toContain('My answer means the same')
+    await press('Continue')
+    expect(wrapper.emitted()).toMatchObject({ reviewed: [[false], [true]], next: [[]] })
+
+    // There is nothing to compare without an answer, and a number has only one meaning.
+    const { wrapper: open, press: tap } = ask({ ...word, back: 'Nothing.' })
+    await tap('I don’t know yet')
+    expect(open.text()).toContain('The answer is: Nothing')
+    expect(open.text()).not.toContain('My answer means the same')
+    const { wrapper: number } = ask({ ...word, back: '25' })
+    await number.get('input').setValue('24')
+    await number.get('form').trigger('submit')
+    expect(number.text()).toContain('The answer is: 25')
+    expect(number.text()).not.toContain('My answer means the same')
+  })
+
+  it('stays after a known card only if there is something to read', async () => {
+    const wrapper = mount(FlashcardPrompt, {
+      props: { card: { ...card, wrong: undefined }, stay: true, note: 'below' },
+      slots: { default: '<p id="below">You still knew this after 3 weeks.</p>' },
+    })
+    for (const name of ['Reveal answer', 'I knew it'])
+      await wrapper
+        .findAll('button')
+        .find((button) => button.text() === name)!
+        .trigger('click')
+    expect(wrapper.emitted('reviewed')).toEqual([[true]])
+    expect(wrapper.emitted('next')).toBeUndefined()
+    expect(wrapper.text()).toContain('You still knew this after 3 weeks.')
+    expect(wrapper.get('.reveal-button').attributes('aria-describedby')).toBe('below')
+    await wrapper.get('.reveal-button').trigger('click')
+    expect(wrapper.emitted('next')).toHaveLength(1)
+  })
+
+  it('asks the learner only where it cannot check, and hides the answer until then', async () => {
+    const { wrapper, press } = ask({ wrong: undefined })
+    expect(wrapper.text()).not.toContain(card.back)
+    await press('Reveal answer')
+    expect(wrapper.text()).toContain(card.back)
+    await press('Not yet')
+    // After a miss the learner reads what follows. After a known card nothing stands in the way.
+    expect(wrapper.emitted()).toMatchObject({ reviewed: [[false]] })
+    expect(wrapper.emitted('next')).toBeUndefined()
+    await press('Continue')
+    expect(wrapper.emitted('next')).toHaveLength(1)
+    const { wrapper: known, press: tap } = ask({ wrong: undefined })
+    await tap('Reveal answer')
+    await tap('I knew it')
+    expect(known.emitted()).toMatchObject({ reviewed: [[true]], next: [[]] })
   })
 })

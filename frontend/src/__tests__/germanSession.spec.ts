@@ -2,13 +2,17 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory } from 'vue-router'
 import { afterEach, expect, it, vi } from 'vitest'
 import german from '../i18n/de.json'
+import type { LearningProgress } from '../lib/learningEngine'
 
+// Each test loads the whole app with all its texts anew.
+vi.setConfig({ testTimeout: 30_000 })
 afterEach(() => {
   localStorage.clear()
   vi.resetModules()
 })
 
-it('counts the steps of a German session by their kind and not by their label', async () => {
+/** The app in German. These courses have only English texts. */
+async function open(untranslated: string[], state: Partial<LearningProgress>) {
   window.scrollTo = () => {}
   localStorage.setItem('osblp.language', 'de')
   vi.resetModules()
@@ -19,37 +23,62 @@ it('counts the steps of a German session by their kind and not by their label', 
   const { router, workspace } = createLearningApp(
     {
       ...publicOptions,
-      learning: { load: () => null, save: () => {} },
-      flashcards: {
-        cards: publicOptions.flashcards!.cards,
-        persistence: { load: () => ({}), save: () => true },
-      },
+      untranslated: new Set(untranslated),
+      learning: { load: () => state, save: () => {} },
+      flashcards: { cards: publicOptions.flashcards!.cards },
     },
     createMemoryHistory(),
   )
-  const { progress, session, catalog } = workspace
-  progress.setLearningGoal(['input-output'])
-  progress.startDailyLesson('lesson:program', Date.now())
-  const bank = catalog.getAssessment(catalog.getLesson('program')!.assessmentId)!
-  const items = bank.items.slice(0, bank.passRule.minCorrect)
-  progress.completeAssessment(bank.id, {
-    passed: true,
-    correctCount: items.length,
-    totalCount: items.length,
-    itemResults: items.map((item) => ({ itemId: item.id, skillId: item.skillId, correct: true })),
-  })
   await router.push('/learn')
   const wrapper = mount(App, {
     global: { plugins: [learningWorkspacePlugin(workspace), router] },
     attachTo: document.body,
   })
   await flushPromises()
-  await wrapper
-    .findAll('button, a')
-    .find((item) => item.text().trim() === german['Start Learning Session'])!
-    .trigger('click')
-  await vi.waitFor(() => expect(session.state.active).toBe(true))
-  await flushPromises()
-  expect(session.state).toMatchObject({ phase: 'newCards', label: german['Daily card'] })
+  const press = async (text: string) => {
+    await wrapper
+      .findAll('button')
+      .find((item) => item.text().trim() === text)!
+      .trigger('click')
+    await vi.dynamicImportSettled()
+    await flushPromises()
+  }
+  return { router, workspace, wrapper, press }
+}
+// A learner who reads German has to know why a course is English.
+const note = german['This course is not translated yet. Its texts are in English.']
+
+it('leads a German learner through a round', async () => {
+  const DAY = 86_400_000
+  const idea = { gap: 1, due: Date.now() - DAY, last: Date.now() - 2 * DAY, asked: 1 }
+  const { workspace, wrapper, press } = await open(['ee-two-port'], {
+    solvedUnits: ['ee-two-port:node-balance'],
+    ideas: { 'ee-two-port:node-balance': idea },
+  })
+  await press(german['Start'])
+  await vi.waitFor(() => expect(wrapper.text()).toContain(german['Last seen a few days ago']))
+  expect(wrapper.text()).toContain(
+    german['First a warm-up with something you know. Then something new.'],
+  )
+  expect(wrapper.text()).toContain(note)
+  await press(german['Reveal answer'])
+  await press(german['Not yet'])
+  expect(workspace.progress.progressState.tries).toBe('0')
+  expect(wrapper.text()).toContain(german['Later in this round you get another question about it.'])
+  await press(german['Continue'])
+  await vi.waitFor(() => expect(wrapper.text()).not.toContain(german['Last seen a few days ago']))
   wrapper.unmount()
 })
+
+it.each([true, false])(
+  'tells also in a base lesson whether it is English (%s)',
+  async (english) => {
+    const { router, wrapper, press } = await open(english ? ['school-life'] : [], {
+      targetLessonIds: ['life-living'],
+    })
+    await press(german['Start'])
+    expect(router.currentRoute.value.path).toBe('/learn/life-living')
+    expect(wrapper.text().includes(note)).toBe(english)
+    wrapper.unmount()
+  },
+)

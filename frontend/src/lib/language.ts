@@ -12,7 +12,13 @@ export const canChooseLanguage = !only
 
 function saved(): Language {
   try {
-    return (only ?? localStorage.getItem(key)) === 'de' ? 'de' : 'en'
+    const choice = only ?? localStorage.getItem(key)
+    if (choice) return choice === 'de' ? 'de' : 'en'
+    // The first visit begins in the language of the phone. A learner from the time before keeps the English app.
+    const known = localStorage.getItem('osblp.learning.progress.v1')
+    const first = !known && navigator.language.startsWith('de') ? 'de' : 'en'
+    localStorage.setItem(key, first)
+    return first
   } catch {
     // Blocked storage must not stop the app. It then starts in English.
     return 'en'

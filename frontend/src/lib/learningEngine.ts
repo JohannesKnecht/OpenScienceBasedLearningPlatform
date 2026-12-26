@@ -1,14 +1,9 @@
-import { scheduleRetrieval, type FlashcardSchedule } from './flashcardEngine'
+import type { FlashcardSchedule } from './flashcardEngine'
 import { computed, reactive, toRaw } from 'vue'
-import { t } from './language'
+import { answered, learned, type Ideas } from './memory'
+import type { Round } from './round'
 import { rowKey, solvedRows } from './smallLessons'
-import {
-  activityWindow,
-  countActivity,
-  fromEvidence,
-  localDate,
-  type ActivityHistory,
-} from './activity'
+import { countActivity, fromEvidence, localDate, type ActivityHistory } from './activity'
 import type { CurriculumCatalog } from '../content/catalog'
 import type { AssessmentRunResult, LessonState, SkillState } from '../content/model'
 
@@ -49,6 +44,12 @@ export interface LearningProgress {
   selectedModules?: string[]
   completedModules?: string[]
   solvedUnits?: string[]
+  /** One date for each solved lesson. */
+  ideas?: Ideas
+  round?: Round
+  /** The last hundred first tries, `1` for a right one and `0` for a miss. */
+  tries?: string
+  /** The dates and the daily goal of the time before `ideas`. A backup keeps them. */
   unitReviews?: FlashcardSchedule
   dailyLessonGoal?: number
   dailyLesson?: { date: string; key: string; completedBefore?: number }
@@ -57,17 +58,6 @@ export interface LearningProgress {
   diagnosticSkipped: boolean
   skillProgress: Record<string, SkillProgress>
   assessmentProgress: Record<string, AssessmentProgress>
-}
-
-export const maxDailyLessons = 30
-
-function lessonGoal(value: unknown, usual: number): number {
-  return typeof value === 'number' &&
-    Number.isInteger(value) &&
-    value >= 0 &&
-    value <= maxDailyLessons
-    ? value
-    : usual
 }
 
 export const STORAGE_KEY = 'osblp.learning.progress.v1'
@@ -91,6 +81,8 @@ const defaultProgress: LearningProgress = {
 export interface LearningPersistence {
   load(): Partial<LearningProgress> | null
   save(snapshot: LearningProgress): void
+  /** Calls back when somebody else has saved newer progress, for example another tab. Then the app loads it. */
+  watch?(changed: () => void): void
 }
 
 export function browserLearningPersistence(
@@ -98,11 +90,14 @@ export function browserLearningPersistence(
   key = STORAGE_KEY,
 ): LearningPersistence {
   let memory: LearningProgress | null = null
+  /** What this tab has read or written last. */
+  let seen: string | null = null
   return {
     load() {
       try {
         const source = storage()
-        const raw = source.getItem(key) ?? (key === STORAGE_KEY ? source.getItem(LEGACY_KEY) : null)
+        seen = source.getItem(key)
+        const raw = seen ?? (key === STORAGE_KEY ? source.getItem(LEGACY_KEY) : null)
         return raw ? (JSON.parse(raw) as Partial<LearningProgress>) : memory
       } catch {
         return memory
@@ -111,10 +106,26 @@ export function browserLearningPersistence(
     save(snapshot) {
       memory = snapshot
       try {
-        storage().setItem(key, JSON.stringify(snapshot))
+        const text = JSON.stringify(snapshot)
+        storage().setItem(key, text)
+        seen = text
       } catch {
         /* local browser storage may be unavailable */
       }
+    },
+    watch(changed) {
+      function look() {
+        try {
+          const raw = storage().getItem(key)
+          if (raw && raw !== seen) changed()
+        } catch {
+          /* local browser storage may be unavailable */
+        }
+      }
+      window.addEventListener('storage', look)
+      // A phone tells a sleeping page nothing. So the page looks when it wakes up.
+      window.addEventListener('pageshow', look)
+      document.addEventListener('visibilitychange', look)
     },
   }
 }
@@ -129,8 +140,6 @@ export function createLearningProgress(
     getAssessment,
     getLesson,
     getLessonStudyOrder,
-    getReviewForSkill,
-    getReviewAssessmentForSkill,
     getSkill,
     primaryEntryAssessment,
     xpConfig,
@@ -188,6 +197,13 @@ export function createLearningProgress(
   }
 
   const progressState = reactive<LearningProgress>(loadProgress())
+  /** Take over what somebody else has saved since. */
+  function reload() {
+    for (const key of Object.keys(progressState))
+      delete progressState[key as keyof LearningProgress]
+    Object.assign(progressState, loadProgress())
+    initializeSkillRecords()
+  }
 
   function persist(): void {
     persistence.save(JSON.parse(JSON.stringify(toRaw(progressState))) as LearningProgress)
@@ -199,58 +215,6 @@ export function createLearningProgress(
     }
 
     return progressState.skillProgress[skillId]
-  }
-
-  function recentActivity(days = 7, now = Date.now()) {
-    return activityWindow(progressState.dailyActivity ?? {}, days, now)
-  }
-
-  function setDailyLessonGoal(value: number) {
-    if (lessonGoal(value, -1) < 0) throw new RangeError('Invalid daily lesson goal')
-    progressState.dailyLessonGoal = value
-    persist()
-  }
-
-  // Existing backups only have a date and a key. Count a lesson once, when
-  // its assessment is passed, the exercise is saved or the case is completed.
-  // Revealing its cards or reopening it does not advance the count.
-  function dailyPlan(at = Date.now()) {
-    const goal = lessonGoal(progressState.dailyLessonGoal, usualGoal.value)
-    const day = progressState.dailyLesson
-    if (!day || day.date !== localDate(at))
-      return { goal, completed: 0, current: undefined, remaining: goal }
-
-    const prior = day.completedBefore ?? 0
-    const key = day.key
-    const finished = key.startsWith('lesson:')
-      ? getLessonState(key.slice(7)) === 'mastered'
-      : key.startsWith('unit:')
-        ? isUnitSolved(key.slice(5))
-        : key.startsWith('module:') && progressState.completedModules?.includes(key.slice(7))
-    const completed = prior + Number(!!finished)
-    return {
-      goal,
-      completed,
-      current: finished ? undefined : key,
-      remaining: Math.max(0, goal - completed),
-    }
-  }
-
-  function startDailyLesson(key: string, at = Date.now(), replaceUnselected = false) {
-    const { remaining, current, completed } = dailyPlan(at)
-    if (!remaining || (current && !replaceUnselected)) return
-    progressState.dailyLesson = {
-      date: localDate(at),
-      key,
-      ...(completed ? { completedBefore: completed } : {}),
-    }
-    persist()
-  }
-
-  function recordCardRating(at = Date.now()): void {
-    countActivity((progressState.dailyActivity ??= {}), at, 'cards')
-    markActiveDay(at)
-    persist()
   }
 
   function markActiveDay(at = Date.now()): void {
@@ -278,15 +242,6 @@ export function createLearningProgress(
     progressState.xp += amount
   }
 
-  function scheduleReview(skillId: string, multiplier = 1): void {
-    const review = getReviewForSkill(skillId)
-    const record = getSkillProgressRecord(skillId)
-    const intervalDays = Math.max(1, Math.round((review?.initialIntervalDays ?? 2) * multiplier))
-    const dueDate = new Date()
-    dueDate.setDate(dueDate.getDate() + intervalDays)
-    record.reviewDueAt = dueDate.toISOString()
-  }
-
   function markSkillMastered(skillId: string): void {
     const record = getSkillProgressRecord(skillId)
     const wasMastered = record.state === 'mastered'
@@ -295,7 +250,8 @@ export function createLearningProgress(
     record.masteryAchievedAt = new Date().toISOString()
     record.lastAssessedAt = new Date().toISOString()
     record.masteryCount += 1
-    scheduleReview(skillId, 1 + record.reviewCount)
+    const lesson = getSkill(skillId)?.lessonIds[0]
+    if (lesson) remember(catalog.getLessonModule(lesson)?.courseId + ':' + lesson)
 
     if (!wasMastered) {
       addXp(xpConfig.events.skillMastery)
@@ -354,7 +310,6 @@ export function createLearningProgress(
 
   initializeSkillRecords()
 
-  const entryAssessment = primaryEntryAssessment
   const targetLessonIds = computed(() =>
     progressState.targetLessonIds.filter((lessonId) => getLesson(lessonId)),
   )
@@ -423,113 +378,6 @@ export function createLearningProgress(
       : Math.round((targetPathCompletedLessonCount.value / targetPathTotalLessonCount.value) * 100),
   )
 
-  function reviewsDueAt(now: number): string[] {
-    return allSkills
-      .filter((skill) => {
-        const record = getSkillProgressRecord(skill.id)
-        return record.reviewDueAt !== null && new Date(record.reviewDueAt).getTime() <= now
-      })
-      .map((skill) => skill.id)
-  }
-
-  const dueReviewSkillIds = computed(() => reviewsDueAt(Date.now()))
-
-  const dueReviewAssessments = computed(() =>
-    dueReviewSkillIds.value.map((skillId) => getReviewAssessmentForSkill(skillId)).filter(Boolean),
-  )
-
-  const continueLesson = computed(() => {
-    if (progressState.lastLessonId) {
-      return getLesson(progressState.lastLessonId) ?? null
-    }
-
-    return (
-      allLessons.find((lesson) => getLessonState(lesson.id) === 'ready') ?? allLessons[0] ?? null
-    )
-  })
-
-  const nextRecommendedAction = computed(() => {
-    if (dueReviewAssessments.value.length > 0) {
-      return {
-        type: 'review' as const,
-        title: t('Review is due'),
-        description:
-          dueReviewAssessments.value.length === 1
-            ? t('1 skill review are ready.')
-            : t('{n} skill reviews are ready.', { n: dueReviewAssessments.value.length }),
-        route: '/learn',
-      }
-    }
-
-    if (targetLessonIds.value.length === 0) {
-      return {
-        type: 'target' as const,
-        title: t('Choose target lessons'),
-        description: t(
-          'Pick one or more lesson nodes from the graph so the system can build a path toward them.',
-        ),
-        route: '/graph',
-      }
-    }
-
-    if (!progressState.diagnosticCompleted && !progressState.diagnosticSkipped && entryAssessment) {
-      return {
-        type: 'diagnostic' as const,
-        title: t('Run the entry diagnostic'),
-        description: t('Place the learner before working toward the selected target nodes.'),
-        route: '/diagnostic',
-      }
-    }
-
-    const nextTargetLesson = targetPathLessons.value.find((lesson) => {
-      const state = getLessonState(lesson.id)
-      return state === 'ready' || state === 'learning'
-    })
-
-    if (nextTargetLesson) {
-      return {
-        type: 'lesson' as const,
-        title: nextTargetLesson.title,
-        description: nextTargetLesson.summary,
-        route: `/learn/${nextTargetLesson.id}`,
-      }
-    }
-
-    if (targetPathLessons.value.length > 0) {
-      return {
-        type: 'complete' as const,
-        title: t('Target path completed'),
-        description: t(
-          'All lessons required for the selected target nodes are mastered. Pick another target to continue.',
-        ),
-        route: '/graph',
-      }
-    }
-
-    const nextLesson = allLessons.find((lesson) => {
-      const state = getLessonState(lesson.id)
-      return state === 'ready' || state === 'learning'
-    })
-
-    if (nextLesson) {
-      return {
-        type: 'lesson' as const,
-        title: nextLesson.title,
-        description: nextLesson.summary,
-        route: `/learn/${nextLesson.id}`,
-      }
-    }
-
-    return {
-      type: 'complete' as const,
-      title: t('All available lessons completed'),
-      description: t(
-        'Keep reviews clear to retain the mastered skills, or add more lesson nodes to the curriculum.',
-      ),
-      route: '/learn',
-    }
-  })
-
   function setTargetLesson(lessonId: string): void {
     if (!getLesson(lessonId) || progressState.targetLessonIds.includes(lessonId)) {
       return
@@ -563,13 +411,6 @@ export function createLearningProgress(
   const selectedModules = computed(() =>
     (progressState.selectedModules ?? []).flatMap((id) => modules.get(id) ?? []),
   )
-
-  // A small lesson takes a few minutes, an older one takes a quarter of an hour.
-  const usualGoal = computed(() => {
-    const units = selectedModules.value.flatMap((course) => course.units ?? [])
-    const rows = hasExplicitSelection.value ? [...targetLessons.value, ...units] : allLessons
-    return rows.some((row) => row.size) ? 3 : 1
-  })
 
   // An empty explicit selection is the unrestricted plan. The learner can
   // focus it by adding a course or program without writing thousands of IDs.
@@ -659,6 +500,7 @@ export function createLearningProgress(
   function completeModule(id: string) {
     if (!modules.has(id) || progressState.completedModules?.includes(id)) return
     ;(progressState.completedModules ??= []).push(id)
+    remember('module:' + id)
     recordCourseActivity()
   }
 
@@ -670,25 +512,40 @@ export function createLearningProgress(
     return row?.steps.has(key.slice(key.indexOf(':') + 1)) ?? false
   }
 
-  function solveUnit(courseId: string, unitId: string, assisted = false) {
+  /** A solved lesson gets a date on the next day. Who solves the last lesson of a row needs none of its small ones again. */
+  function remember(key: string, at = Date.now()) {
+    const ideas = (progressState.ideas ??= {})
+    if (!ideas[key]) ideas[key] = learned(undefined, at)
+    for (const [name, idea] of Object.entries(ideas))
+      if (idea.again && (name === key || rowKey(name) === key)) ideas[name] = learned(idea, at)
+  }
+
+  function solveUnit(courseId: string, unitId: string) {
     const key = courseId + ':' + unitId
-    if (!isUnit(key) || progressState.solvedUnits?.includes(key)) return
-    ;(progressState.solvedUnits ??= []).push(key)
-    progressState.unitReviews = scheduleRetrieval(
-      progressState.unitReviews ?? {},
-      key,
-      assisted ? 'again' : 'good',
-      Date.now(),
-    )
+    if (!isUnit(key)) return
+    const solved = (progressState.solvedUnits ??= [])
+    if (!solved.includes(key)) solved.push(key)
+    remember(key)
     recordCourseActivity(isBaseLesson(key) ? 'lesson' : 'module')
   }
 
-  function reviewUnit(key: string, correct: boolean, at = Date.now()) {
-    const schedule = progressState.unitReviews
-    if (!isUnit(key) || !schedule?.[key] || schedule[key].dueAt > at) return
-    progressState.unitReviews = scheduleRetrieval(schedule, key, correct ? 'good' : 'again', at)
+  /** The first answer to a question about an earlier lesson. After a miss with `again` the lesson itself comes back. */
+  function answerIdea(key: string, right: boolean, at = Date.now(), again = false) {
+    const idea = progressState.ideas?.[key]
+    if (!idea) return
+    if (idea.due <= at)
+      progressState.tries = ((progressState.tries ?? '') + Number(right)).slice(-100)
+    progressState.ideas![key] = {
+      ...answered(idea, right, at),
+      ...(again && !right ? { again } : {}),
+    }
     countActivity((progressState.dailyActivity ??= {}), at, 'answers')
     markActiveDay(at)
+    persist()
+  }
+
+  function keepRound(round: Round) {
+    progressState.round = round
     persist()
   }
 
@@ -751,29 +608,19 @@ export function createLearningProgress(
     }
 
     if (assessment.type === 'lesson-check') {
-      const required = assessment.passRule.minCorrect
-      const proof = result.itemResults.slice(-required)
+      // The proof is a right answer to so many different questions. A miss in between takes nothing away.
       const known = new Map(assessment.items.map((item) => [item.id, item.skillId]))
+      const right = result.itemResults.filter(
+        (item) => item.correct && known.get(item.itemId) === item.skillId,
+      )
       if (
         result.passed &&
-        (proof.length !== required ||
-          new Set(proof.map((item) => item.itemId)).size !== required ||
-          !proof.every((item) => item.correct && known.get(item.itemId) === item.skillId))
+        new Set(right.map((item) => item.itemId)).size < assessment.passRule.minCorrect
       )
         return
       if (assessment.lessonId && !isLessonUnlocked(assessment.lessonId)) return
     }
 
-    if (assessment.type === 'review') {
-      for (const row of result.itemResults) {
-        recordEvidence(
-          row,
-          row.itemId === assessment.application?.id ? 'application' : 'review',
-          false,
-          false,
-        )
-      }
-    }
     const previous = progressState.assessmentProgress[assessmentId]
     const firstPassingAttempt = !previous?.passed && result.passed
 
@@ -833,42 +680,10 @@ export function createLearningProgress(
       persist()
       return
     }
-
-    if (assessment.type === 'review') {
-      if (result.passed) {
-        assessment.skillIds.forEach((skillId) => {
-          const record = getSkillProgressRecord(skillId)
-          record.state = 'mastered'
-          record.reviewCount += 1
-          record.lastAssessedAt = new Date().toISOString()
-          scheduleReview(skillId, 1 + record.reviewCount)
-        })
-
-        addXp(xpConfig.events.reviewSuccess * assessment.skillIds.length)
-      } else {
-        assessment.skillIds.forEach((skillId) => {
-          const record = getSkillProgressRecord(skillId)
-          record.state = 'learning'
-          record.reviewDueAt = new Date().toISOString()
-          record.lastAssessedAt = new Date().toISOString()
-        })
-      }
-
-      markActiveDay()
-      persist()
-    }
   }
 
   function skipDiagnostic(): void {
     progressState.diagnosticSkipped = true
-    persist()
-  }
-
-  function postponeReview(skillId: string): void {
-    if (!getReviewForSkill(skillId) || !getSkillProgressRecord(skillId).reviewDueAt) return
-    const tomorrow = new Date()
-    tomorrow.setDate(tomorrow.getDate() + 1)
-    getSkillProgressRecord(skillId).reviewDueAt = tomorrow.toISOString()
     persist()
   }
 
@@ -884,6 +699,9 @@ export function createLearningProgress(
     progressState.completedModules = []
     progressState.solvedUnits = []
     progressState.unitReviews = {}
+    progressState.ideas = {}
+    delete progressState.round
+    delete progressState.tries
     delete progressState.dailyLesson
     delete progressState.dailyLessonGoal
     delete progressState.lastStudyFormat
@@ -897,6 +715,7 @@ export function createLearningProgress(
 
   return {
     progressState,
+    reload,
     completionPercentage,
     targetLessonIds,
     targetLessons,
@@ -907,11 +726,6 @@ export function createLearningProgress(
     targetPathCompletionPercentage,
     completedLessonCount,
     masteredSkillCount,
-    dueReviewSkillIds,
-    reviewsDueAt,
-    dueReviewAssessments,
-    continueLesson,
-    nextRecommendedAction,
     setTargetLesson,
     setLearningGoal,
     toggleSelection,
@@ -925,20 +739,15 @@ export function createLearningProgress(
     completeModule,
     isUnitSolved,
     solveUnit,
-    reviewUnit,
+    answerIdea,
+    keepRound,
     removeTargetLesson,
     clearTargetLessons,
     isTargetLesson,
     touchLesson,
     recordEvidence,
-    dailyPlan,
-    setDailyLessonGoal,
-    startDailyLesson,
-    recordCardRating,
-    recentActivity,
     completeAssessment,
     skipDiagnostic,
-    postponeReview,
     resetProgress,
     isSkillMastered,
     isSkillUnlocked,

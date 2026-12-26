@@ -159,9 +159,10 @@ Before integration, verify mathematical and subject accuracy, original authorshi
 
 ```sh
 npm --prefix frontend run test:lab
-npm --prefix frontend run lab -- --course linear-algebra --days 21 --minutes 20 --trials 24
+npm --prefix frontend run lab -- --set main --set slow
+npm --prefix frontend run lab -- --set held --with growth=0.7 --with before=8,alone=12
 ```
 
-The [simulator](../frontend/scripts/learning-lab.mjs) uses the application’s card scheduler. A separate synthetic model estimates recall, attempts and time. It assumes upstream courses are already learned. It compares daily goals, a fixed review interval and a no-review control under equal time limits. It selects a policy on one set of profiles by estimated performance after 28 days, then seven days, independent completion and time. Different profiles provide the final paired comparison. Inspect overload, unfinished lessons, errors and variation across profiles alongside that comparison.
+The [simulator](../frontend/scripts/learning-lab.mjs) lets the rules of the app choose the dates and the questions of each round. The memory of the learners follows one of three laws. No law is neutral: one is the basis of the usual scheduler, and one fits the rule of the app. `--law` shows a single one. A new lesson needs up to three earlier ideas and holds less well if they are gone. The measure is the number of tasks that a learner can solve 90 days after the end. `main` holds the settings that chose the rules, `held` other learners, `break` a pause of 60 days and `slow` learners whom a right answer helps much less. Each `--with` changes numbers in [memory.ts](../frontend/src/lib/memory.ts) and prints the difference to the rules of the app. Differences under two percent say nothing. The [study](studies/daily-round/README.md) shows what this method found and where it ends.
 
 Synthetic results can expose a trade-off worth testing with volunteers. They cannot establish that the schedule helps real students. To assess that, use consented data, equal study budgets and fresh tasks after a real delay. Count withdrawals and missed assessments. Report uncertainty. The public browser app does not send its learning history to this tool.

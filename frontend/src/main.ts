@@ -6,7 +6,7 @@ import { loadLanguage, releaseFiles, textsOf } from './public/content'
 import { prepareOffline } from './public/offline'
 import { publicOptions } from './public/options'
 import { dropOldTexts, rememberRoute, saveTexts } from './public/texts'
-import { learnersTexts } from './lib/studySession'
+import { learnersTexts } from './lib/round'
 import { createLearningApp } from './workspaceApp'
 
 // Card IDs come from the English words, so the titles change only after the cards exist.
@@ -17,8 +17,7 @@ app.mount('#app')
 
 // Show the study plan first. Then save the texts of the learner's courses and the app itself.
 async function save() {
-  const cards = workspace.deck?.persistence.load() ?? {}
-  const files = textsOf(learnersTexts(workspace, cards, Date.now())).map((row) => row.file)
+  const files = textsOf(learnersTexts(workspace)).map((row) => row.file)
   await prepareOffline(() => saveTexts(files))
   await dropOldTexts(releaseFiles)
 }

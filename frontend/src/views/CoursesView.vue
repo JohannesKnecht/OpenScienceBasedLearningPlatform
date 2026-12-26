@@ -25,11 +25,7 @@ const { targetLessonIds, selectedModules, clearTargetLessons, selectedPaths, tog
       <!-- The hidden text keeps its place, so the courses below do not move when the first one is chosen. -->
       <div class="plan">
         <p class="muted" :class="{ chosen: selectedPaths.length || selectedModules.length }">
-          {{
-            t(
-              'All study programs are included by default. Choose a course or program to focus your sessions.',
-            )
-          }}
+          {{ t('What do you want to learn? Add a course, then press “Start learning”.') }}
         </p>
         <div
           v-if="selectedPaths.length || selectedModules.length"
