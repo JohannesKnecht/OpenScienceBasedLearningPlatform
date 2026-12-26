@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { curriculum } from '../../content'
 import { fillCurriculum, OUTLINES, splitCurriculum, withOwners } from '../../content/split'
 import { validateCurriculum } from '../../content/validate'
-import type { CourseUnit } from '../../content/model'
+import type { CourseUnit, Figure } from '../../content/model'
 import { checkedCard, definitionCards, degreeCards } from '../flashcardEngine'
 import type { LearningProgress } from '../learningEngine'
 import { courseStatus } from '../programCourse'
@@ -168,6 +168,27 @@ describe('texts of small lessons', () => {
       head: ['a', 'Zustand'],
       rows: [['Tür', ['offen', 'open']]],
     })
+  })
+
+  it('take the German names in a coloured grid, which is no table to fill in', () => {
+    const { document, banks, add } = dividedCurriculum()
+    const row = banks['cs-structures']!.contract!
+    const [alpha] = (row.steps = structuredClone(row.steps))
+    const { id: _id, ...texts } = alpha!
+    const grid = (name: string): Figure => ({
+      kind: 'grid',
+      rows: 2,
+      columns: 5,
+      fill: [[name, 3]],
+    })
+    const screens = (name: string) => [{ figure: grid(name), ask: '?', answers: ['3'], why: '.' }]
+    Object.assign(alpha!, { checked: 'a1', screens: screens('red') })
+    const words = { fill: 'Fill means to put something into a box.' }
+    const german = { ...texts, words, of: 'a1', screens: screens('rot') }
+    add({ 'cs-structures': { 'contract/alpha': german } })
+    const [step] = document.degreeModules!.find((c) => c.id === 'cs-structures')!.units![0]!.steps!
+    expect(step!.screens![0]!.figure).toEqual(grid('rot'))
+    expect(step!.words).toEqual(words)
   })
 
   it('leave the files of other courses as they are', () => {
