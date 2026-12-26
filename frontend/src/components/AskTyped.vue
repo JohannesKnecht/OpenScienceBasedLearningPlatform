@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { Question } from '../content/model'
-import { acceptsAnswer, misspelled } from '../lib/answers'
+import { acceptsAnswer } from '../lib/answers'
 import { t } from '../lib/language'
 import { keyboard, replyTo } from '../lib/questions'
+import { remark } from '../lib/remarks'
 
 /** Type a number, a sign or one word. */
 const props = defineProps<{
@@ -23,9 +24,9 @@ const wrong = computed(() => props.done && !right(value.value))
 
 function check() {
   if (props.done || !value.value.trim()) return
-  if (right(value.value)) emit('solve')
-  // A slip in the spelling says nothing about the matter, so it costs nothing.
-  else if (misspelled(answers.value, value.value)) emit('say', t('Almost. Look at the spelling.'))
+  if (right(value.value)) return emit('solve')
+  const almost = remark(answers.value, value.value, props.asked)
+  if (almost) emit('say', almost)
   else emit('miss', replyTo(props.question, value.value))
 }
 </script>

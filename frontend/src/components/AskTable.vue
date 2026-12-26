@@ -4,11 +4,12 @@ import type { Question } from '../content/model'
 import { acceptsAnswer } from '../lib/answers'
 import { t } from '../lib/language'
 import { boxesOf, keyboard, replyTo } from '../lib/questions'
+import { remark } from '../lib/remarks'
 import StudyText from './StudyText.vue'
 
 /** Complete a small table, one box after the other. Each box is checked at once, so a mistake never runs through the table. */
 const props = defineProps<{ question: Question; label: string; done: boolean }>()
-const emit = defineEmits<{ solve: []; miss: [reply?: string]; go: [] }>()
+const emit = defineEmits<{ solve: []; miss: [reply?: string]; say: [text: string]; go: [] }>()
 
 const right = computed(() => boxesOf(props.question))
 const rows = computed(() => {
@@ -30,6 +31,8 @@ function check(entry = value.value) {
     emit('go')
     return void put(entry.trim())
   }
+  const almost = !props.question.from && remark(answers, entry)
+  if (almost) return emit('say', almost)
   emit('miss', replyTo(props.question, entry))
   // The second miss in a box fills it in, so that nobody gets stuck in the middle of a table.
   if (failed.value++) void put(answers[0]!)

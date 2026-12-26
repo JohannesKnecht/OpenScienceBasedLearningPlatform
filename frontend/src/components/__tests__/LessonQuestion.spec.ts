@@ -76,6 +76,22 @@ describe('help after a miss', () => {
     expect(wrapper.emitted('miss')).toBeUndefined()
   })
 
+  it('asks for another form of the right number, in a table too, and counts no miss', async () => {
+    const decimal = open({ answers: ['0.2'] }, { once: true })
+    await type(decimal.wrapper, '1/5')
+    expect(decimal.wrapper.text()).toContain('The number is right. Write it with a decimal point.')
+    await type(decimal.wrapper, '0,2')
+    expect(decimal.ended()).toEqual([true])
+    const table = open({ fill: { rows: [['one half of one half', ['1/4']]] } })
+    await type(table.wrapper, '0.25')
+    expect(table.wrapper.text()).toContain('The number is right. Write it as a fraction.')
+    await type(table.wrapper, '2/8')
+    expect(table.wrapper.text()).toContain('The number is right. Write it with smaller numbers.')
+    await type(table.wrapper, '1/4')
+    expect(table.ended()).toEqual([true])
+    expect(table.wrapper.emitted('miss')).toBeUndefined()
+  })
+
   it('never blocks somebody who does not know', async () => {
     const { press, ended } = open(question)
     await press('I don’t know yet')

@@ -153,6 +153,7 @@ const offer = computed(() => {
         :done="done"
         @solve="finish(true)"
         @miss="miss"
+        @say="say"
         @go="note = undefined"
       />
       <AskTiles
