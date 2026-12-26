@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { curriculum, createCurriculumCatalog } from '..'
+import { createCurriculumCatalog } from '..'
 import { fillCurriculum, OUTLINES, splitCurriculum } from '../split'
 import { definitionCards, degreeCards } from '../../lib/flashcardEngine'
+import { published as curriculum } from './published'
 
 describe('course index and texts', () => {
   const { index, chunks } = splitCurriculum(curriculum)
