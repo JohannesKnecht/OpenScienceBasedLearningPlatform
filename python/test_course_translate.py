@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase, skipUnless
 from unittest.mock import patch
 
-from osblp import course_run, course_translate as tr, lesson_texts, steps
+from osblp import course_run, course_translate as tr, figures, lesson_texts, steps
 
 UNIT = {"id": "rows", "title": "Rows of cups", "source": "https://en.wikipedia.org/wiki/Set", "lesson": "Six rows give $2.5\\cdot 6$ cups.",
         "cards": [["What is a row?", "A line of cups."]], "task": "Enter yes or no.", "answers": ["yes"], "solution": "Yes.",
@@ -155,13 +155,13 @@ class TranslationTests(TestCase):
         tr.apply(self.root, self.repo)
         self.assertEqual(["rows"], list(json.loads((self.repo / "content/de/steps/cups.json").read_text())))
 
-    @skipUnless(shutil.which("node"), "the code of the app draws the pictures")
+    @skipUnless(shutil.which("node") and (figures.DRAW.parents[1] / "node_modules/katex").exists(), "the code of the app draws the pictures")
     def test_a_german_name_has_to_fit_into_its_picture(self):
         row = lambda *names: {"screens": [{"text": "Look.", "figure": {"kind": "cells", "rows": [["", list(names)]]}}]}
         english, long = row("tea", "milk", "sugar", "cup", "tray"), row(*("Kräuterteesorte"[i:] for i in range(5)))
         found = tr.unread(["rows/a", "rows/b"], [english, english], [long, english])
         self.assertEqual(1, len(found))
-        self.assertRegex(found[0], r"^screen 1: cells: .* is wider than its box\. Use shorter names \(rows/a\)$")
+        self.assertRegex(found[0], r"^screen 1: cells: .* is wider than its box\. Nobody .* use shorter names or fewer parts \(rows/a\)$")
         # The author of the English lesson hears of a fault that both pictures have.
         self.assertEqual([], tr.unread(["rows/a"], [long], [long]))
 

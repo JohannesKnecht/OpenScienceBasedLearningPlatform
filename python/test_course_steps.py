@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase, skipUnless
 from unittest.mock import patch
 
-from osblp import course_run, course_steps, screens, steps
+from osblp import course_run, course_steps, figures, screens, steps
 from osblp.course_extend import Workspace
 
 CONTENT = Path(__file__).resolve().parents[1] / "content"
@@ -194,16 +194,18 @@ class StepsTests(TestCase):
         self.assertNotIn("it uses “row”, which the later lesson two explains", run.across([one, two])["one"])
         self.assertEqual({"two": [f"the lesson one asks the same problem: {one['task']}"]}, run.across([{**one, "cards": []}, {**small("two"), "task": one["task"]}]))
 
-    @skipUnless(shutil.which("node"), "the code of the app draws the pictures")
-    def test_the_author_hears_of_a_picture_that_nobody_can_read(self):
+    @skipUnless(shutil.which("node") and (figures.DRAW.parents[1] / "node_modules/katex").exists(), "the code of the app draws the pictures")
+    def test_the_author_hears_of_a_picture_and_a_formula_that_nobody_can_read(self):
         run = course_steps.Steps(self.root)
         run.old = {r["id"]: r for r in run.scope["lessons"]}
         run.place, run.path = {k: i for i, k in enumerate(run.old)}, [{"id": k, "steps": []} for k in run.old]
         clear, full = small("clear"), small("full")
         clear["screens"][2]["figure"] = {"kind": "cells", "rows": [["", ["tea", "milk", "sugar"]]]}
         full["screens"][2]["figure"] = {"kind": "cells", "rows": [["", [f"fourteen signs{i}"[-14:] for i in range(5)]]]}
+        clear["screens"][1]["why"], full["screens"][1]["why"] = "It is $□ + 1$, so `$x$` costs $5.", "It is $\\half{4}$."
         found = run.across([clear, full])
         self.assertEqual(["full"], list(found))
+        self.assertIn("screen 2: formula: “$\\half{4}$” cannot be drawn. Write the formula in another way", found["full"])
         self.assertIn("screen 3: cells: “ourteen signs0” is wider than its box. Nobody could read that on a phone, so use shorter names or fewer parts", found["full"])
 
     def test_an_article_is_no_sign_and_a_common_word_is_asked_about_three_times(self):

@@ -149,10 +149,16 @@ def faults(figure):
     return found
 
 
-def drawn(lessons):
-    """What nobody could read in the pictures of these lessons, by lesson. The code of the app draws them for a phone.
+def advice(fault):
+    """A fault that `drawn` has found, with what the author can do about it."""
+    formula = ": formula: " in fault
+    return f"{fault}. " + ("Write the formula in another way" if formula else "Nobody could read that on a phone, so use shorter names or fewer parts")
 
-    It needs Node and the app next to this package. Without them the result is empty, and `npm run check` draws all banks later.
+
+def drawn(lessons):
+    """What nobody could read in the pictures and formulas of these lessons, by lesson. The code of the app draws them for a phone.
+
+    It needs Node and the app with its packages next to this package. Without them the result is empty, and `npm run check` draws all banks later.
     """
     with TemporaryDirectory() as folder:
         file = Path(folder) / "lessons.json"

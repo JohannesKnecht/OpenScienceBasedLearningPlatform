@@ -97,12 +97,13 @@ jobs:
             course-depth.json
             teaching-review.json
           retention-days: 14
-      - run: python -m unittest discover -s python
-      - run: python -m unittest discover -s examples
       - run: npm ci
         working-directory: frontend
       - run: npm audit --audit-level=high
         working-directory: frontend
+      # The factory asks the code of the app to draw pictures and formulas.
+      - run: python -m unittest discover -s python
+      - run: python -m unittest discover -s examples
       - run: npm run check
         working-directory: frontend
       - run: npm run test:lab

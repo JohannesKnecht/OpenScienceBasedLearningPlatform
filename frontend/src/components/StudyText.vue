@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { renderToString } from 'katex'
 import 'katex/dist/katex.min.css'
 import { computed } from 'vue'
 import { autoMath } from '../lib/autoMath'
+import { drawFormula, MARKED } from '../lib/formula'
 import { explained } from '../lib/screens'
 import StudySegments, { type Segment } from './StudySegments.vue'
 
@@ -13,16 +13,7 @@ function equation(tex: string, display: boolean, fallback: string): Segment {
   // Only KaTeX-generated markup reaches v-html. Keep errors and source text in Vue text nodes.
   if (tex.trim() && tex.length <= 2048) {
     try {
-      const html = renderToString(tex.trim(), {
-        displayMode: display,
-        output: 'htmlAndMathml',
-        trust: false,
-        strict: 'error',
-        throwOnError: true,
-        maxExpand: 256,
-        maxSize: 12,
-      })
-      return { kind: 'math', html, display }
+      return { kind: 'math', html: drawFormula(tex, display), display }
     } catch {
       // An unsupported expression must not prevent the rest of the lesson from loading.
     }
@@ -47,12 +38,8 @@ function inline(source: string, seen: Set<string>) {
     }
   }
 
-  // Code wins over math. Inline delimiters hug the expression and cannot close
-  // immediately before a digit, so prices like "$5 to $10" stay literal.
-  const marked =
-    /`([^`\n]+)`|(?<![\\$])\$\$((?:\\[\s\S]|[^\\`$])+)\$\$(?!\$)|(?<![\\$])\$(?!\s)((?:\\[^\n]|[^\\`$\n])+)(?<!\s)\$(?![\d$])/g
   let from = 0
-  for (const match of source.matchAll(marked)) {
+  for (const match of source.matchAll(MARKED)) {
     prose(source.slice(from, match.index))
     const [found, code, display, short] = match
     if (code !== undefined) result.push({ kind: 'code', value: code })
