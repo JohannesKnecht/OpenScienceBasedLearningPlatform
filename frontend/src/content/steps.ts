@@ -73,11 +73,11 @@ function small(step?: CourseUnit) {
 /** The German lesson. Learners may type an answer in either language. Both versions have the same form. */
 function bothAnswers<T extends object>(other: object, lesson: T): T {
   const merged = (a: unknown, b: unknown, key = ''): unknown => {
-    if (key === 'answers') return [...new Set([...(a as string[]), ...((b as string[]) ?? [])])]
-    // The empty boxes of a table are lists of answers too.
-    if (key === 'fill') return withBoxes(a as Table, b as Table)
-    if (Array.isArray(a)) return a.map((item, i) => merged(item, (b as unknown[])?.[i]))
     if (!a || typeof a !== 'object') return a
+    if (key === 'answers') return [...new Set([...(a as string[]), ...((b as string[]) ?? [])])]
+    if (Array.isArray(a)) return a.map((item, i) => merged(item, (b as unknown[])?.[i]))
+    // The empty boxes of a table are lists of answers too. The colours of a grid are a list, so they never get here.
+    if (key === 'fill') return withBoxes(a as Table, b as Table)
     const from = b as Record<string, unknown> | undefined
     return Object.fromEntries(Object.entries(a).map(([k, v]) => [k, merged(v, from?.[k], k)]))
   }
