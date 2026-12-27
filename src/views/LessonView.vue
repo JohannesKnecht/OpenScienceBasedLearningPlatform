@@ -1,0 +1,157 @@
+<script setup lang="ts">
+import ExampleTrace from '../components/ExampleTrace.vue'
+import { computed, watchEffect } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import StudyText from '../components/StudyText.vue'
+import { t } from '../lib/language'
+import { useLearningProgress, useLearningWorkspace } from '../lib/workspace'
+
+const { catalog } = useLearningWorkspace()
+const { getCourse, getLesson, getLessonModule } = catalog
+
+const route = useRoute()
+const router = useRouter()
+const { recordEvidence } = useLearningProgress()
+const lessonId = computed(() => String(route.params.lessonSlug))
+const lesson = computed(() => getLesson(lessonId.value))
+const course = computed(() => {
+  const module = getLessonModule(lessonId.value)
+  return module ? getCourse(module.courseId) : undefined
+})
+
+watchEffect(() => {
+  if (!lesson.value) {
+    void router.replace('/learn')
+  }
+})
+</script>
+
+<template>
+  <article v-if="lesson" class="study-flow">
+    <header>
+      <p class="eyebrow">
+        {{ course?.title ?? t('Lesson') }} · {{ t('{n} min', { n: lesson.estimatedMinutes }) }}
+      </p>
+      <h1 class="page-title">{{ lesson.title }}</h1>
+    </header>
+
+    <div class="study-steps" :aria-label="t('Lesson steps')">
+      <span>{{ t('1 · Understand') }}</span><span>{{ t('2 · See an example') }}</span
+      ><span>{{ t('3 · Recall') }}</span>
+    </div>
+    <section v-if="lesson.sections[0]" class="panel study-card">
+      <p class="eyebrow">{{ lesson.sections[0].title }}</p>
+      <p class="objective">
+        <strong>{{ t('Goal:') }}</strong> <StudyText :text="lesson.objective" />
+      </p>
+      <dl class="term-list">
+        <div v-for="definition in lesson.definitions" :key="definition.term">
+          <dt><StudyText :text="definition.term" /></dt>
+          <dd><StudyText :text="definition.meaning" /></dd>
+        </div>
+      </dl>
+      <p v-for="(paragraph, index) in lesson.sections[0]?.body ?? []" :key="index">
+        <StudyText :text="paragraph" />
+      </p>
+    </section>
+    <section v-if="lesson.sections[1]" class="panel study-card">
+      <p class="eyebrow">{{ lesson.sections[1].title }}</p>
+      <p v-for="(paragraph, index) in lesson.sections[1]?.body ?? []" :key="index">
+        <StudyText :text="paragraph" />
+      </p>
+    </section>
+    <section
+      v-for="example in lesson.workedExamples"
+      :key="example.id"
+      class="panel study-card study-example"
+    >
+      <p class="eyebrow">{{ t('Worked example') }}</p>
+      <h2><StudyText :text="example.prompt" /></h2>
+      <ExampleTrace
+        v-if="example.trace?.length"
+        :example="example"
+        @prediction="
+          (n, correct, helped) =>
+            recordEvidence(
+              { skillId: lesson!.skillIds[0]!, itemId: example.id + '-' + n, correct },
+              'guided',
+              helped,
+            )
+        "
+      />
+      <ol v-else class="worked-steps">
+        <li v-for="(step, index) in example.steps" :key="index"><StudyText :text="step" /></li>
+      </ol>
+    </section>
+    <RouterLink class="ui-button primary study-action" :to="`/practice/${lesson.id}`">{{
+      t('Start practice →')
+    }}</RouterLink>
+
+    <RouterLink :to="{ name: 'graph', query: { lesson: lesson.id } }">{{
+      t('See this lesson in the graph')
+    }}</RouterLink>
+  </article>
+</template>
+
+<style scoped>
+.study-flow {
+  display: grid;
+  gap: 14px;
+  max-width: 700px;
+  margin: 0 auto;
+}
+.study-flow header .eyebrow {
+  margin-top: 12px;
+}
+.study-flow .page-title {
+  margin-bottom: 4px;
+}
+.study-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  color: var(--color-text-soft);
+  font-size: 12px;
+}
+.study-steps span {
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: var(--color-surface-strong);
+}
+.study-card {
+  display: grid;
+  gap: 8px;
+  padding: clamp(16px, 3vw, 24px);
+}
+.study-card h2 {
+  font-size: 19px;
+}
+.study-card .ui-button,
+.study-action {
+  justify-self: start;
+}
+.study-example {
+  background: #eaf0e6;
+}
+.term-list {
+  display: grid;
+  gap: 9px;
+  margin: 3px 0 7px;
+}
+.term-list > div {
+  background: var(--color-surface-subtle);
+  padding: 7px 10px;
+  border-radius: 6px;
+}
+.term-list dt {
+  font-weight: 680;
+}
+.term-list dd {
+  margin: 0;
+}
+.worked-steps {
+  display: grid;
+  gap: 7px;
+  padding-left: 1.4rem;
+}
+</style>

@@ -1,40 +1,51 @@
-name: Check and publish Pages test
-
+name: Check and publish the app
 on:
   pull_request:
     branches: [main]
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
 
 permissions:
   contents: read
 
+concurrency:
+  group: workspace-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+
 jobs:
   check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - name: Check the single HTML file
-        run: |
-          test "$(find site -mindepth 1 -print)" = "site/index.html"
-          test -f site/index.html && test ! -L site/index.html
-          grep -Fq 'name="osblp-repository-id" content="1514140640"' site/index.html
-          grep -Fxq '<body>OSBLP</body>' site/index.html
-      - uses: actions/upload-pages-artifact@v5
-        if: github.event_name == 'push'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          path: site
+          node-version: '24'
+          package-manager-cache: false
+      - run: node tools/review.mjs
+      - run: npm ci --no-fund --no-audit --ignore-scripts
+
+      - run: node tools/review.mjs --installed
+      - run: npm audit --audit-level=high --ignore-scripts
+      - run: npm run check
+      - run: ./node_modules/.bin/playwright-core install --with-deps --only-shell chromium webkit
+      - run: npm run browsers
+        env:
+          OSBLP_STATUS: https://johannesknecht.github.io/OSBLP-Content/courses.json
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: dist
           retention-days: 1
 
   publish:
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
     permissions:
       pages: write
       id-token: write
@@ -42,6 +53,16 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - name: Publish minimal HTML
+      - name: Publish checked files
         id: deploy
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+
+  verify-public:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: node tools/live.mjs
