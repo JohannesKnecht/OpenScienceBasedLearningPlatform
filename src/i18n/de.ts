@@ -595,5 +595,13 @@ export default {
   "Studies of learning inform these choices. Results vary with the task and the learner. The effectiveness of this particular app has not been tested in a study with learners.": "Die Gestaltung orientiert sich an Studien zum Lernen. Die Ergebnisse hängen von der Aufgabe und der Person ab. Wie gut diese App selbst wirkt, wurde bisher nicht in einer Studie mit Lernenden geprüft.",
   "Back to today": "Zurück zur Startseite",
   "That’s enough for today. This topic is scheduled for review.": "Das reicht für heute. Das Thema ist für eine Wiederholung vorgemerkt.",
-  "This topic is scheduled for review.": "Das Thema ist für eine Wiederholung vorgemerkt."
+  "This topic is scheduled for review.": "Das Thema ist für eine Wiederholung vorgemerkt.",
+  "Locked": "Gesperrt",
+  "Come back later to practise this again.": "Komm später zurück, um das noch einmal zu üben.",
+  "You’re caught up.": "Du bist auf dem aktuellen Stand.",
+  "You’ve started a new lesson today. You can still revisit earlier lessons.": "Du hast heute schon eine neue Lektion begonnen. Bereits geöffnete Lektionen kannst du jederzeit wiederholen.",
+  "You’ve reached the last available lesson in your plan. Explore other courses or revisit a lesson.": "Du hast die letzte verfügbare Lektion in deinem Lernplan erreicht. Entdecke andere Kurse oder wiederhole eine Lektion.",
+  "You can start one new lesson per day across all courses.": "Du kannst über alle Kurse hinweg eine neue Lektion pro Tag beginnen.",
+  "This lesson is not available yet. Only its title is shown.": "Diese Lektion ist noch nicht verfügbar. Du siehst vorerst nur den Titel.",
+  "To start a new lesson, allow browser storage and use an up-to-date browser.": "Um eine neue Lektion zu starten, erlaube die lokale Speicherung in einem aktuellen Browser."
 }

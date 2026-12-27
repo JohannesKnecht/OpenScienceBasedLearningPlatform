@@ -60,9 +60,9 @@ const graphics = new Map(Object.entries({
   "src/components/SubjectArt.vue": "a35f877ecb9353c9fe7f3717b2df08f7f2ef2aad",
   "src/views/CanView.vue": "1d265c5083c04dbd7d5032550e76b3a7d9c10e8d",
   "src/views/GraphView.vue": "cd4fb3abbc6eff7f163b76616c8be5fdf5a5f5d1",
-  "src/views/LearnOverviewView.vue": "466542037961cb5ed4b4cba0890bbfbbe3d12ab6",
+  "src/views/LearnOverviewView.vue": "3c8051b164e03397afff4e7a4b7f87ae7b0d1ed8",
   "src/views/ModuleView.vue": "bf93ae540dde021886a273b3a5d2303a782c50af",
-  "src/views/PlayView.vue": "cd70d0c763883ffbe2f3490273150ed134468bfd"
+  "src/views/PlayView.vue": "f3be54adbd9a4a18e20a26488b286f42a4e0ef7a"
 }))
 const reviewed = new Set()
 for (const name of names) {

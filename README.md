@@ -8,6 +8,8 @@ OSBLP is a free, independent learning project for people who want to start from 
 
 ## A few minutes at a time
 
+You can start one new lesson a day across all courses in this browser. You can return to earlier lessons whenever you like. A lock marks a step you cannot start yet.
+
 Choose a direction. The app maps out which ideas you’ll need along the way. A short lesson starts with an explanation, then asks you to try something on your own. Feedback helps you see where your reasoning worked and where to take another look.
 
 When you come back, the app can bring earlier questions into your next round. Your calendar shows when you practised. Your skills overview helps you decide what to revisit.

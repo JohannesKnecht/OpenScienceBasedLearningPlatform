@@ -111,6 +111,7 @@ const schema = z.object({
     look: home.optional(),
     first: z.array(id).optional(),
     unitReviews: schedule.optional(),
+    openedLessons: z.record(id, z.iso.date()).optional(),
     dailyLessonGoal: goal.optional(),
     dailyLesson: z
       .strictObject({

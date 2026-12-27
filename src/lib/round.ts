@@ -251,8 +251,15 @@ export function nextLesson(learning: Learning): string | undefined {
   const state = progress.progressState
   const rows = solvedRows(state.solvedUnits)
   const goals = goalsOf(learning)
+  const today = state.dailyLesson?.key
+  if (today && progress.dailyUsed.value && exists(learning, today) &&
+      progress.hasOpened(today) && !progress.isUnitSolved(today)) return today
+  const canStart = (key: string) => {
+    const id = baseIdOf(learning, key)
+    return !id || progress.isLessonUnlocked(id)
+  }
   const firsts = (state.first ?? []).filter(
-    (key) => !progress.isUnitSolved(key) && exists(learning, key),
+    (key) => !progress.isUnitSolved(key) && exists(learning, key) && canStart(key),
   )
   const first = firsts.length && firsts.filter(neededTopics(learning)).pop()
   if (first) {
@@ -260,7 +267,7 @@ export function nextLesson(learning: Learning): string | undefined {
     const id = baseIdOf(learning, first)
     const [open] = id ? wayTo(learning, [id]) : []
     const key = open ? catalog.getLessonModule(open)?.courseId + ':' + open : first
-    return courseOf(key) + ':' + nextInRow(catalog.getRow(key)!, rows.get(key)).id
+    if (canStart(key)) return courseOf(key) + ':' + nextInRow(catalog.getRow(key)!, rows.get(key)).id
   }
   const courses = goals?.courses ?? catalog.curriculum.degreeModules ?? []
   const lessons = goals
@@ -359,6 +366,7 @@ export function startAfter(learning: Learning, topics: readonly string[], place:
 export const playsAgain = (learning: Learning, key: string) =>
   !!learning.catalog.getRow(rowKey(key))?.size &&
   exists(learning, key) &&
+  (!baseIdOf(learning, key) || learning.progress.isLessonUnlocked(baseIdOf(learning, key)!)) &&
   !learning.progress.progressState.ideas?.[key]?.skipped
 
 function lessonToCome(learning: Learning) {
@@ -589,7 +597,8 @@ export function createRounds(learning: Learning) {
 
   function open(now = Date.now()): RoundStep | undefined {
     if (!current(now)) begin(now)
-    const round = current(now)!
+    const round = current(now)
+    if (!round) return undefined
     const step = stepOf(round)
     if (!step || step.kind === 'ask' || step.kind === 'repeat') return step
 
@@ -701,7 +710,7 @@ export function createRounds(learning: Learning) {
             const { skipped, misses } = progress.progressState.ideas?.[row.key] ?? {}
             return row.kind === 'repeat' || (row.kind === 'ask' && !(skipped && misses))
           })
-          const lesson = open ? nextLesson(learning)! : key
+          const lesson = open ? nextLesson(learning) ?? key : key
           after = !open ? 'now' : rowKey(lesson) === key ? 'open' : 'below'
           const planned = round.steps.some((row) => row.kind === 'lesson')
           steps.push({ key: lesson, kind: 'lesson', ...(!planned && { extra: true }) }, ...later)

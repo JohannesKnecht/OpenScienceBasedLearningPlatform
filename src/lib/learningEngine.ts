@@ -1,5 +1,6 @@
 import type { FlashcardSchedule } from './flashcardEngine'
-import { computed, reactive, toRaw } from 'vue'
+import { previousPlace } from './place'
+import { computed, reactive, ref, toRaw } from 'vue'
 import { settle, visit, wayTo, type Home } from './goals'
 import {
   answered,
@@ -76,6 +77,7 @@ export interface LearningProgress {
   first?: string[]
 
   unitReviews?: FlashcardSchedule
+  openedLessons?: Record<string, string>
   dailyLessonGoal?: number
   dailyLesson?: { date: string; key: string; completedBefore?: number }
   lastStudyFormat?: 'module' | 'lesson'
@@ -108,7 +110,8 @@ const defaultProgress: LearningProgress = {
 
 export interface LearningPersistence {
   load(): Partial<LearningProgress> | null
-  save(snapshot: LearningProgress): void
+  save(snapshot: LearningProgress): void | boolean
+  changed?(): boolean
 
   watch?(changed: () => void): void
 }
@@ -164,20 +167,30 @@ export function browserLearningPersistence(
         return memory
       }
     },
+    changed() {
+      try {
+        return storage().getItem(key) !== seen
+      } catch {
+        return true
+      }
+    },
     save(snapshot) {
-      memory = {
+      const current = {
         ...currentProgress(snapshot),
         skillProgress: recordedSkills(snapshot.skillProgress),
       }
-      if (readOnly) return
+      if (readOnly) return false
       try {
-        const text = JSON.stringify(memory)
+        const text = JSON.stringify(current)
         if (storage().getItem(key) !== seen) throw Error()
         storage().setItem(key, text)
+        memory = current
         seen = text
+        return true
       } catch {
         readOnly = true
         onFailure?.()
+        return false
       }
     },
     watch(changed) {
@@ -200,6 +213,7 @@ export function browserLearningPersistence(
 export function createLearningProgress(
   catalog: CurriculumCatalog,
   persistence: LearningPersistence,
+  daily = false,
 ) {
   const {
     allLessons,
@@ -285,9 +299,9 @@ export function createLearningProgress(
     initializeSkillRecords()
   }
 
-  function persist(): void {
+  function persist() {
     progressState.used = Date.now()
-    persistence.save(JSON.parse(JSON.stringify(toRaw(progressState))) as LearningProgress)
+    return persistence.save(JSON.parse(JSON.stringify(toRaw(progressState))) as LearningProgress) !== false
   }
 
   function getSkillProgressRecord(skillId: string): SkillProgress {
@@ -341,14 +355,74 @@ export function createLearningProgress(
     return skill ? skill.prerequisiteSkillIds.every(isSkillMastered) : false
   }
 
-  function isLessonUnlocked(lessonId: string): boolean {
-    const lesson = getLesson(lessonId)
-    return lesson ? lesson.prerequisiteSkillIds.every(isSkillMastered) : false
+  // Lesson starts use local calendar days. Review schedules have their own cutoff.
+  const day = ref(localDate(Date.now()))
+  function refreshDay() {
+    day.value = localDate(Date.now())
+  }
+  if (daily && typeof window !== 'undefined') {
+    let timer: number
+    function schedule() {
+      refreshDay()
+      window.clearTimeout(timer)
+      const next = new Date()
+      next.setHours(24, 0, 0, 0)
+      timer = window.setTimeout(schedule, Math.max(50, next.getTime() - Date.now() + 10))
+    }
+    window.addEventListener('pageshow', schedule)
+    document.addEventListener('visibilitychange', schedule)
+    schedule()
+  }
+
+  const prior = daily ? previousPlace() : undefined
+  const solvedKeys = computed(() => new Set(progressState.solvedUnits))
+  const dailyUsed = computed(() => daily && (progressState.dailyLesson?.date === day.value ||
+    Object.values(progressState.openedLessons ?? {}).includes(day.value)))
+
+  function hasOpened(key: string) {
+    const id = key.split(':')[1]!
+    const lesson = getLesson(id)
+    if (!lesson || lesson.metadata.status === 'unpublished' ||
+        catalog.getLessonModule(id)?.courseId + ':' + id !== key) return false
+    const idea = progressState.ideas?.[key]
+    return !!(progressState.openedLessons?.[key] || progressState.dailyLesson?.key === key ||
+      key === prior || solvedKeys.value.has(key) || (idea && !idea.assumed) ||
+      progressState.assessmentProgress[lesson.assessmentId]?.attempts ||
+      lesson.skillIds.some(skill => getSkillProgressRecord(skill).state !== 'not_started'))
+  }
+
+  function access(id: string) {
+    const lesson = getLesson(id)
+    if (!lesson) return '1'
+    if (lesson.metadata.status === 'unpublished') return 'unpublished'
+    if (daily && hasOpened(catalog.getLessonModule(id)?.courseId + ':' + id)) return 'open'
+    if (dailyUsed.value) return 'daily'
+    return lesson.prerequisiteSkillIds.every(isSkillMastered) ? 'ready' : '1'
+  }
+
+  function isLessonUnlocked(id: string): boolean {
+    const status = access(id)
+    return status === 'ready' || status === 'open'
+  }
+
+  function recordOpening(key: string) {
+    if (!daily || hasOpened(key)) return true
+    refreshDay()
+    if (access(key.split(':')[1]!) !== 'ready') return false
+    const date = day.value
+    const before = progressState.openedLessons
+    const last = progressState.dailyLesson
+    progressState.openedLessons = { ...before, [key]: date }
+    progressState.dailyLesson = { key, date }
+    if (persist()) return true
+    progressState.openedLessons = before
+    progressState.dailyLesson = last
+    return false
   }
 
   function getLessonState(lessonId: string): LessonState {
     const lesson = getLesson(lessonId)
-    if (!lesson) {
+    if (!lesson || lesson.metadata.status === 'unpublished') {
       return 'locked'
     }
 
@@ -360,7 +434,8 @@ export function createLearningProgress(
       return 'locked'
     }
 
-    if (lesson.skillIds.some((skillId) => getSkillProgressRecord(skillId).state === 'learning')) {
+    if ((daily && hasOpened(catalog.getLessonModule(lessonId)?.courseId + ':' + lessonId)) ||
+        lesson.skillIds.some((skillId) => getSkillProgressRecord(skillId).state === 'learning')) {
       return 'learning'
     }
 
@@ -852,6 +927,11 @@ export function createLearningProgress(
   return {
     progressState,
     reload,
+    refreshDay,
+    hasOpened,
+    access,
+    dailyUsed,
+    recordOpening,
     completionPercentage,
     targetLessonIds,
     targetLessons,

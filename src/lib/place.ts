@@ -1,6 +1,15 @@
 const NAME = 'osblp.place.v1'
 const WEEK = 7 * 86_400_000
 
+export function previousPlace() {
+  try {
+    const [key] = JSON.parse(localStorage.getItem(NAME) ?? '[]')
+    return typeof key === 'string' && place(key) ? key : undefined
+  } catch {
+    return undefined
+  }
+}
+
 export function place(lesson: string, now = Date.now()): number {
   try {
     const [name, step, at] = JSON.parse(localStorage.getItem(NAME) ?? '[]') as [

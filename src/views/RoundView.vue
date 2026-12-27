@@ -102,7 +102,8 @@ async function open() {
       break
     }
     const toDeal = rounds.toDeal()
-    if (content && !toDeal.length && !await content.load(textsOf(step.key))) {
+    if (content && step.kind !== 'lesson' && !toDeal.length &&
+        (!progress.hasOpened(step.key) || !await content.load(textsOf(step.key)))) {
       if (!content.state.failed && !gone) await router.replace({ name: 'courses', query: { locked: '1' } })
       return
     }

@@ -115,7 +115,16 @@ async function start(known?: string) {
             {{ t('Explore the study methods, view your stats or save a backup.') }}
           </p>
         </template>
-        <template v-else-if="finished && next">
+        <template v-else-if="!next && content">
+          <p class="eyebrow">{{ t('Done for today') }}</p>
+          <h1>{{ progress.dailyUsed.value ? t('See you tomorrow.') : t('You’re caught up.') }}</h1>
+          <p>{{ progress.dailyUsed.value
+            ? t('You’ve started a new lesson today. You can still revisit earlier lessons.')
+            : t('You’ve reached the last available lesson in your plan. Explore other courses or revisit a lesson.') }}</p>
+          <p v-if="wait === 1">{{ t('The next question comes tomorrow.') }}</p>
+          <p v-else-if="wait">{{ t('The next question comes in {n} days.', { n: wait }) }}</p>
+        </template>
+        <template v-else-if="finished && next && !(content && ahead.lesson && !progress.dailyUsed.value)">
           <p class="eyebrow">{{ t('Done for today') }}</p>
           <h1>{{ t('See you tomorrow.') }}</h1>
           <p v-if="learned">
@@ -161,13 +170,13 @@ async function start(known?: string) {
           >{{ t('About {n} minutes', { n: next.minutes }) }}
         </p>
         <p v-if="!empty && fromZero && next" class="promise">
-          {{ t('Choose what you want to learn.') }}
+          {{ t('You can start one new lesson per day across all courses.') }}
         </p>
 
         <div class="actions">
-          <button v-if="next" type="button" class="ui-button" :class="{ primary: !finished }" @click="start()">
+          <button v-if="next" type="button" class="ui-button" :class="{ primary: !finished || (content && ahead.lesson && !progress.dailyUsed.value) }" @click="start()">
             {{
-              finished
+              finished && !(content && ahead.lesson && !progress.dailyUsed.value)
                 ? ahead.lesson
                   ? t('One more lesson')
                   : t('A few more questions')

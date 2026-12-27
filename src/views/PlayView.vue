@@ -194,7 +194,7 @@ async function goOn() {
       return
     }
     const next = lessonAfter(catalog, key.value)
-    if (!next) return goBack(router, home.value)
+    if (!next || (workspace.content && !workspace.content.canOpen(next))) return goBack(router, home.value)
     await router.replace(playRoute(next))
   } finally {
     leaving = false
@@ -306,7 +306,7 @@ async function goOn() {
         </p>
         <h1><StudyText :text="canOf(lesson) ?? lesson.title" /></h1>
         <p v-if="shown && tomorrow && !visiting">
-          {{ t('Tomorrow you try it with another example.') }}
+          {{ t('Come back later to practise this again.') }}
         </p>
         <template v-if="list.length > 1">
           <ol class="path" aria-hidden="true">

@@ -31,7 +31,10 @@ export function createLearningApp(
       meta: { workshop: true },
     })
   }
+  let visit = 0
   router.beforeEach((to) => {
+    visit++
+    progress.refreshDay()
     const { rounds } = workspace
     if (content && (to.name === 'find' || to.name === 'module' ||
         (!catalog.allCourses.length && ['round', 'play', 'again', 'course'].includes(String(to.name)))))
@@ -82,12 +85,33 @@ export function createLearningApp(
     content.leave()
     if (to.name === 'play' || to.name === 'again') {
       const key = to.params.course + ':' + to.params.row
-      if (to.params.step || !content.canOpen(key)) {
-        return { name: 'courses', query: { locked: '1' }, replace: true }
+      const request = visit
+      const locked = (reason: string) => ({ name: 'courses', query: { locked: reason }, replace: true })
+      const open = async () => {
+        if (request !== visit) return false
+        if (options.learning.changed?.()) workspace.reload()
+        progress.refreshDay()
+        const reason = () => progress.access(String(to.params.row))
+        if (to.params.step || !content.canOpen(key)) {
+          const status = reason()
+          return locked(status === 'daily' || status === 'unpublished' ? status : '1')
+        }
+        if (!progress.hasOpened(key) && (content.state.readOnly || !navigator.locks)) return locked('storage')
+        if (!await content.load(textsOf(key))) {
+          if (request !== visit) return false
+          content.state.retryPath = to.fullPath
+          return { name: 'learn', query: { retry: '1' }, replace: true }
+        }
+        if (request !== visit) return false
+        if (options.learning.changed?.()) workspace.reload()
+        if (!progress.recordOpening(key)) return locked(reason() === 'daily' ? 'daily' : 'storage')
+        content.state.retryPath = ''
       }
-      if (!await content.load(textsOf(key))) {
-        content.state.retryPath = to.fullPath
-        return { name: 'learn', query: { retry: '1' }, replace: true }
+      // Hold across the read and write so two tabs never fetch competing starts.
+      try {
+        return navigator.locks ? await navigator.locks.request('osblp-daily-v1', open) : await open()
+      } catch {
+        return locked('storage')
       }
     }
     if (to.name === 'course') {
