@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { MANY, useCoursePlace } from '../lib/coursePlace'
 import { useRoute } from 'vue-router'
 import BackLink from '../components/BackLink.vue'
@@ -23,7 +23,7 @@ import { wayBack } from '../lib/round'
 import { nextInRow, playRoute, solvedInRow, solvedRows } from '../lib/smallLessons'
 
 const workspace = useLearningWorkspace()
-const { catalog, progress, content } = workspace
+const { catalog, progress, content, session } = workspace
 const route = useRoute()
 const course = computed(() => catalog.getCourse(String(route.params.courseId)))
 const rows = computed(() => (course.value ? courseContents(workspace, course.value.id) : []))
@@ -75,12 +75,13 @@ const views = computed(() => {
 
 const records = computed(() => solvedRows(progress.progressState.solvedUnits))
 const open = computed(() =>
-  rows.value
+  accessible.value
     .map((r) => r.lesson)
-    .filter((lesson) => progress.getLessonState(lesson.id) !== 'mastered'),
+    .filter((lesson) => !session.active || !progress.isLessonKnown(lesson.id)),
 )
 const next = computed(() => {
-  const row = open.value.find(item => progress.isLessonUnlocked(item.id))
+  const row = open.value.find(item => progress.isLessonUnlocked(item.id)) ??
+    (!session.active ? open.value[0] : undefined)
   if (!row?.size || !course.value) return undefined
   const lesson = nextInRow(row, records.value.get(course.value.id + ':' + row.id))
   return { row: row.id, title: lesson.title, key: course.value.id + ':' + lesson.id }
@@ -100,6 +101,7 @@ const visible = computed(() => {
     if (mode.value === 'flashcards' && !r.cards.length && !r.lesson.size) return false
     if (mode.value === 'exercises' && !r.questions.length && !r.lesson.size) return false
     if (!term) return true
+    if (content) return r.lesson.title.toLowerCase().includes(term)
     if (catalog.getModule(r.lesson.moduleId)?.title.toLowerCase().includes(term)) return true
     if (r.lesson.title.toLowerCase().includes(term)) return true
     if (r.lesson.steps?.some((step) => step.title.toLowerCase().includes(term))) return true
@@ -140,9 +142,11 @@ const later = computed(() => {
   const locked = content ? rows.value.filter(r => !available(r.lesson)).map(r => r.lesson) : []
   return [...locked, ...(course.value?.later ?? [])].filter(row => row.title.toLowerCase().includes(term))
 })
-// A saved page from an earlier version can contain multiple expanded rows.
-// Only one remote lesson can ever mount, even when restoring such a page.
+// Keep a single remote lesson open.
 const currentId = computed(() => opened.value.values().next().value)
+const showingPrerequisites = computed(() => session.active && !!currentId.value &&
+  visible.value.some(row => row.lesson.id === currentId.value) &&
+  !progress.isLessonUnlocked(currentId.value))
 const allOpen = computed(() => visible.value.every((r) => opened.value.has(r.lesson.id)))
 function toggleAll() {
   if (content) return
@@ -158,22 +162,64 @@ function toggle(id: string) {
   else opened.value.add(id)
 }
 const field = computed(() => catalog.allTracks.find((track) => track.id === route.query.field)?.id)
+const browseContext = computed(() => ({
+  field: field.value,
+  lesson: selected.value?.lesson.id,
+  view: typeof route.query.view === 'string' ? route.query.view : undefined,
+}))
+const libraryContext = computed(() => ({
+  ...browseContext.value,
+  course: browseContext.value.lesson || browseContext.value.view ? course.value?.id : undefined,
+}))
 
 const visiting = computed(() => wayBack(route))
-const visited = computed(() => (visiting.value && !workspace.content ? selected.value : undefined))
+const visited = computed(() =>
+  visiting.value && selected.value && available(selected.value.lesson) ? selected.value : undefined,
+)
+const reader = ref<HTMLElement>()
+
+function focusTopic(id: string) {
+  const topic = reader.value?.ownerDocument.getElementById('topic-' + id)
+  const title = topic?.querySelector<HTMLButtonElement>('.topic-title')
+  title?.focus({ preventScroll: true })
+  title?.scrollIntoView({ block: 'start' })
+}
+
+// Let the router complete scroll restoration before moving focus to an explicitly linked row.
+watch(
+  [() => route.path, () => route.query.lesson, mode, () => route.query.worked, () => route.query.prerequisite],
+  (_, __, cleanup) => {
+    const id = selected.value?.lesson.id
+    if (route.name !== 'course' || visiting.value || route.query.prerequisite === '1' || !id) return
+    const frame = requestAnimationFrame(() => focusTopic(id))
+    cleanup(() => cancelAnimationFrame(frame))
+  },
+  { immediate: true, flush: 'post' },
+)
 </script>
 
 <template>
-  <div v-if="visited" class="reader">
-    <h1 class="page-title"><StudyText :text="visited.lesson.title" /></h1>
-
-    <MaterialReader :lesson="visited.lesson" :cards="[]" />
-    <BackLink class="ui-button back" :to="visiting!.to">{{ visiting!.says }}</BackLink>
+  <div v-if="visiting && course" class="reader">
+    <h1 class="page-title"><StudyText :text="selected?.lesson.title ?? course.title" /></h1>
+    <template v-if="visited">
+      <RemoteMaterials
+        v-if="content"
+        :key="course.id + ':' + visited.lesson.id"
+        :course-id="course.id"
+        :lesson="visited.lesson"
+        :cards="visited.cards"
+        mode="lessons"
+        reading-only
+      />
+      <MaterialReader v-else :lesson="visited.lesson" :cards="[]" />
+    </template>
+    <p v-else role="status">{{ t('This lesson is unavailable. Choose another lesson.') }}</p>
+    <BackLink class="ui-button back" :to="visiting.to">{{ visiting.says }}</BackLink>
   </div>
-  <div v-else-if="course" class="reader">
+  <div v-else-if="course" ref="reader" class="reader">
     <div class="top">
-      <RouterLink :to="{ name: 'courses', query: { field } }">{{ t('← Courses') }}</RouterLink>
-      <RouterLink :to="{ name: 'graph', query: { course: course.id } }">{{
+      <RouterLink :to="{ name: 'courses', query: libraryContext }">{{ t('← Courses') }}</RouterLink>
+      <RouterLink :to="{ name: 'graph', query: { ...browseContext, course: course.id, map: field ? 'lessons' : undefined } }">{{
         t('Course graph ↗')
       }}</RouterLink>
     </div>
@@ -183,7 +229,7 @@ const visited = computed(() => (visiting.value && !workspace.content ? selected.
       :subject="course.id"
       :goal="course.description"
       :solved="solved"
-      :total="workspace.session.active ? total : undefined"
+      :total="session.active ? total : undefined"
       :selected="lessonIds.length ? inPlan : undefined"
       @toggle="progress.toggleSelection(lessonIds)"
     >
@@ -196,10 +242,17 @@ const visited = computed(() => (visiting.value && !workspace.content ? selected.
         t('Start learning')
       }}</RouterLink>
     </CourseHeader>
+    <div v-if="content && accessible.length && !showingPrerequisites" class="course-placement">
+      <p>{{ t('You can view all published lessons and cards. To track progress, complete each lesson’s prerequisites first.') }}</p>
+      <RouterLink class="placement-link" to="/placement">{{ t('Placement test') }}</RouterLink>
+      <span v-if="!content.placementDigest" class="placement-unavailable">
+        {{ t('Not yet available for the current content') }}
+      </span>
+    </div>
     <p v-if="rows.length && rows.every(r => r.lesson.metadata.status === 'unpublished')" class="muted" role="status">{{ t('This course has an outline, but its lessons are not available yet.') }}</p>
     <details v-if="course.foundations?.length" class="foundations">
       <summary>{{ t('Recommended background') }}</summary>
-      <RouterLink v-for="id in course.foundations" :key="id" :to="{ name: 'course', params: { courseId: id } }">{{ catalog.getCourse(id)?.title }}</RouterLink>
+      <RouterLink v-for="id in course.foundations" :key="id" :to="{ name: 'course', params: { courseId: id }, query: { field } }">{{ catalog.getCourse(id)?.title }}</RouterLink>
     </details>
     <CourseTabs :tabs="views" :current="mode" />
     <CountHint
@@ -234,17 +287,14 @@ const visited = computed(() => (visiting.value && !workspace.content ? selected.
         :mode="mode"
         :matches="visible.length + later.length"
         :outline-only="!!content || !!later.length"
+        :title-only="!!content"
         :all-open="allOpen"
         @toggle="toggleAll"
       />
       <div v-if="selected && !search && visible.includes(selected)" class="jump">
         <a
           :href="'#topic-' + selected.lesson.id"
-          @click.prevent="
-            ($event.currentTarget as HTMLElement).ownerDocument
-              .getElementById('topic-' + selected.lesson.id)
-              ?.scrollIntoView()
-          "
+          @click.prevent="focusTopic(selected.lesson.id)"
           >{{ t('Go to {title} ↓', { title: selected.lesson.title }) }}</a
         >
       </div>
@@ -259,7 +309,10 @@ const visited = computed(() => (visiting.value && !workspace.content ? selected.
           :expanded="content ? currentId === lesson.id : opened.has(lesson.id)"
           :badge="
             content
-              ? mode === 'flashcards' ? cards.length : t('{n} min', { n: lesson.estimatedMinutes })
+              ? mode === 'flashcards' ? cards.length
+                : session.active && progress.isPlaced(lesson.id) && progress.getLessonState(lesson.id) !== 'mastered'
+                  ? t('Taken as known')
+                  : t('{n} min', { n: lesson.estimatedMinutes })
               : mode === 'lessons'
               ? lesson.size
                 ? solvedOf(lesson) + ' / ' + lesson.size
@@ -271,12 +324,12 @@ const visited = computed(() => (visiting.value && !workspace.content ? selected.
                   : cards.length
           "
           :solved="progress.isUnitSolved(course.id + ':' + lesson.id)"
-          :skipped="!!progress.progressState.ideas?.[course.id + ':' + lesson.id]?.assumed"
+          :skipped="!content && !!progress.progressState.ideas?.[course.id + ':' + lesson.id]?.assumed"
           @toggle="toggle(lesson.id)"
         >
           <RemoteMaterials
             v-if="content"
-            :key="course.id + ':' + lesson.id + ':' + mode"
+            :key="course.id + ':' + lesson.id + ':' + mode + ':' + (route.query.worked === '1' ? 'example' : 'body')"
             :course-id="course.id"
             :lesson="lesson"
             :cards="cards"
@@ -364,6 +417,18 @@ const visited = computed(() => (visiting.value && !workspace.content ? selected.
   justify-self: start;
   min-height: 50px;
 }
+.course-placement {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text-soft);
+}
+.course-placement p { flex-basis: 100%; }
+.placement-link { font-weight: 700; padding-block: 5px; }
+.placement-unavailable { font-size: 13px; }
 .foundations summary, .foundations a {
   display: block;
   padding: 10px 0;

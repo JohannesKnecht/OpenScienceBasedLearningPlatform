@@ -9,7 +9,7 @@ import StudyText from './StudyText.vue'
 import WorkedExample from './WorkedExample.vue'
 
 const props = defineProps<{ lesson: Lesson }>()
-const { catalog, progress } = useLearningWorkspace()
+const { catalog } = useLearningWorkspace()
 const paragraphs = computed(() => props.lesson.sections.flatMap(section => section.body))
 
 // A voluntary check before reading never grants mastery or counts as practice.
@@ -65,11 +65,6 @@ const diagnostic = computed(() => {
       <ExampleTrace
         v-if="example.trace?.length"
         :example="example"
-        @prediction="(n, correct, helped) => progress.recordEvidence(
-          { skillId: lesson.skillIds[0]!, itemId: example.id + '-' + n, correct },
-          'guided',
-          helped,
-        )"
       />
       <ol v-else>
         <li v-for="(step, i) in example.steps" :key="i">

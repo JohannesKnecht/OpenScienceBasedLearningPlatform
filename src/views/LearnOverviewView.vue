@@ -177,7 +177,9 @@ async function start(known?: string) {
           >{{ t('About {n} minutes', { n: next.minutes }) }}
         </p>
         <p v-if="!empty && fromZero && next" class="promise">
-          {{ t('Choose any available lesson and learn at your own pace.') }}
+          {{ content
+            ? t('Read any published lesson. The knowledge graph shows where you can start learning.')
+            : t('Choose any available lesson and learn at your own pace.') }}
           <span v-if="!session.active">{{ t('This browser saves your progress as you learn so you can pick up where you left off.') }}</span>
         </p>
 
@@ -220,6 +222,9 @@ async function start(known?: string) {
     <div class="extras">
       <RouterLink v-if="!empty || content?.state.unavailable" class="text-action method" to="/how">
         {{ t('How you learn here') }} <span aria-hidden="true">→</span>
+      </RouterLink>
+      <RouterLink v-if="content" class="text-action" to="/placement" data-placement-link>
+        {{ t('Placement test') }} <span aria-hidden="true">→</span>
       </RouterLink>
       <RouterLink v-if="empty && hasBackup" class="others" to="/backup">
         {{ t('Save a backup') }}

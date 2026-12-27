@@ -8,6 +8,9 @@ on:
 permissions:
   contents: read
 
+env:
+  NPM_CONFIG_LOGS_MAX: '0'
+
 concurrency:
   group: workspace-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
@@ -15,6 +18,8 @@ concurrency:
 
 jobs:
   check:
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -25,16 +30,65 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - run: node tools/review.mjs
-      - run: npm ci --no-fund --no-audit --ignore-scripts
-
-      - run: node tools/review.mjs --installed
-      - run: npm audit --audit-level=high --ignore-scripts
-      - run: npm run check
-      - run: ./node_modules/.bin/playwright-core install --with-deps --only-shell chromium webkit
-      - run: npm run browsers
-        env:
-          OSBLP_STATUS: https://johannesknecht.github.io/OSBLP-Content/courses.json
+      - name: Review workspace
+        run: |
+          if node tools/review.mjs >/dev/null 2>&1; then
+            echo 'Verification passed'
+          else
+            echo 'Verification failed'
+            exit 1
+          fi
+      - name: Install pinned dependencies
+        run: |
+          if npm ci --no-fund --no-audit --ignore-scripts >/dev/null 2>&1; then
+            echo 'Verification passed'
+          else
+            echo 'Verification failed'
+            exit 1
+          fi
+      - name: Review installed workspace
+        run: |
+          if node tools/review.mjs --installed >/dev/null 2>&1; then
+            echo 'Verification passed'
+          else
+            echo 'Verification failed'
+            exit 1
+          fi
+      - name: Check dependency advisories
+        run: |
+          if npm audit --audit-level=high --ignore-scripts >/dev/null 2>&1; then
+            echo 'Verification passed'
+          else
+            echo 'Verification failed'
+            exit 1
+          fi
+      - name: Verify the build and record its digest
+        id: build
+        run: |
+          if npm run check >/dev/null 2>&1; then
+            digest=$(sha256sum dist/index.html 2>/dev/null)
+            printf 'digest=%s\n' "${digest%% *}" >> "$GITHUB_OUTPUT"
+            echo 'Verification passed'
+          else
+            echo 'Verification failed'
+            exit 1
+          fi
+      - name: Prepare browsers
+        run: |
+          if ./node_modules/.bin/playwright-core install --with-deps --only-shell chromium webkit >/dev/null 2>&1; then
+            echo 'Verification passed'
+          else
+            echo 'Verification failed'
+            exit 1
+          fi
+      - name: Check desktop and mobile browsers
+        run: |
+          if npm run browsers >/dev/null 2>&1; then
+            echo 'Verification passed'
+          else
+            echo 'Verification failed'
+            exit 1
+          fi
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
@@ -58,11 +112,40 @@ jobs:
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
 
   verify-public:
-    needs: publish
+    needs: [check, publish]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - run: node tools/live.mjs
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install pinned dependencies
+        run: |
+          if npm ci --no-fund --no-audit --ignore-scripts >/dev/null 2>&1; then
+            echo 'Verification passed'
+          else
+            echo 'Verification failed'
+            exit 1
+          fi
+      - name: Prepare browser
+        run: |
+          if ./node_modules/.bin/playwright-core install --with-deps --only-shell chromium >/dev/null 2>&1; then
+            echo 'Verification passed'
+          else
+            echo 'Verification failed'
+            exit 1
+          fi
+      - name: Verify published release
+        env:
+          RELEASE_DIGEST: ${{ needs.check.outputs.digest }}
+        run: |
+          if node tools/live.mjs >/dev/null 2>&1; then
+            echo 'Verification passed'
+          else
+            echo 'Verification failed'
+            exit 1
+          fi

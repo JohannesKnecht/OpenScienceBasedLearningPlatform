@@ -69,7 +69,7 @@ export function createLearningWorkspace(options: LearningWorkspaceOptions) {
   })
   const learning: Learning = {
     catalog,
-    progress: createLearningProgress(catalog, options.learning, !!options.content, session),
+    progress: createLearningProgress(catalog, options.learning, !!options.content, session, options.content),
     deck: options.flashcards,
     findCard(id) {
       const cards = options.flashcards?.cards ?? []

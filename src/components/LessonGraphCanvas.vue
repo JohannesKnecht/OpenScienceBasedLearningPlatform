@@ -15,6 +15,8 @@ const props = defineProps<{
   nodes: LessonGraphNode[]
   edges: LessonGraphEdge[]
   statuses: Record<string, Status>
+  statusText: (id: string) => string
+  showProgress: boolean
   selectedId: string
   pathIds: string[]
   targetIds: string[]
@@ -81,13 +83,6 @@ const modeLabels: Record<GraphMode, string> = {
   Connections: t('Connections'),
   Path: t('Path'),
 }
-const labels: Record<Status, string> = {
-  locked: t('Later in plan'),
-  ready: t('Ready'),
-  learning: t('In progress'),
-  mastered: t('Mastered'),
-}
-
 const viewport = ref<HTMLElement>()
 const navigatorBar = ref<InstanceType<typeof GraphNavigator>>()
 const view = ref<View>({ ...FIT })
@@ -526,7 +521,7 @@ onUnmounted(() => {
               graph.lanes[Math.floor((section.x * laneCount) / 100)]?.title
             }}</span>
             {{ section.title }}
-            <small v-if="section.course">{{
+            <small v-if="section.course && showProgress">{{
               t('{done} / {total} mastered', {
                 done: section.ids.filter((id) => statuses[id] === 'mastered').length,
                 total: section.ids.length,
@@ -556,7 +551,7 @@ onUnmounted(() => {
             },
           ]"
           :aria-pressed="node.lessonId === selectedId"
-          :aria-label="`${node.title}, ${labels[statuses[node.lessonId] ?? 'locked']}${targets.has(node.lessonId) ? ', ' + t('goal') : ''}`"
+          :aria-label="`${node.title}, ${statusText(node.lessonId)}${targets.has(node.lessonId) ? ', ' + t('goal') : ''}`"
           :tabindex="node.lessonId === selectedId ? 0 : -1"
           @keydown="navigate($event, node.lessonId)"
           @click="pick(node.lessonId, $event)"

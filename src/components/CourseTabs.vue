@@ -13,7 +13,7 @@ const route = useRoute()
       v-for="tab in tabs"
       :key="tab.id"
       :aria-current="tab.id === current ? 'page' : undefined"
-      :to="{ path: route.path, query: { ...route.query, view: tab.id } }"
+      :to="{ path: route.path, query: { ...route.query, worked: undefined, prerequisite: undefined, view: tab.id } }"
     >
       {{ tab.label }} <span v-if="tab.count">{{ tab.count }}</span>
     </RouterLink>

@@ -30,7 +30,7 @@ import {
 } from './memory'
 import { courseStatus } from './programCourse'
 import { cardsOf, lessonOf, nextInRow, playRoute, rowKey, solvedRows } from './smallLessons'
-import type { Learning } from './workspace'
+import type { Learning, LearningWorkspace } from './workspace'
 
 export interface RoundStep {
   key: string
@@ -114,6 +114,7 @@ export function questionsOf(learning: Learning, key: string): Recall[] {
 export const problemsOf = (learning: Learning, key: string) => askable(learning, key).problems
 
 export function questionOf(learning: Learning, { key, kind, card }: RoundStep): Recall | undefined {
+  if (!learning.progress.canReview(key)) return
   const asked = learning.progress.progressState.ideas?.[key]?.asked ?? 0
   const { problems, cards } = askable(learning, key)
   if (card) return cards[card - 1]
@@ -200,12 +201,15 @@ export function learnPage({ catalog, progress }: Learning, key: string) {
 }
 
 export function lookAgain(
-  learning: Learning,
+  learning: LearningWorkspace,
   key: string,
   from: 'round' | 'again' = 'round',
   viaCourse = false,
 ) {
-  const page = lessonPage(learning, key)
+  const [courseId, lesson] = rowKey(key).split(':')
+  const page = learning.content && courseId && learning.catalog.getCourse(courseId)
+    ? { name: 'course', params: { courseId }, query: { lesson } }
+    : lessonPage(learning, key)
   return { ...page, query: { ...page.query, from, ...(viaCourse ? { via: 'course' } : {}) } }
 }
 
@@ -226,12 +230,12 @@ export function wayBack({ query, params }: Pick<RouteLocation, 'query' | 'params
   return { to, says: t('Go on practising') }
 }
 
-function exists({ catalog }: Learning, key: string) {
+function exists({ catalog, progress }: Learning, key: string) {
   const [course, id] = key.split(':')
   if (course === 'module') return !!catalog.curriculum.degreeModules?.some((row) => row.id === id)
   const row = catalog.getRow(rowKey(key))
   // Retain previous attempts in storage while a lesson is absent from the current edition.
-  if (!row || ('metadata' in row && row.metadata.status === 'unpublished')) return false
+  if (!row || ('metadata' in row && !progress.isLessonUnlocked(row.id))) return false
   return rowKey(key) === key || (row.steps ? !!lessonOf(catalog, key) : (row.size ?? 0) > 1)
 }
 
@@ -243,7 +247,7 @@ function waits(learning: Learning, key: string) {
   const needs = catalog.getLessonStudyOrder([id]).filter((row) => row !== id)
   return needs.some(
     (row) =>
-      progress.getLessonState(row) !== 'mastered' &&
+      !progress.isLessonKnown(row) &&
       first.includes(catalog.getLessonModule(row)?.courseId + ':' + row),
   )
 }
@@ -253,42 +257,44 @@ export function nextLesson(learning: Learning): string | undefined {
   const state = progress.progressState
   const rows = solvedRows(state.solvedUnits)
   const goals = goalsOf(learning)
-  const canStart = (key: string) => {
-    const id = baseIdOf(learning, key)
-    return !id || progress.isLessonUnlocked(id)
-  }
   const firsts = (state.first ?? []).filter(
-    (key) => !progress.isUnitSolved(key) && exists(learning, key) && canStart(key),
+    (key) => !progress.isUnitSolved(key) && exists(learning, key) &&
+      !progress.isPlaced(baseIdOf(learning, key) ?? ''),
   )
   const first = firsts.length && firsts.filter(neededTopics(learning, goals)).pop()
   if (first) {
     const id = baseIdOf(learning, first)
     const open = id && wayTo(learning, [id]).find(progress.isLessonUnlocked)
     const key = open ? catalog.getLessonModule(open)?.courseId + ':' + open : first
-    if (canStart(key)) return courseOf(key) + ':' + nextInRow(catalog.getRow(key)!, rows.get(key)).id
+    if (exists(learning, key)) return courseOf(key) + ':' + nextInRow(catalog.getRow(key)!, rows.get(key)).id
   }
   const courses = goals?.courses ?? catalog.curriculum.degreeModules ?? []
   const lessons = goals
     ? wayTo(learning, goals.paths.flatMap((path) => path.targets))
     : catalog.allLessons.map((lesson) => lesson.id)
+  function inBase(lesson: Lesson) {
+    const course = catalog.getLessonModule(lesson.id)?.courseId + ':'
+    return course + nextInRow(lesson, rows.get(course + lesson.id)).id
+  }
+  const readyLesson = (id: string) => !progress.isLessonKnown(id) && progress.isLessonUnlocked(id)
+  // Without modules or partial rows, only the first reachable lesson matters.
+  if (!courses.length && !rows.size) {
+    const id = lessons.find(readyLesson)
+    return id ? inBase(catalog.getLesson(id)!) : undefined
+  }
   const status = new Map(courses.map((course) => [course.id, courseStatus(course, state)]))
-  const mastered = (id: string) => progress.getLessonState(id) === 'mastered'
 
   const open = new Set(courses.map((course) => course.id).filter((id) => !status.get(id)!.done))
   for (const { courseId, targets } of goals?.paths ?? [])
-    if (!targets.every(mastered)) open.add(courseId)
+    if (!targets.every(progress.isLessonKnown)) open.add(courseId)
   if (!goals) for (const { id } of catalog.allCourses) if (!isFinished(learning, id)) open.add(id)
 
   function inCourse(course: DegreeModule) {
     const next = status.get(course.id)!.next
     return next ? course.id + ':' + next.id : 'module:' + course.id
   }
-  function inBase(lesson: Lesson) {
-    const course = catalog.getLessonModule(lesson.id)?.courseId + ':'
-    return course + nextInRow(lesson, rows.get(course + lesson.id)).id
-  }
   const inBases = lessons
-    .filter((id) => ['ready', 'learning'].includes(progress.getLessonState(id)))
+    .filter(readyLesson)
     .map((id) => inBase(catalog.getLesson(id)!))
   const ready = courses
     .filter((course) => open.has(course.id) && course.requires.every((id) => !open.has(id)))
@@ -325,7 +331,8 @@ export function topicsAhead(learning: Learning, course: string): string[] {
   const touched = solvedRows(solvedUnits)
   return [...new Set(ids)]
     .map((id) => course + ':' + id)
-    .filter((key) => !touched.has(key) && !ideas[key] && !progress.isUnitSolved(key) && exists(learning, key))
+    .filter((key) => !touched.has(key) && !ideas[key] && !progress.isUnitSolved(key) &&
+      !progress.isPlaced(baseIdOf(learning, key) ?? '') && exists(learning, key))
 }
 
 export function canFindPlace(learning: Learning, key: string) {
@@ -366,7 +373,7 @@ export function startAfter(learning: Learning, topics: readonly string[], place:
 export const playsAgain = (learning: Learning, key: string) =>
   !!learning.catalog.getRow(rowKey(key))?.size &&
   exists(learning, key) &&
-  (!baseIdOf(learning, key) || learning.progress.isLessonUnlocked(baseIdOf(learning, key)!)) &&
+  learning.progress.canReview(key) &&
   !learning.progress.progressState.ideas?.[key]?.skipped
 
 function lessonToCome(learning: Learning) {
@@ -407,7 +414,8 @@ export function learnersCourses(learning: Learning) {
 function checksAhead(learning: Learning): string[] {
   const { catalog, progress } = learning
   const { ideas = {} } = progress.progressState
-  const skipped = Object.keys(ideas).filter((key) => ideas[key]!.assumed && exists(learning, key))
+  const skipped = Object.keys(ideas).filter((key) =>
+    ideas[key]!.assumed && exists(learning, key) && progress.canReview(key))
   if (!skipped.length) return skipped
   const open = skipped.filter(neededTopics(learning))
   const next = nextLesson(learning)
@@ -428,7 +436,7 @@ export function daysToQuestion(learning: Learning, now: number): number | undefi
   if (checksAhead(learning).length) return 1
   const { ideas = {} } = learning.progress.progressState
   const first = Object.keys(ideas)
-    .filter((key) => !ideas[key]!.assumed && exists(learning, key))
+    .filter((key) => !ideas[key]!.assumed && exists(learning, key) && learning.progress.canReview(key))
     .flatMap((key) => [ideas[key]!.due, ...Object.values(ideas[key]!.open ?? {})])
     .reduce((least, at) => Math.min(least, at), Infinity)
   if (first === Infinity) return undefined
@@ -441,7 +449,7 @@ export function planRound(learning: Learning, now: number): Round {
   const { ideas = {}, round, tries } = learning.progress.progressState
   const all = Object.entries(ideas)
     .map(([key, idea]) => ({ key, ...idea }))
-    .filter((idea) => exists(learning, idea.key))
+    .filter((idea) => exists(learning, idea.key) && learning.progress.canReview(idea.key))
   const next = lessonToCome(learning)
   const again = !!next && !!ideas[next]?.again
 
@@ -553,7 +561,8 @@ export function createRounds(learning: Learning) {
     if (!round || !isOfToday(round, now)) return undefined
     if (round.done > round.steps.length || !round.steps.every((step, i) =>
       exists(learning, step.key) && (i < round.done || step.kind === 'lesson' ||
-        (ideas[step.key] && (!step.card || step.card <= askable(learning, step.key).cards.length)))
+        (progress.canReview(step.key) && ideas[step.key] &&
+          (!step.card || step.card <= askable(learning, step.key).cards.length)))
     )) return undefined
 
     const isLeft = ({ kind, key }: RoundStep, n: number) =>
@@ -565,7 +574,7 @@ export function createRounds(learning: Learning) {
   let before: { key: string; at: number; idea?: Idea; round?: Round; tries?: string } | undefined
 
   function lessonNow(key: string) {
-    if (progress.progressState.ideas?.[key]?.again) return key
+    if (progress.progressState.ideas?.[key]?.again && playsAgain(learning, key)) return key
     const next = nextLesson(learning)
 
     if (next && rowKey(next) === key) return next
@@ -673,6 +682,7 @@ export function createRounds(learning: Learning) {
       const round = current(now)
       const step = stepOf(round)
       const asked = shown?.key ?? step?.key ?? ''
+      if (!exists(learning, asked) || !progress.canReview(asked)) return
       before = { key: asked, at: now, idea: ideas?.[asked], round, tries }
       const goesOn =
         round?.at === shown?.at && round?.done === shown?.done && step?.key === shown?.key
@@ -747,6 +757,7 @@ export function createRounds(learning: Learning) {
       right: boolean,
       now = Date.now(),
     ): After | undefined {
+      if (!exists(learning, key)) return
       const { ideas, tries } = progress.progressState
       before = { key, at: now, idea: ideas?.[key], tries }
       if (card) {
@@ -763,7 +774,7 @@ export function createRounds(learning: Learning) {
 
     takeBack() {
       const state = progress.progressState
-      if (!before) return
+      if (!before || !exists(learning, before.key)) return
       const { last } = state.ideas?.[before.key] ?? {}
 
       if (last && ![before.idea?.last, before.at].includes(last)) return

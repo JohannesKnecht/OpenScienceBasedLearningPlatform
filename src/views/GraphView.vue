@@ -4,13 +4,15 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import ProgramGraph from '../components/ProgramGraph.vue'
 import SubjectArt, { fieldArt } from '../components/SubjectArt.vue'
 import LessonGraphCanvas from '../components/LessonGraphCanvas.vue'
+import LessonPrerequisites from '../components/LessonPrerequisites.vue'
 import { useLearningProgress, useLearningWorkspace } from '../lib/workspace'
 import { createGraphIndex, graphIndex } from '../lib/graphIndex'
 import { readGraph } from '../lib/remote'
+import { playRoute } from '../lib/smallLessons'
 import { language, t } from '../lib/language'
 
 const workspace = useLearningWorkspace()
-const { catalog } = workspace
+const { catalog, content, progress, session } = workspace
 const { allCourses, getLesson, getOrderedCourseLessons } = catalog
 const graph = shallowRef(createGraphIndex(catalog.lessonGraphNodes, catalog.lessonGraphEdges))
 const lessonGraphNodes = computed(() => graph.value.nodes)
@@ -34,9 +36,11 @@ const courses = [...allCourses, ...modules].sort((a, b) => a.title.localeCompare
 const programCourse = computed(() =>
   typeof route.query.course === 'string' ? byCourse.get(route.query.course) : undefined,
 )
-const field = computed(() =>
-  fields.find((track) => track.id === (route.query.field ?? programCourse.value?.fieldId)),
-)
+const browseField = computed(() => catalog.allTracks.find(track => track.id === route.query.field)?.id)
+const field = computed(() => {
+  if (route.query.map === 'lessons' || typeof route.query.lesson === 'string') return undefined
+  return fields.find((track) => track.id === (browseField.value ?? programCourse.value?.fieldId))
+})
 const graphFocus = computed(() => {
   if (!field.value) return courseId.value
   return programCourse.value?.fieldId === field.value.id ? programCourse.value.id : field.value.id
@@ -113,7 +117,16 @@ function closeFinder() {
 function inspect(id: string) {
   lessonId.value = id
   inspecting.value = true
-  void router.push({ name: 'graph', query: { course: courseId.value || undefined, lesson: id } })
+  void router.push({
+    name: 'graph',
+    query: {
+      field: browseField.value,
+      map: browseField.value ? 'lessons' : undefined,
+      course: courseId.value || undefined,
+      lesson: id,
+      view: route.query.lesson === id ? route.query.view : undefined,
+    },
+  })
 }
 
 let closingDetails = false
@@ -127,7 +140,14 @@ async function closePanel() {
   if (route.query.lesson) {
     closingDetails = true
     try {
-      await router.replace({ name: 'graph', query: { course: courseId.value || undefined } })
+      await router.replace({
+        name: 'graph',
+        query: {
+          field: browseField.value,
+          map: browseField.value ? 'lessons' : undefined,
+          course: courseId.value || undefined,
+        },
+      })
     } finally {
       closingDetails = false
     }
@@ -138,7 +158,13 @@ function chooseResult(id: string) {
   nextTick(() => canvas.value?.locate())
   closeFinder()
 }
-const courseLessons = computed(() => getOrderedCourseLessons(courseId.value))
+function published(id: string) {
+  const lesson = getLesson(id)
+  return !!lesson && (content
+    ? content.canOpen(lesson.moduleId + ':' + lesson.id)
+    : lesson.metadata.status !== 'unpublished')
+}
+const courseLessons = computed(() => getOrderedCourseLessons(courseId.value).filter(row => published(row.id)))
 const courseNodes = computed(() => lessonGraphNodes.value.filter(
   node => courseByModule.get(node.moduleId)?.id === courseId.value,
 ))
@@ -153,9 +179,11 @@ const selected = computed(() => {
   return {
     id: node.lessonId, title: node.title, course: courseByModule.get(node.moduleId),
     summary: lesson?.summary, estimatedMinutes: lesson?.estimatedMinutes,
-    available: !!lesson && lesson.metadata.status !== 'unpublished',
+    available: published(node.lessonId),
   }
 })
+const needsSteps = computed(() => session.active && selected.value?.available &&
+  !progress.isLessonUnlocked(selected.value.id))
 const selectedCourseName = computed(() => selected.value?.course?.title)
 const filterSummary = computed(() =>
   focusIds.value
@@ -200,7 +228,7 @@ watch(
 )
 
 function firstLesson(): string {
-  return courseLessons.value[0]?.id ?? lessonGraphNodes.value[0]?.lessonId ?? ''
+  return courseLessons.value[0]?.id ?? courseNodes.value[0]?.lessonId ?? lessonGraphNodes.value[0]?.lessonId ?? ''
 }
 
 watch(
@@ -210,9 +238,12 @@ watch(
   },
   { flush: 'post' },
 )
+function statusOf(id: string) {
+  return !session.active && published(id) ? 'ready' : getLessonState(id)
+}
 const statuses = computed(() =>
   Object.fromEntries(
-    lessonGraphNodes.value.map((node) => [node.lessonId, getLessonState(node.lessonId)]),
+    lessonGraphNodes.value.map((node) => [node.lessonId, statusOf(node.lessonId)]),
   ),
 )
 const statusLabels = {
@@ -220,6 +251,13 @@ const statusLabels = {
   ready: t('Ready to learn'),
   learning: t('In progress'),
   mastered: t('Mastered'),
+}
+function statusText(id: string) {
+  if (!published(id)) return t('Outline only')
+  if (!session.active) return t('Available to read')
+  const state = getLessonState(id)
+  if (state !== 'mastered' && progress.isPlaced(id)) return t('Passed in the placement test')
+  return statusLabels[state]
 }
 const path = computed(() =>
   graph.value.path([lessonId.value]).map((id) => {
@@ -249,7 +287,14 @@ function changeCourse(id: string): void {
   inspecting.value = false
   lessonId.value = id ? firstLesson() : (targetIds.value[0] ?? firstLesson())
   canvas.value?.showMap()
-  void router.push({ name: 'graph', query: { course: id || undefined } })
+  void router.push({
+    name: 'graph',
+    query: {
+      field: id ? browseField.value : undefined,
+      map: id && browseField.value ? 'lessons' : undefined,
+      course: id || undefined,
+    },
+  })
   nextTick(() => canvas.value?.locate())
   query.value = ''
 }
@@ -370,7 +415,7 @@ function changeCourse(id: string): void {
                 @click="chooseResult(lesson.id)"
               >
                 <strong>{{ lesson.title }}</strong>
-                <small>{{ statusLabels[getLessonState(lesson.id)] }}</small>
+                <small>{{ statusText(lesson.id) }}</small>
               </button>
             </div>
           </div>
@@ -418,6 +463,8 @@ function changeCourse(id: string): void {
             :course-by-module="courseByModule"
             :edges="lessonGraphEdges"
             :statuses="statuses"
+            :status-text="statusText"
+            :show-progress="session.active"
             :selected-id="lessonId"
             :path-ids="path.map((lesson) => lesson.id)"
             :target-ids="targetIds"
@@ -447,12 +494,12 @@ function changeCourse(id: string): void {
                 <circle cx="12" cy="12" r="1" />
               </svg>
             </button>
-            <span><i class="legend-ready"></i>{{ t('Ready') }}</span>
+            <span><i class="legend-ready"></i>{{ session.active ? t('Ready') : t('Available to read') }}</span>
             <span v-if="Object.values(statuses).includes('learning')"
               ><i class="legend-learning"></i>{{ t('In progress') }}</span
             >
             <span><i class="legend-locked"></i>{{ t('Later') }}</span>
-            <span><i class="legend-mastered"></i>{{ t('Mastered') }}</span>
+            <span v-if="session.active"><i class="legend-mastered"></i>{{ t('Mastered') }}</span>
           </p>
         </section>
 
@@ -464,8 +511,8 @@ function changeCourse(id: string): void {
           tabindex="-1"
         >
           <div class="status-line">
-            <span class="status" :class="getLessonState(selected.id)">{{
-              statusLabels[getLessonState(selected.id)]
+            <span class="status" :class="statusOf(selected.id)">{{
+              statusText(selected.id)
             }}</span>
             <span v-if="selected.available && selected.estimatedMinutes !== undefined" class="time"
               ><svg
@@ -510,20 +557,29 @@ function changeCourse(id: string): void {
               :to="{
                 name: 'course',
                 params: { courseId: selected.course?.id },
-                query: { lesson: selected.id },
+                query: {
+                  field: browseField,
+                  lesson: selected.available ? selected.id : undefined,
+                  view: selected.available ? route.query.view : undefined,
+                },
               }"
-              >{{ t('Browse lesson') }}</RouterLink
+              >{{ selected.available ? t('Browse lesson') : t('View all lesson titles') }}</RouterLink
             >
             <RouterLink
-              v-if="selected.available"
+              v-if="content && selected.course && selected.available && !needsSteps"
               class="ui-button primary"
+              :to="playRoute(selected.course.id + ':' + selected.id)"
+            >{{ t('Learn this') }}</RouterLink>
+            <RouterLink
+              v-if="selected.available"
+              class="ui-button"
               to="/learn"
               @click="toggleSelection([selected.id])"
             >
               {{ isTargetLesson(selected.id) ? t('Remove lesson') : t('Add lesson') }}
             </RouterLink>
             <RouterLink
-              v-if="courseId && courseLessons.length"
+              v-if="courseId && selected.course?.id === courseId && courseLessons.length"
               class="course-goal"
               to="/learn"
               @click="toggleSelection(courseLessons.map((lesson) => lesson.id))"
@@ -535,11 +591,12 @@ function changeCourse(id: string): void {
               }}
             </RouterLink>
           </div>
+          <LessonPrerequisites v-if="content && needsSteps" :lesson-id="selected.id" in-graph />
           <div>
             <p v-if="selectedCourseName" class="selected-course muted">{{ selectedCourseName }}</p>
             <p class="muted">{{ selected.summary }}</p>
           </div>
-          <div v-if="path.length > 1" class="path-progress">
+          <div v-if="session.active && path.length > 1" class="path-progress">
             <label for="path-progress"
               >{{ t('Mastered on this path') }}
               <strong>{{ masteredSteps }} / {{ path.length }}</strong></label
@@ -574,7 +631,7 @@ function changeCourse(id: string): void {
           <details
             class="path-detail"
             :key="selected.id"
-            :open="path.length <= 30 && getLessonState(selected.id) === 'locked'"
+            :open="path.length <= 30 && needsSteps"
           >
             <summary>
               {{ t('Full learning path') }}
@@ -585,7 +642,7 @@ function changeCourse(id: string): void {
             <ol class="path-steps">
               <li v-for="(step, index) in path" :key="step.id">
                 <span class="step-badge" aria-hidden="true">{{
-                  getLessonState(step.id) === 'mastered' ? '✓' : index + 1
+                  session.active && getLessonState(step.id) === 'mastered' ? '✓' : index + 1
                 }}</span>
                 <button
                   type="button"
@@ -594,7 +651,7 @@ function changeCourse(id: string): void {
                 >
                   {{ step.title }}
                 </button>
-                <small>{{ statusLabels[getLessonState(step.id)] }}</small>
+                <small>{{ statusText(step.id) }}</small>
               </li>
             </ol>
           </details>
