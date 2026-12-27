@@ -21,7 +21,7 @@ const types = {
 export async function startServer() {
   const root = await realpath('dist')
   const status = process.env.OSBLP_STATUS
-  let response
+  let response, graph
   if (status) {
     const source = new URL(status)
     assert.equal(source.origin, 'https://johannesknecht.github.io')
@@ -30,11 +30,20 @@ export async function startServer() {
     assert.equal(result.status, 200)
     assert.match(result.headers.get('content-type') ?? '', /^application\/json\b/i)
     response = await result.text()
-    JSON.parse(response)
+    if (JSON.parse(response).courses.some(course => course.later)) {
+      const result = await fetch(new URL('graph.json', source), { redirect: 'error', signal: AbortSignal.timeout(15000) })
+      assert.equal(result.status, 200)
+      graph = await result.text()
+      JSON.parse(graph)
+    }
   }
   const server = createServer(async (req, res) => {
     try {
       const path = new URL(req.url, 'http://127.0.0.1').pathname
+      if (path === '/OSBLP-Content/graph.json' && graph) {
+        res.writeHead(200, { 'Content-Type': 'application/json' })
+        return res.end(graph)
+      }
       if (path === endpoint) {
         res.writeHead(response ? 200 : 503, { 'Content-Type': 'application/json' })
         return res.end(response)
@@ -164,6 +173,13 @@ async function check(browser, base, lang, width, height) {
       assert.equal(JSON.parse(await readFile(await file.path(), 'utf8')).format, 'osblp-1')
     }
     await menu('graph', 'main h1')
+    if (process.env.OSBLP_STATUS) {
+      await $('.map-overview').waitFor()
+      assert.ok(await $('.map-overview').evaluate(el => el.clientHeight > 120))
+      assert.ok(await $('.zoom-row').evaluate(el => el.clientHeight < 120))
+      await $('.graph-node[aria-pressed=true]').waitFor()
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+    }
     await menu('courses', 'input[type=search]')
     const other = lang === 'de' ? 'en' : 'de'
     await $(`.language-toggle [lang="${other}"]`).click()

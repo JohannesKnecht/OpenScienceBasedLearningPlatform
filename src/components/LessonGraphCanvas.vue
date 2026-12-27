@@ -11,7 +11,7 @@ import { FIT, MAX_ZOOM, zoomBetween, type Point, type View } from '../lib/graphV
 
 type Status = 'locked' | 'ready' | 'learning' | 'mastered'
 const props = defineProps<{
-  courseByModule: Map<string, { id: string; title: string }>
+  courseByModule: Map<string, { id: string; title: string; trackId: string; trackTitle?: string }>
   nodes: LessonGraphNode[]
   edges: LessonGraphEdge[]
   statuses: Record<string, Status>
@@ -27,7 +27,50 @@ const mode = ref<GraphMode>('Map')
 const path = computed(() => new Set(props.pathIds))
 const focus = computed(() => (props.focusIds ? new Set(props.focusIds) : null))
 const graph = computed(() => graphLayout(props, mode.value, columns.value))
-const lines = computed(() => paintEdges(graph.value, props.selectedId, path.value, focus.value))
+const targets = computed(() => new Set(props.targetIds))
+
+// Keep the full geometry for navigation, but mount only the rows near the viewport.
+// The selected node and the current keyboard target stay reachable outside this window.
+const bounds = ref({ top: 0, bottom: 1200 })
+const keyboardTarget = ref('')
+function measureRows() {
+  const el = viewport.value
+  if (!el || !el.scrollHeight) return
+  const factor = graph.value.height / el.scrollHeight
+  const top = Math.floor((el.scrollTop * factor) / 200) * 200 - 300
+  const bottom = Math.ceil(((el.scrollTop + el.clientHeight) * factor) / 200) * 200 + 300
+  if (top !== bounds.value.top || bottom !== bounds.value.bottom) bounds.value = { top, bottom }
+}
+const rendered = computed(() => {
+  const all = graph.value
+  const { top, bottom } = bounds.value
+  const nearby = ({ y }: { y: number }) => y >= top && y <= bottom
+  const layout = all.layout.filter(
+    (node) => nearby(node) || node.lessonId === props.selectedId || node.lessonId === keyboardTarget.value,
+  )
+  const visible = new Set(layout.map((node) => node.lessonId))
+  return {
+    ...all,
+    layout,
+    headings: all.headings.filter(nearby),
+    edges: all.edges.filter((edge) => visible.has(edge.fromLessonId) || visible.has(edge.toLessonId)),
+  }
+})
+const lines = computed(() => paintEdges(rendered.value, props.selectedId, path.value, focus.value))
+
+// A dot per vertical interval and lane is enough at the navigator's scale.
+const overview = computed(() => {
+  const all = graph.value
+  if (all.layout.length < 800) return all
+  const seen = new Set<number>()
+  const layout = all.layout.filter((node) => {
+    const cell = node.lane * 64 + Math.floor((node.y * 64) / all.height)
+    if (node.lessonId !== props.selectedId && seen.has(cell)) return false
+    seen.add(cell)
+    return true
+  })
+  return { ...all, layout }
+})
 function changeMode(next: GraphMode) {
   if (mode.value === next) return
   view.value = { ...FIT }
@@ -213,7 +256,7 @@ function pick(id: string, e: MouseEvent): void {
   emit('select', id)
 }
 
-function navigate(e: KeyboardEvent, id: string) {
+async function navigate(e: KeyboardEvent, id: string) {
   if (e.altKey || e.ctrlKey || e.metaKey) return
   const nodes = graph.value.layout
   const current = nodes.find((n) => n.lessonId === id)
@@ -239,7 +282,9 @@ function navigate(e: KeyboardEvent, id: string) {
   e.preventDefault()
   const el = viewport.value
   if (!el || !next) return
-  const target = el.querySelectorAll<HTMLButtonElement>('.graph-node')[nodes.indexOf(next)]
+  keyboardTarget.value = next.lessonId
+  await nextTick()
+  const target = el.querySelectorAll<HTMLButtonElement>('.graph-node')[rendered.value.layout.indexOf(next)]
   target?.focus({ preventScroll: true })
   if (target) reveal(target, el, false)
 }
@@ -299,7 +344,11 @@ function reveal(node: HTMLElement, el: HTMLElement, force: boolean) {
   if (force || rect.top < box.top || rect.bottom > box.bottom)
     el.scrollTop += rect.top - box.top - (box.height - rect.height) / 2
 }
-watch([() => props.selectedId, columns, mode], () => revealSelection(), { flush: 'post' })
+watch([() => props.selectedId, columns, mode, () => props.nodes], () => {
+  revealSelection()
+  measureRows()
+}, { flush: 'post' })
+watch(() => view.value.scale, measureRows, { flush: 'post' })
 onMounted(() => {
   if (viewport.value && typeof ResizeObserver !== 'undefined') {
     let firstMeasurement = true
@@ -325,6 +374,7 @@ onMounted(() => {
         navigatorBar.value?.update()
 
         revealSelection(firstMeasurement)
+        measureRows()
         firstMeasurement = false
       })
     })
@@ -352,23 +402,6 @@ onUnmounted(() => {
           @click="changeMode(name)"
         >
           {{ modeLabels[name] }}
-        </button>
-      </div>
-      <div
-        v-if="graph.lanes.length > 1"
-        class="subjects"
-        role="group"
-        :aria-label="t('Jump to a subject')"
-      >
-        <button
-          type="button"
-          v-for="(lane, i) in graph.lanes"
-          :key="lane.id"
-          :data-lane="lane.id"
-          @click="jumpToLane(i)"
-          :title="lane.title"
-        >
-          <i></i>{{ lane.title }}
         </button>
       </div>
       <label v-if="graph.lanes.length > 1" class="subject-picker" :title="t('Jump to a subject')">
@@ -445,6 +478,7 @@ onUnmounted(() => {
       @pointercancel="gestureEnd"
       @pointerleave="gestureEnd"
       @wheel="wheel"
+      @scroll.passive="measureRows"
     >
       <div
         class="map-stage"
@@ -479,7 +513,7 @@ onUnmounted(() => {
           </g>
         </svg>
         <div
-          v-for="section in graph.headings"
+          v-for="section in rendered.headings"
           :key="section.x + '-' + section.y"
           class="section-label"
           :class="{ landmark: section.course }"
@@ -501,7 +535,7 @@ onUnmounted(() => {
           </span>
         </div>
         <button
-          v-for="node in graph.layout"
+          v-for="node in rendered.layout"
           :key="node.lessonId"
           type="button"
           class="graph-node"
@@ -518,11 +552,11 @@ onUnmounted(() => {
               'on-path': path.has(node.lessonId),
               'focus-node': focus?.has(node.lessonId),
               'context-node': focus && !focus.has(node.lessonId),
-              'is-goal': targetIds.includes(node.lessonId),
+              'is-goal': targets.has(node.lessonId),
             },
           ]"
           :aria-pressed="node.lessonId === selectedId"
-          :aria-label="`${node.title}, ${labels[statuses[node.lessonId] ?? 'locked']}${targetIds.includes(node.lessonId) ? ', ' + t('goal') : ''}`"
+          :aria-label="`${node.title}, ${labels[statuses[node.lessonId] ?? 'locked']}${targets.has(node.lessonId) ? ', ' + t('goal') : ''}`"
           :tabindex="node.lessonId === selectedId ? 0 : -1"
           @keydown="navigate($event, node.lessonId)"
           @click="pick(node.lessonId, $event)"
@@ -553,7 +587,7 @@ onUnmounted(() => {
               stroke-linecap="round"
               stroke-linejoin="round"
             >
-              <path v-if="targetIds.includes(node.lessonId)" d="M5 14V4h8l-2 3 2 3H5" />
+              <path v-if="targets.has(node.lessonId)" d="M5 14V4h8l-2 3 2 3H5" />
               <path v-else-if="statuses[node.lessonId] === 'mastered'" d="m4 9 3 3 7-7" />
               <path
                 v-else-if="statuses[node.lessonId] === 'ready'"
@@ -573,12 +607,12 @@ onUnmounted(() => {
       </div>
     </div>
     <GraphNavigator
-      v-if="mode !== 'Connections' && graph.height > 550 && viewport"
+      v-if="mode !== 'Connections' && (laneCount > 1 || graph.height > 550) && viewport"
       ref="navigatorBar"
       :viewport="viewport"
       :scale="view.scale"
       :selected-id="selectedId"
-      :graph="graph"
+      :graph="overview"
       :path="path"
       :statuses="statuses"
     />
@@ -623,66 +657,39 @@ onUnmounted(() => {
   text-transform: uppercase;
   font-weight: 800;
 }
-.subjects {
-  display: flex;
-  flex: 1 1 0;
-  flex-wrap: wrap;
-  justify-content: center;
+.subject-picker {
+  position: relative;
+  display: grid;
   align-items: center;
   min-width: 0;
+  color: var(--color-accent-strong);
 }
-.zoom-row .subjects button {
-  display: flex;
-  min-height: 34px;
-  font-size: 12px;
-  gap: 6px;
-  align-items: center;
-  padding-inline: 4px;
-  white-space: nowrap;
+.subject-picker svg {
+  position: absolute;
+  left: 10px;
+  pointer-events: none;
 }
-@container (max-width: 1150px) {
-  .zoom-row .subjects button {
-    font-size: 11px;
-    gap: 4px;
-  }
+.subject-picker select {
+  cursor: pointer;
+  min-width: 0;
+  width: 100%;
+  max-width: 18rem;
+  min-height: 40px;
+  color: inherit;
+  background: #f5f8f6;
+  border: 1px solid #dce8df;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  padding-left: 36px;
+  text-overflow: ellipsis;
 }
-.subjects i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--tint);
-}
-.subject-picker {
-  display: none;
-}
-@container (max-width: 1020px) {
-  .subjects {
-    display: none;
-  }
+@container (max-width: 680px) {
   .subject-picker {
-    display: grid;
-    place-items: center;
-    position: relative;
-    color: var(--color-accent-strong);
-  }
-  .subject-picker svg {
-    position: absolute;
-    left: 10px;
-    pointer-events: none;
-  }
-  .subject-picker select {
-    cursor: pointer;
-    min-height: 40px;
-    background: transparent;
-    color: inherit;
-    font-weight: 700;
-    font-size: 13px;
-    border: 0;
+    flex: none;
     border-radius: 10px;
-    padding-left: 36px;
+    background: #edf3ee;
   }
-}
-@container (max-width: 670px) {
   .subject-picker select {
     width: 40px;
     padding: 0;
@@ -690,10 +697,8 @@ onUnmounted(() => {
   }
   .subject-picker:focus-within {
     outline: 2px solid var(--color-accent);
-    border-radius: 10px;
   }
 }
-
 .zoom-row,
 .map-mode,
 .zoom-controls {
@@ -704,10 +709,12 @@ onUnmounted(() => {
   padding: 9px 12px;
   justify-content: space-between;
   gap: 4px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  flex-shrink: 0;
 }
 .map-mode {
   padding: 3px;
+  white-space: nowrap;
   border-radius: 13px;
   background: #edf3ee;
 }
@@ -852,6 +859,10 @@ onUnmounted(() => {
 .landmark svg {
   width: 3.75rem;
   flex: none;
+}
+.landmark > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .landmark small {
   display: block;
@@ -1006,19 +1017,6 @@ onUnmounted(() => {
   display: -webkit-box;
   font-size: 0.92em;
 }
-@container (max-width: 420px) {
-  .zoom-row {
-    padding: 3px 6px;
-  }
-  .zoom-row button {
-    padding-inline: 6px;
-    font-size: 12px;
-    min-height: 36px;
-  }
-  .zoom-controls button {
-    min-width: 30px;
-  }
-}
 @media (max-width: 490px) {
   .zoom-row {
     padding: 7px;
@@ -1029,6 +1027,23 @@ onUnmounted(() => {
   }
   .zoom-controls button {
     min-width: 32px;
+    font-size: 17px;
+  }
+}
+@container (max-width: 420px) {
+  .zoom-row {
+    padding: 4px;
+  }
+  .zoom-row button {
+    min-height: 36px;
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  .zoom-row .map-mode button {
+    padding-inline: 3px;
+  }
+  .zoom-controls button {
+    min-width: 30px;
     font-size: 17px;
   }
 }

@@ -36,7 +36,8 @@ const levels = computed(() => {
       const course = catalog.getCourse(id)
       if (!course) continue
       const lessonIds = catalog.getOrderedCourseLessons(id).map((lesson) => lesson.id)
-      const requires = new Set<string>()
+      // Course prerequisites are available before individual lessons are published.
+      const requires = new Set(course.foundations?.filter((prior) => prior !== id && ids.has(prior)))
       for (const lesson of lessonIds) {
         for (const prior of catalog.getLessonGraphPredecessors(lesson)) {
           const owner = catalog.getModule(prior.moduleId)?.courseId
@@ -84,6 +85,7 @@ const planned = (node: Node) =>
 const studied = (node: Node) => {
   if (node.lessonIds)
     return (
+      !catalog.getCourse(node.id)?.laterCount &&
       node.lessonIds.length > 0 &&
       node.lessonIds.every((id) => progress.getLessonState(id) === 'mastered')
     )
