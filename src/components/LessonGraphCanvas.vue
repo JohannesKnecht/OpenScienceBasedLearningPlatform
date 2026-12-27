@@ -655,43 +655,65 @@ onUnmounted(() => {
 .subject-picker {
   position: relative;
   display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
   align-items: center;
+  gap: 8px;
   min-width: 0;
-  color: var(--color-accent-strong);
-}
-.subject-picker svg {
-  position: absolute;
-  left: 10px;
-  pointer-events: none;
-}
-.subject-picker select {
-  cursor: pointer;
-  min-width: 0;
-  width: 100%;
   max-width: 18rem;
-  min-height: 40px;
-  color: inherit;
+  padding-inline-start: 10px;
+  color: var(--color-accent-strong);
   background: #f5f8f6;
   border: 1px solid #dce8df;
   border-radius: 12px;
+  cursor: pointer;
+}
+.subject-picker:focus-within {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.subject-picker::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+  pointer-events: none;
+}
+.subject-picker select {
+  appearance: none;
+  cursor: pointer;
+  min-width: 0;
+  width: 100%;
+  min-height: 42px;
+  padding: 6px 32px 6px 0;
+  color: inherit;
+  background: transparent;
+  border: none;
   font-size: 13px;
   font-weight: 700;
-  padding-left: 36px;
   text-overflow: ellipsis;
 }
 @container (max-width: 680px) {
   .subject-picker {
     flex: none;
-    border-radius: 10px;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
     background: #edf3ee;
   }
+  .subject-picker::after { display: none; }
   .subject-picker select {
-    width: 40px;
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    height: 100%;
     padding: 0;
     opacity: 0;
-  }
-  .subject-picker:focus-within {
-    outline: 2px solid var(--color-accent);
   }
 }
 .zoom-row,

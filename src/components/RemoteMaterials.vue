@@ -133,11 +133,11 @@ function material(view: string) {
           <p v-if="lesson.tutorial?.primer"><StudyText :text="lesson.tutorial.primer" /></p>
           <div v-if="screens.length" class="screens" role="group" :aria-label="t('Lesson steps')">
             <section v-for="(step, i) in screens" :key="i" class="step">
-              <h3 v-if="!step.item" class="eyebrow">{{ step.label }}</h3>
-              <p v-if="step.text"><StudyText :text="step.text" /></p>
+              <h3 class="step-title">{{ step.label }}</h3>
+              <p v-if="step.text" class="instruction"><StudyText :text="step.text" /></p>
               <MaterialQuestions
                 v-if="step.item"
-                :questions="[{ label: step.label, item: step.item }]"
+                :questions="[{ label: t('Practice'), item: step.item }]"
               />
               <LessonFigure v-else-if="step.figure" :figure="step.figure" open />
             </section>
@@ -188,6 +188,13 @@ function material(view: string) {
   gap: 16px;
   line-height: 1.6;
   font-size: 15px;
+}
+.aim {
+  padding: 14px 18px;
+  background: #f0f7ef;
+  border-inline-start: 4px solid #388064;
+  border-radius: 0 12px 12px 0;
+  overflow-wrap: anywhere;
 }
 .aim h3 {
   color: var(--color-accent);
@@ -249,10 +256,46 @@ function material(view: string) {
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
-.step { gap: 10px; }
-.step + .step {
-  padding-top: 16px;
+.screens { gap: 0; }
+.step {
+  gap: 14px;
+  padding-block: clamp(18px, 3vw, 26px);
+  border-top: 2px solid #d5e5d9;
+}
+.step:last-child { padding-bottom: 4px; }
+.step-title {
+  color: var(--color-accent);
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.015em;
+  line-height: 1.4;
+}
+.instruction {
+  color: var(--color-heading);
+  font-size: 1rem;
+  line-height: 1.65;
+  max-width: 70ch;
+}
+.step :deep(.questions) {
+  padding: clamp(12px, 2.2vw, 18px);
+  border-radius: 14px;
+  background: #f6f9f5;
+}
+.step :deep(.questions article) { padding: 0; }
+.step :deep(.questions .answer) {
+  background: white;
+  border: 1px solid #d5e5d9;
+}
+.worked { gap: 12px; }
+.actions {
+  padding-block-start: 18px;
   border-top: 1px solid var(--color-border);
+}
+@media (max-width: 520px) {
+  .overview { gap: 14px; }
+  .aim { padding: 12px; }
+  .step { gap: 10px; }
+  .instruction, .aim p { font-size: 15px; }
 }
 .words {
   padding: 14px;

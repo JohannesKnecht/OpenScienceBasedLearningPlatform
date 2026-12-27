@@ -148,6 +148,14 @@ async function checkGraph(page, size) {
   }
   await checkVisible()
   const viewport = page.viewportSize()
+  const pickerLabel = find('.subject-picker')
+  if (viewport.width > 900 && await pickerLabel.count()) {
+    assert.ok(await pickerLabel.evaluate(label => {
+      const icon = label.querySelector('svg').getBoundingClientRect()
+      const dropdown = label.querySelector('select').getBoundingClientRect()
+      return icon.right + 4 <= dropdown.left && dropdown.height >= 40
+    }))
+  }
   if (viewport.width > 1400) {
     await page.setViewportSize({ width: 1418, height: 745 })
     await checkVisible()
@@ -451,7 +459,10 @@ async function check(browser, base, lang, width, height, entry) {
   const menu = async (name, sel) => {
     await $('.menu > button').click()
     assert.ok(await $('.menu .list a[href^="/OSBLP-Content/impressum.html#"]').first().isVisible())
-    await $(`.menu .list a[href$="#/${name}"]`).click()
+    const link = $(`.menu .list a[href$="#/${name}"]`)
+    if (name === 'graph') assert.equal((await link.innerText()).trim(),
+      lang === 'de' ? 'Wissensgraph' : 'Knowledge graph')
+    await link.click()
     await view(name, sel)
   }
   try {
@@ -475,6 +486,21 @@ async function check(browser, base, lang, width, height, entry) {
     assert.equal(await $('html').getAttribute('lang'), lang)
     assert.equal((await $('#stats-heading').innerText()).trim(),
       lang === 'de' ? 'Lernstatistik' : 'Learning stats')
+    const stats = $('#stats-values')
+    assert.equal(await stats.locator('time').count(), 7)
+    assert.equal(await stats.locator('time.active').count(), 0)
+    assert.equal((await stats.locator('[data-learned]').innerText()).trim(), '—')
+    assert.equal((await stats.locator('[data-days]').innerText()).trim(), '—')
+    await checkPublicView()
+    await $('.summary [data-show-progress]').click()
+    await $('.summary [data-show-progress]').waitFor({ state: 'detached' })
+    assert.ok(await page.evaluate(() => window.storageUses.includes('getItem')))
+    for (const selector of ['[data-learned]', '[data-days]']) {
+      assert.equal((await stats.locator(selector).innerText()).trim(), '0')
+    }
+    await page.reload()
+    await view('learn', '.hero h1')
+    await checkPublicView()
     assert.equal((await $(choice).innerText()).trim(),
       lang === 'de' ? 'Kurs auswählen' : 'Choose a course')
     assert.equal(await $('.workspace-notices a').count(), 3)

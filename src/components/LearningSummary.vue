@@ -1,15 +1,22 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { countDays, datesOf, localDate } from '../lib/days'
+import { datesOf, localDate } from '../lib/days'
 import { locale, t } from '../lib/language'
 import { morning } from '../lib/memory'
 import { useLearningWorkspace } from '../lib/workspace'
 
 const props = defineProps<{ now: number; lessons: number }>()
 const { progress, session } = useLearningWorkspace()
-const days = computed(() => countDays(progress.progressState.days))
-const active = computed(() => new Set(datesOf(progress.progressState.days)))
+const active = computed(() => new Set(session.active ? datesOf(progress.progressState.days) : []))
+const days = computed(() => active.value.size)
+const summary = ref<HTMLElement>()
+async function show() {
+  session.begin()
+  await nextTick()
+  summary.value?.focus({ preventScroll: true })
+  summary.value?.scrollIntoView({ block: 'nearest' })
+}
 const today = computed(() => morning(props.now))
 const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' })
 const fullDate = new Intl.DateTimeFormat(locale, { dateStyle: 'full' })
@@ -36,15 +43,15 @@ const week = computed(() =>
         <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m8 5 5 5-5 5" /></svg>
       </RouterLink>
     </div>
-    <p v-if="!session.active" class="muted">{{ t('Open the calendar to see your progress on this device.') }}</p>
-    <div v-else class="numbers">
+    <div class="stats-card" :class="{ preview: !session.active }">
+    <div ref="summary" class="numbers" id="stats-values" tabindex="-1" aria-live="polite">
       <div class="total">
         <svg class="badge" aria-hidden="true" viewBox="0 0 32 32">
           <path d="M16 10c-3-3-8-3-12-2v16q7-2 12 2 5-4 12-2V8c-4-1-9-1-12 2v16" />
           <path d="m20 14 2 2 4-5" />
         </svg>
         <div>
-          <strong>{{ lessons.toLocaleString(locale) }}</strong>
+          <strong data-learned>{{ session.active ? lessons.toLocaleString(locale) : '—' }}</strong>
           <span>{{ t('Lessons learned') }}</span>
         </div>
       </div>
@@ -55,7 +62,7 @@ const week = computed(() =>
         </svg>
         <div>
 
-          <strong>{{ lessons && !days ? '—' : days.toLocaleString(locale) }}</strong>
+          <strong data-days>{{ !session.active || (lessons && !days) ? '—' : days.toLocaleString(locale) }}</strong>
           <span>{{ t('Learning days') }}</span>
         </div>
       </div>
@@ -66,7 +73,7 @@ const week = computed(() =>
             <time
               :datetime="day.iso"
               :aria-label="
-                day.label + ', ' + (day.learned ? t('Learning day') : t('No recorded activity'))
+                !session.active ? day.label : day.label + ', ' + (day.learned ? t('Learning day') : t('No recorded activity'))
               "
               :class="{ active: day.learned }"
             >
@@ -78,6 +85,16 @@ const week = computed(() =>
           </li>
         </ol>
       </div>
+    </div>
+    <div v-if="!session.active" class="open-stats">
+      <span>{{ t('Your progress stays in this browser.') }}</span>
+      <button type="button" class="ui-button primary" data-show-progress aria-controls="stats-values" @click="show">
+        {{ t('Show my progress') }}
+      </button>
+    </div>
+    <p v-else-if="lessons && !days" class="open-stats">
+      {{ t('Your saved progress has no dates for these lessons.') }}
+    </p>
     </div>
   </section>
 </template>
@@ -122,11 +139,30 @@ svg {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.numbers {
+.stats-card {
   background: white;
   border: 1px solid var(--color-border);
   border-radius: 22px;
   box-shadow: 0 3px 14px #22493806;
+}
+.open-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding: 12px clamp(14px, 2.4vw, 28px);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-soft);
+  font-size: 14px;
+}
+.preview time {
+  border: 1px dashed #b6c8bc;
+  background: transparent;
+}
+.preview strong { color: var(--color-text-muted); }
+.numbers {
+  border-radius: 22px;
   padding: clamp(20px, 2.4vw, 32px);
 }
 .total {
@@ -221,6 +257,7 @@ time.active {
   }
 }
 @media (max-width: 480px) {
+  .open-stats .ui-button { width: 100%; }
   .numbers {
     padding: 16px 14px;
     align-items: flex-start;
