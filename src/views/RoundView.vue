@@ -221,7 +221,7 @@ function giveUp() {
       class="body just-asked"
       tabindex="-1"
     >
-      <EnglishNote :course="courseOf(asked.key)" />
+      <EnglishNote :entry="asked.key" />
       <p v-if="asked.welcome" class="welcome">{{ asked.welcome }}</p>
       <p class="eyebrow">{{ asked.since }}</p>
       <component

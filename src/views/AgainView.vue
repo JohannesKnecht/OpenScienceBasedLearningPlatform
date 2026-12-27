@@ -87,7 +87,7 @@ async function go() {
   <article class="again">
     <FocusBar :to="list" />
     <section :key="place" ref="area" class="body just-asked" tabindex="-1">
-      <EnglishNote :course="courseOf(key)" />
+      <EnglishNote :entry="asked?.key ?? key" />
       <p v-if="text" class="eyebrow"><StudyText :text="text" /></p>
       <component
         :is="part.part"

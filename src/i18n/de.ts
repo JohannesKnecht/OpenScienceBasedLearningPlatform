@@ -393,6 +393,8 @@ export default {
   "This card comes again tomorrow.": "Diese Karte kommt morgen wieder.",
   "This comes back soon with another case.": "Das kommt bald mit einem anderen Fall wieder.",
   "This course is in your study plan. You learn it with the big button on the start page. What it builds on or another course can come first.": "Dieser Kurs ist in deinem Lernplan. Du lernst ihn über den großen Knopf auf der Startseite. Vorher kann etwas kommen, worauf er aufbaut, oder ein anderer Kurs.",
+  "This lesson is in English.": "Diese Lektion ist auf Englisch.",
+  "{title} (in English)": "{title} (auf Englisch)",
   "This course is not translated yet. Its texts are in English.": "Dieser Kurs ist noch nicht übersetzt. Seine Texte sind auf Englisch.",
   "This is new to me": "Das ist mir neu",
   "This is {value} now.": "Das ist jetzt {value}.",

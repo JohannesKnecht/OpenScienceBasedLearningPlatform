@@ -7,6 +7,7 @@ import EnglishNote from '../components/EnglishNote.vue'
 import FocusBar from '../components/FocusBar.vue'
 import LessonCheck from '../components/LessonCheck.vue'
 import LessonPlayer from '../components/LessonPlayer.vue'
+import LessonReading from '../components/LessonReading.vue'
 import RoundEnd from '../components/RoundEnd.vue'
 import StudyText from '../components/StudyText.vue'
 import { canOf } from '../lib/abilities'
@@ -61,10 +62,13 @@ const shown = ref(false)
 
 const kept = ref(false)
 const area = ref<HTMLElement>()
-const steps = computed(() => lesson.value?.screens?.length ?? 0)
+const reading = computed(() =>
+  !lesson.value?.screens?.length && base.value?.sections.length ? base.value : undefined,
+)
+const steps = computed(() => reading.value ? 1 : (lesson.value?.screens?.length ?? 0))
 
 const reached = computed(() => {
-  const share = solved.value / (steps.value + 1)
+  const share = reading.value && stage.value === 'problem' ? 0.5 : solved.value / (steps.value + 1)
   if (!inRound.value) return stage.value === 'end' ? 1 : share
   return rounds.share(stage.value === 'end' || kept.value ? 0 : share)
 })
@@ -209,7 +213,7 @@ async function goOn() {
       :value="reached"
       :label="inRound ? t('This round') : t('Steps of this lesson')"
     />
-    <EnglishNote :course="course" />
+    <EnglishNote :entry="key" />
 
     <div v-if="!lesson || !row" class="body">
       <h1>{{ t('Course unavailable') }}</h1>
@@ -221,7 +225,7 @@ async function goOn() {
       :key="key"
       ref="area"
       class="body"
-      :class="{ playing: stage === 'steps' }"
+      :class="{ playing: stage === 'steps' && !reading }"
       tabindex="-1"
     >
       <div v-if="stage !== 'end'" class="title">
@@ -242,15 +246,26 @@ async function goOn() {
         >
           {{ looking ? t('Hide the steps') : t('Look at the steps again') }}
         </button>
+        <LessonReading
+          v-if="reading"
+          v-show="stage === 'steps' || looking"
+          :lesson="reading"
+        />
         <LessonPlayer
+          v-else
           v-show="stage === 'steps' || looking"
           :course-id="course"
           :unit="lesson"
           :start="start"
           @solved="reach"
         />
+        <LessonReading
+          v-if="base && !reading && solved >= steps && base.definitions.length"
+          v-show="stage === 'steps' || looking"
+          :lesson="base"
+        />
         <button
-          v-if="stage === 'steps' && solved >= steps"
+          v-if="stage === 'steps' && (reading || solved >= steps)"
           type="button"
           class="ui-button primary go"
           @click="show('problem')"
@@ -363,6 +378,7 @@ async function goOn() {
 }
 .problem {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
 }
 .look,

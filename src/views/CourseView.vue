@@ -27,6 +27,12 @@ const { catalog, progress, content } = workspace
 const route = useRoute()
 const course = computed(() => catalog.getCourse(String(route.params.courseId)))
 const rows = computed(() => (course.value ? courseContents(workspace, course.value.id) : []))
+function lessonLabel(lesson: Lesson) {
+  const { untranslated } = workspace
+  return untranslated?.has(lesson.moduleId + ':' + lesson.id) && !untranslated.has(lesson.moduleId)
+    ? t('{title} (in English)', { title: lesson.title })
+    : lesson.title
+}
 function available(lesson: Lesson) {
   return !content || content.canOpen(lesson.moduleId + ':' + lesson.id)
 }
@@ -249,7 +255,7 @@ const visited = computed(() => (visiting.value && !workspace.content ? selected.
           :key="lesson.id"
           :lesson-id="lesson.id"
           :topic="hasPreview(lesson.id) ? { courseId: course.id, row: lesson } : undefined"
-          :title="lesson.title"
+          :title="lessonLabel(lesson)"
           :expanded="content ? currentId === lesson.id : opened.has(lesson.id)"
           :badge="
             content

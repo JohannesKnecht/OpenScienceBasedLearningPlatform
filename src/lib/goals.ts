@@ -45,8 +45,12 @@ export function masteredTopics({ catalog, progress }: Learner): ReadonlySet<stri
   return new Set(ids.filter((id) => progress.getLessonState(id) === 'mastered'))
 }
 
-export function wayTo(learner: Learner, targets: string[], known = masteredTopics(learner)) {
-  return learner.catalog.getLessonStudyOrder(targets, (id) => known.has(id))
+export function wayTo(learner: Learner, targets: string[], known?: ReadonlySet<string>) {
+  // For a small selection, only read progress on branches we actually visit.
+  return learner.catalog.getLessonStudyOrder(
+    targets,
+    (id) => known?.has(id) ?? learner.progress.getLessonState(id) === 'mastered',
+  )
 }
 
 export function wholeWay(learner: Learner, targets: string[], known = masteredTopics(learner)) {
@@ -65,13 +69,21 @@ export function isFinished({ catalog, progress }: Learner, id: string) {
 function homeOf(learner: Learner): string | undefined {
   const { homes = [], look } = learner.progress.progressState
   const latest = [...(look ? [look] : []), ...homes].map((home) => home.course).reverse()
-  return latest.find((course) => !isFinished(learner, course))
+  // A paused course remains unfinished, but should not strand a returning learner.
+  return latest.find((id) => {
+    if (!learner.catalog.getCourse(id)) return !isFinished(learner, id)
+    return learner.catalog.getOrderedCourseLessons(id).some((lesson) =>
+      lesson.metadata.status !== 'unpublished' && learner.progress.getLessonState(lesson.id) !== 'mastered',
+    )
+  })
 }
 
 function goalAt({ catalog }: WithCatalog, id: string): Goals {
   const course = catalog.curriculum.degreeModules?.find((row) => row.id === id)
   if (course) return { paths: [], courses: [course] }
-  const targets = catalog.getOrderedCourseLessons(id).map((lesson) => lesson.id)
+  const targets = catalog.getOrderedCourseLessons(id)
+    .filter((lesson) => lesson.metadata.status !== 'unpublished')
+    .map((lesson) => lesson.id)
   const path = { courseId: id, targets, ids: catalog.getLessonStudyOrder(targets) }
   return { paths: [path], courses: [] }
 }
