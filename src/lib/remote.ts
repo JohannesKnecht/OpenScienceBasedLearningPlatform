@@ -15,8 +15,48 @@ const summary = z.strictObject({
 })
 const program = z.strictObject({ id, title, school: z.boolean().optional() })
 const term = z.int().min(0).max(40)
+// Optional illustrations are inert geometry. Only these elements and attributes can reach SVG.
+const dimension = z.string().regex(/^-?\d{1,3}(?:\.\d{1,3})?$/)
+const paint = z.string().regex(/^(?:none|#[a-fA-F0-9]{3}(?:[a-fA-F0-9]{3})?)$/)
+const attributes = {
+  fill: paint.optional(), stroke: paint.optional(),
+  'stroke-width': dimension.optional(), 'stroke-dasharray': z.string().regex(/^\d{1,2} \d{1,2}$/).optional(),
+  'fill-opacity': z.string().regex(/^0?\.\d{1,3}$/).optional(),
+  'fill-rule': z.literal('evenodd').optional(), 'stroke-linecap': z.literal('butt').optional(),
+  transform: z.string().max(120).regex(/^(?:(?:translate|rotate)\(-?\d{1,3}(?:\.\d{1,18})?(?: -?\d{1,3}(?:\.\d{1,18})?){0,2}\) ?){1,3}$/).optional(),
+}
+const center = { cx: dimension.optional(), cy: dimension.optional() }
+const drawing = z.array(z.union([
+  z.tuple([z.literal('path'), z.strictObject({ ...attributes, d: z.string().max(500).regex(/^[Mm][MLHVCSQTAZmlhvcsqtaz0-9 .,-]+$/) })]),
+  z.tuple([z.literal('rect'), z.strictObject({ ...attributes, x: dimension.optional(), y: dimension.optional(),
+    width: dimension, height: dimension, rx: dimension.optional(), ry: dimension.optional() })]),
+  z.tuple([z.literal('circle'), z.strictObject({ ...attributes, ...center, r: dimension })]),
+  z.tuple([z.literal('ellipse'), z.strictObject({ ...attributes, ...center, rx: dimension, ry: dimension })]),
+])).min(1).max(32)
+
+function readArt(value: unknown) {
+  const result = new Map<string, z.infer<typeof drawing>>()
+  const envelope = z.strictObject({ icons: z.unknown(), subjects: z.unknown() }).safeParse(value)
+  if (!envelope.success) return result
+  const { icons, subjects } = envelope.data
+  const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
+  if (!record(icons) || !record(subjects) || Object.keys(icons).length > 512 || Object.keys(subjects).length > 2400) return result
+  const drawings = new Map<string, z.infer<typeof drawing>>()
+  for (const [name, shape] of Object.entries(icons)) {
+    if (!id.safeParse(name).success || !Array.isArray(shape) || shape.length > 32) continue
+    const checked = drawing.safeParse(shape)
+    if (checked.success) drawings.set(name, checked.data)
+  }
+  for (const [subject, name] of Object.entries(subjects)) {
+    const graphic = typeof name === 'string' && drawings.get(name)
+    if (graphic && id.safeParse(subject).success) result.set(subject, graphic)
+  }
+  return result
+}
+
 const index = z.strictObject({
   schemaVersion: version,
+  art: z.unknown().optional(),
   courses: z.array(z.strictObject({
     id, title, program, semester: term,
     also: z.array(z.strictObject({ program, semester: term })).max(40).optional(),
@@ -179,7 +219,7 @@ function build(input: unknown) {
   for (const course of curriculum.courses) {
     if (course.foundations?.some(cid => !byCourse.has(cid) || cid === course.id)) throw Error()
   }
-  return { curriculum, plans, rows, cards, untranslated, byCourse }
+  return { curriculum, plans, rows, cards, untranslated, byCourse, art: readArt(parsed.art) }
 }
 
 export async function connect() {
@@ -269,6 +309,7 @@ export async function connect() {
     curriculum, cards, untranslated,
     loader: {
       state, load, canOpen,
+      drawing: (subject: string) => data.art.get(subject),
       bind(check: typeof allowed) { allowed = check },
       retry() { location.reload() },
       leave() { state.failed = false },

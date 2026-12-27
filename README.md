@@ -6,14 +6,6 @@
 
 OSBLP is a free, independent learning project for people who want to start from the beginning. You might be picking up a subject you left behind at school, or trying something you never had the chance to study. The long-term goal is to make university-level ideas approachable, one small step at a time.
 
-## A few minutes at a time
-
-You can start one new lesson a day across all courses in this browser. You can return to earlier lessons whenever you like. A lock marks a step you cannot start yet.
-
-Choose a direction. The app maps out which ideas you’ll need along the way. A short lesson starts with an explanation, then asks you to try something on your own. Feedback helps you see where your reasoning worked and where to take another look.
-
-When you come back, the app can bring earlier questions into your next round. Your calendar shows when you practised. Your skills overview helps you decide what to revisit.
-
 ## Why the app works this way
 
 - **Knowledge graph** — The map connects a lesson to its prerequisites. When a step feels too big, you can trace it back to the ideas it builds on.
@@ -24,6 +16,14 @@ When you come back, the app can bring earlier questions into your next round. Yo
 [Explore the methods and practical tips](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/?language=en#/how)
 
 Learning research informs these choices. Outcomes vary with the learner and the task. The effectiveness of OSBLP itself has yet to be tested in a study with learners.
+
+## A few minutes at a time
+
+You can start one new lesson a day across all courses in this browser. You can return to earlier lessons whenever you like. A lock marks a step you cannot start yet.
+
+Choose a direction. The app maps out which ideas you’ll need along the way. A short lesson starts with an explanation, then asks you to try something on your own. Feedback helps you see where your reasoning worked and where to take another look.
+
+When you come back, the app can bring earlier questions into your next round. Your calendar shows when you practised. Your skills overview helps you decide what to revisit.
 
 ## A project in progress
 
