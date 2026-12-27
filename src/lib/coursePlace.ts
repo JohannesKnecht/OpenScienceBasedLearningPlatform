@@ -1,12 +1,9 @@
 import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { language } from './language'
 import { keepHere, keptHere } from './goBack'
 
 interface Place {
-  language: string
   path: string
-  search: string
   expanded: string[]
 }
 
@@ -23,21 +20,19 @@ export function useCoursePlace(first: () => string | undefined) {
       const here = kept?.path === path ? kept : undefined
       const start = first()
 
-      search.value = here?.language === language ? here.search : ''
+      search.value = ''
       expanded.value = new Set(here?.expanded ?? (start ? [start] : []))
     },
     { immediate: true },
   )
   watch(
-    [search, expanded],
+    expanded,
     () => {
       const path = route.fullPath
 
       if (window.history.state?.current !== path) return
       keepHere('coursePlace', {
-        language,
         path,
-        search: search.value,
         expanded: [...expanded.value],
       })
     },
