@@ -5,6 +5,7 @@ import { useRoute } from 'vue-router'
 import BackLink from '../components/BackLink.vue'
 import MaterialFlashcards from '../components/MaterialFlashcards.vue'
 import MaterialQuestions from '../components/MaterialQuestions.vue'
+import RemoteMaterials from '../components/RemoteMaterials.vue'
 import MaterialReader from '../components/MaterialReader.vue'
 import StudyText from '../components/StudyText.vue'
 import CountHint from '../components/CountHint.vue'
@@ -22,20 +23,30 @@ import { wayBack } from '../lib/round'
 import { nextInRow, playRoute, solvedInRow, solvedRows } from '../lib/smallLessons'
 
 const workspace = useLearningWorkspace()
-const { catalog, progress } = workspace
+const { catalog, progress, content } = workspace
 const route = useRoute()
 const course = computed(() => catalog.getCourse(String(route.params.courseId)))
 const rows = computed(() => (course.value ? courseContents(workspace, course.value.id) : []))
-const lessonIds = computed(() => rows.value.map(({ lesson }) => lesson.id))
+function available(lesson: Lesson) {
+  return !content || content.canOpen(lesson.moduleId + ':' + lesson.id)
+}
+const accessible = computed(() => rows.value.filter(r => available(r.lesson)))
+const lessonIds = computed(() => accessible.value.map(({ lesson }) => lesson.id))
 const inPlan = computed(
   () => lessonIds.value.length > 0 && lessonIds.value.every(progress.isTargetLesson),
 )
 const divided = computed(() => rows.value.some((row) => row.lesson.size))
 const total = computed(() => rows.value.reduce((n, r) => n + (r.lesson.size ?? 1), course.value?.laterCount ?? 0))
 const views = computed(() => {
-
+  if (content) {
+    const cards = accessible.value.reduce((n, r) => n + r.cards.length, 0)
+    return [
+      { id: 'lessons', label: t('Lessons'), count: total.value },
+      ...(accessible.value.length ? [{ id: 'exercises', label: t('Exercises') }] : []),
+      ...(cards ? [{ id: 'flashcards', label: t('Flashcards'), count: cards }] : []),
+    ]
+  }
   const count = (n: number) => (divided.value && n ? undefined : n)
-  if (workspace.content) return [{ id: 'lessons', label: t('Lessons'), count: total.value }]
   return [
     {
       id: 'lessons',
@@ -77,7 +88,9 @@ const mode = computed(() => views.value.find((v) => v.id === route.query.view)?.
 const selected = computed(() => rows.value.find((r) => r.lesson.id === route.query.lesson))
 const visible = computed(() => {
   const term = search.value.toLowerCase().trim()
-  return rows.value.filter((r) => {
+  void content?.state.loaded
+  return accessible.value.filter((r) => {
+    if (content && mode.value === 'flashcards' && !r.cards.length) return false
     if (mode.value === 'flashcards' && !r.cards.length && !r.lesson.size) return false
     if (mode.value === 'exercises' && !r.questions.length && !r.lesson.size) return false
     if (!term) return true
@@ -88,7 +101,11 @@ const visible = computed(() => {
       mode.value === 'flashcards'
         ? r.cards.flatMap((c) => [c.front, c.back])
         : mode.value === 'exercises'
-          ? r.questions.map((q) => q.item.prompt)
+          ? [
+              ...r.questions.map((q) => q.item.prompt),
+              ...(catalog.getAssessment(r.lesson.assessmentId)?.items.map(item => item.prompt) ?? []),
+              ...(r.lesson.reviews ?? []).map(review => review.task),
+            ]
           : [
               r.lesson.summary,
               r.lesson.objective,
@@ -108,23 +125,30 @@ const groups = computed(() =>
     .filter((group) => group.items.length),
 )
 const { search, expanded: opened } = useCoursePlace(
-  () => selected.value?.lesson.id ?? (mode.value === 'lessons' ? next.value?.row : undefined),
+  () => selected.value?.lesson.id ?? (!content && mode.value === 'lessons' ? next.value?.row : undefined),
 )
 const later = computed(() => {
-  void workspace.content?.state.loaded
+  if (content && mode.value !== 'lessons') return []
+  void content?.state.loaded
   const term = search.value.toLowerCase().trim()
-  return (course.value?.later ?? []).filter(row => row.title.toLowerCase().includes(term))
+  const locked = content ? rows.value.filter(r => !available(r.lesson)).map(r => r.lesson) : []
+  return [...locked, ...(course.value?.later ?? [])].filter(row => row.title.toLowerCase().includes(term))
 })
+// A saved page from an earlier version can contain multiple expanded rows.
+// Only one remote lesson can ever mount, even when restoring such a page.
+const currentId = computed(() => opened.value.values().next().value)
 const allOpen = computed(() => visible.value.every((r) => opened.value.has(r.lesson.id)))
 function toggleAll() {
+  if (content) return
   opened.value = new Set(allOpen.value ? [] : visible.value.map((row) => row.lesson.id))
 }
 const hasPreview = (id: string) =>
-  (!workspace.content || !!course.value && workspace.content.canOpen(course.value.id + ':' + id)) &&
+  !content &&
   mode.value === 'lessons' &&
   (visible.value.length <= MANY || opened.value.has(id) || id === open.value[0]?.id)
 function toggle(id: string) {
-  if (opened.value.has(id)) opened.value.delete(id)
+  if (content) opened.value = new Set(currentId.value === id ? [] : [id])
+  else if (opened.value.has(id)) opened.value.delete(id)
   else opened.value.add(id)
 }
 const field = computed(() => catalog.allTracks.find((track) => track.id === route.query.field)?.id)
@@ -153,7 +177,7 @@ const visited = computed(() => (visiting.value && !workspace.content ? selected.
       :subject="course.id"
       :goal="course.description"
       :solved="solved"
-      :total="total"
+      :total="workspace.session.active ? total : undefined"
       :selected="lessonIds.length ? inPlan : undefined"
       @toggle="progress.toggleSelection(lessonIds)"
     >
@@ -166,16 +190,11 @@ const visited = computed(() => (visiting.value && !workspace.content ? selected.
         t('Start learning')
       }}</RouterLink>
     </CourseHeader>
-    <p v-if="rows[0]?.lesson.metadata.status === 'unpublished'" class="muted" role="status">{{ t('This course has an outline, but its lessons are not available yet.') }}</p>
+    <p v-if="rows.length && rows.every(r => r.lesson.metadata.status === 'unpublished')" class="muted" role="status">{{ t('This course has an outline, but its lessons are not available yet.') }}</p>
     <details v-if="course.foundations?.length" class="foundations">
       <summary>{{ t('Recommended background') }}</summary>
       <RouterLink v-for="id in course.foundations" :key="id" :to="{ name: 'course', params: { courseId: id } }">{{ catalog.getCourse(id)?.title }}</RouterLink>
     </details>
-    <p v-if="workspace.content && rows[0]?.lesson.metadata.status !== 'unpublished'" class="muted">
-      {{ progress.dailyUsed.value
-        ? t('You’ve started a new lesson today. You can still revisit earlier lessons.')
-        : t('You can start one new lesson per day across all courses.') }}
-    </p>
     <CourseTabs :tabs="views" :current="mode" />
     <CountHint
       v-if="mode === 'lessons' && open.some((lesson) => !lesson.size)"
@@ -208,11 +227,11 @@ const visited = computed(() => (visiting.value && !workspace.content ? selected.
         v-model="search"
         :mode="mode"
         :matches="visible.length + later.length"
-        :outline-only="!!later.length"
+        :outline-only="!!content || !!later.length"
         :all-open="allOpen"
         @toggle="toggleAll"
       />
-      <div v-if="selected && !search" class="jump">
+      <div v-if="selected && !search && visible.includes(selected)" class="jump">
         <a
           :href="'#topic-' + selected.lesson.id"
           @click.prevent="
@@ -231,10 +250,10 @@ const visited = computed(() => (visiting.value && !workspace.content ? selected.
           :lesson-id="lesson.id"
           :topic="hasPreview(lesson.id) ? { courseId: course.id, row: lesson } : undefined"
           :title="lesson.title"
-          :expanded="opened.has(lesson.id)"
+          :expanded="content ? currentId === lesson.id : opened.has(lesson.id)"
           :badge="
-            workspace.content && !workspace.content.canOpen(course.id + ':' + lesson.id)
-              ? t('Locked')
+            content
+              ? mode === 'flashcards' ? cards.length : t('{n} min', { n: lesson.estimatedMinutes })
               : mode === 'lessons'
               ? lesson.size
                 ? solvedOf(lesson) + ' / ' + lesson.size
@@ -249,13 +268,14 @@ const visited = computed(() => (visiting.value && !workspace.content ? selected.
           :skipped="!!progress.progressState.ideas?.[course.id + ':' + lesson.id]?.assumed"
           @toggle="toggle(lesson.id)"
         >
-          <p v-if="workspace.content && !workspace.content.canOpen(course.id + ':' + lesson.id)" class="muted">
-            {{ progress.access(lesson.id) === 'unpublished'
-              ? t('This lesson is not available yet. Only its title is shown.')
-              : progress.access(lesson.id) === 'daily'
-                ? t('You’ve started a new lesson today. You can still revisit earlier lessons.')
-                : t('Complete the prerequisites first.') }}
-          </p>
+          <RemoteMaterials
+            v-if="content"
+            :key="course.id + ':' + lesson.id + ':' + mode"
+            :course-id="course.id"
+            :lesson="lesson"
+            :cards="cards"
+            :mode="mode"
+          />
           <StepList v-else-if="lesson.size && mode === 'lessons'" :course-id="course.id" :row="lesson" />
           <StepMaterial
             v-else-if="lesson.size"
@@ -279,7 +299,7 @@ const visited = computed(() => (visiting.value && !workspace.content ? selected.
       <section v-if="later.length" class="upcoming" aria-labelledby="later-heading">
         <h2 id="later-heading">{{ t('Later lessons') }}</h2>
         <p>{{ t('These lessons are locked. Only their titles are available.') }}</p>
-        <ol :start="rows.length + 1">
+        <ol :start="accessible.length + 1">
           <li v-for="entry in later" :key="entry.id">
             <span><StudyText :text="entry.title" /></span><small>{{ t('Locked') }}</small>
           </li>
@@ -362,6 +382,15 @@ const visited = computed(() => (visiting.value && !workspace.content ? selected.
 .upcoming li small { display: inline-block; text-align: right; width: 5.2rem; font-size: 0.85rem; }
 .group {
   gap: 9px;
+}
+.reader :deep(.tabs:has(> a:nth-child(3):last-child)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 430px) {
+  .reader :deep(.tabs a) {
+    flex-direction: column;
+    font-size: clamp(11px, 3.3vw, 13px);
+  }
 }
 h2 {
   font-size: 20px;

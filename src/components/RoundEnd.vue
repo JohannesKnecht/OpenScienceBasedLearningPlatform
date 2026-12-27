@@ -62,9 +62,6 @@ if (!lesson && !questions) ways.splice(ways[0]!.label === t('Done for today') ? 
           : t('{n} things went wrong at first and then worked.', { n: repaired })
       }}
     </p>
-    <p v-if="content && !lesson && workspace.progress.dailyUsed.value" class="muted">
-      {{ t('You’ve started a new lesson today. You can still revisit earlier lessons.') }}
-    </p>
     <p v-if="result">{{ result }}</p>
     <div v-if="title" class="muted next">
       <p>

@@ -1,4 +1,4 @@
-import { inject, type Component, type InjectionKey, type Plugin } from 'vue'
+import { inject, reactive, type Component, type InjectionKey, type Plugin } from 'vue'
 import { createCurriculumCatalog, type CurriculumCatalog } from '../runtime/catalog'
 import type { CurriculumDocument } from '../runtime/model'
 import type { ContentLoader } from './remote'
@@ -26,6 +26,7 @@ export interface LearningWorkspaceOptions {
   flashcards?: Deck
   branding?: { shortName?: string; projectUrl?: string; notices?: { title: string; url: string }[] }
   progress?: {
+    onRequest?: boolean
     control?: Component
     backupView?: Component
     label?: string
@@ -56,9 +57,19 @@ export function createLearningWorkspace(options: LearningWorkspaceOptions) {
       }
     }
   }
+  // Keep the catalogue usable without loading a profile, including in another tab.
+  const session = reactive({
+    active: !options.progress?.onRequest,
+    begin() {
+      if (session.active) return
+      session.active = true
+      reload()
+      options.learning.watch?.(reload)
+    },
+  })
   const learning: Learning = {
     catalog,
-    progress: createLearningProgress(catalog, options.learning, !!options.content),
+    progress: createLearningProgress(catalog, options.learning, !!options.content, session),
     deck: options.flashcards,
     findCard(id) {
       const cards = options.flashcards?.cards ?? []
@@ -75,15 +86,18 @@ export function createLearningWorkspace(options: LearningWorkspaceOptions) {
 
     if (!state.homes) for (const key of Object.keys(state.ideas)) visit(learning, key)
   }
-  date()
-
   function reload() {
+    if (!session.active) return
     learning.progress.reload()
     date()
   }
-  options.learning.watch?.(reload)
+  if (session.active) {
+    date()
+    options.learning.watch?.(reload)
+  }
   return {
     ...learning,
+    session,
     reload,
     rounds: createRounds(learning),
     content: options.content,

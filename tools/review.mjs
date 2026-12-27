@@ -30,7 +30,7 @@ const root = new Set(['.github/workflows/pages.yml', 'AGENTS.md', 'README.md', '
   'src/i18n/de.ts', 'src/assets/osblp.svg', 'src/assets/main.css', 'src/assets/base.css'])
 // A changed drawing or renderer requires a fresh review before its first public commit.
 const graphics = new Map(Object.entries({
-  "src/App.vue": "106a8bf2025c7bcb4ec5486c857c432bf21cbb0d",
+  "src/App.vue": "4f9732f60e100454e60bcf70b086bf4f01def767",
   "src/assets/osblp.svg": "cfe42b14777f06ed00468bd45ecce9b6146e9221",
   "src/components/AppMenu.vue": "1d6aee88ae5e9d3db8537750acb1e859959efbfd",
   "src/components/CircuitPart.vue": "fa47de713fefc3881fb1d5291688ed333196e6c2",
@@ -39,13 +39,13 @@ const graphics = new Map(Object.entries({
   "src/components/CourseChallenges.vue": "184b0d07a0766d9ba9651c46f4f37471f4d5f483",
   "src/components/CourseGallery.vue": "8b13d5d37cbf24a2985d417463f0cf1c5569a74e",
   "src/components/CourseHeader.vue": "c7e990a5b74445f2ab99a4cfbedf4996056c8ed7",
-  "src/components/CourseList.vue": "bd77f1bc6ed40504f052c06f0690fc218d2f880b",
+  "src/components/CourseList.vue": "0ff9791ada1f60fefacc99f9db83a96dc367fe80",
   "src/components/FieldPicker.vue": "584e240dac886e30d7685c5ab47786e7c8c42289",
   "src/components/FocusBar.vue": "5966b6c875f10174f6eeb739948b6b44a4d3883a",
   "src/components/GraphNavigator.vue": "5a6db3e0466179138ad5370bb898417c9dcb6fd8",
   "src/components/JourneyArt.vue": "58e963fc30d74606dd4c0d0b6471984c5e2decc5",
   "src/components/LearningCalendar.vue": "52b48e511ae4acfc1373bba8ad17d5f29f5dc9ea",
-  "src/components/LearningSummary.vue": "dee59be0b3804a4ebd490c3892adc6d8b2235618",
+  "src/components/LearningSummary.vue": "9b555136b1219694270ef36a9945cd6171a5367b",
   "src/components/LessonCircuit.vue": "e3823e48f0889f6f0149d58af162c9b66134b8dd",
   "src/components/LessonFigure.vue": "903ad83f77e44a84ed32e53fd091d442ef2e8680",
   "src/components/LessonGraphCanvas.vue": "32627452a1e27bb9691a31e799ed9aa0d0051976",
@@ -59,8 +59,8 @@ const graphics = new Map(Object.entries({
   "src/components/SkillSymbol.vue": "d7a1102bc0646505fe7a59d92713cb2592918270",
   "src/components/SubjectArt.vue": "d32d57dfa5824fc31acd53d281393d33d5536e24",
   "src/views/CanView.vue": "1d265c5083c04dbd7d5032550e76b3a7d9c10e8d",
-  "src/views/GraphView.vue": "94c21712d4ea0e98b55b3da84d77345db4025d30",
-  "src/views/LearnOverviewView.vue": "2a37a04ab392e0b182c4d2a80b73b408f8ef1b69",
+  "src/views/GraphView.vue": "41b192e287c9422350cccf5982b20bd3d9c7902d",
+  "src/views/LearnOverviewView.vue": "202b7e7d54d2abd04958357b6f6ddfe5993056a6",
   "src/views/ModuleView.vue": "bf93ae540dde021886a273b3a5d2303a782c50af",
   "src/views/PlayView.vue": "f3be54adbd9a4a18e20a26488b286f42a4e0ef7a"
 }))

@@ -7,7 +7,7 @@ import { morning } from '../lib/memory'
 import { useLearningWorkspace } from '../lib/workspace'
 
 const props = defineProps<{ now: number; lessons: number }>()
-const { progress } = useLearningWorkspace()
+const { progress, session } = useLearningWorkspace()
 const days = computed(() => countDays(progress.progressState.days))
 const active = computed(() => new Set(datesOf(progress.progressState.days)))
 const today = computed(() => morning(props.now))
@@ -36,7 +36,8 @@ const week = computed(() =>
         <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m8 5 5 5-5 5" /></svg>
       </RouterLink>
     </div>
-    <div class="numbers">
+    <p v-if="!session.active" class="muted">{{ t('Open the calendar to see your progress on this device.') }}</p>
+    <div v-else class="numbers">
       <div class="total">
         <svg class="badge" aria-hidden="true" viewBox="0 0 32 32">
           <path d="M16 10c-3-3-8-3-12-2v16q7-2 12 2 5-4 12-2V8c-4-1-9-1-12 2v16" />

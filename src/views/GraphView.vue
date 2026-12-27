@@ -1018,7 +1018,7 @@ function changeCourse(id: string): void {
     padding-inline: 0;
     gap: 6px;
   }
-  .graph-heading p {
+  .graph-heading > div > p {
     display: none;
   }
   .lesson-index summary {
