@@ -125,7 +125,22 @@ async function monitor(ctx, base, errors) {
   return { allowed, requested }
 }
 
-async function checkGraph(page, size) {
+async function checkSymbol(container, symbols, lesson) {
+  const icon = container.locator('svg.lesson-symbol')
+  await icon.waitFor()
+  const path = await icon.locator('path').getAttribute('d')
+  assert.ok(path && await icon.evaluate(item => {
+    const { width, height } = item.getBoundingClientRect()
+    return width > 0 && height > 0 && item.children.length === 1 &&
+      item.firstElementChild.getTotalLength() > 0
+  }))
+  if (symbols) {
+    const ref = symbols.lessons[lesson]
+    assert.ok(Number.isInteger(ref) && path === symbols.paths[ref])
+  }
+}
+
+async function checkGraph(page, size, symbols) {
   const find = sel => page.locator(sel)
   const selected = '.graph-node[aria-pressed=true]'
   const checkVisible = async () => {
@@ -147,6 +162,8 @@ async function checkGraph(page, size) {
     }, size)
   }
   await checkVisible()
+  const selectedNode = find(selected)
+  await checkSymbol(selectedNode, symbols, await selectedNode.getAttribute('data-lesson-id'))
   const viewport = page.viewportSize()
   const pickerLabel = find('.subject-picker')
   if (viewport.width > 900 && await pickerLabel.count()) {
@@ -290,7 +307,7 @@ function selectedLesson(course, lesson) {
   }
 }
 
-async function checkStudy(page, lang, courses, network, checkPublicView) {
+async function checkStudy(page, lang, courses, network, checkPublicView, symbols) {
   const find = sel => page.locator(sel)
   const available = courses.flatMap(course => course.lessons
     .filter(lesson => !lesson.locked && !lesson.requires.length).map(lesson => selectedLesson(course, lesson)))
@@ -306,6 +323,7 @@ async function checkStudy(page, lang, courses, network, checkPublicView) {
   await checkPublicView()
 
   const topic = find('[id="topic-' + lesson.id + '"]')
+  await checkSymbol(topic, symbols, lesson.id)
   network.allowed.add(body)
   await topic.locator('.topic-title').press('Enter')
   await topic.locator('.overview .materials a').first().waitFor()
@@ -470,7 +488,7 @@ async function check(browser, base, lang, width, height, entry) {
       page.waitForResponse(r => new URL(r.url()).pathname === endpoint),
       page.goto(`${base}?language=${lang}`),
     ])
-    const { courses, placement } = await response.json()
+    const { courses, placement, art } = await response.json()
     assert.ok(response.ok() && courses.length)
     const size = courses.reduce((n, c) => n + c.lessons.length + (c.later ?? 0), 0)
     if (entry) assert.ok(await page.locator('script[type=module]').first().getAttribute('src') === entry)
@@ -545,7 +563,7 @@ async function check(browser, base, lang, width, height, entry) {
     }
     network.allowed.add(graphIndex)
     await menu('graph', 'main h1')
-    await checkGraph(page, size)
+    await checkGraph(page, size, art?.symbols)
     await menu('courses', 'input[type=search]')
     const other = lang === 'de' ? 'en' : 'de'
     await $(`.language-toggle [lang="${other}"]`).click()
@@ -562,7 +580,7 @@ async function check(browser, base, lang, width, height, entry) {
     await page.goto(base + '?language=' + lang + '#/courses')
     await view('courses', 'input[type=search]')
     await checkPublicView()
-    await checkStudy(page, lang, courses, network, checkPublicView)
+    await checkStudy(page, lang, courses, network, checkPublicView, art?.symbols)
     assert.deepEqual(errors, [])
   } finally {
     await ctx.close()

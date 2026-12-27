@@ -30,7 +30,7 @@ const root = new Set(['.github/workflows/pages.yml', 'AGENTS.md', 'README.md', '
   'src/i18n/de.ts', 'src/assets/osblp.svg', 'src/assets/main.css', 'src/assets/base.css'])
 // A changed drawing or renderer requires a fresh review before its first public commit.
 const graphics = new Map(Object.entries({
-  "src/App.vue": "4f9732f60e100454e60bcf70b086bf4f01def767",
+  "src/App.vue": "bedc9fa0bf0356f9cdfead2a1bb022e82be7063d",
   "src/assets/osblp.svg": "cfe42b14777f06ed00468bd45ecce9b6146e9221",
   "src/components/AppMenu.vue": "775fec2588a0695f22f43d9a612c85c261455523",
   "src/components/CircuitPart.vue": "fa47de713fefc3881fb1d5291688ed333196e6c2",
@@ -56,11 +56,11 @@ const graphics = new Map(Object.entries({
   "src/components/MaterialReader.vue": "f23443bdbdb285d0b16e5120b850b2df13395ccd",
   "src/components/ProgramCourses.vue": "c7aa070224bc2a6dce70ad8573254a4589e65903",
   "src/components/ProgramGraph.vue": "f0ae384fae1b1aec039afd6645c11bea92db0474",
-  "src/components/SkillSymbol.vue": "d7a1102bc0646505fe7a59d92713cb2592918270",
+  "src/components/SkillSymbol.vue": "f2c8572009be7f44cb3f1f3bbd83a16ae94c33d8",
   "src/components/SubjectArt.vue": "d32d57dfa5824fc31acd53d281393d33d5536e24",
-  "src/views/CanView.vue": "1d265c5083c04dbd7d5032550e76b3a7d9c10e8d",
+  "src/views/CanView.vue": "fc951d8b3132f8949e2845213328afce389f7a8c",
   "src/views/GraphView.vue": "c8ebcded1498230d8b43259ea2b8b47d5d8a93c5",
-  "src/views/LearnOverviewView.vue": "22f0c6fc80d0ca2e8be653587463621f369af0a4",
+  "src/views/LearnOverviewView.vue": "990d0755d3f512639ea99a0dfe5597ef16751435",
   "src/views/ModuleView.vue": "bf93ae540dde021886a273b3a5d2303a782c50af",
   "src/views/PlayView.vue": "5d4537fb5cccd25bd389edd31f583c4fad18d355"
 }))

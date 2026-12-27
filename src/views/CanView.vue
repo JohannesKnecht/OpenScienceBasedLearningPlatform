@@ -7,11 +7,10 @@ import { abilitiesOf, abilityOf } from '../lib/abilities'
 import { keepHere, keptHere } from '../lib/goBack'
 import { t } from '../lib/language'
 import { practicePage } from '../lib/round'
-import { lessonsLearned } from '../lib/smallLessons'
 import { useLearningWorkspace } from '../lib/workspace'
 
 const workspace = useLearningWorkspace()
-const { catalog, progress } = workspace
+const { catalog, progress, lessonCount: lessons } = workspace
 
 const most = ref(keptHere<number>('most') ?? 20)
 const all = computed(() => abilitiesOf(workspace))
@@ -39,8 +38,6 @@ function showMore() {
   keepHere('most', most.value)
   void goOnAt(next)
 }
-
-const lessons = computed(() => lessonsLearned(progress.progressState))
 </script>
 
 <template>

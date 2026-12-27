@@ -37,10 +37,39 @@ export function solvedRows(keys: readonly string[] = []) {
 
 export function lessonsLearned(
   state: Pick<LearningProgress, 'solvedUnits' | 'skillProgress' | 'ideas'>,
+  catalog?: CurriculumCatalog,
+  legacySkillIds?: ReadonlyMap<string, string>,
 ) {
-  const skills = Object.values(state.skillProgress).filter((skill) => skill.state === 'mastered')
-  const skipped = Object.values(state.ideas ?? {}).filter((idea) => idea.skipped)
-  return (state.solvedUnits?.length ?? 0) + skills.length - skipped.length
+  const skills = Object.entries(state.skillProgress).filter(([, skill]) => skill.state === 'mastered')
+  if (!catalog) {
+    const skipped = Object.values(state.ideas ?? {}).filter((idea) => idea.skipped)
+    return (state.solvedUnits?.length ?? 0) + skills.length - skipped.length
+  }
+
+  const completed = new Set<string>()
+  for (const key of state.solvedUnits ?? []) {
+    if (state.ideas?.[key]?.skipped || state.ideas?.[key]?.assumed) continue
+    // The split edition encodes course, row and optional step in the published lesson ID.
+    const match = /^([^:/]+):([^:/]+)(?:\/([^:/]+))?$/.exec(key)
+    const candidate = match && `${match[1]}:${match.slice(1).filter(Boolean).join('__')}`
+    const unit = candidate && !catalog.getRow(key) && catalog.getRow(candidate) ? candidate : key
+    completed.add('unit:' + unit)
+  }
+  for (const [id, skill] of skills) {
+    const alias = legacySkillIds?.get(id)
+    const lesson = catalog.getSkill(alias ?? id)?.lessonIds[0]
+    const course = lesson && catalog.getLessonModule(lesson)?.courseId
+    if (!lesson || !course) {
+      completed.add('skill:' + id)
+      continue
+    }
+    const key = `${course}:${lesson}`
+    const prior = alias && state.ideas?.[`${course}:${id}`]
+    const idea = prior || state.ideas?.[key]
+    if (idea?.skipped || (idea?.assumed && !skill.masteryCount)) continue
+    completed.add('unit:' + key)
+  }
+  return completed.size
 }
 
 export function nextInRow<T extends SmallSteps>(row: T, solved?: SolvedRow): T | CourseUnit {

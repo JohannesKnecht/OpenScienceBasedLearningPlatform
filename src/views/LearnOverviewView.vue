@@ -13,11 +13,11 @@ import { place } from '../lib/place'
 import { courseOf, isFinished, titleOfCourse } from '../lib/goals'
 import { canFindPlace, daysToQuestion } from '../lib/round'
 import { lessonMinutes } from '../lib/screens'
-import { knownRoute, lessonsLearned, rowKey, solvedInRow, solvedRows } from '../lib/smallLessons'
+import { knownRoute, rowKey, solvedInRow, solvedRows } from '../lib/smallLessons'
 import { useLearningWorkspace } from '../lib/workspace'
 
 const workspace = useLearningWorkspace()
-const { catalog, content, progress, rounds, session } = workspace
+const { catalog, content, progress, rounds, session, lessonCount: learned } = workspace
 const router = useRouter()
 const hasBackup = router.hasRoute('backup')
 
@@ -66,7 +66,6 @@ const begun = computed(() => {
   const step = rounds.step(now.value)
   return !!step && (!!rounds.current(now.value)!.done || place(step.key) > 0)
 })
-const learned = computed(() => lessonsLearned(progress.progressState))
 const fresh = computed(
   () => !learned.value && !Object.keys(progress.progressState.ideas ?? {}).length,
 )

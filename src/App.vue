@@ -8,7 +8,6 @@ import EnglishNote from './components/EnglishNote.vue'
 import FocusBar from './components/FocusBar.vue'
 import LanguageToggle from './components/LanguageToggle.vue'
 import { wayBack } from './lib/round'
-import { lessonsLearned } from './lib/smallLessons'
 import { useLearningWorkspace } from './lib/workspace'
 
 const {
@@ -17,7 +16,7 @@ const {
   progressControl,
   shortName,
   notices,
-  progress,
+  lessonCount,
   session,
   progressLabel,
   rounds,
@@ -93,7 +92,7 @@ const destinations = [
   },
 ]
 
-const hasTabs = computed(() => lessonsLearned(progress.progressState) > 0)
+const hasTabs = computed(() => lessonCount.value > 0)
 const isAway = computed(() => !hasTabs.value && activePage.value !== 'learn')
 </script>
 
