@@ -28,7 +28,15 @@ const { targetLessonIds, selectedModules, clearTargetLessons, selectedPaths, tog
         </button>
       </div>
 
-      <p v-if="route.query.locked" role="alert">{{ t('Complete the prerequisites first.') }}</p>
+      <p v-if="route.query.locked" role="alert">
+        {{ route.query.locked === 'daily'
+          ? t('You’ve started a new lesson today. You can still revisit earlier lessons.')
+          : route.query.locked === 'unpublished'
+            ? t('This lesson is not available yet. Only its title is shown.')
+            : route.query.locked === 'storage'
+              ? t('To start a new lesson, allow browser storage and use an up-to-date browser.')
+              : t('Complete the prerequisites first.') }}
+      </p>
       <div v-if="catalog.allCourses.length || catalog.curriculum.degreeModules?.length" class="plan">
         <p class="muted" :class="{ chosen: selectedPaths.length || selectedModules.length }">
           {{ t('What do you want to learn? Add a course, then press “Start learning”.') }}

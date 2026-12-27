@@ -11,7 +11,7 @@ const title = z.strictObject({ de: label, en: label })
 const version = z.literal(1)
 const summary = z.strictObject({
   id, title: title.optional(), requires: z.array(id).max(24), minutes: z.int().min(1).max(90),
-  cards: z.int().min(0).max(30),
+  cards: z.int().min(0).max(30), locked: z.boolean().optional(),
 })
 const index = z.strictObject({
   schemaVersion: version,
@@ -94,13 +94,16 @@ function build(input: unknown) {
     })
     for (const [i, item] of c.lessons.entries()) {
       if (dependencies.has(item.id) || dependencies.size >= 30000 || cards.length + item.cards > 120000) throw Error()
-      dependencies.set(item.id, item.requires)
+      const previous = ids[i - 1]
+      const needs = previous ? [...new Set([...item.requires, previous])] : item.requires
+      if (item.locked && item.cards) throw Error()
+      dependencies.set(item.id, needs)
       const heading = item.title?.[language] ?? t('Lesson {n}', { n: i + 1 })
       const skillIds = [item.id]
       const row: Lesson = {
         id: item.id, moduleId: c.id, title: heading, size: 1, estimatedMinutes: item.minutes,
-        objective: '', summary: '', skillIds, prerequisiteSkillIds: item.requires,
-        assessmentId: item.id, definitions: [], sections: [], workedExamples: [], metadata: { status: 'ready' },
+        objective: '', summary: '', skillIds, prerequisiteSkillIds: needs,
+        assessmentId: item.id, definitions: [], sections: [], workedExamples: [], metadata: { status: item.locked ? 'unpublished' : 'ready' },
       }
       const check: Assessment = {
         id: item.id, lessonId: item.id, type: 'lesson-check', title: heading,
@@ -116,7 +119,7 @@ function build(input: unknown) {
       curriculum.lessons.push(row)
       curriculum.assessments.push(check)
       curriculum.skills.push({
-        id: item.id, title: heading, description: '', prerequisiteSkillIds: item.requires,
+        id: item.id, title: heading, description: '', prerequisiteSkillIds: needs,
         lessonIds: skillIds, masteryAssessmentIds: skillIds, reviewIds: [],
         metadata: { domain: c.id, difficulty: 1, tags: [] },
       })
@@ -155,7 +158,7 @@ export async function connect() {
   let allowed: (id: string) => boolean = () => false
   const canOpen = (key: string) => {
     const entry = rows.get(key)
-    return !!entry && allowed(entry.row.id)
+    return !!entry && entry.row.metadata.status !== 'unpublished' && allowed(entry.row.id)
   }
 
   async function fetchOne(key: string) {

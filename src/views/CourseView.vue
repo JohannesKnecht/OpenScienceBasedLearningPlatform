@@ -157,10 +157,15 @@ const visited = computed(() => (visiting.value && !workspace.content ? selected.
           ? t('Continue with “{title}”', { title: next.title })
           : t('Start with “{title}”', { title: next.title })
       }}</RouterLink>
-      <RouterLink v-else-if="inPlan && open.length" class="ui-button primary start" to="/learn">{{
+      <RouterLink v-else-if="!workspace.content && inPlan && open.length" class="ui-button primary start" to="/learn">{{
         t('Start learning')
       }}</RouterLink>
     </CourseHeader>
+    <p v-if="workspace.content" class="muted">
+      {{ progress.dailyUsed.value
+        ? t('You’ve started a new lesson today. You can still revisit earlier lessons.')
+        : t('You can start one new lesson per day across all courses.') }}
+    </p>
     <CourseTabs :tabs="views" :current="mode" />
     <CountHint
       v-if="mode === 'lessons' && open.some((lesson) => !lesson.size)"
@@ -217,7 +222,9 @@ const visited = computed(() => (visiting.value && !workspace.content ? selected.
           :title="lesson.title"
           :expanded="opened.has(lesson.id)"
           :badge="
-            mode === 'lessons'
+            workspace.content && !workspace.content.canOpen(course.id + ':' + lesson.id)
+              ? t('Locked')
+              : mode === 'lessons'
               ? lesson.size
                 ? solvedOf(lesson) + ' / ' + lesson.size
                 : t('{n} min', { n: lesson.estimatedMinutes })
@@ -232,7 +239,11 @@ const visited = computed(() => (visiting.value && !workspace.content ? selected.
           @toggle="toggle(lesson.id)"
         >
           <p v-if="workspace.content && !workspace.content.canOpen(course.id + ':' + lesson.id)" class="muted">
-            {{ t('Complete the prerequisites first.') }}
+            {{ progress.access(lesson.id) === 'unpublished'
+              ? t('This lesson is not available yet. Only its title is shown.')
+              : progress.access(lesson.id) === 'daily'
+                ? t('You’ve started a new lesson today. You can still revisit earlier lessons.')
+                : t('Complete the prerequisites first.') }}
           </p>
           <StepList v-else-if="lesson.size && mode === 'lessons'" :course-id="course.id" :row="lesson" />
           <StepMaterial
