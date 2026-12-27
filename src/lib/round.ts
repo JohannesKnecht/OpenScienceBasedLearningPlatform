@@ -230,7 +230,9 @@ function exists({ catalog }: Learning, key: string) {
   const [course, id] = key.split(':')
   if (course === 'module') return !!catalog.curriculum.degreeModules?.some((row) => row.id === id)
   const row = catalog.getRow(rowKey(key))
-  return !!row && (rowKey(key) === key || (row.steps ? !!lessonOf(catalog, key) : (row.size ?? 0) > 1))
+  // Retain previous attempts in storage while a lesson is absent from the current edition.
+  if (!row || ('metadata' in row && row.metadata.status === 'unpublished')) return false
+  return rowKey(key) === key || (row.steps ? !!lessonOf(catalog, key) : (row.size ?? 0) > 1)
 }
 
 function waits(learning: Learning, key: string) {
@@ -258,17 +260,16 @@ export function nextLesson(learning: Learning): string | undefined {
   const firsts = (state.first ?? []).filter(
     (key) => !progress.isUnitSolved(key) && exists(learning, key) && canStart(key),
   )
-  const first = firsts.length && firsts.filter(neededTopics(learning)).pop()
+  const first = firsts.length && firsts.filter(neededTopics(learning, goals)).pop()
   if (first) {
-
     const id = baseIdOf(learning, first)
-    const [open] = id ? wayTo(learning, [id]) : []
+    const open = id && wayTo(learning, [id]).find(progress.isLessonUnlocked)
     const key = open ? catalog.getLessonModule(open)?.courseId + ':' + open : first
     if (canStart(key)) return courseOf(key) + ':' + nextInRow(catalog.getRow(key)!, rows.get(key)).id
   }
   const courses = goals?.courses ?? catalog.curriculum.degreeModules ?? []
   const lessons = goals
-    ? [...new Set(goals.paths.flatMap((path) => wayTo(learning, path.targets)))]
+    ? wayTo(learning, goals.paths.flatMap((path) => path.targets))
     : catalog.allLessons.map((lesson) => lesson.id)
   const status = new Map(courses.map((course) => [course.id, courseStatus(course, state)]))
   const mastered = (id: string) => progress.getLessonState(id) === 'mastered'
@@ -313,17 +314,18 @@ export function nextLesson(learning: Learning): string | undefined {
 export function topicsAhead(learning: Learning, course: string): string[] {
   const { catalog, progress } = learning
   const units = catalog.curriculum.degreeModules?.find((row) => row.id === course)?.units
-  const paths = goalsOf(learning)?.paths.flatMap((path) => wayTo(learning, path.targets)) ?? []
+  const goals = goalsOf(learning)
+  const paths = goals ? wayTo(learning, goals.paths.flatMap((path) => path.targets)) : []
   const inPath = paths.filter((id) => catalog.getLessonModule(id)?.courseId === course)
   const whole = (units ?? catalog.getOrderedCourseLessons(course)).map((row) => row.id)
-  const isNeeded = neededTopics(learning)
+  const isNeeded = neededTopics(learning, goals)
   const needed = inPath.length ? inPath : whole.filter((id) => isNeeded(course + ':' + id))
   const ids = needed.length ? needed : whole
   const { ideas = {}, solvedUnits } = progress.progressState
   const touched = solvedRows(solvedUnits)
   return [...new Set(ids)]
     .map((id) => course + ':' + id)
-    .filter((key) => !touched.has(key) && !ideas[key] && !progress.isUnitSolved(key))
+    .filter((key) => !touched.has(key) && !ideas[key] && !progress.isUnitSolved(key) && exists(learning, key))
 }
 
 export function canFindPlace(learning: Learning, key: string) {
@@ -346,8 +348,9 @@ export function startAfter(learning: Learning, topics: readonly string[], place:
   const keyOf = (id: string) => catalog.getLessonModule(id)?.courseId + ':' + id
   const idsOf = (keys: readonly string[]) => keys.flatMap((row) => baseIdOf(learning, row) ?? [])
   const skipped = topics.slice(0, place)
-  const known = wayTo(learning, idsOf(skipped))
-  const later = new Set([...masteredTopics(learning), ...known])
+  const mastered = masteredTopics(learning)
+  const known = wayTo(learning, idsOf(skipped), mastered)
+  const later = new Set([...mastered, ...known])
   const needs = neededFor(learning, topics[0]!)
   const path = goalsOf(learning)?.paths.find((path) => path.courseId === needs)
   const [open] = path ? wayTo(learning, path.targets, later) : []
@@ -383,8 +386,10 @@ export function learnersCourses(learning: Learning) {
   const next = nextLesson(learning)
   const begun = Object.entries(skillProgress).filter(([, skill]) => skill.state === 'learning')
 
-  const ahead = progress.selectedPaths.value.flatMap(
-    (path) => wayTo(learning, path.targets)[0] ?? [],
+  const paths = progress.selectedPaths.value
+  const mastered = paths.length > 1 ? masteredTopics(learning) : undefined
+  const ahead = paths.flatMap(
+    (path) => wayTo(learning, path.targets, mastered).find(progress.isLessonUnlocked) ?? [],
   )
   return [
     ...new Set([

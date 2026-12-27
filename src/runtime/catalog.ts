@@ -27,16 +27,56 @@ export interface LessonGraphEdge {
   toLessonId: string
 }
 
+// Iterative postorder keeps the requested target and prerequisite order, including
+// the point at which a known skill cuts off its branch. Shared paths occur once.
+function prerequisiteOrder<T>(
+  targets: Iterable<string>,
+  index: ReadonlyMap<string, T>,
+  parents: (item: T) => string[],
+  isKnown?: (id: string) => boolean,
+): T[] {
+  const order: T[] = []
+  const finished = new Map<string, boolean>()
+  const stack: { id: string; item: T; needs: string[]; next: number }[] = []
+  function enter(id: string) {
+    const done = finished.get(id)
+    if (done === false) throw Error('Cyclic prerequisites')
+    const item = index.get(id)
+    if (done || !item || isKnown?.(id)) return
+    finished.set(id, false)
+    stack.push({ id, item, needs: parents(item), next: 0 })
+  }
+  for (const id of targets) {
+    enter(id)
+    while (stack.length) {
+      const current = stack[stack.length - 1]!
+      if (current.next < current.needs.length) {
+        enter(current.needs[current.next++]!)
+      } else {
+        finished.set(current.id, true)
+        order.push(current.item)
+        stack.pop()
+      }
+    }
+  }
+  return order
+}
+
 export function createCurriculumCatalog(
   curriculum: CurriculumDocument,
   { validated = false } = {},
 ) {
-  if (!validated) validateCurriculum(curriculum)
+  const skillMap = new Map(curriculum.skills.map((skill) => [skill.id, skill]))
+  if (skillMap.size !== curriculum.skills.length) throw Error('Duplicate skill')
+  if (!validated) {
+    // Visit parents first in the local validator too, without changing display order.
+    const skills = prerequisiteOrder(skillMap.keys(), skillMap, skill => skill.prerequisiteSkillIds)
+    validateCurriculum({ ...curriculum, skills })
+  }
 
   const trackMap = new Map(curriculum.tracks.map((track) => [track.id, track]))
   const courseMap = new Map(curriculum.courses.map((course) => [course.id, course]))
   const moduleMap = new Map(curriculum.modules.map((module) => [module.id, module]))
-  const skillMap = new Map(curriculum.skills.map((skill) => [skill.id, skill]))
   const lessonMap = new Map(curriculum.lessons.map((lesson) => [lesson.id, lesson]))
   const assessmentMap = new Map(
     curriculum.assessments.map((assessment) => [assessment.id, assessment]),
@@ -171,79 +211,51 @@ export function createCurriculumCatalog(
 
   function buildLessonGraph() {
     const lessonIdsBySkill = new Map<string, string[]>()
-
-    allLessons.forEach((lesson) => {
-      lesson.skillIds.forEach((skillId) => {
-        const existing = lessonIdsBySkill.get(skillId) ?? []
-        existing.push(lesson.id)
-        lessonIdsBySkill.set(skillId, existing)
-      })
-    })
-
-    const prerequisiteLessonIdsByLesson = new Map<string, string[]>()
-
-    allLessons.forEach((lesson) => {
-      const prerequisiteLessons = new Set<string>()
-
-      lesson.prerequisiteSkillIds.forEach((skillId) => {
-        ;(lessonIdsBySkill.get(skillId) ?? []).forEach((lessonId) => {
-          if (lessonId !== lesson.id) {
-            prerequisiteLessons.add(lessonId)
-          }
-        })
-      })
-
-      prerequisiteLessonIdsByLesson.set(lesson.id, [...prerequisiteLessons])
-    })
-
-    const levelCache = new Map<string, number>()
-
-    function getLevel(lessonId: string): number {
-      if (levelCache.has(lessonId)) {
-        return levelCache.get(lessonId) ?? 0
+    for (const lesson of allLessons) {
+      for (const skillId of lesson.skillIds) {
+        const ids = lessonIdsBySkill.get(skillId) ?? []
+        ids.push(lesson.id)
+        lessonIdsBySkill.set(skillId, ids)
       }
-
-      const prerequisiteLessonIds = prerequisiteLessonIdsByLesson.get(lessonId) ?? []
-      const level =
-        prerequisiteLessonIds.length === 0
-          ? 0
-          : Math.max(
-              ...prerequisiteLessonIds.map((prerequisiteLessonId) =>
-                getLevel(prerequisiteLessonId),
-              ),
-            ) + 1
-
-      levelCache.set(lessonId, level)
-      return level
     }
 
-    const nodes: LessonGraphNode[] = allLessons.map((lesson, index) => ({
-      lessonId: lesson.id,
-      moduleId: lesson.moduleId,
-      title: lesson.title,
-      ...(lesson.shortTitle ? { shortTitle: lesson.shortTitle } : {}),
-      prerequisiteLessonIds: prerequisiteLessonIdsByLesson.get(lesson.id) ?? [],
-      level: getLevel(lesson.id),
-      order: index,
-    }))
+    const nodes: LessonGraphNode[] = []
+    const edges: LessonGraphEdge[] = []
+    const index = new Map<string, LessonGraphNode>()
+    for (const lesson of allLessons) {
+      if (index.has(lesson.id)) throw Error('Duplicate lesson')
+      const parents = new Set<string>()
+      for (const skillId of lesson.prerequisiteSkillIds) {
+        if (!skillMap.has(skillId)) throw Error('Missing prerequisite')
+        const teachers = lessonIdsBySkill.get(skillId) ?? []
+        if (teachers.length === 1 && teachers[0] === lesson.id) throw Error('Cyclic prerequisites')
+        for (const id of teachers) if (id !== lesson.id) parents.add(id)
+      }
+      const node: LessonGraphNode = {
+        lessonId: lesson.id,
+        moduleId: lesson.moduleId,
+        title: lesson.title,
+        ...(lesson.shortTitle ? { shortTitle: lesson.shortTitle } : {}),
+        prerequisiteLessonIds: [...parents],
+        level: 0,
+        order: nodes.length,
+      }
+      nodes.push(node)
+      index.set(lesson.id, node)
+      for (const id of parents) {
+        edges.push({ id: id + '->' + lesson.id, fromLessonId: id, toLessonId: lesson.id })
+      }
+    }
 
-    const edges: LessonGraphEdge[] = nodes.flatMap((node) =>
-      node.prerequisiteLessonIds.map((prerequisiteLessonId) => ({
-        id: `${prerequisiteLessonId}->${node.lessonId}`,
-        fromLessonId: prerequisiteLessonId,
-        toLessonId: node.lessonId,
-      })),
-    )
-
-    return { nodes, edges }
+    for (const node of prerequisiteOrder(index.keys(), index, item => item.prerequisiteLessonIds)) {
+      for (const id of node.prerequisiteLessonIds) {
+        node.level = Math.max(node.level, index.get(id)!.level + 1)
+      }
+    }
+    return { lessonGraphNodes: nodes, lessonGraphEdges: edges, lessonGraphNodeMap: index }
   }
 
-  const lessonGraph = buildLessonGraph()
-
-  const lessonGraphNodes = lessonGraph.nodes
-  const lessonGraphEdges = lessonGraph.edges
-
-  const lessonGraphNodeMap = new Map(lessonGraphNodes.map((node) => [node.lessonId, node]))
+  const { lessonGraphNodes, lessonGraphEdges, lessonGraphNodeMap } = buildLessonGraph()
 
   function getLessonGraphNode(lessonId: string): LessonGraphNode | undefined {
     return lessonGraphNodeMap.get(lessonId)
@@ -258,52 +270,24 @@ export function createCurriculumCatalog(
       : []
   }
 
+  function studyNodes(targets: string[], isKnown?: (id: string) => boolean) {
+    return prerequisiteOrder(targets, lessonGraphNodeMap, node => node.prerequisiteLessonIds, isKnown)
+  }
+
   function getLessonGraphAncestorIds(lessonId: string): string[] {
-    const visited = new Set<string>()
-
-    function visit(currentLessonId: string): void {
-      const node = getLessonGraphNode(currentLessonId)
-      node?.prerequisiteLessonIds.forEach((prerequisiteLessonId) => {
-        if (visited.has(prerequisiteLessonId)) {
-          return
-        }
-
-        visited.add(prerequisiteLessonId)
-        visit(prerequisiteLessonId)
-      })
-    }
-
-    visit(lessonId)
-
-    return [...visited].sort((left, right) => {
-      const leftNode = getLessonGraphNode(left)
-      const rightNode = getLessonGraphNode(right)
-      return (leftNode?.order ?? 0) - (rightNode?.order ?? 0)
-    })
+    const ancestors = studyNodes([lessonId])
+    ancestors.pop()
+    return ancestors.sort((a, b) => a.order - b.order).map(node => node.lessonId)
   }
 
   function getLessonStudyOrder(targets: string[], isKnown?: (id: string) => boolean): string[] {
-    const seen = new Set<string>()
-    const order: string[] = []
-    function visit(id: string) {
-      const node = getLessonGraphNode(id)
-      if (!node || seen.has(id) || isKnown?.(id)) return
-      seen.add(id)
-      node.prerequisiteLessonIds.forEach(visit)
-      order.push(id)
-    }
-    targets.forEach(visit)
-    return order
+    return studyNodes(targets, isKnown).map(node => node.lessonId)
   }
 
-  function getLessonGraphPathLessonIds(targetLessonIds: string[]): string[] {
-
-    const pathLessonIds = new Set(getLessonStudyOrder(targetLessonIds))
-
-    return lessonGraphNodes
-      .filter((node) => pathLessonIds.has(node.lessonId))
-      .sort((left, right) => left.level - right.level || left.order - right.order)
-      .map((node) => node.lessonId)
+  function getLessonGraphPathLessonIds(targets: string[]): string[] {
+    return studyNodes(targets)
+      .sort((a, b) => a.level - b.level || a.order - b.order)
+      .map(node => node.lessonId)
   }
 
   return {

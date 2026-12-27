@@ -6,6 +6,14 @@ export type Segment =
   | { kind: 'word'; value: string; word: string }
 </script>
 <script setup lang="ts">
+import { h } from 'vue'
+import { equation } from '../lib/math'
+import { language } from '../lib/language'
+
+const Formula = ({ source, display }: { source: string; display: boolean }) =>
+  equation(source, display) ?? h('span', { class: 'unavailable' },
+    language === 'de' ? 'Formel nicht verfügbar' : 'Formula unavailable')
+
 defineProps<{ segments: Segment[] }>()
 defineEmits<{ word: [word: string] }>()
 </script>
@@ -16,7 +24,7 @@ defineEmits<{ word: [word: string] }>()
       v-else-if="segment.kind === 'math'"
       class="study-equation"
       :class="{ 'study-equation--display': segment.display }"
-      >{{ segment.value }}</span
+      ><Formula :source="segment.value" :display="segment.display" /></span
     ><button
       v-else-if="segment.kind === 'word'"
       type="button"
@@ -51,6 +59,10 @@ code {
   display: inline-block;
   max-width: 100%;
   overflow-x: auto;
+  padding: .12em .08em;
+  font-size: 1.07em;
+  line-height: normal;
+  direction: ltr;
   vertical-align: middle;
   letter-spacing: normal;
   text-transform: none;
@@ -59,4 +71,15 @@ code {
   scrollbar-width: thin;
 }
 .study-equation--display { display: block; margin-block: .6em; }
+.study-equation :deep(math) {
+  font-family: math, "Cambria Math", "STIX Two Math", "Latin Modern Math", serif;
+  width: max-content;
+  math-style: normal;
+}
+.study-equation--display :deep(math) { margin-inline: auto; }
+.study-equation :deep(.math-bold) { font-weight: bold; }
+.study-equation :deep(.math-sans) { font-family: sans-serif; }
+.study-equation :deep(.math-box) { border: 1px solid currentColor; padding: .2em; }
+.study-equation :deep(.math-align mtd:nth-child(odd)) { text-align: right; padding-right: 0; }
+.study-equation :deep(.math-align mtd:nth-child(even)) { text-align: left; padding-left: 0; }
 </style>

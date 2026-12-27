@@ -39,7 +39,7 @@ const graphics = new Map(Object.entries({
   "src/components/CourseChallenges.vue": "184b0d07a0766d9ba9651c46f4f37471f4d5f483",
   "src/components/CourseGallery.vue": "8b13d5d37cbf24a2985d417463f0cf1c5569a74e",
   "src/components/CourseHeader.vue": "c7e990a5b74445f2ab99a4cfbedf4996056c8ed7",
-  "src/components/CourseList.vue": "0ff9791ada1f60fefacc99f9db83a96dc367fe80",
+  "src/components/CourseList.vue": "14a3824b69107dc91634c9a73fcbac152edf2556",
   "src/components/FieldPicker.vue": "584e240dac886e30d7685c5ab47786e7c8c42289",
   "src/components/FocusBar.vue": "5966b6c875f10174f6eeb739948b6b44a4d3883a",
   "src/components/GraphNavigator.vue": "5a6db3e0466179138ad5370bb898417c9dcb6fd8",
@@ -62,7 +62,7 @@ const graphics = new Map(Object.entries({
   "src/views/GraphView.vue": "41b192e287c9422350cccf5982b20bd3d9c7902d",
   "src/views/LearnOverviewView.vue": "202b7e7d54d2abd04958357b6f6ddfe5993056a6",
   "src/views/ModuleView.vue": "bf93ae540dde021886a273b3a5d2303a782c50af",
-  "src/views/PlayView.vue": "f3be54adbd9a4a18e20a26488b286f42a4e0ef7a"
+  "src/views/PlayView.vue": "5d4537fb5cccd25bd389edd31f583c4fad18d355"
 }))
 const reviewed = new Set()
 for (const name of names) {

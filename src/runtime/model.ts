@@ -112,6 +112,7 @@ export interface Skill {
 }
 
 export interface Lesson extends SmallSteps {
+  tutorial?: CourseTutorial
   id: string
   moduleId: string
   title: string
@@ -137,6 +138,7 @@ export interface Lesson extends SmallSteps {
 }
 
 export interface Assessment {
+  diagnostic?: AssessmentItem
   application?: AssessmentItem
   id: string
   type: 'diagnostic' | 'lesson-check' | 'review'
