@@ -3,7 +3,6 @@ import german from '../i18n/de'
 export const languages = ['en', 'de'] as const
 export type Language = (typeof languages)[number]
 
-const key = 'osblp.language'
 const words: Record<string, string> = german
 
 const only = typeof document === 'undefined' ? undefined : document.documentElement.dataset.language
@@ -32,18 +31,14 @@ export function addressIn({ pathname, search, hash }: Address, next?: Language) 
   return pathname + clean(search, next && ['language=' + next]) + clean(hash)
 }
 
-function saved(): Language {
+function initialLanguage(): Language {
   if (typeof location === 'undefined') return 'en'
   const requested = languageOf(location)
   if (requested) return requested
-  try {
-    const saved = localStorage.getItem(key)
-    if (saved === 'en' || saved === 'de') return saved
-  } catch { /* The URL works without storage. */ }
   return navigator.language.startsWith('de') ? 'de' : 'en'
 }
 
-export const language: Language = saved()
+export const language: Language = initialLanguage()
 if (typeof document !== 'undefined') document.documentElement.lang = language
 export const locale = language === 'de' ? 'de-DE' : 'en-US'
 

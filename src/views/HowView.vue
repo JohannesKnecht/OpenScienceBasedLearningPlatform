@@ -9,7 +9,7 @@ const methods = [
     label: t('Knowledge graph'),
     title: t('What do I need to know first?'),
     idea: t('New ideas are easier to follow when you can connect them to something you know. The map shows which lessons build on others.'),
-    practice: t('The app checks your progress against the prerequisites for a new lesson. Passing a quick check opens the way forward. You may still need practice.'),
+    practice: t('The map suggests a learning order. You can start with any available lesson and revisit the basics whenever you need them.'),
     tip: t('If a step feels too big, go back one link on the map. What part can you explain without help?'),
   },
   {

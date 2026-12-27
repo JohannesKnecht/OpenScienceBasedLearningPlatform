@@ -1,6 +1,6 @@
 import type { FlashcardSchedule } from './flashcardEngine'
 import { previousPlace } from './place'
-import { computed, reactive, ref, toRaw } from 'vue'
+import { computed, reactive, toRaw } from 'vue'
 import { settle, visit, wayTo, type Home } from './goals'
 import {
   answered,
@@ -79,6 +79,7 @@ export interface LearningProgress {
   unitReviews?: FlashcardSchedule
   openedLessons?: Record<string, string>
   dailyLessonGoal?: number
+  // Legacy backups keep the last opened lesson. Its date is never an access criterion.
   dailyLesson?: { date: string; key: string; completedBefore?: number }
   lastStudyFormat?: 'module' | 'lesson'
   diagnosticCompleted: boolean
@@ -213,7 +214,8 @@ export function browserLearningPersistence(
 export function createLearningProgress(
   catalog: CurriculumCatalog,
   persistence: LearningPersistence,
-  daily = false,
+  trackOpenings = false,
+  session?: { active: boolean; begin(): void },
 ) {
   const {
     allLessons,
@@ -265,7 +267,7 @@ export function createLearningProgress(
   }
 
   function loadProgress(): LearningProgress {
-    const stored = persistence.load()
+    const stored = session?.active === false ? null : persistence.load()
     if (!stored) return structuredClone(defaultProgress)
     const { dailyActivity, ...parsed } = currentProgress(structuredClone(stored))
     const assessmentProgress = parsed.assessmentProgress ?? {}
@@ -300,6 +302,7 @@ export function createLearningProgress(
   }
 
   function persist() {
+    if (session?.active === false) return false
     progressState.used = Date.now()
     return persistence.save(JSON.parse(JSON.stringify(toRaw(progressState))) as LearningProgress) !== false
   }
@@ -352,32 +355,11 @@ export function createLearningProgress(
 
   function isSkillUnlocked(skillId: string): boolean {
     const skill = getSkill(skillId)
-    return skill ? skill.prerequisiteSkillIds.every(isSkillMastered) : false
+    return !!skill
   }
 
-  // Lesson starts use local calendar days. Review schedules have their own cutoff.
-  const day = ref(localDate(Date.now()))
-  function refreshDay() {
-    day.value = localDate(Date.now())
-  }
-  if (daily && typeof window !== 'undefined') {
-    let timer: number
-    function schedule() {
-      refreshDay()
-      window.clearTimeout(timer)
-      const next = new Date()
-      next.setHours(24, 0, 0, 0)
-      timer = window.setTimeout(schedule, Math.max(50, next.getTime() - Date.now() + 10))
-    }
-    window.addEventListener('pageshow', schedule)
-    document.addEventListener('visibilitychange', schedule)
-    schedule()
-  }
-
-  const prior = daily ? previousPlace() : undefined
+  const prior = computed(() => trackOpenings && session?.active !== false ? previousPlace() : undefined)
   const solvedKeys = computed(() => new Set(progressState.solvedUnits))
-  const dailyUsed = computed(() => daily && (progressState.dailyLesson?.date === day.value ||
-    Object.values(progressState.openedLessons ?? {}).includes(day.value)))
 
   function hasOpened(key: string) {
     const id = key.split(':')[1]!
@@ -386,7 +368,7 @@ export function createLearningProgress(
         catalog.getLessonModule(id)?.courseId + ':' + id !== key) return false
     const idea = progressState.ideas?.[key]
     return !!(progressState.openedLessons?.[key] || progressState.dailyLesson?.key === key ||
-      key === prior || solvedKeys.value.has(key) || (idea && !idea.assumed) ||
+      key === prior.value || solvedKeys.value.has(key) || (idea && !idea.assumed) ||
       progressState.assessmentProgress[lesson.assessmentId]?.attempts ||
       lesson.skillIds.some(skill => getSkillProgressRecord(skill).state !== 'not_started'))
   }
@@ -395,9 +377,9 @@ export function createLearningProgress(
     const lesson = getLesson(id)
     if (!lesson) return '1'
     if (lesson.metadata.status === 'unpublished') return 'unpublished'
-    if (daily && hasOpened(catalog.getLessonModule(id)?.courseId + ':' + id)) return 'open'
-    if (dailyUsed.value) return 'daily'
-    return lesson.prerequisiteSkillIds.every(isSkillMastered) ? 'ready' : '1'
+    if (trackOpenings && hasOpened(catalog.getLessonModule(id)?.courseId + ':' + id)) return 'open'
+    // Dependencies guide the suggested path, but never block direct study.
+    return 'ready'
   }
 
   function isLessonUnlocked(id: string): boolean {
@@ -406,17 +388,14 @@ export function createLearningProgress(
   }
 
   function recordOpening(key: string) {
-    if (!daily || hasOpened(key)) return true
-    refreshDay()
-    if (access(key.split(':')[1]!) !== 'ready') return false
-    const date = day.value
+    if (!trackOpenings || hasOpened(key)) return true
+    const id = key.split(':')[1]
+    if (!id || catalog.getLessonModule(id)?.courseId + ':' + id !== key || access(id) !== 'ready')
+      return false
     const before = progressState.openedLessons
-    const last = progressState.dailyLesson
-    progressState.openedLessons = { ...before, [key]: date }
-    progressState.dailyLesson = { key, date }
+    progressState.openedLessons = { ...before, [key]: localDate(Date.now()) }
     if (persist()) return true
     progressState.openedLessons = before
-    progressState.dailyLesson = last
     return false
   }
 
@@ -430,11 +409,7 @@ export function createLearningProgress(
       return 'mastered'
     }
 
-    if (!isLessonUnlocked(lessonId)) {
-      return 'locked'
-    }
-
-    if ((daily && hasOpened(catalog.getLessonModule(lessonId)?.courseId + ':' + lessonId)) ||
+    if ((trackOpenings && hasOpened(catalog.getLessonModule(lessonId)?.courseId + ':' + lessonId)) ||
         lesson.skillIds.some((skillId) => getSkillProgressRecord(skillId).state === 'learning')) {
       return 'learning'
     }
@@ -533,7 +508,12 @@ export function createLearningProgress(
   }
 
   function toggleSelection(ids: string[]) {
+    // Honour the visible action. An initial “Add” must never remove an existing selection.
     const removing = ids.every(isTargetLesson)
+    if (session?.active === false) {
+      session.begin()
+      if (!removing && ids.every(isTargetLesson)) return
+    }
     setLearningGoal(
       removing
         ? targetLessonIds.value.filter((id) => !ids.includes(id))
@@ -596,6 +576,10 @@ export function createLearningProgress(
   function toggleProgram(fieldId: string) {
     const plan = programSelection(fieldId)
     if (!plan.total) return
+    if (session?.active === false) {
+      session.begin()
+      if (!plan.all && programSelection(fieldId).all) return
+    }
     const lessons = new Set(targetLessonIds.value)
     const chosenModules = new Set(progressState.selectedModules)
     for (const id of plan.lessons) {
@@ -927,10 +911,8 @@ export function createLearningProgress(
   return {
     progressState,
     reload,
-    refreshDay,
     hasOpened,
     access,
-    dailyUsed,
     recordOpening,
     completionPercentage,
     targetLessonIds,

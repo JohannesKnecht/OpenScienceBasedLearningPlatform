@@ -198,7 +198,7 @@ async function toggleGoal(event: MouseEvent, id: string, ids?: string[]) {
           <path d="M4 12h16m-7-7 7 7-7 7" />
         </svg>
       </RouterLink>
-      <div class="progress">
+      <div v-if="workspace.session.active" class="progress">
         <span v-if="course.total && course.done === course.total">{{ t('✓ Studied') }}</span>
         <progress :value="course.done" :max="course.total" :aria-label="course.title" />
         {{

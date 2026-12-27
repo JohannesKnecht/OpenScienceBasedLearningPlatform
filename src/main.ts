@@ -27,7 +27,7 @@ async function start() {
         { title: t('Software licenses'), url: 'licenses.md' },
       ],
     },
-    progress: { backupView: BackupView },
+    progress: { backupView: BackupView, onRequest: true },
   })
   await router.isReady()
   app.mount('#app')

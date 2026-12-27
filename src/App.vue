@@ -18,6 +18,7 @@ const {
   shortName,
   notices,
   progress,
+  session,
   progressLabel,
   rounds,
   content,
@@ -25,6 +26,22 @@ const {
 const route = useRoute()
 const router = useRouter()
 const main = ref<HTMLElement>()
+
+// Only an ordinary click on an internal activity or calendar link requests a profile.
+function followLink(event: MouseEvent) {
+  if (session.active || !event.isTrusted || event.button || event.ctrlKey || event.metaKey ||
+      event.altKey || event.shiftKey || !(event.target instanceof Element)) return
+  const link = event.target.closest('a')
+  if (!(link instanceof HTMLAnchorElement) || link.origin !== location.origin ||
+      link.pathname !== location.pathname || link.target || link.hasAttribute('download')) return
+  if (/^#\/(?:play\/|again\/|can(?:\?|$))/.test(link.hash)) session.begin()
+}
+
+async function openRequestedPage() {
+  session.begin()
+  await router.replace({ path: route.path, query: route.query, hash: route.hash, force: true })
+  main.value?.focus({ preventScroll: true })
+}
 
 router.afterEach(async (to, from, failure) => {
   if (failure || !from.matched.length || to.path === from.path) return
@@ -81,7 +98,7 @@ const isAway = computed(() => !hasTabs.value && activePage.value !== 'learn')
 </script>
 
 <template>
-  <div class="workspace" :class="{ focused, tabbed: hasTabs, 'with-map': activePage === 'graph' }">
+  <div class="workspace" :class="{ focused, tabbed: hasTabs, 'with-map': activePage === 'graph' }" @click.capture="followLink">
     <a
       class="skip-link"
       href="#workspace-content"
@@ -145,8 +162,24 @@ const isAway = computed(() => !hasTabs.value && activePage.value !== 'learn')
       <p v-else-if="content?.state.waiting" class="content-status" role="status">
         {{ t('Loading texts…') }}
       </p>
-      <EnglishNote :course="course" />
-      <RouterView />
+      <section v-if="route.meta.requestProgress" class="progress-entry panel" aria-labelledby="entry-heading">
+        <h1 id="entry-heading" class="page-title">
+          {{ route.name === 'can' ? t('Learning stats') : catalog.getLesson(String(route.params.row))?.title ?? t('Your learning space') }}
+        </h1>
+        <p>{{ t('Your progress stays in this browser.') }}</p>
+        <button type="button" class="ui-button primary" data-open-progress @click="openRequestedPage">
+          {{ route.name === 'can' ? t('Show my progress') : t('Start learning') }}
+        </button>
+        <RouterLink class="ui-button" to="/learn">{{ t('← Start page') }}</RouterLink>
+      </section>
+      <template v-else>
+        <div v-if="!session.active && ['course', 'courses', 'graph'].includes(String(route.name)) && catalog.allCourses.length" class="local-progress">
+          <span>{{ route.name === 'graph' ? t('Preview without your progress') : t('This browser saves your plan and progress.') }}</span>
+          <button type="button" data-show-progress @click="session.begin">{{ t('Show my progress') }}</button>
+        </div>
+        <EnglishNote :course="course" />
+        <RouterView />
+      </template>
     </main>
     <footer v-if="notices?.length" class="workspace-notices">
       <a
@@ -160,3 +193,47 @@ const isAway = computed(() => !hasTabs.value && activePage.value !== 'learn')
     </footer>
   </div>
 </template>
+
+<style scoped>
+.progress-entry {
+  max-width: 36rem;
+  margin: clamp(20px, 10vh, 80px) auto;
+  padding: clamp(16px, 4vw, 32px);
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.local-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 56rem;
+  margin: 0 auto 12px;
+  font-size: 13px;
+  color: var(--color-text-soft);
+}
+.local-progress span {
+  flex: 1 1 10rem;
+}
+.local-progress button {
+  min-height: 44px;
+  border: none;
+  padding: 4px 0;
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 680;
+  text-decoration: underline;
+  background: transparent;
+}
+.with-map .workspace-content:has(.local-progress) {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.with-map .local-progress {
+  width: 100%;
+  margin-bottom: 0;
+  padding: 0 12px;
+}
+</style>

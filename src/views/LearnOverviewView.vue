@@ -17,7 +17,7 @@ import { knownRoute, lessonsLearned, rowKey, solvedInRow, solvedRows } from '../
 import { useLearningWorkspace } from '../lib/workspace'
 
 const workspace = useLearningWorkspace()
-const { catalog, content, progress, rounds } = workspace
+const { catalog, content, progress, rounds, session } = workspace
 const router = useRouter()
 const hasBackup = router.hasRoute('backup')
 
@@ -62,6 +62,7 @@ const next = computed(() => {
 
 const finished = computed(() => !!rounds.current(now.value) && !rounds.step(now.value))
 const begun = computed(() => {
+  if (!session.active) return false
   const step = rounds.step(now.value)
   return !!step && (!!rounds.current(now.value)!.done || place(step.key) > 0)
 })
@@ -94,6 +95,10 @@ const mayKnow = computed(() => {
 const wait = computed(() => daysToQuestion(workspace, now.value))
 
 async function start(known?: string) {
+  const suggested = ahead.value.lesson
+  session.begin()
+  // A restored plan may point to a different course. Show the restored plan before starting.
+  if (suggested !== ahead.value.lesson || !next.value) return
   rounds.begin()
   await router.push({ name: 'round', query: { known } })
 }
@@ -115,20 +120,18 @@ async function start(known?: string) {
             {{ t('Explore the study methods, view your stats or save a backup.') }}
           </p>
         </template>
-        <template v-else-if="!next && content && !progress.dailyUsed.value && progress.hasExplicitSelection.value && !progress.targetLessons.value.some(lesson => lesson.metadata.status !== 'unpublished')">
+        <template v-else-if="!next && content && progress.hasExplicitSelection.value && !progress.targetLessons.value.some(lesson => lesson.metadata.status !== 'unpublished')">
           <h1>{{ t('Your plan contains outlines only.') }}</h1>
-          <p>{{ t('Choose a course with an available first lesson to start learning.') }}</p>
+          <p>{{ t('Choose a course with available lessons.') }}</p>
         </template>
         <template v-else-if="!next && content">
           <p class="eyebrow">{{ t('Done for today') }}</p>
-          <h1>{{ progress.dailyUsed.value ? t('See you tomorrow.') : t('You’re caught up.') }}</h1>
-          <p>{{ progress.dailyUsed.value
-            ? t('You’ve started a new lesson today. You can still revisit earlier lessons.')
-            : t('You’ve reached the last available lesson in your plan. Explore other courses or revisit a lesson.') }}</p>
+          <h1>{{ t('You’re caught up.') }}</h1>
+          <p>{{ t('You’ve reached the last available lesson in your plan. Explore other courses or revisit a lesson.') }}</p>
           <p v-if="wait === 1">{{ t('The next question comes tomorrow.') }}</p>
           <p v-else-if="wait">{{ t('The next question comes in {n} days.', { n: wait }) }}</p>
         </template>
-        <template v-else-if="finished && next && !(content && ahead.lesson && !progress.dailyUsed.value)">
+        <template v-else-if="finished && next && !(content && ahead.lesson)">
           <p class="eyebrow">{{ t('Done for today') }}</p>
           <h1>{{ t('See you tomorrow.') }}</h1>
           <p v-if="learned">
@@ -174,13 +177,14 @@ async function start(known?: string) {
           >{{ t('About {n} minutes', { n: next.minutes }) }}
         </p>
         <p v-if="!empty && fromZero && next" class="promise">
-          {{ t('You can start one new lesson per day across all courses.') }}
+          {{ t('Choose any available lesson and learn at your own pace.') }}
+          <span v-if="!session.active">{{ t('This browser saves your progress as you learn so you can pick up where you left off.') }}</span>
         </p>
 
         <div class="actions">
-          <button v-if="next" type="button" class="ui-button" :class="{ primary: !finished || (content && ahead.lesson && !progress.dailyUsed.value) }" @click="start()">
+          <button v-if="next" type="button" class="ui-button" :class="{ primary: !finished || (content && ahead.lesson) }" @click="start()">
             {{
-              finished && !(content && ahead.lesson && !progress.dailyUsed.value)
+              finished && !(content && ahead.lesson)
                 ? ahead.lesson
                   ? t('One more lesson')
                   : t('A few more questions')
@@ -250,7 +254,10 @@ async function start(known?: string) {
         }}
         <strong><StudyText :text="next.can" /></strong>
       </p>
-      <RouterLink v-if="fresh && hasBackup && !empty" class="others" to="/backup"
+      <button v-if="!session.active && !empty" class="others" type="button" data-show-progress @click="session.begin">
+        {{ t('Show my progress') }}
+      </button>
+      <RouterLink v-else-if="fresh && hasBackup && !empty" class="others" to="/backup"
         ><svg aria-hidden="true" viewBox="0 0 24 24">
           <path d="M4 10a8 8 0 1 1 1.8 7M4 4v6h6m2-3v5l3 2" /></svg
         >{{ t('I was here before') }}</RouterLink
@@ -339,6 +346,9 @@ async function start(known?: string) {
   max-width: 34ch;
   line-height: 1.55;
   color: #d3e6df;
+}
+.promise span {
+  display: block;
 }
 .actions {
   display: flex;

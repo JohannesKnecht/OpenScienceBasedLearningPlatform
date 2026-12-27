@@ -251,9 +251,6 @@ export function nextLesson(learning: Learning): string | undefined {
   const state = progress.progressState
   const rows = solvedRows(state.solvedUnits)
   const goals = goalsOf(learning)
-  const today = state.dailyLesson?.key
-  if (today && progress.dailyUsed.value && exists(learning, today) &&
-      progress.hasOpened(today) && !progress.isUnitSolved(today)) return today
   const canStart = (key: string) => {
     const id = baseIdOf(learning, key)
     return !id || progress.isLessonUnlocked(id)
