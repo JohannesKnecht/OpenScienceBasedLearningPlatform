@@ -1,0 +1,345 @@
+@import './base.css';
+
+.workspace {
+  min-height: 100svh;
+}
+.workspace-topbar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  min-height: 60px;
+  padding: calc(6px + env(safe-area-inset-top)) clamp(14px, 3.75vw, 46px) 6px;
+  border-bottom: 1px solid var(--color-border);
+  background: #fff;
+  color: var(--color-text-soft);
+  font-size: 14px;
+}
+.workspace-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-right: auto;
+  color: var(--color-heading);
+  font-weight: 680;
+  text-decoration: none;
+}
+.brand-mark {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  font-weight: 720;
+  color: var(--color-accent);
+}
+.workspace-nav {
+  display: flex;
+  gap: 5px;
+  margin-right: auto;
+}
+.workspace-nav a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 13px;
+  color: var(--color-text-soft);
+  text-decoration: none;
+}
+.workspace-nav a:hover {
+  background: var(--color-surface-strong);
+}
+.workspace-nav a.is-active {
+  background: #e2f5eb;
+  color: #125541;
+  font-weight: 700;
+}
+.nav-glyph {
+  flex: none;
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.local-pill {
+  color: var(--color-accent-strong);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  padding: 4px 10px;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.local-pill i {
+  display: inline-block;
+  vertical-align: 2px;
+  margin-right: 4px;
+  background: #729578;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.workspace-content {
+  outline: none;
+  max-width: 1240px;
+  margin: auto;
+  padding: 35px clamp(18px, 3.75vw, 46px) 60px;
+}
+.workspace-notices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 24px;
+  padding: 0 18px calc(12px + env(safe-area-inset-bottom));
+}
+.workspace-notices a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--color-text-soft);
+}
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 99;
+  transform: translateY(-180%);
+  padding: 8px 14px;
+  background: white;
+}
+.skip-link:focus {
+  transform: none;
+}
+.page-title {
+  font-size: clamp(30px, 4vw, 45px);
+  letter-spacing: -0.045em;
+  font-weight: 800;
+  margin: 6px 0 10px;
+}
+.muted {
+  color: var(--color-text-soft);
+}
+.panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.ui-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid var(--color-border);
+  padding: 8px 15px;
+  border-radius: 13px;
+  background: #fff;
+  color: var(--color-heading);
+  font-size: 14px;
+  font-weight: 660;
+  text-align: center;
+  text-decoration: none;
+}
+.ui-button:hover {
+  background: var(--color-surface-subtle);
+}
+.ui-button.primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: white;
+}
+.ui-button.primary:hover {
+  background: var(--color-accent-strong);
+}
+.ui-button:disabled,
+.ui-button.primary:disabled {
+  cursor: default;
+  background: #e9eee9;
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+  box-shadow: none;
+}
+
+@media (min-width: 761px) and (min-height: 541px) {
+  .workspace-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  html:has(.workspace-topbar) {
+    scroll-padding-top: 76px;
+  }
+}
+@media (max-width: 760px), (max-height: 540px) {
+  .workspace-content {
+    padding-top: 24px;
+  }
+}
+/* A phone held sideways is too low for two bars. All of the tabs fit into the first one, and it scrolls away. */
+@media (min-width: 560px) and (max-height: 540px) {
+  .tabbed .workspace-brand {
+    display: none;
+  }
+}
+/* On a phone the tabs lie next to the thumb. */
+@media (max-width: 559px), (max-width: 760px) and (min-height: 541px) {
+  .workspace-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 4px;
+    margin: 0;
+    padding: 5px 8px calc(5px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-border);
+    background: #fffffffa;
+  }
+  .workspace-nav a {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 5px 3px;
+    font-size: 12px;
+    text-align: center;
+  }
+  .tabbed .workspace-content {
+    padding-bottom: calc(91px + env(safe-area-inset-bottom));
+  }
+  .tabbed:not(.focused) .workspace-notices {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  .with-map.tabbed {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+  /* A lesson has no tabs, so there the picture above an answer can stay in sight. */
+  html:has(.tabbed:not(.focused)) {
+    scroll-padding-bottom: calc(85px + env(safe-area-inset-bottom));
+  }
+}
+
+/* A small lesson is the only thing on the page. */
+.workspace.focused .workspace-content {
+  padding-top: 0;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+/* The graph owns the viewport. Its board and lesson details scroll independently. */
+.workspace.with-map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.with-map .workspace-content {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  max-width: none;
+  padding: 0;
+}
+
+.content-status {
+  position: fixed;
+  inset: auto 16px 84px auto;
+  z-index: 30;
+  max-width: 340px;
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 6px 24px #20342b26;
+}
+.content-status[role='status'] {
+  animation: content-status 0.2s 0.25s both;
+}
+/* This line stays, so it stands in the page and covers no button. */
+.content-status[role='note'] {
+  position: static;
+  max-width: none;
+  margin-bottom: 14px;
+  padding: 9px 14px;
+  box-shadow: none;
+  color: var(--color-text-soft);
+  font-size: 14px;
+}
+@keyframes content-status {
+  from {
+    opacity: 0;
+  }
+}
+.study-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  border-bottom: 1px solid var(--color-border);
+  margin: 0 0 17px;
+}
+.study-navigation a {
+  padding: 8px 13px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-text-soft);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  font-weight: 620;
+}
+.study-navigation a[aria-current='page'] {
+  color: var(--color-accent-strong);
+  border-color: var(--color-accent);
+}
+.ui-button {
+  box-shadow: 0 2px 0 #152b221a;
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+}
+.ui-button:active {
+  box-shadow: none;
+  transform: translateY(1px);
+}
+.panel {
+  box-shadow: 0 3px 0 #2338320b;
+}
+/* Words for somebody who listens to the page. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* A new question has just taken the place of another one. A second tap that was meant for the old one lands on this cover and
+   not on an answer that nobody has read yet. */
+.just-asked {
+  position: relative;
+}
+.just-asked::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  visibility: hidden;
+  content: '';
+  animation: cover 0.4s;
+}
+@keyframes cover {
+  0%,
+  99% {
+    visibility: visible;
+  }
+}

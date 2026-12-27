@@ -1,0 +1,111 @@
+import { createHash } from 'node:crypto'
+import { copyFileSync, lstatSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import assert from 'node:assert/strict'
+
+const read = file => readFileSync(file, 'utf8')
+const sum = file => createHash('sha256').update(readFileSync(file)).digest('hex')
+const vendors = new Map([
+  [
+    "@vue/reactivity",
+    [
+      "3.5.48",
+      "LICENSE",
+      "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175"
+    ]
+  ],
+  [
+    "@vue/runtime-core",
+    [
+      "3.5.48",
+      "LICENSE",
+      "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175"
+    ]
+  ],
+  [
+    "@vue/runtime-dom",
+    [
+      "3.5.48",
+      "LICENSE",
+      "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175"
+    ]
+  ],
+  [
+    "@vue/shared",
+    [
+      "3.5.48",
+      "LICENSE",
+      "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175"
+    ]
+  ],
+  [
+    "rolldown",
+    [
+      "1.5.1",
+      "LICENSE",
+      "23ecfff35a5a2e80d92142f75228912c3b1abc4b5a8337a821ff4397e2f9f734"
+    ]
+  ],
+  [
+    "vite",
+    [
+      "8.4.5",
+      "LICENSE.md",
+      "32176de26c02f99a2f1b3e0a7f4c2bdc48b267ca54d08c3c4f95ab8a1376d56d"
+    ]
+  ],
+  [
+    "vue",
+    [
+      "3.5.48",
+      "LICENSE",
+      "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175"
+    ]
+  ],
+  [
+    "vue-router",
+    [
+      "5.7.6",
+      "LICENSE",
+      "91a2845c4db44e7497b514b98634a674c737986ad0db81599307cf733bf850b2"
+    ]
+  ],
+  [
+    "zod",
+    [
+      "4.6.7",
+      "LICENSE",
+      "3f1189b28e3866e0d979968d466b78f813f76827cfdca1fbb124cc0a5c8841f8"
+    ]
+  ]
+])
+const included = [...read('dist/licenses.md').matchAll(/^## (\S+) - (\S+) \((.+)\)$/gm)]
+const expected = [...vendors.keys()].filter(name => !['vue', 'vite', 'rolldown'].includes(name))
+assert.deepEqual(included.map(m => m[1]).sort(), expected.sort(), 'Review changed bundle')
+for (const [, name, version, license] of included) {
+  assert.equal(license, 'MIT')
+  assert.equal(version, vendors.get(name)[0])
+}
+
+const notes = ['# Third-party software notices']
+for (const [name, [version, file, digest]] of vendors) {
+  const path = 'node_modules/' + name + '/'
+  assert.equal(JSON.parse(read(path + 'package.json')).version, version)
+  assert.equal(sum(path + file), digest, 'Unreviewed notice for ' + name)
+  const notice = read(path + file)
+  assert.match(notice, /permission is hereby granted/i)
+  notes.push('## ' + name + ' ' + version, notice.trim())
+}
+writeFileSync('dist/licenses.md', notes.join('\n\n') + '\n')
+for (const name of ['privacy.html', 'offline-worker.js']) {
+  copyFileSync('retire/' + name, 'dist/' + name)
+}
+const html = read('dist/index.html')
+assert.ok(html.includes('Content-Security-Policy') && html.includes('name="osblp-repository-id"'))
+assert.match(html, /src="\/OpenScienceBasedLearningPlatform\/assets\/index-[\w-]+\.js"/)
+for (const path of readdirSync('dist', { recursive: true })) {
+  const info = lstatSync('dist/' + path)
+  if (path === 'assets' && info.isDirectory()) continue
+  assert.ok(info.isFile() && info.nlink === 1 && info.size > 0)
+  assert.match(path, /^(?:assets\/[\w.-]+\.(?:js|css|svg)|(?:index|privacy)\.html|licenses\.md|offline-worker\.js)$/)
+}
+console.log('Verified paths and license texts for', vendors.size, 'software packages')
