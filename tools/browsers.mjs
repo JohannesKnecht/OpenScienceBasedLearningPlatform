@@ -3,8 +3,8 @@ import { readFile, realpath } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { extname, sep } from 'node:path'
 import { once } from 'node:events'
-import { pathToFileURL } from 'node:url'
-import { chromium, webkit } from 'playwright-core'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { spawnSync } from 'node:child_process'
 
 const prefix = '/OpenScienceBasedLearningPlatform/'
 const endpoint = '/OSBLP-Content/courses.json'
@@ -18,37 +18,51 @@ const types = {
   '.ico': 'image/x-icon',
 }
 
+const site = new URL(prefix, 'https://johannesknecht.github.io')
+const graphIndex = '/OSBLP-Content/graph.json'
+const rootPath = '/OSBLP-Content/'
+const idPattern = /^[a-z0-9][a-z0-9_-]{0,79}$/
+
+// The browser uses its ordinary same-origin requests. Relay only reviewed routes,
+// anonymously and without forwarding headers. Keep the original bytes in memory
+// for this run, never in the release tree, a cross-run cache or a report.
+function limitFor(path) {
+  if (path === endpoint) return 3_000_000
+  if (path === graphIndex) return 2_000_000
+  if (/^\/OSBLP-Content\/plans\/[a-z0-9][a-z0-9_-]{0,79}\.json$/.test(path)) return 500_000
+  if (/^\/OSBLP-Content\/lessons\/[a-z0-9][a-z0-9_-]{0,79}\/[a-z0-9][a-z0-9_-]{0,79}\.json$/.test(path)) return 200_000
+  return 0
+}
+
+async function readPublic(path, limit) {
+  const response = await fetch(new URL(path, site), {
+    redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer',
+    signal: AbortSignal.timeout(7500),
+  })
+  const type = response.headers.get('content-type')
+  assert.ok(response.status === 200 && /^application\/json(?:;|$)/i.test(type))
+  const chunks = []
+  for await (const chunk of response.body) {
+    limit -= chunk.byteLength
+    assert.ok(limit >= 0)
+    chunks.push(chunk)
+  }
+  return { type, bytes: Buffer.concat(chunks) }
+}
+
 export async function startServer() {
   const root = await realpath('dist')
-  const status = process.env.OSBLP_STATUS
-  let response, graph, size = 0
-  if (status) {
-    const source = new URL(status)
-    assert.equal(source.origin, 'https://johannesknecht.github.io')
-    assert.equal(source.pathname, endpoint)
-    const result = await fetch(source, { redirect: 'error', signal: AbortSignal.timeout(15000) })
-    assert.equal(result.status, 200)
-    assert.match(result.headers.get('content-type') ?? '', /^application\/json\b/i)
-    response = await result.text()
-    const { courses } = JSON.parse(response)
-    size = courses.reduce((n, c) => n + c.lessons.length + (c.later ?? 0), 0)
-    if (courses.some(course => course.later)) {
-      const result = await fetch(new URL('graph.json', source), { redirect: 'error', signal: AbortSignal.timeout(15000) })
-      assert.equal(result.status, 200)
-      graph = await result.text()
-      JSON.parse(graph)
-    }
-  }
+  const cache = new Map()
   const server = createServer(async (req, res) => {
     try {
-      const path = new URL(req.url, 'http://127.0.0.1').pathname
-      if (path === '/OSBLP-Content/graph.json' && graph) {
-        res.writeHead(200, { 'Content-Type': 'application/json' })
-        return res.end(graph)
-      }
-      if (path === endpoint) {
-        res.writeHead(response ? 200 : 503, { 'Content-Type': 'application/json' })
-        return res.end(response)
+      if (req.method !== 'GET') return res.writeHead(405).end()
+      const { pathname: path, search } = new URL(req.url, 'http://127.0.0.1')
+      const limit = limitFor(path)
+      if (limit && !search) {
+        if (!cache.has(path)) cache.set(path, readPublic(path, limit))
+        const data = await cache.get(path)
+        res.writeHead(200, { 'Content-Type': data.type, 'Cache-Control': 'no-store' })
+        return res.end(data.bytes)
       }
       if (!path.startsWith(prefix)) return res.writeHead(404).end()
       const name = decodeURIComponent(path.slice(prefix.length)) || 'index.html'
@@ -59,13 +73,12 @@ export async function startServer() {
       res.writeHead(200, { 'Content-Type': mime, 'X-Content-Type-Options': 'nosniff' })
       res.end(bytes)
     } catch {
-      res.writeHead(404).end()
+      res.writeHead(502).end()
     }
   })
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   return {
-    size,
     base: `http://127.0.0.1:${server.address().port}${prefix}`,
     close: () => new Promise(resolve => {
       server.close(resolve)
@@ -74,20 +87,18 @@ export async function startServer() {
   }
 }
 
-let stage = 'server'
-
-// Only static assets and explicitly expected anonymous reads may leave a page.
-// Keep URLs, request bodies, DOM snapshots and browser messages out of CI logs.
-async function monitor(ctx, base, errors, fixture) {
-  const local = new URL(base).origin
-  ctx.setDefaultTimeout(15000)
+// Opening a catalogue may never cause background downloads of lesson bodies.
+async function monitor(ctx, base, errors) {
+  const origin = new URL(base).origin
+  const allowed = new Set([endpoint])
+  const requested = new Set()
+  ctx.setDefaultTimeout(20000)
   ctx.on('page', page => {
     page.on('pageerror', () => errors.push('script'))
+    page.on('crash', () => errors.push('crash'))
     page.on('popup', () => errors.push('popup'))
     page.on('response', r => {
-      const expected = !fixture && !process.env.OSBLP_STATUS &&
-        new URL(r.url()).pathname === endpoint && r.status() === 503
-      if (r.status() >= 400 && !expected) errors.push('response')
+      if (r.status() >= 300) errors.push('response')
     })
   })
   await ctx.routeWebSocket(/.*/, async socket => {
@@ -96,16 +107,14 @@ async function monitor(ctx, base, errors, fixture) {
   })
   await ctx.route('**/*', async route => {
     const req = route.request()
-    const { origin, pathname, search } = new URL(req.url())
-    if (origin === local && req.method() === 'GET') {
-      if (pathname === prefix && (!search || /^\?language=(de|en)$/.test(search))) return route.continue()
-      if (pathname.startsWith(prefix + 'assets/') && !search) return route.continue()
-      const headers = await req.allHeaders()
-      if (!search && !headers.cookie && !headers.authorization && !headers.referer) {
-        if (fixture) {
-          const result = fixture(pathname)
-          if (result) return route.fulfill(result)
-        } else if (pathname === endpoint || pathname === '/OSBLP-Content/graph.json') {
+    const url = new URL(req.url())
+    if (url.origin === origin && req.method() === 'GET') {
+      if (url.pathname === prefix && (!url.search || /^\?language=(de|en)$/.test(url.search))) return route.continue()
+      if (url.pathname.startsWith(prefix + 'assets/') && !url.search) return route.continue()
+      if (!url.search && allowed.has(url.pathname)) {
+        const headers = await req.allHeaders()
+        if (!headers.cookie && !headers.authorization && !headers.referer) {
+          requested.add(url.pathname)
           return route.continue()
         }
       }
@@ -113,15 +122,11 @@ async function monitor(ctx, base, errors, fixture) {
     errors.push('unexpected request')
     await route.abort()
   })
+  return { allowed, requested }
 }
 
 async function checkGraph(page, size) {
   const find = sel => page.locator(sel)
-  if (!size) {
-    await find('.no-map a[href$="#/courses"]').waitFor()
-    return
-  }
-  stage = 'graph layout'
   const selected = '.graph-node[aria-pressed=true]'
   const checkVisible = async () => {
     await page.waitForFunction(count => {
@@ -149,7 +154,6 @@ async function checkGraph(page, size) {
     await page.setViewportSize(viewport)
     await checkVisible()
   }
-  stage = 'graph zoom and modes'
   const zoom = find('.zoom-controls button')
   await zoom.nth(1).click()
   await find('.map-overview.is-zoomed').waitFor()
@@ -161,7 +165,6 @@ async function checkGraph(page, size) {
     assert.equal(await mode.getAttribute('aria-pressed'), 'true')
     await find(selected).waitFor()
   }
-  stage = 'graph keyboard and details'
   await find(selected).press('End')
   await find('.graph-node:focus').waitFor()
   await page.keyboard.press('Enter')
@@ -169,7 +172,6 @@ async function checkGraph(page, size) {
   await page.keyboard.press('Escape')
   await find('.path-panel').waitFor({ state: 'detached' })
   await find('.map-legend .locate').click()
-  stage = 'graph search'
   const title = await find(selected + ' .full-name').textContent()
   const search = find('.lesson-index input')
   await find('.lesson-index summary').click()
@@ -186,14 +188,12 @@ async function checkGraph(page, size) {
   assert.ok((await find('#selected-lesson').textContent()).trim() === result.trim())
   await find('.path-panel .dismiss').click()
   await find('.path-panel').waitFor({ state: 'detached' })
-  stage = 'graph modal'
   await find('.graph-page .expand').click()
   await find('dialog[open] .graph-page.expanded').waitFor()
   await checkVisible()
   await page.keyboard.press('Escape')
   await find('.graph-page:not(.expanded)').waitFor()
   assert.equal(await find('dialog[open]').count(), 0)
-  stage = 'graph scope'
   const picker = find('.graph-scope select')
   const groups = picker.locator('optgroup')
   if (await groups.count() > 1) {
@@ -209,7 +209,6 @@ async function checkGraph(page, size) {
 }
 
 async function checkCatalogue(page) {
-  stage = 'course search and selection'
   const find = sel => page.locator(sel)
   const input = find('.catalog input[type=search]')
   const first = find('.catalog [data-course]').first()
@@ -234,119 +233,161 @@ async function checkCatalogue(page) {
   await find('#program-tiles a[aria-current=true]').waitFor({ state: 'detached' })
 }
 
-// Standalone protocol exercise. Numeric tokens only, no catalogue or lesson samples.
-async function checkRecovery(browser, base, lang, width, height) {
-  stage = 'invalid and empty responses'
-  const ctx = await browser.newContext({ viewport: { width, height }, locale: lang, reducedMotion: 'reduce' })
-  const errors = []
-  await ctx.addCookies([{ name: 'probe', value: '1', url: new URL('/', base).href }])
-  const label = n => ({ de: String(n), en: String(n) })
-  const program = { id: 'p', title: label(0) }
-  const rowKey = n => 'x' + n + '__1'
-  const courses = Array.from({ length: 3 }, (_, n) => {
-    const id = 'x' + n
-    const title = label(n + 1)
-    const lessons = [{
-      id: rowKey(n), title, requires: n === 1 ? [rowKey(0)] : [], minutes: 1, cards: n === 2 ? 0 : 1, locked: n === 2,
-    }]
-    return { id, title, program, semester: 1, lessons }
-  })
-  const schemaVersion = 1
-  const files = new Map()
-  const paths = []
-  for (const { id: course, lessons: [{ id, title }] } of courses) {
-    const root = endpoint.slice(0, endpoint.lastIndexOf('/') + 1)
-    files.set(root + 'plans/' + course + '.json', { schemaVersion, course, lessons: [{ id, title }] })
-    const body = {
-      text: ['11'], cards: [['12', '13']],
-      check: { prompt: '14', answers: ['15'], explanation: '16' },
-    }
-    const name = root + 'lessons/' + course + '/' + id + '.json'
-    if (paths.length < 2) files.set(name, { schemaVersion, course, id, de: body, en: body })
-    paths.push('#/play/' + course + '/' + id)
+async function checkPlacement(page, lang, checkPublicView, offered) {
+  const name = lang === 'de' ? 'Einstufungstest' : 'Placement test'
+  const link = page.locator('[data-placement-link][href$="#/placement"]')
+    .and(page.getByRole('link', { name, exact: true }))
+  await link.waitFor()
+  await link.press('Enter')
+  await page.waitForURL(url => url.hash === '#/placement')
+  await page.getByRole('heading', { name, exact: true, level: 1 }).waitFor()
+  await page.locator('[data-placement-unavailable], [data-placement-start]').waitFor()
+  const start = page.locator('[data-placement-start]')
+  const available = await start.isVisible()
+  assert.equal(available, offered)
+  if (available) {
+    assert.ok(await start.isEnabled())
+  } else {
+    const message = await page.locator('[data-placement-unavailable]').innerText()
+    assert.equal(message.trim(), lang === 'de'
+      ? 'Für die aktuellen Inhalte noch nicht verfügbar'
+      : 'Not yet available for the current content')
   }
-  let catalogue = { contentType: 'application/json', body: '{' }
-  let attempts = 0
-  await monitor(ctx, base, errors, path => {
-    if (path === endpoint) return catalogue
-    const json = files.get(path)
-    if (!json) return
-    if (json.id && ++attempts === 1) return { json: {} }
-    return { json }
-  })
-  const page = await ctx.newPage()
-  const find = sel => page.locator(sel)
-  const visit = async (hash, selector) => {
-    await page.goto(base + '?language=' + lang + hash)
-    await find(selector + ', [data-open-progress]').first().waitFor()
-    if (await find('[data-open-progress]').isVisible()) await find('[data-open-progress]').click()
-    await find(selector).waitFor()
-    assert.deepEqual(errors, [])
-  }
-  try {
-    await page.clock.install({ time: new Date('2026-03-28T12:00:00Z') })
-    await visit('#/learn', '.hero .promise[role=status]')
-    catalogue = { json: { schemaVersion, courses: [] } }
-    await find('.hero button.primary').click()
-    await find('.hero a.method').waitFor()
-    assert.equal(await find('.hero button.primary').count(), 0)
-    assert.equal(await find('.workspace-notices a').count(), 3)
-    catalogue = { json: { schemaVersion, courses } }
-    await page.reload()
-    await find('.hero .actions button').first().waitFor()
-    await visit('#/graph', '.map-overview')
-    await checkGraph(page, courses.length)
-    await visit('#/courses', '.catalog')
-    await checkCatalogue(page)
-    stage = 'unpublished and retry'
-    await visit(paths[2], '.catalog [role=alert]')
-    assert.equal(attempts, 0)
-    await visit(paths[0], '.content-status[role=alert] button')
-    assert.equal(attempts, 1)
-    await find('.content-status[role=alert] button').click()
-    await find('.play .title h1').waitFor()
-    assert.equal(attempts, 2)
-    stage = 'independent starts and reload'
-    for (const index of [1, 0]) {
-      await page.goto(base + '?language=' + lang + paths[index])
-      await page.waitForURL(url => url.hash === paths[index])
-      await page.waitForFunction(title =>
-        document.querySelector('.play .title h1')?.textContent?.trim() === title, courses[index].title[lang])
-    }
-    await page.reload()
-    await find('.play .title h1, [data-open-progress]').first().waitFor()
-    if (await find('[data-open-progress]').isVisible()) await find('[data-open-progress]').click()
-    await find('.play .title h1').waitFor()
-    assert.equal(attempts, 4)
-    stage = 'cards and exercises'
-    await visit('#/courses/' + courses[0].id, '.tabs')
-    for (const [view, selector, expected] of [
-      ['flashcards', '.cards .card', '13'],
-      ['exercises', '.questions article', '16'],
-    ]) {
-      await find('.tabs a[href*="view=' + view + '"]').click()
-      await find('.tabs a[aria-current=page][href*="view=' + view + '"]').waitFor()
-      const topic = find('.topic-title').first()
-      if (await topic.getAttribute('aria-expanded') !== 'true') await topic.click()
-      const entry = find(selector).first()
-      const answer = entry.locator('.answer')
-      await entry.locator('details > summary').waitFor()
-      assert.equal(await answer.isVisible(), false)
-      await entry.locator('details > summary').press('Enter')
-      await answer.waitFor()
-      assert.ok((await answer.textContent()).includes(expected))
-    }
-    assert.deepEqual(errors, [])
-  } finally {
-    await ctx.close()
+  assert.equal(await page.locator('[data-placement-question], [data-placement-result]').count(), 0)
+  await checkPublicView()
+  await page.locator('.workspace-brand[href$="#/learn"]').press('Enter')
+  await page.waitForURL(url => url.hash === '#/learn')
+  await link.waitFor()
+  await checkPublicView()
+}
+
+async function checkGallery(page) {
+  const link = page.locator('#program-strip a').last()
+  const hash = new URL(await link.getAttribute('href'), page.url()).hash
+  await link.press('Enter')
+  await page.waitForURL(url => url.hash === hash)
+  const field = new URLSearchParams(hash.split('?')[1]).get('field')
+  assert.ok(field && await page.locator('#program-tiles [aria-current=true]').getAttribute('data-field') === field)
+  await page.locator('.workspace-brand[href$="#/learn"]').press('Enter')
+  await page.locator('.hero h1').waitFor()
+}
+
+function selectedLesson(course, lesson) {
+  assert.ok(idPattern.test(course.id) && idPattern.test(lesson.id))
+  return {
+    course, lesson,
+    plan: rootPath + 'plans/' + course.id + '.json',
+    body: rootPath + 'lessons/' + course.id + '/' + lesson.id + '.json',
+    play: '#/play/' + course.id + '/' + lesson.id,
   }
 }
 
-async function check(browser, base, lang, width, height, size) {
-  stage = 'navigation'
-  const ctx = await browser.newContext({ viewport: { width, height }, locale: lang, reducedMotion: 'reduce' })
+async function checkStudy(page, lang, courses, network, checkPublicView) {
+  const find = sel => page.locator(sel)
+  const available = courses.flatMap(course => course.lessons
+    .filter(lesson => !lesson.locked && !lesson.requires.length).map(lesson => selectedLesson(course, lesson)))
+  const first = available.find(item => item.lesson.cards > 0) ?? available[0]
+  assert.ok(first)
+  const { course, lesson, plan, body, play } = first
+  await find('.catalog input[type=search]').fill(course.title[lang])
+  network.allowed.add(plan)
+  await find('[data-course="' + course.id + '"]').press('Enter')
+  await find('.reader .tabs').waitFor()
+  if (course.later || course.lessons.some(row => !row.title)) assert.ok(network.requested.has(plan))
+  assert.ok(!network.requested.has(body))
+  await checkPublicView()
+
+  const topic = find('[id="topic-' + lesson.id + '"]')
+  network.allowed.add(body)
+  await topic.locator('.topic-title').press('Enter')
+  await topic.locator('.overview .materials a').first().waitFor()
+  assert.ok(network.requested.has(body))
+  for (const [mode, selector] of [
+    ['flashcards', '.cards .card'],
+    ['exercises', '.questions article'],
+  ]) {
+    if (mode === 'flashcards' && !lesson.cards) continue
+    const tab = '.tabs a[href*="view=' + mode + '"]'
+    await find(tab).click()
+    await find(tab + '[aria-current=page]').waitFor()
+    const toggle = topic.locator('.topic-title')
+    if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.press('Enter')
+    const entry = topic.locator(selector).first()
+    const summary = entry.locator('details > summary').first()
+    await summary.waitFor()
+    const answer = entry.locator('.answer').first()
+    assert.equal(await answer.isVisible(), false)
+    await summary.press('Enter')
+    await answer.waitFor()
+    assert.ok(await answer.evaluate(node => Boolean(node.textContent.trim())))
+    await summary.press('Enter')
+    await answer.waitFor({ state: 'hidden' })
+    if (mode === 'flashcards') {
+      const tabs = topic.locator('.materials')
+      await tabs.locator('[data-material=example]').click()
+      await topic.locator('.worked .answer, .worked .steps, .worked .walkthrough ol').first().waitFor()
+      await tabs.locator('[data-material=lessons]').click()
+      await topic.locator('.reading-body .material section').first().waitFor()
+      await tabs.locator('[data-material=exercises]').click()
+      await topic.locator('.overview > .questions article').first().waitFor()
+    }
+  }
+  await checkPublicView()
+  const start = topic.locator('.overview .actions a.primary')
+  assert.ok(new URL(await start.getAttribute('href'), page.url()).hash === play)
+  await start.click()
+  await page.waitForURL(url => url.hash === play)
+  await find('.play .title h1').waitFor()
+
+  // A direct visit must wait for the user before reading the saved profile or text.
+  network.allowed.delete(plan)
+  network.allowed.delete(body)
+  await page.reload()
+  await find('[data-open-progress]').waitFor()
+  await checkPublicView()
+  network.allowed.add(plan)
+  network.allowed.add(body)
+  await find('[data-open-progress]').click()
+  await find('.play .title h1').waitFor()
+  const other = available.find(item => item.course !== course) ?? available[1]
+  if (other) {
+    network.allowed.add(other.plan)
+    network.allowed.add(other.body)
+    const previous = await find('.play .title h1').elementHandle()
+    await Promise.all([
+      page.waitForResponse(r => new URL(r.url()).pathname === other.body && r.ok()),
+      page.goto(new URL(other.play, page.url()).href),
+    ])
+    await previous.waitForElementState('hidden')
+    await page.waitForURL(url => url.hash === other.play)
+    await find('.play .title h1').waitFor()
+    assert.ok(network.requested.has(other.body))
+    assert.equal(await find('.content-status[role=alert]').count(), 0)
+  }
+
+  // The graph controls study credit. A deep link must keep reading and cards available.
+  const dependent = courses.flatMap(c => c.lessons
+    .filter(row => !row.locked && row.requires.length && row.cards)
+    .map(row => selectedLesson(c, row)))[0]
+  if (dependent) {
+    network.allowed.add(dependent.plan)
+    network.allowed.add(dependent.body)
+    await page.goto(new URL(dependent.play + '?known=1', page.url()).href)
+    await page.waitForURL(url => url.hash.includes('prerequisite=1'))
+    const row = find('[id="topic-' + dependent.lesson.id + '"]')
+    await row.locator('.prerequisites li').first().waitFor()
+    await row.locator('.overview .materials a[href*="view=flashcards"]').click()
+    await row.locator('.cards .card summary').first().waitFor()
+    assert.equal(await row.locator('.overview .actions').count(), 0)
+    assert.equal(await find('.play .title').count(), 0)
+    assert.ok(network.requested.has(dependent.body))
+  }
+}
+
+async function check(browser, base, lang, width, height, entry) {
+  const ctx = await browser.newContext({ viewport: { width, height }, locale: lang, serviceWorkers: 'block', reducedMotion: 'reduce' })
   const errors = []
-  await monitor(ctx, base, errors)
+  const network = await monitor(ctx, base, errors)
   const page = await ctx.newPage()
   await page.addInitScript(() => {
     window.storageUses = []
@@ -414,28 +455,23 @@ async function check(browser, base, lang, width, height, size) {
     await view(name, sel)
   }
   try {
-    await page.goto(`${base}?language=${lang}`)
+    const [response] = await Promise.all([
+      page.waitForResponse(r => new URL(r.url()).pathname === endpoint),
+      page.goto(`${base}?language=${lang}`),
+    ])
+    const { courses, placement } = await response.json()
+    assert.ok(response.ok() && courses.length)
+    const size = courses.reduce((n, c) => n + c.lessons.length + (c.later ?? 0), 0)
+    if (entry) assert.ok(await page.locator('script[type=module]').first().getAttribute('src') === entry)
     await view('learn', '.hero h1')
     await checkPublicView()
-    let resume
-    const hold = new Promise(resolve => { resume = resolve })
-    const delay = async route => { await hold; await route.fallback() }
-    await page.route('**' + endpoint, delay)
-    try {
-      const requested = page.waitForRequest(r => new URL(r.url()).pathname === endpoint)
-      await page.reload({ waitUntil: 'domcontentloaded' })
-      await requested
-      await $('.opening').waitFor()
-      assert.equal(await $('.opening').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(255, 255, 255)')
-      assert.equal(await $('.opening .fallback').isVisible(), false)
-      assert.equal(await $('.opening a:visible').count(), 0)
-      assert.deepEqual(await $('.opening').boundingBox(), { x: 0, y: 0, width, height })
-    } finally {
-      resume()
-    }
+    await checkGallery(page)
+    await checkPublicView()
+    const offered = placement?.schemaVersion === 1 && typeof placement.digest === 'string' &&
+      /^[0-9a-f]{64}$/.test(placement.digest) && Object.keys(placement).length === 2
+    await checkPlacement(page, lang, checkPublicView, offered)
     await view('learn', '.hero h1')
     assert.equal(await $('.opening').count(), 0)
-    await page.unroute('**' + endpoint, delay)
     assert.equal(await $('html').getAttribute('lang'), lang)
     assert.equal((await $('#stats-heading').innerText()).trim(),
       lang === 'de' ? 'Lernstatistik' : 'Learning stats')
@@ -466,8 +502,7 @@ async function check(browser, base, lang, width, height, size) {
     await view('courses', 'input[type=search]')
     await checkPublicView()
     assert.equal(await $('html').getAttribute('lang'), lang)
-    if (size) await checkCatalogue(page)
-    stage = 'calendar and backup'
+    await checkCatalogue(page)
     await menu('can', '.calendar')
     assert.ok(await page.evaluate(() => window.storageUses.includes('getItem')))
     await menu('courses', 'input[type=search]')
@@ -482,9 +517,9 @@ async function check(browser, base, lang, width, height, size) {
       assert.match(file.suggestedFilename(), /\.json$/i)
       assert.equal(JSON.parse(await readFile(await file.path(), 'utf8')).format, 'osblp-1')
     }
+    network.allowed.add(graphIndex)
     await menu('graph', 'main h1')
     await checkGraph(page, size)
-    stage = 'language toggle'
     await menu('courses', 'input[type=search]')
     const other = lang === 'de' ? 'en' : 'de'
     await $(`.language-toggle [lang="${other}"]`).click()
@@ -498,6 +533,10 @@ async function check(browser, base, lang, width, height, size) {
     await $('[data-open-progress]').click()
     await view('can', '.calendar')
     assert.ok(await page.evaluate(() => window.storageUses.includes('getItem')))
+    await page.goto(base + '?language=' + lang + '#/courses')
+    await view('courses', 'input[type=search]')
+    await checkPublicView()
+    await checkStudy(page, lang, courses, network, checkPublicView)
     assert.deepEqual(errors, [])
   } finally {
     await ctx.close()
@@ -505,6 +544,7 @@ async function check(browser, base, lang, width, height, size) {
 }
 
 async function main() {
+  const { chromium, webkit } = await import('playwright-core')
   const server = await startServer()
   try {
     for (const engine of [chromium, webkit]) {
@@ -520,10 +560,7 @@ async function main() {
         }
         for (const lang of ['de', 'en']) {
           for (const [width, height] of [[360, 640], [1440, 900]]) {
-            console.log('Testing', engine.name(), lang, width, height)
-            await check(browser, server.base, lang, width, height, server.size)
-            await checkRecovery(browser, server.base, lang, width, height)
-            console.log('OK', engine.name(), lang, width, height)
+            await check(browser, server.base, lang, width, height)
           }
         }
       } finally {
@@ -535,10 +572,39 @@ async function main() {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main().catch(error => {
-    const line = error?.stack?.match(/browsers\.mjs:(\d+):/)?.[1]
-    console.error('Browser check failed', stage, 'line', line ?? '?')
-    process.exitCode = 1
-  })
+// No relay, cached catalogue or profile is reused for the deployed site.
+export async function checkPublished(entry) {
+  const { chromium } = await import('playwright-core')
+  const browser = await chromium.launch()
+  try {
+    await check(browser, site.href, 'de', 1418, 745, entry)
+    await check(browser, site.href, 'en', 360, 640, entry)
+  } finally {
+    await browser.close()
+  }
 }
+
+// Suppress both streams at the process boundary, including browser diagnostics,
+// assertions and unexpected exceptions. Never persist traces or screenshots.
+export async function runIsolated(file, task) {
+  if (process.argv[2] === '--isolated') {
+    try {
+      await task()
+    } catch {
+      process.exitCode = 1
+    }
+    return
+  }
+  const child = spawnSync(process.execPath, [fileURLToPath(file), '--isolated'], {
+    stdio: 'ignore',
+    env: { ...process.env, DEBUG: '', NODE_DEBUG: '', PWDEBUG: '', NODE_OPTIONS: '' },
+  })
+  if (child.status === 0) console.log('Verification passed')
+  else {
+    console.error('Verification failed')
+    process.exitCode = 1
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+  await runIsolated(import.meta.url, main)

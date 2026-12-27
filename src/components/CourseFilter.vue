@@ -4,12 +4,20 @@ import { MANY } from '../lib/coursePlace'
 import { t } from '../lib/language'
 
 const query = defineModel<string>({ required: true })
-const props = defineProps<{ mode: string; matches: number; allOpen: boolean; outlineOnly?: boolean }>()
+const props = defineProps<{
+  mode: string
+  matches: number
+  allOpen: boolean
+  outlineOnly?: boolean
+  titleOnly?: boolean
+}>()
 defineEmits<{ toggle: [] }>()
 const label = computed(
   () =>
-    ({ exercises: t('Search exercises'), flashcards: t('Search flashcards') })[props.mode] ??
-    t('Search lessons'),
+    props.titleOnly
+      ? t('Search lesson titles')
+      : ({ exercises: t('Search exercises'), flashcards: t('Search flashcards') })[props.mode] ??
+        t('Search lessons'),
 )
 </script>
 <template>
@@ -19,7 +27,7 @@ const label = computed(
       type="search"
       autocomplete="off"
       :spellcheck="false"
-      :placeholder="matches && matches <= MANY ? t('Search') : label"
+      :placeholder="!titleOnly && matches && matches <= MANY ? t('Search') : label"
       :aria-label="label"
     />
     <button

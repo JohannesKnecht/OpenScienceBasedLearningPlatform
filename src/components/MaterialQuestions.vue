@@ -9,7 +9,7 @@ import LessonFigure from './LessonFigure.vue'
 import LessonQuestion from './LessonQuestion.vue'
 import StudyText from './StudyText.vue'
 
-defineProps<{ questions: Array<{ label: string; item: AssessmentItem }> }>()
+defineProps<{ showSolution?: boolean; questions: Array<{ label: string; item: AssessmentItem }> }>()
 const id = useId()
 
 const arrived = ({ item }: { item: AssessmentItem }) => item.type !== 'problem' || !!item.question
@@ -97,7 +97,7 @@ function solved(question: Question): Question {
         </component>
       </template>
 
-      <details>
+      <details :open="showSolution">
         <summary :aria-describedby="`${id}-${index}`">
           <span class="show">{{ t('Show answer') }}</span>
           <span class="hide">{{ t('Hide answer') }}</span>

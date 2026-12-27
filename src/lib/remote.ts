@@ -3,6 +3,7 @@ import { z } from 'zod'
 import type { Assessment, CurriculumDocument, Lesson, Track } from '../runtime/model'
 import type { Flashcard } from './flashcardEngine'
 import { language, t } from './language'
+import type { Placement } from './placement'
 
 const root = '/OSBLP-Content/'
 const id = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,79}$/).refine(v => !(v in Object.prototype) && v !== 'module')
@@ -62,7 +63,11 @@ function readArt(value: unknown) {
 const index = z.strictObject({
   schemaVersion: version,
   art: z.unknown().optional(),
+  placement: z.unknown().optional(),
   courses: list(z.unknown(), 1500),
+})
+const placementDescriptor = z.strictObject({
+  schemaVersion: version, digest: z.string().regex(/^[0-9a-f]{64}$/),
 })
 const courseSchema = z.strictObject({
   id, title, program, semester: term,
@@ -77,7 +82,7 @@ const outline = z.strictObject({
   lessons: list(z.strictObject({ id, title }), 1000, 1),
   later: list(z.strictObject({ id, title }), 2000).optional(),
 })
-async function read(path: string, limit: number): Promise<unknown> {
+async function read(path: string, limit: number, digest?: string): Promise<unknown> {
   const stop = new AbortController()
   const timer = setTimeout(() => stop.abort(), 8000)
   try {
@@ -90,14 +95,29 @@ async function read(path: string, limit: number): Promise<unknown> {
         Number(response.headers.get('content-length')) > limit) throw Error()
     const reader = response.body.getReader()
     const decoder = new TextDecoder('utf-8', { fatal: true })
+    // Keep exact bytes only when the catalogue pins a file to a digest.
+    const bytes = digest ? new Uint8Array(limit) : undefined
+    let length = 0
     let raw = ''
     while (true) {
       const { value, done } = await reader.read()
-      if (done) return JSON.parse(raw + decoder.decode())
-      limit -= value.byteLength
-      if (limit < 0) { await reader.cancel(); throw Error() }
-      raw += decoder.decode(value, { stream: true })
+      if (done) break
+      if (length + value.byteLength > limit) { await reader.cancel(); throw Error() }
+      if (bytes) bytes.set(value, length)
+      else raw += decoder.decode(value, { stream: true })
+      length += value.byteLength
     }
+    if (bytes) {
+      const file = bytes.subarray(0, length)
+      const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', file))
+      if (Array.from(hash, byte => byte.toString(16).padStart(2, '0')).join('') !== digest) throw Error()
+      return JSON.parse(decoder.decode(file))
+    }
+    return JSON.parse(raw + decoder.decode())
+  } catch (error) {
+    // Stop reading immediately on rejected headers or invalid streaming UTF-8.
+    stop.abort()
+    throw error
   } finally {
     clearTimeout(timer)
   }
@@ -108,6 +128,9 @@ export const readGraph = () => read('graph.json', 2_000_000)
 
 function build(input: unknown) {
   const parsed = index.parse(input)
+  // An absent or invalid optional test must never disable the catalogue.
+  const descriptor = placementDescriptor.safeParse(parsed.placement)
+  const placementDigest = descriptor.success ? descriptor.data.digest : undefined
   const curriculum: CurriculumDocument = {
     metadata: { projectName: 'Open Science Based Learning Platform', defaultLocale: language },
     schemaVersion: '1', courses: [], tracks: [], lessons: [], modules: [], skills: [],
@@ -207,7 +230,7 @@ function build(input: unknown) {
   for (const course of curriculum.courses) {
     if (course.foundations?.some(cid => !byCourse.has(cid) || cid === course.id)) throw Error()
   }
-  return { curriculum, plans, needsPlan, rows, cards, untranslated, byCourse, art: readArt(parsed.art) }
+  return { curriculum, plans, needsPlan, rows, cards, untranslated, byCourse, art: readArt(parsed.art), placementDigest }
 }
 
 export async function connect() {
@@ -219,14 +242,27 @@ export async function connect() {
     unavailable = true
     data = build({ schemaVersion: 1, courses: [] })
   }
-  const { curriculum, plans, needsPlan, rows, cards, untranslated, byCourse } = data
+  const { curriculum, plans, needsPlan, rows, cards, untranslated, byCourse, placementDigest } = data
   const state = shallowReactive({ waiting: false, failed: false, loaded: 0, retryPath: '', readOnly: false, unavailable })
   const requests = new Map<string, Promise<void>>()
   let open = 0
-  let allowed: (id: string) => boolean = () => false
-  const canOpen = (key: string) => {
-    const entry = rows.get(key)
-    return !!entry && entry.row.metadata.status !== 'unpublished' && allowed(entry.row.id)
+  // Reading published material does not require opening the learner's profile.
+  const canOpen = (key: string) => rows.get(key)?.row.metadata.status === 'ready'
+
+  let attempt = 0
+  let accepts: ((ids: readonly string[]) => boolean) | undefined
+  async function loadPlacement(): Promise<Placement> {
+    if (!placementDigest) throw Error()
+    const request = ++attempt
+    accepts = undefined
+    const [{ parsePlacement, acceptsPlacement }, input] = await Promise.all([
+      import('./placement.ts'), read('placement.json', 500_000, placementDigest),
+    ])
+    if (request !== attempt) throw Error()
+    const published = new Set(curriculum.lessons.filter(row => row.metadata.status === 'ready').map(row => row.id))
+    const test = parsePlacement(input, published, language)
+    accepts = ids => acceptsPlacement(test, ids)
+    return test
   }
 
   async function fetchOne(key: string) {
@@ -289,9 +325,10 @@ export async function connect() {
   return {
     curriculum, cards, untranslated,
     loader: {
-      state, load, canOpen,
+      state, load, canOpen, loadPlacement,
+      get placementDigest() { return placementDigest },
+      acceptsPlacement: (ids: readonly string[]) => accepts?.(ids) ?? false,
       drawing: (subject: string) => data.art.get(subject),
-      bind(check: typeof allowed) { allowed = check },
       retry() { location.reload() },
       leave() { state.failed = false },
     },

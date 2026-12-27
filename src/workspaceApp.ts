@@ -1,8 +1,8 @@
 import { createApp } from 'vue'
-import { createWebHashHistory, type RouterHistory } from 'vue-router'
+import { createWebHashHistory, type RouteLocationNormalized, type RouterHistory } from 'vue-router'
 import App from './App.vue'
 import { courseOf } from './lib/goals'
-import { textsOf } from './lib/round'
+import { textsOf, wayBack } from './lib/round'
 import { rowKey } from './lib/smallLessons'
 import {
   createLearningWorkspace,
@@ -18,7 +18,21 @@ export function createLearningApp(
   const workspace = createLearningWorkspace(options)
   const router = createLearningRouter(history)
   const { progress, catalog, content } = workspace
-  content?.bind(progress.isLessonUnlocked)
+  function studyRedirect(to: RouteLocationNormalized) {
+    if (!content || (to.name !== 'play' && to.name !== 'again')) return
+    const row = String(to.params.row)
+    const courseId = String(to.params.course)
+    if (to.params.step || catalog.getLessonModule(row)?.courseId !== courseId)
+      return { name: 'courses', query: { locked: '1' }, replace: true }
+    if (!content.canOpen(courseId + ':' + row))
+      return { name: 'courses', query: { locked: 'unpublished' }, replace: true }
+    if (workspace.session.active && !progress.isLessonUnlocked(row)) {
+      return {
+        name: 'course', params: { courseId },
+        query: { lesson: row, view: 'lessons', prerequisite: '1' }, replace: true,
+      }
+    }
+  }
   if (options.progress?.backupView) {
     router.addRoute({ name: 'backup', path: '/backup', component: options.progress.backupView })
   }
@@ -38,17 +52,15 @@ export function createLearningApp(
     if (content && (to.name === 'find' || to.name === 'module' ||
         (!catalog.allCourses.length && ['round', 'play', 'again', 'course'].includes(String(to.name)))))
       return { name: 'courses', replace: true }
+    const redirect = studyRedirect(to)
+    if (redirect) return redirect
     // An incoming URL alone must not read progress.
     if (!workspace.session.active && ['play', 'again', 'round', 'can'].includes(String(to.name))) {
-      if (content && (to.name === 'play' || to.name === 'again')) {
-        const row = String(to.params.row)
-        if (to.params.step || catalog.getLessonModule(row)?.courseId !== to.params.course)
-          return { name: 'courses', query: { locked: '1' }, replace: true }
-        if (catalog.getLesson(row)?.metadata.status === 'unpublished')
-          return { name: 'courses', query: { locked: 'unpublished' }, replace: true }
-      }
       to.meta.requestProgress = true
       return
+    }
+    if (content && to.name === 'play' && to.query.known !== undefined) {
+      return { path: to.path, query: { ...to.query, known: undefined }, replace: true }
     }
     const course = to.query.course
     if (to.name === 'graph' && typeof course === 'string') {
@@ -97,11 +109,8 @@ export function createLearningApp(
     if (to.name === 'play' || to.name === 'again') {
       const key = to.params.course + ':' + to.params.row
       const request = visit
-      const locked = (reason: string) => ({ name: 'courses', query: { locked: reason }, replace: true })
-      if (to.params.step || !content.canOpen(key)) {
-        const status = progress.access(String(to.params.row))
-        return locked(status === 'unpublished' ? status : '1')
-      }
+      const redirect = studyRedirect(to)
+      if (redirect) return redirect
       if (!await content.load(textsOf(key))) {
         if (request !== visit) return false
         content.state.retryPath = to.fullPath
@@ -125,11 +134,13 @@ export function createLearningApp(
       }
       if (request !== visit) return false
       content.state.retryPath = ''
+      // Another tab may have changed the profile while the lesson was loading.
+      return studyRedirect(to)
     }
     if (to.name === 'course') {
       const course = String(to.params.courseId)
       if (!catalog.getCourse(course)) return { name: 'courses', replace: true }
-      await content.load([course])
+      if (!wayBack(to)) await content.load([course])
     }
   })
   const app = createApp(App)

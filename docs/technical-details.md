@@ -23,8 +23,8 @@ npm run check
 npm run browsers
 ```
 
-Browser tests use temporary profiles and a loopback server. They cover German and English in Chromium and WebKit at 360 × 640 and 1440 × 900. With no status URL configured they also exercise the unavailable state. Once installed, the local checks need no external service.
+The browser checks require network access to the published catalogue. A loopback server serves the local build and relays anonymous requests for the catalogue, graph and selected materials. The response bytes stay in memory for one run. The checks use temporary profiles in Chromium and WebKit in German and English at 360 × 640 and 1440 × 900. The graph also runs at 1418 × 745. Test output is limited to pass or fail.
 
 ## Delivery
 
-GitHub Pages serves the production build after the checks on the main branch. Review changes in private before sharing a branch. Check the dependency lock, graphic identities and bundled software notices against the reviewed versions. Never change a recorded identity just to make a check pass. Verify the deployed language links, scripts, operator information and notices after release.
+GitHub Pages serves the production build after the checks on the main branch. Review changes in private before sharing a branch. Check the dependency lock, graphic identities and bundled software notices against the reviewed versions. Never change a recorded identity just to make a check pass. After publication the workflow compares the deployed entry page to the checked build, verifies the scripts and notices, and opens the public site directly in fresh Chromium profiles. Run `node tools/live.mjs` to repeat the checks against the currently published site. The release digest comparison is mandatory in CI.

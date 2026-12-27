@@ -19,7 +19,7 @@ Learning research informs these choices. Outcomes vary with the learner and the 
 
 ## A few minutes at a time
 
-Start with any available lesson and continue at your own pace. You can switch courses, start more lessons or revisit earlier ones at any time. The knowledge graph suggests an order for exploring related ideas.
+Browse every published lesson and its flashcards at your own pace. The knowledge graph shows which steps are ready for practice and which ideas to learn first. There is no daily limit. When a placement test is available, you can use it to skip steps you already know. You decide whether to save the result.
 
 Choose a direction. The app maps out which ideas you’ll need along the way. A short lesson starts with an explanation, then asks you to try something on your own. Feedback helps you see where your reasoning worked and where to take another look.
 

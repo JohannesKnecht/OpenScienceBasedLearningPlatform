@@ -88,6 +88,7 @@ const indexes = new WeakMap<LearningWorkspace, ReturnType<typeof makeIndex>>()
 </script>
 
 <script setup lang="ts">
+import { useRoute } from 'vue-router'
 import CourseChallenges from './CourseChallenges.vue'
 import SubjectArt, { fieldArt } from './SubjectArt.vue'
 import { courseStatus } from '../lib/programCourse'
@@ -95,6 +96,11 @@ import { useLearningWorkspace } from '../lib/workspace'
 import { t } from '../lib/language'
 
 const props = defineProps<{ courseIds?: string[] }>()
+const route = useRoute()
+function browseContext(courseId: string) {
+  const { field, lesson, view, course } = route.query
+  return { field, lesson: course === courseId ? lesson : undefined, view: course === courseId ? view : undefined }
+}
 const workspace = useLearningWorkspace()
 const { catalog, content, progress } = workspace
 const program = new Map((catalog.curriculum.degreeModules ?? []).map((item) => [item.id, item]))
@@ -204,7 +210,7 @@ async function toggleGoal(event: MouseEvent, id: string, ids?: string[]) {
             : {
                 name: 'course',
                 params: { courseId: course.id },
-                query: { field: $route.query.field },
+                query: browseContext(course.id),
               }
         "
         :aria-label="course.title"
@@ -240,7 +246,15 @@ async function toggleGoal(event: MouseEvent, id: string, ids?: string[]) {
           {{ course.active ? t('✓ Added') : t('Add course') }}
         </button>
         <RouterLink
-          :to="{ name: 'graph', query: { field: course.fieldId, course: course.id } }"
+          :to="{
+            name: 'graph',
+            query: {
+              ...browseContext(course.id),
+              field: course.fieldId ?? route.query.field,
+              course: course.id,
+              map: !course.fieldId && route.query.field ? 'lessons' : undefined,
+            },
+          }"
           :aria-label="t('Graph for {title}', { title: course.title })"
           >{{ t('Graph') }}</RouterLink
         >
@@ -281,7 +295,7 @@ async function toggleGoal(event: MouseEvent, id: string, ids?: string[]) {
       <details @toggle="toggleOutline($event, course.id)">
         <summary>{{ t('Course outline') }}</summary>
         <p v-if="course.description">{{ course.description }}</p>
-        <RouterLink v-if="catalog.getCourse(course.id)?.laterCount" :to="{ name: 'course', params: { courseId: course.id } }">{{ t('View all lesson titles') }}</RouterLink>
+        <RouterLink v-if="catalog.getCourse(course.id)?.laterCount" :to="{ name: 'course', params: { courseId: course.id }, query: browseContext(course.id) }">{{ t('View all lesson titles') }}</RouterLink>
         <p v-if="course.entry">{{ course.entry }}</p>
         <div v-if="expanded.has(course.id) && course.dependencies.length" class="shared">
           <strong>

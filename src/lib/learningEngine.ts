@@ -14,6 +14,7 @@ import {
   type Ideas,
 } from './memory'
 import type { Round } from './round'
+import type { ContentLoader } from './remote'
 import { rowKey, solvedRows, solvedSteps } from './smallLessons'
 import { daysOf, localDate, withDay, type Days, type OlderDays } from './days'
 import type { CurriculumCatalog } from '../runtime/catalog'
@@ -69,6 +70,7 @@ export interface LearningProgress {
   tries?: string
 
   placed?: string[]
+  placement?: { digest: string; ids: string[] }
 
   homes?: Home[]
 
@@ -216,6 +218,7 @@ export function createLearningProgress(
   persistence: LearningPersistence,
   trackOpenings = false,
   session?: { active: boolean; begin(): void },
+  placement?: Pick<ContentLoader, 'placementDigest' | 'acceptsPlacement'>,
 ) {
   const {
     allLessons,
@@ -301,10 +304,13 @@ export function createLearningProgress(
     initializeSkillRecords()
   }
 
-  function persist() {
+  function persist(changes: Partial<LearningProgress> = {}) {
     if (session?.active === false) return false
-    progressState.used = Date.now()
-    return persistence.save(JSON.parse(JSON.stringify(toRaw(progressState))) as LearningProgress) !== false
+    const update = { ...changes, used: Date.now() }
+    const snapshot = JSON.parse(JSON.stringify({ ...toRaw(progressState), ...update })) as LearningProgress
+    if (persistence.save(snapshot) === false) return false
+    Object.assign(progressState, update)
+    return true
   }
 
   function getSkillProgressRecord(skillId: string): SkillProgress {
@@ -326,7 +332,7 @@ export function createLearningProgress(
 
   function markSkillMastered(skillId: string): void {
     const record = getSkillProgressRecord(skillId)
-    const wasMastered = record.state === 'mastered'
+    const wasMastered = isSkillMastered(skillId)
 
     record.state = 'mastered'
     record.masteryAchievedAt = new Date().toISOString()
@@ -350,12 +356,76 @@ export function createLearningProgress(
   }
 
   function isSkillMastered(skillId: string): boolean {
-    return getSkillProgressRecord(skillId).state === 'mastered'
+    const record = progressState.skillProgress[skillId]
+    if (record?.state !== 'mastered') return false
+    // Older placement flows could mark an untested topic as mastered.
+    if (trackOpenings && !record.masteryCount) {
+      const id = getSkill(skillId)?.lessonIds[0]
+      const idea = id && progressState.ideas?.[catalog.getLessonModule(id)?.courseId + ':' + id]
+      if (idea && (idea.assumed || idea.skipped)) return false
+    }
+    return true
   }
 
   function isSkillUnlocked(skillId: string): boolean {
     const skill = getSkill(skillId)
-    return !!skill
+    return !!skill && (!trackOpenings || skill.lessonIds.some(isLessonUnlocked))
+  }
+
+  function published(id: string) {
+    const lesson = getLesson(id)
+    return !!lesson && lesson.metadata.status !== 'unpublished'
+  }
+
+  const placed = computed(() => {
+    const entry = progressState.placement
+    return new Set(entry && entry.digest === placement?.placementDigest ? entry.ids : [])
+  })
+
+  function isPlaced(id: string): boolean {
+    return placed.value.has(id) && published(id)
+  }
+
+  function recordPlacement(ids: string[]): boolean {
+    const digest = placement?.placementDigest
+    if (session?.active === false || !digest || !ids.length || ids.length > 1500 ||
+        !placement.acceptsPlacement(ids) || !ids.every(published)) return false
+    const previous = placed.value
+    const combined = new Set([...previous, ...ids])
+    if (combined.size > 1500) return false
+    if (combined.size === previous.size) return true
+
+    // Credit is independent of XP, review schedules and lesson completion.
+    return persist({ placement: { digest, ids: [...combined] } })
+  }
+
+  function passed(id: string): boolean {
+    const lesson = getLesson(id)
+    return !!lesson && (!!progressState.assessmentProgress[lesson.assessmentId]?.passed ||
+      (lesson.skillIds.length > 0 && lesson.skillIds.every(isSkillMastered)))
+  }
+
+  function isLessonKnown(id: string): boolean {
+    return published(id) && (placed.value.has(id) || passed(id))
+  }
+
+  function isLessonUnlocked(id: string): boolean {
+    return isLessonKnown(id) || (published(id) &&
+      catalog.getLessonGraphNode(id)?.prerequisiteLessonIds.every(isLessonKnown) === true)
+  }
+
+  function canRecord(key: string) {
+    if (session?.active === false) return false
+    if (!trackOpenings) return true
+    const lesson = catalog.getRow(key)
+    return !!lesson && 'metadata' in lesson && isLessonUnlocked(lesson.id)
+  }
+
+  function canReview(key: string) {
+    if (!trackOpenings) return true
+    const idea = progressState.ideas?.[key]
+    return canRecord(key) && !!idea && !idea.assumed &&
+      (!idea.skipped || passed(catalog.getRow(key)!.id))
   }
 
   const prior = computed(() => trackOpenings && session?.active !== false ? previousPlace() : undefined)
@@ -377,35 +447,24 @@ export function createLearningProgress(
     const lesson = getLesson(id)
     if (!lesson) return '1'
     if (lesson.metadata.status === 'unpublished') return 'unpublished'
+    if (!isLessonUnlocked(id)) return 'prerequisite'
     if (trackOpenings && hasOpened(catalog.getLessonModule(id)?.courseId + ':' + id)) return 'open'
-    // Dependencies guide the suggested path, but never block direct study.
     return 'ready'
   }
 
-  function isLessonUnlocked(id: string): boolean {
-    const status = access(id)
-    return status === 'ready' || status === 'open'
-  }
-
   function recordOpening(key: string) {
+    if (!canRecord(key)) return false
     if (!trackOpenings || hasOpened(key)) return true
-    const id = key.split(':')[1]
-    if (!id || catalog.getLessonModule(id)?.courseId + ':' + id !== key || access(id) !== 'ready')
-      return false
-    const before = progressState.openedLessons
-    progressState.openedLessons = { ...before, [key]: localDate(Date.now()) }
-    if (persist()) return true
-    progressState.openedLessons = before
-    return false
+    return persist({ openedLessons: { ...progressState.openedLessons, [key]: localDate(Date.now()) } })
   }
 
   function getLessonState(lessonId: string): LessonState {
     const lesson = getLesson(lessonId)
-    if (!lesson || lesson.metadata.status === 'unpublished') {
+    if (!lesson || !isLessonUnlocked(lessonId)) {
       return 'locked'
     }
 
-    if (lesson.skillIds.every(isSkillMastered)) {
+    if (passed(lessonId)) {
       return 'mastered'
     }
 
@@ -543,7 +602,8 @@ export function createLearningProgress(
       hasExplicitSelection,
       selectedPaths,
       selectedModules,
-      getLessonState,
+      isLessonKnown,
+      isLessonUnlocked,
     },
   }
 
@@ -666,7 +726,7 @@ export function createLearningProgress(
 
   function solveUnit(courseId: string, unitId: string) {
     const key = courseId + ':' + unitId
-    if (!isUnit(key)) return
+    if (!isUnit(key) || !canRecord(key)) return
     const solved = (progressState.solvedUnits ??= [])
     if (!solved.includes(key)) solved.push(key)
     remember(key)
@@ -674,6 +734,7 @@ export function createLearningProgress(
   }
 
   function knew(key: string, at = Date.now()) {
+    if (trackOpenings) return
     const { [key]: idea, ...others } = progressState.ideas ?? {}
     if (!idea) return
     const topic = rowKey(key) === key
@@ -682,6 +743,7 @@ export function createLearningProgress(
   }
 
   function skipTopic(key: string, idea: Idea) {
+    if (trackOpenings) return
     ;(progressState.ideas ??= {})[key] = idea
     comesFirst(key, false)
     if (!isBaseLesson(key)) (progressState.solvedUnits ??= []).push(key)
@@ -699,6 +761,7 @@ export function createLearningProgress(
     tried?: ReadonlyMap<string, boolean>,
     at = Date.now(),
   ) {
+    if (trackOpenings) return
     const base = wayTo(
       learner,
       keys.filter(isBaseLesson).map((key) => key.split(':')[1]!),
@@ -723,6 +786,7 @@ export function createLearningProgress(
     topic?: string,
     goal = course,
   ) {
+    if (trackOpenings) return
     progressState.placed = [...new Set([...(progressState.placed ?? []), course])]
     skipTopics(skipped, tried)
     settle(progressState, goal)
@@ -746,6 +810,7 @@ export function createLearningProgress(
     at = Date.now(),
     miss: { again?: boolean; open?: boolean } = {},
   ) {
+    if (!canReview(key)) return
     const idea = progressState.ideas?.[key]
     if (!idea) return
 
@@ -762,6 +827,7 @@ export function createLearningProgress(
   }
 
   function answerCard(key: string, card: number, right: boolean, at = Date.now()) {
+    if (!canRecord(key)) return
     const idea = progressState.ideas?.[key]
     if (idea && !idea.assumed) progressState.ideas![key] = marked(idea, card, right, at)
     markActiveDay(at)
@@ -769,6 +835,7 @@ export function createLearningProgress(
   }
 
   function practiseIdea(key: string, right: boolean, at = Date.now()) {
+    if (!canRecord(key)) return
     const idea = progressState.ideas?.[key]
     if (idea && (idea.due <= at || (!right && idea.due > morning(at, 1) && !rests(idea)))) {
       progressState.ideas![key] = { ...idea, due: Math.min(idea.due, at) }
@@ -779,6 +846,7 @@ export function createLearningProgress(
   }
 
   function keepRound(round: Round) {
+    if (session?.active === false) return
     progressState.round = round
     persist()
   }
@@ -805,6 +873,7 @@ export function createLearningProgress(
     assisted = false,
     save = true,
   ) {
+    if (session?.active === false || !isSkillUnlocked(item.skillId)) return
     const history = (progressState.evidence ??= [])
     const at = Date.now()
     markActiveDay(at)
@@ -829,13 +898,15 @@ export function createLearningProgress(
 
   function completeAssessment(assessmentId: string, result: AssessmentRunResult): void {
     const assessment = getAssessment(assessmentId)
-    if (!assessment) {
+    if (!assessment || session?.active === false ||
+        (trackOpenings && assessment.type !== 'lesson-check')) {
       return
     }
 
     if (assessment.type === 'lesson-check') {
-
+      if (!assessment.lessonId || !isLessonUnlocked(assessment.lessonId)) return
       const known = new Map(assessment.items.map((item) => [item.id, item.skillId]))
+      if (result.itemResults.some((item) => known.get(item.itemId) !== item.skillId)) return
       const right = result.itemResults.filter(
         (item) => item.correct && known.get(item.itemId) === item.skillId,
       )
@@ -904,6 +975,7 @@ export function createLearningProgress(
   }
 
   function skipDiagnostic(): void {
+    if (trackOpenings) return
     progressState.diagnosticSkipped = true
     persist()
   }
@@ -913,6 +985,10 @@ export function createLearningProgress(
     reload,
     hasOpened,
     access,
+    isPlaced,
+    recordPlacement,
+    isLessonKnown,
+    canReview,
     recordOpening,
     completionPercentage,
     targetLessonIds,

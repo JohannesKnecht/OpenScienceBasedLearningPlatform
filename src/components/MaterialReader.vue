@@ -7,6 +7,7 @@ import MaterialFlashcards from './MaterialFlashcards.vue'
 import StudyText from './StudyText.vue'
 
 const props = defineProps<{
+  part?: 'lesson' | 'example'
   hideObjective?: boolean
   lesson: Lesson
   cards: readonly Flashcard[]
@@ -25,6 +26,7 @@ const examples = computed(() =>
 
 <template>
   <div class="material">
+    <template v-if="part !== 'example'">
     <div v-if="!hideObjective" class="objective">
       <svg
         viewBox="0 0 24 24"
@@ -67,7 +69,8 @@ const examples = computed(() =>
       </div>
     </section>
 
-    <section v-for="(example, index) in examples" :key="example.id">
+    </template>
+    <section v-for="(example, index) in part === 'lesson' ? [] : examples" :key="example.id">
       <h3>
         {{ t('Worked example') }}<span v-if="examples.length > 1"> {{ index + 1 }}</span>
       </h3>

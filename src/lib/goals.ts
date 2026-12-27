@@ -25,7 +25,8 @@ interface Learner {
     hasExplicitSelection: { readonly value: boolean }
     selectedPaths: { readonly value: Path[] }
     selectedModules: { readonly value: DegreeModule[] }
-    getLessonState: (id: string) => string
+    isLessonKnown: (id: string) => boolean
+    isLessonUnlocked: (id: string) => boolean
   }
 }
 type WithCatalog = Pick<Learner, 'catalog'>
@@ -42,14 +43,14 @@ export function baseIdOf({ catalog }: WithCatalog, key: string) {
 
 export function masteredTopics({ catalog, progress }: Learner): ReadonlySet<string> {
   const ids = catalog.allLessons.map((lesson) => lesson.id)
-  return new Set(ids.filter((id) => progress.getLessonState(id) === 'mastered'))
+  return new Set(ids.filter(progress.isLessonKnown))
 }
 
 export function wayTo(learner: Learner, targets: string[], known?: ReadonlySet<string>) {
   // For a small selection, only read progress on branches we actually visit.
   return learner.catalog.getLessonStudyOrder(
     targets,
-    (id) => known?.has(id) ?? learner.progress.getLessonState(id) === 'mastered',
+    (id) => known?.has(id) ?? learner.progress.isLessonKnown(id),
   )
 }
 
@@ -63,7 +64,7 @@ export function isFinished({ catalog, progress }: Learner, id: string) {
   const course = catalog.curriculum.degreeModules?.find((row) => row.id === id)
   if (course) return courseStatus(course, progress.progressState).done
   const lessons = catalog.getOrderedCourseLessons(id)
-  return lessons.every((lesson) => progress.getLessonState(lesson.id) === 'mastered')
+  return lessons.every((lesson) => progress.isLessonKnown(lesson.id))
 }
 
 function homeOf(learner: Learner): string | undefined {
@@ -72,9 +73,11 @@ function homeOf(learner: Learner): string | undefined {
   // A paused course remains unfinished, but should not strand a returning learner.
   return latest.find((id) => {
     if (!learner.catalog.getCourse(id)) return !isFinished(learner, id)
-    return learner.catalog.getOrderedCourseLessons(id).some((lesson) =>
-      lesson.metadata.status !== 'unpublished' && learner.progress.getLessonState(lesson.id) !== 'mastered',
-    )
+    const pending = learner.catalog.getOrderedCourseLessons(id)
+      .filter(lesson => lesson.metadata.status !== 'unpublished' && !learner.progress.isLessonKnown(lesson.id))
+      .map(lesson => lesson.id)
+    return pending.some(learner.progress.isLessonUnlocked) ||
+      wayTo(learner, pending).some(learner.progress.isLessonUnlocked)
   })
 }
 

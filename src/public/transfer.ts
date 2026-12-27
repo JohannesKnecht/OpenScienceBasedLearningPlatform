@@ -107,6 +107,12 @@ const schema = z.object({
       .regex(/^[01]{0,100}$/)
       .optional(),
     placed: z.array(id).optional(),
+    placement: z.strictObject({
+      digest: z.string().regex(/^[0-9a-f]{64}$/),
+      ids: z.array(z.string().regex(/^[a-z0-9][a-z0-9_-]{0,79}$/)
+        .refine(key => !(key in Object.prototype) && key !== 'module' && key !== 'prototype'))
+        .min(1).max(1500).refine(ids => new Set(ids).size === ids.length),
+    }).optional(),
     homes: z.array(home).max(1_000).optional(),
     look: home.optional(),
     first: z.array(id).optional(),
