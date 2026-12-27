@@ -40,9 +40,14 @@ const drawing = z.array(z.union([
   z.tuple([z.literal('ellipse'), z.strictObject({ ...attributes, ...center, rx: dimension, ry: dimension })]),
 ])).min(1).max(32)
 
+const artEnvelope = z.strictObject({
+  icons: z.unknown(), subjects: z.unknown(),
+  symbols: z.unknown().optional(), progressAliases: z.unknown().optional(),
+})
+
 function readArt(value: unknown) {
   const result = new Map<string, z.infer<typeof drawing>>()
-  const envelope = z.strictObject({ icons: z.unknown(), subjects: z.unknown() }).safeParse(value)
+  const envelope = artEnvelope.safeParse(value)
   if (!envelope.success) return result
   const { icons, subjects } = envelope.data
   const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -69,6 +74,64 @@ const index = z.strictObject({
 const placementDescriptor = z.strictObject({
   schemaVersion: version, digest: z.string().regex(/^[0-9a-f]{64}$/),
 })
+const progressAliases = z.strictObject({
+  schemaVersion: version,
+  skills: list(z.tuple([id, id]), 1500),
+})
+
+function readLegacySkillIds(value: unknown, current: ReadonlyMap<string, number>) {
+  const parsed = progressAliases.safeParse(value)
+  if (!parsed.success) return undefined
+  const skills = new Map(parsed.data.skills)
+  if (skills.size !== parsed.data.skills.length ||
+      parsed.data.skills.some(([from, to]) => current.has(from) || !current.has(to))) return undefined
+  return skills as ReadonlyMap<string, string>
+}
+
+// A symbol is one short path. Areas, style, attributes and links cannot be supplied.
+function pathData(path: string) {
+  if (path.length > 256 || !/^[Mm][MmLlHhVvCcSsQqTtAaZz0-9 .-]+$/.test(path)) return false
+  const arity: Record<string, number> = { M: 2, L: 2, V: 1, H: 1, C: 6, S: 4, Q: 4, T: 2, A: 7 }
+  for (const part of path.split(/(?=[a-zA-Z])/)) {
+    const command = part.charAt(0).toUpperCase()
+    const args = part.slice(1).trim()
+    if (command === 'Z') {
+      if (args) return false
+      continue
+    }
+    const size = arity[command]
+    const values = args.replaceAll('-', ' -').trim().split(/ +/)
+    if (!size || values.length % size || values.some(v =>
+      !/^-?(?:[0-9]{1,3}|[0-9]{0,3}\.[0-9]{1,3})$/.test(v) || Math.abs(Number(v)) > 128)) return false
+    if (command === 'A') {
+      for (let i = 0; i < values.length; i += size) {
+        if (Number(values[i]) <= 0 || Number(values[i + 1]) <= 0 ||
+            !/^[01]$/.test(values[i + 3] ?? '') || !/^[01]$/.test(values[i + 4] ?? '')) return false
+      }
+    }
+  }
+  return true
+}
+const symbolSet = z.strictObject({
+  schemaVersion: version,
+  paths: list(z.string().refine(pathData), 512, 1),
+  lessons: z.unknown(),
+})
+function readSymbols(value: unknown, current: ReadonlyMap<string, number>) {
+  const result = new Map<string, string>()
+  const parsed = symbolSet.safeParse(value)
+  if (!parsed.success) return result
+  const { paths, lessons } = parsed.data
+  if (!lessons || typeof lessons !== 'object' || Object.getPrototypeOf(lessons) !== Object.prototype ||
+      Object.keys(lessons).length > current.size) return result
+  for (const [key, index] of Object.entries(lessons)) {
+    if (!current.has(key) || typeof index !== 'number' || !Number.isInteger(index)) continue
+    const d = paths[index]
+    if (d) result.set(key, d)
+  }
+  return result
+}
+
 const courseSchema = z.strictObject({
   id, title, program, semester: term,
   also: list(z.strictObject({ program, semester: term }), 40).optional(),
@@ -230,7 +293,10 @@ function build(input: unknown) {
   for (const course of curriculum.courses) {
     if (course.foundations?.some(cid => !byCourse.has(cid) || cid === course.id)) throw Error()
   }
-  return { curriculum, plans, needsPlan, rows, cards, untranslated, byCourse, art: readArt(parsed.art), placementDigest }
+  const visuals = artEnvelope.safeParse(parsed.art)
+  const legacySkillIds = readLegacySkillIds(visuals.data?.progressAliases, parentsLeft)
+  const symbols = readSymbols(visuals.data?.symbols, parentsLeft)
+  return { curriculum, plans, needsPlan, rows, cards, untranslated, byCourse, art: readArt(parsed.art), symbols, placementDigest, legacySkillIds }
 }
 
 export async function connect() {
@@ -325,9 +391,10 @@ export async function connect() {
   return {
     curriculum, cards, untranslated,
     loader: {
-      state, load, canOpen, loadPlacement,
+      state, load, canOpen, loadPlacement, legacySkillIds: data.legacySkillIds,
       get placementDigest() { return placementDigest },
       acceptsPlacement: (ids: readonly string[]) => accepts?.(ids) ?? false,
+      symbol: (lesson: string) => data.symbols.get(lesson),
       drawing: (subject: string) => data.art.get(subject),
       retry() { location.reload() },
       leave() { state.failed = false },

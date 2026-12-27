@@ -4,7 +4,7 @@ import { currentProgress, STORAGE_KEY, type LearningProgress } from '../lib/lear
 import { flashcardStorageKey } from '../lib/flashcardEngine'
 import { rules } from '../lib/memory'
 
-export const maxBytes = 2_000_000
+export const maxBytes = 5_000_000
 
 const longest = 40_000
 const count = z.int().nonnegative()

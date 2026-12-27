@@ -569,7 +569,7 @@ export default {
   "Import requires a browser profile without existing OSBLP progress. Your current progress will not be replaced.": "Zum Importieren brauchst du ein Browserprofil ohne gespeicherten OSBLP-Lernstand. Dein bisheriger Lernstand bleibt erhalten.",
   "Confirm import": "Import bestätigen",
   "Browser storage is unavailable.": "Der Browserspeicher ist nicht verfügbar.",
-  "Choose a valid OSBLP backup up to 2 MB.": "Wähle eine gültige OSBLP-Sicherung mit höchstens 2 MB aus.",
+  "Choose a valid OSBLP backup up to {n} MB.": "Wähle eine gültige OSBLP-Sicherung mit höchstens {n} MB aus.",
   "Import failed. Check your browser storage.": "Der Import ist fehlgeschlagen. Prüfe deinen Browserspeicher.",
   "Storage error. Your saved progress will not be overwritten.": "Speicherfehler. Dein gespeicherter Lernstand wird nicht überschrieben.",
   "Legal notice": "Impressum",

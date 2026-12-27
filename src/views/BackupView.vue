@@ -77,7 +77,7 @@ async function select(event: Event) {
       message.value = t('Browser storage is unavailable.')
     }
   } catch {
-    if (ticket === reading) message.value = t('Choose a valid OSBLP backup up to 2 MB.')
+    if (ticket === reading) message.value = t('Choose a valid OSBLP backup up to {n} MB.', { n: maxBytes / 1_000_000 })
   } finally {
     if (ticket === reading) busy.value = false
   }

@@ -1,4 +1,4 @@
-import { inject, reactive, type Component, type InjectionKey, type Plugin } from 'vue'
+import { computed, inject, reactive, type Component, type InjectionKey, type Plugin } from 'vue'
 import { createCurriculumCatalog, type CurriculumCatalog } from '../runtime/catalog'
 import type { CurriculumDocument } from '../runtime/model'
 import type { ContentLoader } from './remote'
@@ -8,7 +8,7 @@ import { createLearningProgress, type LearningPersistence } from './learningEngi
 import { inTime } from './memory'
 import { ideasOfOlderProgress } from './olderProgress'
 import { createRounds } from './round'
-import { stepCard } from './smallLessons'
+import { lessonsLearned, stepCard } from './smallLessons'
 
 export interface Deck {
   cards: readonly Flashcard[]
@@ -99,6 +99,9 @@ export function createLearningWorkspace(options: LearningWorkspaceOptions) {
     ...learning,
     session,
     reload,
+    lessonCount: computed(() => lessonsLearned(
+      learning.progress.progressState, options.content ? catalog : undefined, options.content?.legacySkillIds,
+    )),
     rounds: createRounds(learning),
     content: options.content,
     untranslated: options.untranslated,
