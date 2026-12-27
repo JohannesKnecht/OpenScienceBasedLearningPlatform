@@ -70,6 +70,9 @@ export interface CourseChallenge {
 }
 
 export interface Course {
+  laterCount?: number
+  later?: { id: string; title: string }[]
+  foundations?: string[]
   entry?: string
   challenges?: CourseChallenge[]
   id: string

@@ -603,5 +603,14 @@ export default {
   "You’ve reached the last available lesson in your plan. Explore other courses or revisit a lesson.": "Du hast die letzte verfügbare Lektion in deinem Lernplan erreicht. Entdecke andere Kurse oder wiederhole eine Lektion.",
   "You can start one new lesson per day across all courses.": "Du kannst über alle Kurse hinweg eine neue Lektion pro Tag beginnen.",
   "This lesson is not available yet. Only its title is shown.": "Diese Lektion ist noch nicht verfügbar. Du siehst vorerst nur den Titel.",
-  "To start a new lesson, allow browser storage and use an up-to-date browser.": "Um eine neue Lektion zu starten, erlaube die lokale Speicherung in einem aktuellen Browser."
+  "To start a new lesson, allow browser storage and use an up-to-date browser.": "Um eine neue Lektion zu starten, erlaube die lokale Speicherung in einem aktuellen Browser.",
+  "Later lessons": "Weitere Lektionen",
+  "These lessons are locked. Only their titles are available.": "Diese Lektionen sind gesperrt. Du siehst vorerst nur die Titel.",
+  "First lesson only": "Nur die erste Lektion",
+  "Recommended background": "Empfohlene Vorkenntnisse",
+  "View all lesson titles": "Alle Lektionstitel ansehen",
+  "Outline only": "Nur Kursplan",
+  "This course has an outline, but its lessons are not available yet.": "Du kannst den Kursplan ansehen. Die Lektionen sind noch nicht verfügbar.",
+  "Your plan contains outlines only.": "In deinem Lernplan sind bislang nur Kursübersichten.",
+  "Choose a course with an available first lesson to start learning.": "Wähle zum Starten einen Kurs mit einer verfügbaren ersten Lektion."
 }

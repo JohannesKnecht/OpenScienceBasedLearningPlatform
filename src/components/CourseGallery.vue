@@ -7,7 +7,7 @@ import SubjectArt, { fieldArt } from './SubjectArt.vue'
 
 const { catalog } = useLearningWorkspace()
 const programs = catalog.allTracks.filter(
-  (track) => track.tags.includes('first-semester') && !track.grades,
+  (track) => track.tags.includes('first-semester'),
 )
 const strip = ref<HTMLElement>()
 const before = ref(false)

@@ -115,6 +115,10 @@ async function start(known?: string) {
             {{ t('Explore the study methods, view your stats or save a backup.') }}
           </p>
         </template>
+        <template v-else-if="!next && content && !progress.dailyUsed.value && progress.hasExplicitSelection.value && !progress.targetLessons.value.some(lesson => lesson.metadata.status !== 'unpublished')">
+          <h1>{{ t('Your plan contains outlines only.') }}</h1>
+          <p>{{ t('Choose a course with an available first lesson to start learning.') }}</p>
+        </template>
         <template v-else-if="!next && content">
           <p class="eyebrow">{{ t('Done for today') }}</p>
           <h1>{{ progress.dailyUsed.value ? t('See you tomorrow.') : t('You’re caught up.') }}</h1>

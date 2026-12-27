@@ -104,6 +104,25 @@ async function check(browser, base, lang, width, height) {
   try {
     await page.goto(`${base}?language=${lang}`)
     await view('learn', '.hero h1')
+    let resume
+    const hold = new Promise(resolve => { resume = resolve })
+    const delay = async route => { await hold; await route.continue() }
+    await page.route('**' + endpoint, delay)
+    try {
+      const requested = page.waitForRequest(r => new URL(r.url()).pathname === endpoint)
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await requested
+      await $('.opening').waitFor()
+      assert.equal(await $('.opening').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(255, 255, 255)')
+      assert.equal(await $('.opening .fallback').isVisible(), false)
+      assert.equal(await $('.opening a:visible').count(), 0)
+      assert.deepEqual(await $('.opening').boundingBox(), { x: 0, y: 0, width, height })
+    } finally {
+      resume()
+    }
+    await view('learn', '.hero h1')
+    assert.equal(await $('.opening').count(), 0)
+    await page.unroute('**' + endpoint, delay)
     assert.equal(await $('html').getAttribute('lang'), lang)
     assert.equal((await $('#stats-heading').innerText()).trim(),
       lang === 'de' ? 'Lernstatistik' : 'Learning stats')
@@ -163,6 +182,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     for (const engine of [chromium, webkit]) {
       const browser = await engine.launch()
       try {
+        const disabled = await browser.newContext({ javaScriptEnabled: false })
+        try {
+          const page = await disabled.newPage()
+          await page.goto(server.base)
+          assert.equal(await page.locator('.opening a[href^="/OSBLP-Content/impressum.html"]:visible').count(), 2)
+        } finally {
+          await disabled.close()
+        }
         for (const lang of ['de', 'en']) {
           for (const [width, height] of [[360, 640], [1440, 900]]) {
             await check(browser, server.base, lang, width, height)

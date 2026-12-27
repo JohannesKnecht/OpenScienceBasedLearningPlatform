@@ -67,8 +67,9 @@ function describe(id: string, known: ReadonlySet<string>) {
       outline: catalog
         .getCourseModules(id)
         .map((m) => ({ id: m.id, title: m.title, size: count(m.lessonIds).total })),
-      length: lengthOf(id),
-      ...count(path),
+      length: lengthOf(id) + (course.laterCount ?? 0),
+      done: count(path).done,
+      total: count(path).total + (course.laterCount ?? 0),
       active: ids.length > 0 && ids.every(progress.isTargetLesson),
       fieldId: undefined,
     }
@@ -144,6 +145,7 @@ async function toggleGoal(event: MouseEvent, id: string, ids?: string[]) {
         <SubjectArt :subject="course.subject" />
         <div class="eyebrow">
           {{ course.length === 1 ? t('1 lesson') : t('{n} lessons', { n: course.length }) }}
+          <span v-if="catalog.getCourse(course.id)?.laterCount"> · {{ catalog.getOrderedCourseLessons(course.id)[0]?.metadata.status === 'unpublished' ? t('Outline only') : t('First lesson only') }}</span>
           <span v-if="course.dependencies.length"
             >·
             {{
@@ -180,7 +182,7 @@ async function toggleGoal(event: MouseEvent, id: string, ids?: string[]) {
           >{{ t('Open lab') }}</RouterLink
         >
       </div>
-      <RouterLink v-if="course.active" class="ui-button primary start" to="/learn">
+      <RouterLink v-if="course.active && (!content || catalog.getOrderedCourseLessons(course.id).some(row => content?.canOpen(course.id + ':' + row.id)))" class="ui-button primary start" to="/learn">
         {{ t('Start learning') }}
         <svg
           width="20"
@@ -210,7 +212,8 @@ async function toggleGoal(event: MouseEvent, id: string, ids?: string[]) {
       </div>
       <details>
         <summary>{{ t('Course outline') }}</summary>
-        <p>{{ course.description }}</p>
+        <p v-if="course.description">{{ course.description }}</p>
+        <RouterLink v-if="catalog.getCourse(course.id)?.laterCount" :to="{ name: 'course', params: { courseId: course.id } }">{{ t('View all lesson titles') }}</RouterLink>
         <p v-if="course.entry">{{ course.entry }}</p>
         <div v-if="course.dependencies.length" class="shared">
           <strong>
@@ -227,7 +230,7 @@ async function toggleGoal(event: MouseEvent, id: string, ids?: string[]) {
             >
           </RouterLink>
         </div>
-        <ol v-if="course.outline.length">
+        <ol v-if="course.outline.length && !catalog.getCourse(course.id)?.laterCount">
           <li v-for="unit in course.outline" :key="unit.id">
             {{ unit.title }}<template v-if="unit.size"> · {{ unit.size }}</template>
           </li>

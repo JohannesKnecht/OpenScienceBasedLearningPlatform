@@ -26,6 +26,7 @@ const courses = computed(() => {
       title: searchable(course.title),
       topics: [
         ...course.moduleIds.map((id) => catalog.getModule(id)?.title),
+        ...(course.later ?? []).map(row => row.title),
         ...catalog
           .getOrderedCourseLessons(course.id)
           .flatMap((lesson) => [

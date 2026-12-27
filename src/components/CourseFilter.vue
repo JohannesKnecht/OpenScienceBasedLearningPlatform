@@ -4,7 +4,7 @@ import { MANY } from '../lib/coursePlace'
 import { t } from '../lib/language'
 
 const query = defineModel<string>({ required: true })
-const props = defineProps<{ mode: string; matches: number; allOpen: boolean }>()
+const props = defineProps<{ mode: string; matches: number; allOpen: boolean; outlineOnly?: boolean }>()
 defineEmits<{ toggle: [] }>()
 const label = computed(
   () =>
@@ -25,7 +25,7 @@ const label = computed(
     <button
       class="ui-button"
       type="button"
-      v-if="matches && matches <= MANY"
+      v-if="!outlineOnly && matches && matches <= MANY"
       @click="$emit('toggle')"
     >
       {{ allOpen ? t('Collapse all') : t('Expand all') }}

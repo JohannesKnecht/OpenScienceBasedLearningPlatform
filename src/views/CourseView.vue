@@ -31,7 +31,7 @@ const inPlan = computed(
   () => lessonIds.value.length > 0 && lessonIds.value.every(progress.isTargetLesson),
 )
 const divided = computed(() => rows.value.some((row) => row.lesson.size))
-const total = computed(() => rows.value.reduce((n, r) => n + (r.lesson.size ?? 1), 0))
+const total = computed(() => rows.value.reduce((n, r) => n + (r.lesson.size ?? 1), course.value?.laterCount ?? 0))
 const views = computed(() => {
 
   const count = (n: number) => (divided.value && n ? undefined : n)
@@ -110,6 +110,11 @@ const groups = computed(() =>
 const { search, expanded: opened } = useCoursePlace(
   () => selected.value?.lesson.id ?? (mode.value === 'lessons' ? next.value?.row : undefined),
 )
+const later = computed(() => {
+  void workspace.content?.state.loaded
+  const term = search.value.toLowerCase().trim()
+  return (course.value?.later ?? []).filter(row => row.title.toLowerCase().includes(term))
+})
 const allOpen = computed(() => visible.value.every((r) => opened.value.has(r.lesson.id)))
 function toggleAll() {
   opened.value = new Set(allOpen.value ? [] : visible.value.map((row) => row.lesson.id))
@@ -161,7 +166,12 @@ const visited = computed(() => (visiting.value && !workspace.content ? selected.
         t('Start learning')
       }}</RouterLink>
     </CourseHeader>
-    <p v-if="workspace.content" class="muted">
+    <p v-if="rows[0]?.lesson.metadata.status === 'unpublished'" class="muted" role="status">{{ t('This course has an outline, but its lessons are not available yet.') }}</p>
+    <details v-if="course.foundations?.length" class="foundations">
+      <summary>{{ t('Recommended background') }}</summary>
+      <RouterLink v-for="id in course.foundations" :key="id" :to="{ name: 'course', params: { courseId: id } }">{{ catalog.getCourse(id)?.title }}</RouterLink>
+    </details>
+    <p v-if="workspace.content && rows[0]?.lesson.metadata.status !== 'unpublished'" class="muted">
       {{ progress.dailyUsed.value
         ? t('You’ve started a new lesson today. You can still revisit earlier lessons.')
         : t('You can start one new lesson per day across all courses.') }}
@@ -197,7 +207,8 @@ const visited = computed(() => (visiting.value && !workspace.content ? selected.
       <CourseFilter
         v-model="search"
         :mode="mode"
-        :matches="visible.length"
+        :matches="visible.length + later.length"
+        :outline-only="!!later.length"
         :all-open="allOpen"
         @toggle="toggleAll"
       />
@@ -213,7 +224,7 @@ const visited = computed(() => (visiting.value && !workspace.content ? selected.
         >
       </div>
       <section v-for="group in groups" :key="group.id" class="group">
-        <h2>{{ group.title }}</h2>
+        <h2 v-if="group.title !== course.title">{{ group.title }}</h2>
         <LessonTopic
           v-for="{ lesson, questions, cards } in group.items"
           :key="lesson.id"
@@ -264,6 +275,15 @@ const visited = computed(() => (visiting.value && !workspace.content ? selected.
           <MaterialQuestions v-else-if="mode === 'exercises'" :questions="questions" />
           <MaterialFlashcards v-else-if="mode === 'flashcards'" :cards="cards" />
         </LessonTopic>
+      </section>
+      <section v-if="later.length" class="upcoming" aria-labelledby="later-heading">
+        <h2 id="later-heading">{{ t('Later lessons') }}</h2>
+        <p>{{ t('These lessons are locked. Only their titles are available.') }}</p>
+        <ol :start="rows.length + 1">
+          <li v-for="entry in later" :key="entry.id">
+            <span><StudyText :text="entry.title" /></span><small>{{ t('Locked') }}</small>
+          </li>
+        </ol>
       </section>
     </template>
     <RouterLink
@@ -318,6 +338,28 @@ const visited = computed(() => (visiting.value && !workspace.content ? selected.
   justify-self: start;
   min-height: 50px;
 }
+.foundations summary, .foundations a {
+  display: block;
+  padding: 10px 0;
+  color: var(--color-accent-strong);
+}
+.foundations summary {
+  display: list-item;
+  cursor: pointer;
+  font-weight: 650;
+}
+.upcoming { margin-top: 12px; }
+.upcoming p { color: var(--color-muted); font-size: 15px; }
+.upcoming ol { padding-left: 2rem; }
+.upcoming li {
+  padding: 13px 0;
+  border-top: 1px solid var(--color-border);
+  color: #43584e;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 3rem;
+}
+.upcoming li span { display: inline-block; vertical-align: middle; width: calc(100% - 5.2rem); }
+.upcoming li small { display: inline-block; text-align: right; width: 5.2rem; font-size: 0.85rem; }
 .group {
   gap: 9px;
 }
