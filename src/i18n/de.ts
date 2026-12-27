@@ -179,6 +179,7 @@ export default {
   "Kindergarten": "Vorschule",
   "Knowledge ": "Wissens",
   "Knowledge graph": "Wissensgraph",
+  "Partial map": "Unvollständige Karte",
   "Language": "Sprache",
   "Last 7 days": "Letzte 7 Tage",
   "Last seen a few days ago": "Zuletzt vor ein paar Tagen",

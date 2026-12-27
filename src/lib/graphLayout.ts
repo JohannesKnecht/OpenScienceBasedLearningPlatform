@@ -5,22 +5,34 @@ export type GraphMode = 'Map' | 'Connections' | 'Path'
 type GraphSource = {
   nodes: LessonGraphNode[]
   edges: LessonGraphEdge[]
-  courseByModule: ReadonlyMap<string, { id: string; title: string }>
+  courseByModule: ReadonlyMap<string, { id: string; title: string; trackId: string; trackTitle?: string }>
+  focusIds: readonly string[] | null
   selectedId: string
   pathIds: readonly string[]
 }
-type Section = { course?: string; title?: string; nodes: LessonGraphNode[] }
+type Section = {
+  course?: string
+  title?: string
+  trackId?: string
+  trackTitle?: string
+  nodes: LessonGraphNode[]
+}
 type Position = { x: number; y: number; lane: number }
 type Lane = { id: string; title: string; courses: string[] }
 
 function lanesFor(groups: Section[]) {
-  const lanes: Lane[] = []
-  for (const section of groups) {
-    const id = section.course
-    if (id && !lanes.some((l) => l.courses.includes(id)))
-      lanes.push({ id, title: section.title ?? id, courses: [id] })
+  const lanes = new Map<string, Lane>()
+  for (const { trackId, trackTitle, course, title } of groups) {
+    if (!course) continue
+    const id = trackId || course
+    let lane = lanes.get(id)
+    if (!lane) {
+      lane = { id, title: trackTitle || title || id, courses: [] }
+      lanes.set(id, lane)
+    }
+    lane.courses.push(course)
   }
-  return lanes
+  return [...lanes.values()]
 }
 
 const rowHeight = 100
@@ -48,15 +60,23 @@ function sections(source: GraphSource, mode: GraphMode): Section[] {
     ].filter((section) => section.nodes.length)
   }
 
-  const path = mode === 'Path' ? new Set(source.pathIds) : null
-  const visible = path ? nodes.filter((n) => path.has(n.lessonId)) : nodes
+  const ids = mode === 'Path' ? source.pathIds : source.focusIds
+  const filter = ids ? new Set([...ids, source.selectedId]) : null
+  const visible = filter ? nodes.filter((n) => filter.has(n.lessonId)) : nodes
   const groups = new Map<string, Section & { index: number }>()
   const order = new Map<string, number>()
   for (const node of visible) {
     const course = courseByModule.get(node.moduleId)
     const key = course?.id ?? ''
     if (!groups.has(key))
-      groups.set(key, { index: groups.size, course: course?.id, title: course?.title, nodes: [] })
+      groups.set(key, {
+        index: groups.size,
+        course: course?.id,
+        title: course?.title,
+        trackId: course?.trackId,
+        trackTitle: course?.trackTitle,
+        nodes: [],
+      })
     const group = groups.get(key)!
     group.nodes.push(node)
     order.set(node.lessonId, group.index)
@@ -68,7 +88,7 @@ function sections(source: GraphSource, mode: GraphMode): Section[] {
     return from !== undefined && to !== undefined && from > to
   })
   return backwards && mode === 'Path'
-    ? [{ title: path ? t('Prerequisite path') : t('All lessons'), nodes: visible }]
+    ? [{ title: t('Prerequisite path'), nodes: visible }]
     : [...groups.values()]
 }
 
@@ -145,10 +165,8 @@ export function graphLayout(source: GraphSource, mode: GraphMode, columns: numbe
   const lanes = mode === 'Map' ? lanesFor(groups) : []
   const count = lanes.length || 1
 
-  if (lanes.length) {
-    const order = lanes.flatMap((l) => l.courses)
-    groups.sort((a, b) => order.indexOf(a.course ?? '') - order.indexOf(b.course ?? ''))
-  }
+  const laneByCourse = new Map<string, number>()
+  lanes.forEach((lane, i) => lane.courses.forEach((id) => laneByCourse.set(id, i)))
   const heights = Array<number>(count).fill(0)
   const headings: { title: string; x: number; y: number; course?: string; ids: string[] }[] = []
   const positions = new Map<string, Position>()
@@ -166,10 +184,7 @@ export function graphLayout(source: GraphSource, mode: GraphMode, columns: numbe
   }
 
   for (const section of groups) {
-    const lane = Math.max(
-      0,
-      lanes.findIndex((l) => l.courses.includes(section.course ?? '')),
-    )
+    const lane = laneByCourse.get(section.course ?? '') ?? 0
     const midpoint = ((lane + 0.5) * 100) / count
     let y = heights[lane]!
 

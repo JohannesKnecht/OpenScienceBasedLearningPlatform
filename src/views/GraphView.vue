@@ -1,25 +1,21 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import ProgramGraph from '../components/ProgramGraph.vue'
 import SubjectArt, { fieldArt } from '../components/SubjectArt.vue'
 import LessonGraphCanvas from '../components/LessonGraphCanvas.vue'
 import { useLearningProgress, useLearningWorkspace } from '../lib/workspace'
-import { wholeWay } from '../lib/goals'
-import { t } from '../lib/language'
+import { createGraphIndex, graphIndex } from '../lib/graphIndex'
+import { readGraph } from '../lib/remote'
+import { language, t } from '../lib/language'
 
 const workspace = useLearningWorkspace()
 const { catalog } = workspace
-const {
-  allCourses,
-  getLesson,
-  getLessonGraphPredecessors,
-  getLessonGraphPathLessonIds,
-  getLessonModule,
-  getOrderedCourseLessons,
-  lessonGraphEdges,
-  lessonGraphNodes,
-} = catalog
+const { allCourses, getLesson, getOrderedCourseLessons } = catalog
+const graph = shallowRef(createGraphIndex(catalog.lessonGraphNodes, catalog.lessonGraphEdges))
+const lessonGraphNodes = computed(() => graph.value.nodes)
+const lessonGraphEdges = computed(() => graph.value.edges)
+const partial = ref(false)
 
 const route = useRoute()
 const router = useRouter()
@@ -68,7 +64,10 @@ function restoreMap() {
   nextTick(() => canvas.value?.locate())
 }
 const courseByModule = new Map(
-  allCourses.flatMap((course) => course.moduleIds.map((module) => [module, course] as const)),
+  allCourses.flatMap((course) => course.moduleIds.map((module) => [module, {
+    id: course.id, title: course.title, trackId: course.trackId,
+    trackTitle: catalog.getTrack(course.trackId)?.title,
+  }] as const)),
 )
 
 function toggleFinder() {
@@ -80,6 +79,11 @@ function dismissFinder(event: Event) {
     finder.value.open = false
 }
 onMounted(() => {
+  if (allCourses.some(course => course.laterCount)) {
+    void readGraph()
+      .then(data => { graph.value = graphIndex(data, catalog, language) })
+      .catch(() => { partial.value = true })
+  }
   document.addEventListener('pointerdown', dismissFinder)
   document.addEventListener('focusin', dismissFinder)
   document.addEventListener('keydown', escapeDetails)
@@ -135,57 +139,68 @@ function chooseResult(id: string) {
   closeFinder()
 }
 const courseLessons = computed(() => getOrderedCourseLessons(courseId.value))
-const focusIds = computed(() =>
-  courseId.value
-    ? getLessonGraphPathLessonIds(courseLessons.value.map((lesson) => lesson.id))
-    : null,
-)
-const selected = computed(() => getLesson(lessonId.value))
-const selectedCourseName = computed(() => {
-  const id = selected.value && getLessonModule(selected.value.id)?.courseId
-  return allCourses.find((course) => course.id === id)?.title
+const courseNodes = computed(() => lessonGraphNodes.value.filter(
+  node => courseByModule.get(node.moduleId)?.id === courseId.value,
+))
+const focusIds = computed(() => {
+  if (!courseId.value) return null
+  return [...new Set(courseNodes.value.flatMap(node => [node.lessonId, ...node.prerequisiteLessonIds]))]
 })
+const selected = computed(() => {
+  const node = graph.value.byId.get(lessonId.value)
+  if (!node) return
+  const lesson = getLesson(node.lessonId)
+  return {
+    id: node.lessonId, title: node.title, course: courseByModule.get(node.moduleId),
+    summary: lesson?.summary, estimatedMinutes: lesson?.estimatedMinutes,
+    available: !!lesson && lesson.metadata.status !== 'unpublished',
+  }
+})
+const selectedCourseName = computed(() => selected.value?.course?.title)
 const filterSummary = computed(() =>
   focusIds.value
-    ? t('{n} lessons', { n: courseLessons.value.length }) +
-      (focusIds.value.length > courseLessons.value.length
-        ? ` · ${t('{n} shared prerequisites', { n: focusIds.value.length - courseLessons.value.length })}`
+    ? t('{n} lessons', { n: courseNodes.value.length }) +
+      (focusIds.value.length > courseNodes.value.length
+        ? ` · ${t('{n} shared prerequisites', { n: focusIds.value.length - courseNodes.value.length })}`
         : '')
     : t('{lessons} lessons across {courses} courses', {
-        lessons: lessonGraphNodes.length,
+        lessons: lessonGraphNodes.value.length,
         courses: allCourses.length,
       }),
 )
 const visibleLessons = computed(() => {
   const term = query.value.trim().toLowerCase()
   const matchingIds = focusIds.value && new Set(focusIds.value)
-  return lessonGraphNodes
+  return lessonGraphNodes.value
     .filter((node) => !matchingIds || matchingIds.has(node.lessonId))
     .filter((node) => node.title.toLowerCase().includes(term))
+    .slice(0, 100)
     .map((node) => ({ id: node.lessonId, title: node.title }))
 })
 const targetIds = computed(() =>
-  lessonGraphNodes.filter((node) => isTargetLesson(node.lessonId)).map((node) => node.lessonId),
+  lessonGraphNodes.value.filter((node) => isTargetLesson(node.lessonId)).map((node) => node.lessonId),
 )
 
 watch(
-  () => route.query,
-  ({ course, lesson }) => {
+  [() => route.query, graph],
+  ([{ course, lesson }]) => {
     const nextCourse = allCourses.find((item) => item.id === course)?.id ?? ''
     if (courseId.value !== nextCourse) canvas.value?.showMap()
     courseId.value = nextCourse
-    const validLesson = typeof lesson === 'string' ? getLesson(lesson) : undefined
+    const validLesson = typeof lesson === 'string'
+      ? graph.value.byId.get(lesson) ?? graph.value.byId.get(nextCourse + '__' + lesson)
+      : undefined
     inspecting.value = !!validLesson
     if (!closingDetails || validLesson)
       lessonId.value =
-        validLesson?.id ?? (courseId.value ? firstLesson() : (targetIds.value[0] ?? firstLesson()))
+        validLesson?.lessonId ?? (courseId.value ? firstLesson() : (targetIds.value[0] ?? firstLesson()))
     query.value = ''
   },
   { immediate: true },
 )
 
 function firstLesson(): string {
-  return courseLessons.value[0]?.id ?? lessonGraphNodes[0]?.lessonId ?? ''
+  return courseLessons.value[0]?.id ?? lessonGraphNodes.value[0]?.lessonId ?? ''
 }
 
 watch(
@@ -197,7 +212,7 @@ watch(
 )
 const statuses = computed(() =>
   Object.fromEntries(
-    lessonGraphNodes.map((node) => [node.lessonId, getLessonState(node.lessonId)]),
+    lessonGraphNodes.value.map((node) => [node.lessonId, getLessonState(node.lessonId)]),
   ),
 )
 const statusLabels = {
@@ -207,17 +222,18 @@ const statusLabels = {
   mastered: t('Mastered'),
 }
 const path = computed(() =>
-  wholeWay(workspace, [lessonId.value]).flatMap((id) => {
-    const lesson = getLesson(id)
-    return lesson ? [lesson] : []
+  graph.value.path([lessonId.value]).map((id) => {
+    return { id, title: graph.value.byId.get(id)!.title }
   }),
 )
 const masteredSteps = computed(
   () => path.value.filter((step) => getLessonState(step.id) === 'mastered').length,
 )
-const directPrerequisites = computed(() => getLessonGraphPredecessors(lessonId.value))
+const directPrerequisites = computed(() =>
+  (graph.value.byId.get(lessonId.value)?.prerequisiteLessonIds ?? []).map(id => graph.value.byId.get(id)!),
+)
 const dependentNodes = computed(() =>
-  lessonGraphNodes.filter((node) => node.prerequisiteLessonIds.includes(lessonId.value)),
+  lessonGraphNodes.value.filter((node) => node.prerequisiteLessonIds.includes(lessonId.value)),
 )
 function changeCourse(id: string): void {
   const selectedCourse = byCourse.get(id)
@@ -261,6 +277,7 @@ function changeCourse(id: string): void {
           </h1>
           <p class="muted" aria-live="polite">
             {{ field ? field.title : filterSummary }}
+            <span v-if="partial && !field"> · {{ t('Partial map') }}</span>
           </p>
         </div>
         <label class="graph-scope">
@@ -450,7 +467,7 @@ function changeCourse(id: string): void {
             <span class="status" :class="getLessonState(selected.id)">{{
               statusLabels[getLessonState(selected.id)]
             }}</span>
-            <span class="time"
+            <span v-if="selected.available && selected.estimatedMinutes !== undefined" class="time"
               ><svg
                 width="16"
                 height="16"
@@ -488,16 +505,17 @@ function changeCourse(id: string): void {
           <h2 id="selected-lesson" aria-live="polite">{{ selected.title }}</h2>
           <div class="path-actions">
             <RouterLink
-              v-if="getLessonModule(selected.id)?.courseId"
+              v-if="selected.course?.id"
               class="ui-button"
               :to="{
                 name: 'course',
-                params: { courseId: getLessonModule(selected.id)?.courseId },
+                params: { courseId: selected.course?.id },
                 query: { lesson: selected.id },
               }"
               >{{ t('Browse lesson') }}</RouterLink
             >
             <RouterLink
+              v-if="selected.available"
               class="ui-button primary"
               to="/learn"
               @click="toggleSelection([selected.id])"
@@ -556,7 +574,7 @@ function changeCourse(id: string): void {
           <details
             class="path-detail"
             :key="selected.id"
-            :open="getLessonState(selected.id) === 'locked'"
+            :open="path.length <= 30 && getLessonState(selected.id) === 'locked'"
           >
             <summary>
               {{ t('Full learning path') }}

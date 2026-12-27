@@ -128,6 +128,9 @@ async function read(path: string, limit: number): Promise<unknown> {
   }
 }
 
+// The map contains headings and links only. It cannot change lesson availability.
+export const readGraph = () => read('graph.json', 2_000_000)
+
 function build(input: unknown) {
   const parsed = index.parse(input)
   const curriculum: CurriculumDocument = {

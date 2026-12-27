@@ -6,6 +6,14 @@ const read = file => readFileSync(file, 'utf8')
 const sum = file => createHash('sha256').update(readFileSync(file)).digest('hex')
 const vendors = new Map([
   [
+    "@vitejs/plugin-vue",
+    [
+      "6.1.2",
+      "LICENSE",
+      "29b68325fe026047d13e187b44c33b2acacf7dc647dec4583702e59f235e13b5"
+    ]
+  ],
+  [
     "@vue/reactivity",
     [
       "3.5.48",
@@ -79,7 +87,8 @@ const vendors = new Map([
   ]
 ])
 const included = [...read('dist/licenses.md').matchAll(/^## (\S+) - (\S+) \((.+)\)$/gm)]
-const expected = [...vendors.keys()].filter(name => !['vue', 'vite', 'rolldown'].includes(name))
+// The bundler does not list virtual modules such as the component export helper.
+const expected = [...vendors.keys()].filter(name => !['@vitejs/plugin-vue', 'vue', 'vite', 'rolldown'].includes(name))
 assert.deepEqual(included.map(m => m[1]).sort(), expected.sort(), 'Review changed bundle')
 for (const [, name, version, license] of included) {
   assert.equal(license, 'MIT')
