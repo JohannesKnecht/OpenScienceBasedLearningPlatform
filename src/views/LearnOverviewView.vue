@@ -112,7 +112,7 @@ async function start(known?: string) {
             {{ content?.state.unavailable
               ? t('The course list could not be loaded.')
               : t('No courses are available right now.') }}
-            {{ t('You can still view your stats and save your progress.') }}
+            {{ t('Explore the study methods, view your stats or save a backup.') }}
           </p>
         </template>
         <template v-else-if="finished && next">
@@ -179,7 +179,10 @@ async function start(known?: string) {
           </button>
 
           <button v-if="content?.state.unavailable" type="button" class="ui-button primary" @click="content.retry()">{{ t('Try again') }}</button>
-          <RouterLink class="ui-button course-choice" :class="{ primary: !next && !content?.state.unavailable }" to="/courses">
+          <RouterLink v-if="empty && !content?.state.unavailable" class="ui-button primary method" to="/how">
+            {{ t('How you learn here') }}
+          </RouterLink>
+          <RouterLink class="ui-button course-choice" :class="{ primary: !next && !empty && !content?.state.unavailable }" to="/courses">
             <svg
               aria-hidden="true"
               width="21"
@@ -194,13 +197,16 @@ async function start(known?: string) {
             </svg>
             {{ t('Choose a course') }}
           </RouterLink>
-          <RouterLink v-if="empty && !content?.state.unavailable" class="ui-button course-choice" to="/backup">
-            {{ t('Save a backup') }}
-          </RouterLink>
         </div>
       </div>
     </article>
     <div class="extras">
+      <RouterLink v-if="!empty || content?.state.unavailable" class="text-action method" to="/how">
+        {{ t('How you learn here') }} <span aria-hidden="true">→</span>
+      </RouterLink>
+      <RouterLink v-if="empty && hasBackup" class="others" to="/backup">
+        {{ t('Save a backup') }}
+      </RouterLink>
       <p v-if="change" class="goal">
         {{ t('You have finished “{before}”. Now comes “{title}”.', change) }}
       </p>
