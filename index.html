@@ -10,13 +10,37 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
     <link rel="icon" href="/src/assets/osblp.svg" type="image/svg+xml">
     <title>OSBLP · Open Science Based Learning Platform</title>
+    <style>
+      #app > .opening {
+        position: fixed;
+        inset: 0;
+        overflow: auto;
+        display: grid;
+        place-items: center;
+        background: #fff;
+        color: #173c36;
+      }
+      .opening .fallback {
+        padding: 1.5rem;
+        text-align: center;
+        font: 1rem/1.5 system-ui, sans-serif;
+        visibility: hidden;
+        animation: reveal 0s 12s forwards;
+      }
+      .opening a { color: inherit; }
+      @keyframes reveal { to { visibility: visible; } }
+    </style>
+    <noscript><style>.opening .fallback { visibility: visible; animation: none; }</style></noscript>
   </head>
   <body>
     <div id="app">
-      <main role="status">
-        <h1>OSBLP</h1>
-        <noscript><p lang="de">Bitte aktiviere JavaScript, um die App zu nutzen.</p><p>Please enable JavaScript to use the app.</p></noscript>
-        <p><a lang="de" href="/OSBLP-Content/impressum.html#de">Impressum und Datenschutz</a> · <a href="/OSBLP-Content/impressum.html#en">Legal notice and privacy</a></p>
+      <main class="opening">
+        <div class="fallback">
+          <h1>OSBLP</h1>
+          <noscript><p lang="de">Bitte aktiviere JavaScript, um die App zu nutzen.</p><p>Please enable JavaScript to use the app.</p></noscript>
+          <p><a lang="de" href="/OSBLP-Content/impressum.html#de">Impressum und Datenschutz</a> · <a href="/OSBLP-Content/impressum.html#en">Legal notice and privacy</a></p>
+          <p><a href=""><span lang="de">Neu laden</span> · Reload</a></p>
+        </div>
       </main>
     </div>
     <script type="module" src="/src/main.ts"></script>

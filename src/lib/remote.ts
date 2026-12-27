@@ -13,24 +13,54 @@ const summary = z.strictObject({
   id, title: title.optional(), requires: z.array(id).max(24), minutes: z.int().min(1).max(90),
   cards: z.int().min(0).max(30), locked: z.boolean().optional(),
 })
+const program = z.strictObject({ id, title, school: z.boolean().optional() })
+const term = z.int().min(0).max(40)
 const index = z.strictObject({
   schemaVersion: version,
   courses: z.array(z.strictObject({
-    id, title, program: z.strictObject({ id, title }), semester: z.int().min(1).max(40),
+    id, title, program, semester: term,
+    also: z.array(z.strictObject({ program, semester: term })).max(40).optional(),
+    later: z.int().min(0).max(2000).optional(),
+    english: z.boolean().optional(),
+    foundations: z.array(id).max(60).optional(),
     lessons: z.array(summary).min(1).max(1000),
   })).max(1500),
 })
 const outline = z.strictObject({
   schemaVersion: version, course: id,
   lessons: z.array(z.strictObject({ id, title })).min(1).max(1000),
+  later: z.array(z.strictObject({ id, title })).max(2000).optional(),
 })
 const line = z.string().trim().min(1).max(2400)
+const pair = z.tuple([line, line])
+const point = z.tuple([z.number().min(-100).max(100), z.number().min(-100).max(100)])
+const figure = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('cells'), rows: z.array(z.tuple([label, z.array(label).min(1).max(20)])).min(1).max(10),
+    below: z.array(z.string().max(170)).max(20).optional() }),
+  z.strictObject({ kind: z.literal('draw'), points: z.record(z.string().regex(/^[A-Z]$/), point) }),
+])
+const screen = z.strictObject({
+  text: line, ask: line.optional(), figure: figure.optional(), why: line.optional(),
+  answers: z.array(label).min(1).max(20).optional(),
+  choices: z.array(pair).min(2).max(10).optional(), pairs: z.array(pair).min(2).max(10).optional(),
+  order: z.array(line).min(2).max(16).optional(), tap: label.optional(),
+  replies: z.array(z.tuple([label, line, line])).max(10).optional(),
+}).refine(value => {
+  const count = [value.answers, value.choices, value.pairs, value.order, value.tap].filter(Boolean).length
+  if (count !== Number(!!value.ask) || (value.ask && !value.choices && !value.why)) return false
+  if (value.tap && !(value.figure?.kind === 'cells' && value.figure.rows.some(row => row[1].includes(value.tap!)))) return false
+  return true
+})
+const test = z.strictObject({ prompt: line, answers: z.array(label).min(1).max(32), explanation: line })
 const words = z.strictObject({
   text: z.array(line).min(1).max(24),
-  check: z.strictObject({ prompt: line, answers: z.array(label).min(1).max(32), explanation: line }),
-  cards: z.array(z.tuple([line, line])).max(30),
+  check: test, reviews: z.array(test).min(1).max(16).optional(),
+  cards: z.array(z.union([pair, z.tuple([line, line, z.array(line).max(10)])])).max(30),
+  screens: z.array(screen).min(1).max(24).optional(),
+  can: line.optional(),
+  words: z.record(label, line).refine(v => Object.keys(v).length <= 50).optional(),
 })
-const detail = z.strictObject({ schemaVersion: version, course: id, id, de: words, en: words })
+const detail = z.strictObject({ schemaVersion: version, course: id, id, de: words.optional(), en: words })
 
 async function read(path: string, limit: number): Promise<unknown> {
   const stop = new AbortController()
@@ -71,22 +101,28 @@ function build(input: unknown) {
   const rows = new Map<string, { row: Lesson; check: Assessment; cards: Flashcard[] }>()
   const dependencies = new Map<string, string[]>()
   const cards: Flashcard[] = []
+  const untranslated = new Set<string>()
   for (const c of parsed.courses) {
     if (plans.has(c.id)) throw Error()
-    const program = c.program
-    const track: Track = tracks.get(program.id) ?? {
-      id: program.id, title: program.title[language], tagline: '', description: '',
-      tags: ['first-semester'], courseIds: [], semesters: {},
+    if (language === 'de' && c.english) untranslated.add(c.id)
+    for (const { program: field, semester } of [c, ...(c.also ?? [])]) {
+      const track: Track = tracks.get(field.id) ?? {
+        id: field.id, title: field.title[language], tagline: '', description: '',
+        tags: ['first-semester'], courseIds: [], ...(field.school ? { grades: {} } : { semesters: {} }),
+      }
+      if (track.title !== field.title[language] || !!track.grades !== !!field.school ||
+          track.courseIds.includes(c.id) || (!track.grades && !semester)) throw Error()
+      track.courseIds.push(c.id)
+      const terms = track.grades ?? track.semesters!
+      terms[c.id] = semester
+      tracks.set(field.id, track)
     }
-    if (track.title !== program.title[language]) throw Error()
-    track.courseIds.push(c.id)
-    track.semesters![c.id] = c.semester
-    tracks.set(program.id, track)
     const ids = c.lessons.map(v => v.id)
     plans.set(c.id, ids)
     const name = c.title[language]
     curriculum.courses.push({
-      id: c.id, title: name, trackId: program.id, moduleIds: [c.id],
+      id: c.id, title: name, trackId: c.program.id, moduleIds: [c.id],
+      laterCount: c.later, foundations: c.foundations,
       entryAssessmentId: '', dailyXpGoal: 15, weeklyStudyDays: 5, tagline: '', description: '',
     })
     curriculum.modules.push({
@@ -139,7 +175,11 @@ function build(input: unknown) {
   }
   for (const key of dependencies.keys()) depth(key)
   curriculum.tracks = [...tracks.values()]
-  return { curriculum, plans, rows, cards }
+  const byCourse = new Map(curriculum.courses.map(course => [course.id, course]))
+  for (const course of curriculum.courses) {
+    if (course.foundations?.some(cid => !byCourse.has(cid) || cid === course.id)) throw Error()
+  }
+  return { curriculum, plans, rows, cards, untranslated, byCourse }
 }
 
 export async function connect() {
@@ -151,7 +191,7 @@ export async function connect() {
     unavailable = true
     data = build({ schemaVersion: 1, courses: [] })
   }
-  const { curriculum, plans, rows, cards } = data
+  const { curriculum, plans, rows, cards, untranslated, byCourse } = data
   const state = shallowReactive({ waiting: false, failed: false, loaded: 0, retryPath: '', readOnly: false, unavailable })
   const requests = new Map<string, Promise<void>>()
   let open = 0
@@ -167,6 +207,11 @@ export async function connect() {
       const result = outline.parse(await read('plans/' + key + '.json', 500_000))
       if (result.course !== key || result.lessons.length !== ids.length ||
           result.lessons.some((v, i) => v.id !== ids[i])) throw Error()
+      const course = byCourse.get(key)!
+      const later = result.later ?? []
+      if (later.length !== (course.laterCount ?? 0) ||
+          new Set([...ids, ...later.map(item => item.id)]).size !== ids.length + later.length) throw Error()
+      course.later = later.map(item => ({ id: item.id, title: item.title[language] }))
       for (const item of result.lessons) {
         const { row, check } = rows.get(key + ':' + item.id)!
         row.title = check.title = item.title[language]
@@ -178,16 +223,21 @@ export async function connect() {
     const { row, check } = entry
     const doc = detail.parse(await read('lessons/' + row.moduleId + '/' + row.id + '.json', 200_000))
     if (doc.id !== row.id || doc.course !== row.moduleId || !canOpen(key) ||
-        doc.de.cards.length !== entry.cards.length || doc.en.cards.length !== entry.cards.length) throw Error()
-    const page = doc[language]
-    row.screens = page.text.map(text => ({ text }))
+        (doc.de && doc.de.cards.length !== entry.cards.length) || doc.en.cards.length !== entry.cards.length ||
+        (language === 'de' && !doc.de && !untranslated.has(row.moduleId))) throw Error()
+    const page = doc[language] ?? doc.en
+    row.screens = page.screens ?? page.text.map(text => ({ text }))
+    row.can = page.can
+    row.words = page.words
     row.sections = [{ id: row.id, title: row.title, body: page.text }]
-    row.reviews = [{ task: page.check.prompt, answers: page.check.answers, solution: page.check.explanation }]
+    row.reviews = (page.reviews ?? [page.check]).map(review => ({
+      task: review.prompt, answers: review.answers, solution: review.explanation,
+    }))
     check.items = [{
       id: row.id, skillId: row.id, type: 'text', placeholder: '', prompt: page.check.prompt,
       acceptedAnswers: page.check.answers, explanation: page.check.explanation,
     }]
-    page.cards.forEach(([front, back], i) => Object.assign(entry.cards[i]!, { front, back }))
+    page.cards.forEach(([front, back, wrong], i) => Object.assign(entry.cards[i]!, { front, back, wrong }))
   }
   function ensure(key: string) {
     const existing = requests.get(key)
@@ -216,7 +266,7 @@ export async function connect() {
     }
   }
   return {
-    curriculum, cards,
+    curriculum, cards, untranslated,
     loader: {
       state, load, canOpen,
       bind(check: typeof allowed) { allowed = check },

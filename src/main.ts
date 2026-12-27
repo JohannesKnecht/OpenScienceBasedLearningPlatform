@@ -10,12 +10,12 @@ import BackupView from './views/BackupView.vue'
 const legal = '/OSBLP-Content/impressum.html#' + (language === 'de' ? 'de' : 'en')
 
 async function start() {
-  const { curriculum, loader, cards } = await connect()
+  const { curriculum, loader, cards, untranslated } = await connect()
   const learning = browserLearningPersistence(undefined, undefined, validateLocal, () => {
     loader.state.readOnly = true
   })
   const { app, router } = createLearningApp({
-    curriculum, content: loader,
+    curriculum, content: loader, untranslated,
     learning: curriculum.courses.length ? learning : { ...learning, save() {} },
     flashcards: { cards, persistence: browserFlashcardPersistence(cards) },
     branding: {

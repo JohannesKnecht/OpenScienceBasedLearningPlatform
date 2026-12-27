@@ -21,7 +21,8 @@ const count = (id: string) =>
       .filter((course) => course.fieldId === id)
       .flatMap((course) => course.units ?? []),
     ...catalog.getTrackCourses(id).flatMap((course) => catalog.getOrderedCourseLessons(course.id)),
-  ].reduce((n, row) => n + (row.size ?? 1), 0)
+  ].reduce((n, row) => n + (row.size ?? 1), 0) +
+  catalog.getTrackCourses(id).reduce((n, course) => n + (course.laterCount ?? 0), 0)
 const selection = computed(() =>
   props.selected ? progress.programSelection(props.selected.id) : null,
 )
