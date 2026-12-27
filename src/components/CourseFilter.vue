@@ -17,6 +17,8 @@ const label = computed(
     <input
       v-model="query"
       type="search"
+      autocomplete="off"
+      :spellcheck="false"
       :placeholder="matches && matches <= MANY ? t('Search') : label"
       :aria-label="label"
     />

@@ -2,16 +2,8 @@ import type { Question } from '../runtime/model'
 import { t } from './language'
 import { kindOf } from './questions'
 
-const NAME = 'osblp.kinds.v1'
+const counts = new Map<string, number>()
 const TIMES = 3
-
-function counts(): Record<string, number> {
-  try {
-    return (JSON.parse(localStorage.getItem(NAME) ?? '{}') ?? {}) as Record<string, number>
-  } catch {
-    return {}
-  }
-}
 
 function manner(question: Question) {
   const kind = kindOf(question)
@@ -22,7 +14,7 @@ function manner(question: Question) {
 
 export function howTo(question: Question): string {
   const name = manner(question)
-  if ((counts()[name] ?? 0) >= TIMES) return ''
+  if ((counts.get(name) ?? 0) >= TIMES) return ''
   const lines: Record<string, string> = {
     order: t('Tap what comes first, then what follows. Then tap Check.'),
     pairs: t('Tap two things that belong together.'),
@@ -40,12 +32,7 @@ export function howTo(question: Question): string {
 }
 
 export function learned(question: Question) {
-  const known = counts()
+  if (!howTo(question)) return
   const name = manner(question)
-  if ((known[name] ?? 0) >= TIMES) return
-  try {
-    localStorage.setItem(NAME, JSON.stringify({ ...known, [name]: (known[name] ?? 0) + 1 }))
-  } catch {
-
-  }
+  counts.set(name, (counts.get(name) ?? 0) + 1)
 }
