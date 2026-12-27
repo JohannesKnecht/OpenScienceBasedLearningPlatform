@@ -61,7 +61,7 @@ const examples = computed(() =>
     </section>
 
     <section v-for="section in lesson.sections" :key="section.id">
-      <h3><StudyText :text="section.title" /></h3>
+      <h3 v-if="part !== 'lesson' || section.title !== lesson.title"><StudyText :text="section.title" /></h3>
       <p v-for="(line, i) in section.body" :key="i"><StudyText :text="line" /></p>
       <div v-if="section.checkpoint" class="checkpoint">
         <strong>{{ t('Checkpoint') }}</strong>
@@ -150,8 +150,15 @@ strong {
   font-weight: 730;
   color: var(--color-heading);
 }
-p + p {
-  margin-top: 12px;
+section > p {
+  max-width: 70ch;
+  font-size: clamp(15px, 1.55vw, 16px);
+  line-height: 1.75;
+}
+p + p { margin-top: 12px; }
+section + section {
+  border-top: 1px solid var(--color-border);
+  padding-top: 20px;
 }
 .checkpoint {
   margin-top: 12px;

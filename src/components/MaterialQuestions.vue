@@ -55,7 +55,10 @@ function solved(question: Question): Question {
       :key="item.id"
       :aria-labelledby="`${id}-${index}`"
     >
-      <h3 :id="`${id}-${index}`" class="eyebrow">{{ label }}</h3>
+      <h3 :id="`${id}-${index}`" class="task-heading">
+        <span v-if="questions.length > 1" class="task-number" aria-hidden="true">{{ index + 1 }}</span>
+        <span>{{ label }}</span>
+      </h3>
       <LessonFigure
         v-if="item.type === 'problem' && item.question.figure"
         :figure="item.question.figure"
@@ -152,10 +155,33 @@ function solved(question: Question): Question {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-article + article {
-  margin-top: 12px;
-  padding-top: 22px;
-  border-top: 1px solid var(--color-border);
+article {
+  padding-block: clamp(18px, 2.5vw, 26px);
+  min-width: 0;
+}
+article:first-child { padding-top: 6px; }
+article:last-child { padding-bottom: 0; }
+article + article { border-top: 2px solid #d5e5d9; }
+.task-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--color-accent);
+  letter-spacing: 0;
+}
+.task-number {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 3px 6px;
+  border-radius: 50%;
+  background: #e3f2e7;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 750;
 }
 table {
   max-width: 100%;
@@ -174,10 +200,12 @@ td {
   margin-bottom: 10px;
 }
 .prompt {
-  margin: 8px 0 4px;
+  margin: 10px 0;
   color: var(--color-heading);
-  font-weight: 600;
-  line-height: 1.55;
+  max-width: 70ch;
+  font-size: clamp(15px, 1.6vw, 17px);
+  font-weight: 610;
+  line-height: 1.6;
 }
 ol,
 ul {
@@ -206,8 +234,12 @@ summary {
   color: var(--color-accent);
   font-size: 0.875rem;
   font-weight: 700;
-  border-radius: 6px;
+  padding-inline: 12px;
+  background: #eaf3ec;
+  border-radius: 10px;
 }
+details { margin-top: 12px; }
+details[open] summary { margin-bottom: 10px; }
 summary::-webkit-details-marker,
 details:not([open]) .hide,
 details[open] .show {
@@ -221,7 +253,8 @@ summary:hover {
   text-underline-offset: 0.22em;
 }
 .answer {
-  background: #edf6ef;
+  background: #f0f7ef;
+  border-inline-start: 3px solid #438368;
   color: var(--color-accent-strong);
   border-radius: 14px;
   padding: clamp(12px, 2vw, 18px);

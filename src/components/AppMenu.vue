@@ -10,7 +10,7 @@ const items = [
   { to: '/courses', title: t('Courses') },
   { to: '/can', title: t('Learning stats') },
   ...(useRouter().hasRoute('backup') ? [{ to: '/backup', title: t('Save my progress') }] : []),
-  { to: '/graph', title: t('How topics connect') },
+  { to: '/graph', title: t('Knowledge graph') },
   { to: '/how', title: t('How you learn here') },
 ]
 

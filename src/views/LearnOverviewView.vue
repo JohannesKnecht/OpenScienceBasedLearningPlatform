@@ -259,10 +259,7 @@ async function start(known?: string) {
         }}
         <strong><StudyText :text="next.can" /></strong>
       </p>
-      <button v-if="!session.active && !empty" class="others" type="button" data-show-progress @click="session.begin">
-        {{ t('Show my progress') }}
-      </button>
-      <RouterLink v-else-if="fresh && hasBackup && !empty" class="others" to="/backup"
+      <RouterLink v-if="session.active && fresh && hasBackup && !empty" class="others" to="/backup"
         ><svg aria-hidden="true" viewBox="0 0 24 24">
           <path d="M4 10a8 8 0 1 1 1.8 7M4 4v6h6m2-3v5l3 2" /></svg
         >{{ t('I was here before') }}</RouterLink
