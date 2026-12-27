@@ -23,7 +23,7 @@ for (const [dir, item] of Object.entries(JSON.parse(lock).packages)) {
 
 const git = args => execFileSync('git', args, { encoding: 'utf8' })
 const names = git(['ls-files', '-z', '--', '.']).split('\0').filter(Boolean)
-const root = new Set(['.github/workflows/pages.yml', 'AGENTS.md', 'README.md', '.gitignore',
+const root = new Set(['.github/workflows/pages.yml', 'AGENTS.md', 'README.md', 'docs/technical-details.md', '.gitignore',
   'index.html', 'package.json', 'package-lock.json', 'tsconfig.json', 'vite.config.ts',
   'retire/privacy.html', 'retire/offline-worker.js', 'test/memory.test.ts',
   'tools/review.mjs', 'tools/inspect.mjs', 'tools/browsers.mjs', 'tools/live.mjs',
