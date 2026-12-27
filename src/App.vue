@@ -148,7 +148,7 @@ const isAway = computed(() => !hasTabs.value && activePage.value !== 'learn')
       <EnglishNote :course="course" />
       <RouterView />
     </main>
-    <footer v-if="notices?.length && activePage !== 'graph'" class="workspace-notices">
+    <footer v-if="notices?.length" class="workspace-notices">
       <a
         v-for="item in notices"
         :key="item.url"

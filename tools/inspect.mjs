@@ -99,6 +99,13 @@ writeFileSync('dist/licenses.md', notes.join('\n\n') + '\n')
 for (const name of ['privacy.html', 'offline-worker.js']) {
   copyFileSync('retire/' + name, 'dist/' + name)
 }
+const destination = '/OSBLP-Content/impressum.html'
+writeFileSync('dist/impressum.html', `<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="refresh" content="0;url=${destination}">
+<title>Impressum · OSBLP</title></head>
+<body><a href="${destination}">Impressum und Datenschutz · <span lang="en">Legal notice and privacy</span></a></body></html>\n`)
 const html = read('dist/index.html')
 assert.ok(html.includes('Content-Security-Policy') && html.includes('name="osblp-repository-id"'))
 assert.match(html, /src="\/OpenScienceBasedLearningPlatform\/assets\/index-[\w-]+\.js"/)
@@ -106,6 +113,6 @@ for (const path of readdirSync('dist', { recursive: true })) {
   const info = lstatSync('dist/' + path)
   if (path === 'assets' && info.isDirectory()) continue
   assert.ok(info.isFile() && info.nlink === 1 && info.size > 0)
-  assert.match(path, /^(?:assets\/[\w.-]+\.(?:js|css|svg)|(?:index|privacy)\.html|licenses\.md|offline-worker\.js)$/)
+  assert.match(path, /^(?:assets\/[\w.-]+\.(?:js|css|svg)|(?:index|privacy|impressum)\.html|licenses\.md|offline-worker\.js)$/)
 }
 console.log('Verified paths and license texts for', vendors.size, 'software packages')

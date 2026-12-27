@@ -83,10 +83,21 @@ async function check(browser, base, lang, width, height) {
     assert.ok(await page.evaluate(() =>
       document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1
     ), `Horizontal overflow on ${name} at ${width}×${height}`)
+    const locale = await $('html').getAttribute('lang')
+    const footer = $('.workspace-notices')
+    assert.ok(await footer.isVisible())
+    for (const hash of [locale, 'privacy-' + locale]) {
+      const selector = 'a[href="/OSBLP-Content/impressum.html#' + hash + '"]'
+      assert.ok(await footer.locator(selector).isVisible())
+      assert.equal(await $('.menu .list ' + selector).count(), 1)
+    }
+    assert.equal((await footer.locator('a').first().innerText()).trim(),
+      locale === 'de' ? 'Impressum' : 'Legal notice')
     assert.deepEqual(errors, [])
   }
   const menu = async (name, sel) => {
     await $('.menu > button').click()
+    assert.ok(await $('.menu .list a[href^="/OSBLP-Content/impressum.html#"]').first().isVisible())
     await $(`.menu .list a[href$="#/${name}"]`).click()
     await view(name, sel)
   }
@@ -98,7 +109,7 @@ async function check(browser, base, lang, width, height) {
       lang === 'de' ? 'Lernstatistik' : 'Learning stats')
     assert.equal((await $(choice).innerText()).trim(),
       lang === 'de' ? 'Kurs auswählen' : 'Choose a course')
-    assert.equal(await $('.workspace-notices a').count() >= 2, true)
+    assert.equal(await $('.workspace-notices a').count(), 3)
     await $(choice).click()
     await view('courses', 'input[type=search]')
     await page.reload()

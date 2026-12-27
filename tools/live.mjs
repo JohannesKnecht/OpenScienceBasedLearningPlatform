@@ -22,7 +22,15 @@ for (let i = 0; i < 16; i++) {
     }
     assert.ok((await get('privacy.html', /html/)).includes('Datenschutz'))
     assert.ok((await get('licenses.md', /text|markdown|octet-stream/)).includes('vue-router'))
-    console.log('Both language links, scripts, privacy and software notices are available')
+    const notice = '/OSBLP-Content/impressum.html'
+    assert.ok((await get('impressum.html', /html/)).includes(notice))
+    const response = await fetch(new URL(notice, base), { redirect: 'error', signal: AbortSignal.timeout(12000) })
+    assert.equal(response.status, 200)
+    const page = await response.text()
+    for (const tag of ['<address>', 'mailto:', 'id="privacy-de"', 'id="privacy-en"']) {
+      assert.ok(page.includes(tag), 'Missing operator information')
+    }
+    console.log('Both language links, scripts, legal notice, privacy and software notices are available')
     break
   } catch (error) {
     if (i === 15) throw error

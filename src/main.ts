@@ -7,6 +7,8 @@ import { connect } from './lib/remote'
 import { createLearningApp } from './workspaceApp'
 import BackupView from './views/BackupView.vue'
 
+const legal = '/OSBLP-Content/impressum.html#' + (language === 'de' ? 'de' : 'en')
+
 async function start() {
   const { curriculum, loader, cards } = await connect()
   const learning = browserLearningPersistence(undefined, undefined, validateLocal, () => {
@@ -20,7 +22,8 @@ async function start() {
       shortName: 'OSBLP',
       projectUrl: 'https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform',
       notices: [
-        { title: t('Privacy'), url: language === 'de' ? 'privacy.html' : 'privacy.html#en' },
+        { title: t('Legal notice'), url: legal },
+        { title: t('Privacy'), url: legal.replace('#', '#privacy-') },
         { title: t('Software licenses'), url: 'licenses.md' },
       ],
     },
@@ -39,5 +42,8 @@ void start().catch(() => {
   retry.type = 'button'
   retry.textContent = t('Try again')
   retry.onclick = () => location.reload()
-  root.replaceChildren(alert, retry)
+  const notice = document.createElement('a')
+  notice.href = legal
+  notice.textContent = t('Legal notice') + ' · ' + t('Privacy')
+  root.replaceChildren(alert, retry, document.createElement('hr'), notice)
 })

@@ -566,5 +566,6 @@ export default {
   "Browser storage is unavailable.": "Der Browserspeicher ist nicht verfügbar.",
   "Choose a valid OSBLP backup up to 2 MB.": "Wähle eine gültige OSBLP-Sicherung mit höchstens 2 MB aus.",
   "Import failed. Check your browser storage.": "Der Import ist fehlgeschlagen. Prüfe deinen Browserspeicher.",
-  "Storage error. Your saved progress will not be overwritten.": "Speicherfehler. Dein gespeicherter Lernstand wird nicht überschrieben."
+  "Storage error. Your saved progress will not be overwritten.": "Speicherfehler. Dein gespeicherter Lernstand wird nicht überschrieben.",
+  "Legal notice": "Impressum"
 }
