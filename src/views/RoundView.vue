@@ -178,7 +178,7 @@ const sentences: Record<After, string> = {
   now: t('We go through this lesson once more now.'),
   again: t('Soon we go through this lesson once more.'),
   rest: t('This one rests for two weeks now. Some things need time.'),
-  tomorrow: t('That is fine for today. Tomorrow you get a new question about it.'),
+  tomorrow: t('That’s enough for today. This topic is scheduled for review.'),
   card: t('This card comes again in this round.'),
   later: t('That is fine for today. This card comes again another day.'),
   open: t('Now we go through this topic step by step.'),

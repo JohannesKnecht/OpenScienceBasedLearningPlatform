@@ -32,7 +32,7 @@ const root = new Set(['.github/workflows/pages.yml', 'AGENTS.md', 'README.md', '
 const graphics = new Map(Object.entries({
   "src/App.vue": "106a8bf2025c7bcb4ec5486c857c432bf21cbb0d",
   "src/assets/osblp.svg": "cfe42b14777f06ed00468bd45ecce9b6146e9221",
-  "src/components/AppMenu.vue": "564daaa89d5ee31b915dbf1e61dc57e39470bfa7",
+  "src/components/AppMenu.vue": "1d6aee88ae5e9d3db8537750acb1e859959efbfd",
   "src/components/CircuitPart.vue": "fa47de713fefc3881fb1d5291688ed333196e6c2",
   "src/components/CircuitStage.vue": "bfccce5c2111609c2ad2b3e5762929e3f9c54357",
   "src/components/CircuitTrace.vue": "d0c68f822b1509817e38f16ac94931b913efa6a5",
@@ -60,7 +60,7 @@ const graphics = new Map(Object.entries({
   "src/components/SubjectArt.vue": "a35f877ecb9353c9fe7f3717b2df08f7f2ef2aad",
   "src/views/CanView.vue": "1d265c5083c04dbd7d5032550e76b3a7d9c10e8d",
   "src/views/GraphView.vue": "cd4fb3abbc6eff7f163b76616c8be5fdf5a5f5d1",
-  "src/views/LearnOverviewView.vue": "51f7e4d009073388320f6323fa92035fa02ca456",
+  "src/views/LearnOverviewView.vue": "466542037961cb5ed4b4cba0890bbfbbe3d12ab6",
   "src/views/ModuleView.vue": "bf93ae540dde021886a273b3a5d2303a782c50af",
   "src/views/PlayView.vue": "cd70d0c763883ffbe2f3490273150ed134468bfd"
 }))

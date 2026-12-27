@@ -54,7 +54,7 @@ const isNew = ref(false)
 const after = ref<After>()
 
 const sentences: Partial<Record<After, string>> = {
-  tomorrow: t('Tomorrow you get a new question about it.'),
+  tomorrow: t('This topic is scheduled for review.'),
   later: t('This card comes again tomorrow.'),
   again: t('Soon we go through this lesson once more.'),
   rest: t('This one rests for two weeks now. Some things need time.'),

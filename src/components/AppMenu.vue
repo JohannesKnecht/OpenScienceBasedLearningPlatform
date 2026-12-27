@@ -11,6 +11,7 @@ const items = [
   { to: '/can', title: t('Learning stats') },
   ...(useRouter().hasRoute('backup') ? [{ to: '/backup', title: t('Save my progress') }] : []),
   { to: '/graph', title: t('How topics connect') },
+  { to: '/how', title: t('How you learn here') },
 ]
 
 const open = ref(false)

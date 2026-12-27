@@ -110,6 +110,22 @@ async function check(browser, base, lang, width, height) {
     assert.equal((await $(choice).innerText()).trim(),
       lang === 'de' ? 'Kurs auswählen' : 'Choose a course')
     assert.equal(await $('.workspace-notices a').count(), 3)
+    await $('.today a[href$="#/how"]').click()
+    await view('how', '#how-heading')
+    assert.equal(await $('.methods li').count(), 4)
+    assert.equal(await $('.methods li .eyebrow').first().innerText().then(s => s.toLowerCase()),
+      lang === 'de' ? 'wissensgraph' : 'knowledge graph')
+    for (const tip of await $('.methods details').all()) {
+      await tip.locator('summary').click()
+      await tip.locator('p').waitFor()
+    }
+    await page.reload()
+    await view('how', '.methods .evidence')
+    await $('.methods a[href$="#/learn"]').click()
+    await view('learn', '.hero')
+    await menu('how', '#how-heading')
+    await $('.methods a[href$="#/learn"]').click()
+    await view('learn', '.hero')
     await $(choice).click()
     await view('courses', 'input[type=search]')
     await page.reload()

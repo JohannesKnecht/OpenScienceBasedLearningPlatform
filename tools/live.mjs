@@ -18,7 +18,8 @@ for (let i = 0; i < 16; i++) {
       assert.ok(page.includes('name="osblp-repository-id" content="1514140640"'))
       const script = page.match(/src="(\/OpenScienceBasedLearningPlatform\/assets\/index-[\w-]+\.js)"/)?.[1]
       assert.ok(script)
-      assert.ok((await get(script, /javascript/)).length > 1000)
+      const code = await get(script, /javascript/)
+      assert.ok(code.length > 1000 && code.includes('/how'))
     }
     assert.ok((await get('privacy.html', /html/)).includes('Datenschutz'))
     assert.ok((await get('licenses.md', /text|markdown|octet-stream/)).includes('vue-router'))

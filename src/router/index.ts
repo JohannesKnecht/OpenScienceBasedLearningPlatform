@@ -15,6 +15,11 @@ export function createLearningRouter(history: RouterHistory) {
         component: LearnOverviewView,
       },
       {
+        path: '/how',
+        name: 'how',
+        component: () => import('../views/HowView.vue'),
+      },
+      {
         path: '/round',
         name: 'round',
         component: () => import('../views/RoundView.vue'),
