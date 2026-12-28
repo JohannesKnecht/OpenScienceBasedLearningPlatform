@@ -134,11 +134,13 @@ const phrases = {
     label: 'AI', notice: 'Written and checked by AI. Mistakes are possible.', more: 'More',
     lessons: 'AI writes and checks the lessons. More about this',
     read: 'Read the explanation first', hide: 'Hide the explanation',
+    path: 'This is the app’s own study plan, not a university program. It leads to no degree.',
   },
   de: {
     label: 'KI', notice: 'Von KI geschrieben und geprüft. Fehler sind möglich.', more: 'Mehr dazu',
     lessons: 'KI schreibt und prüft die Lektionen. Mehr dazu',
     read: 'Erst die Erklärung lesen', hide: 'Erklärung ausblenden',
+    path: 'Das ist ein eigener Lernplan der App, kein Hochschulstudium. Er führt zu keinem Abschluss.',
   },
 }
 const textOf = async item => (await item.innerText()).replace(/\s+/g, ' ').trim()
@@ -300,7 +302,7 @@ async function checkGraph(page, size, symbols) {
   await checkVisible()
 }
 
-async function checkCatalogue(page) {
+async function checkCatalogue(page, lang) {
   const find = sel => page.locator(sel)
   const input = find('.catalog input[type=search]')
   const first = find('.catalog [data-course]').first()
@@ -321,6 +323,9 @@ async function checkCatalogue(page) {
   assert.equal(await toggle.getAttribute('aria-pressed'), 'false')
   await find('#program-tiles a').first().press('Enter')
   await find('#program-tiles a[aria-current=true]').waitFor()
+  // Nobody may take a study path for a university program.
+  assert.equal(await textOf(find('.path-note')), phrases[lang].path)
+  assert.doesNotMatch(await textOf(find('.program')), /\b(?:Bachelor|Master|Studiengang|Studiengänge)\b/)
   await find('#program-tiles a[aria-current=true]').click()
   await find('#program-tiles a[aria-current=true]').waitFor({ state: 'detached' })
 }
@@ -745,7 +750,7 @@ async function check(browser, base, lang, width, height, entry) {
     await view('courses', 'input[type=search]')
     await checkPublicView()
     assert.equal(await $('html').getAttribute('lang'), lang)
-    await checkCatalogue(page)
+    await checkCatalogue(page, lang)
     await menu('can', '.calendar')
     assert.ok(await page.evaluate(() => window.storageUses.includes('getItem')))
     await menu('courses', 'input[type=search]')

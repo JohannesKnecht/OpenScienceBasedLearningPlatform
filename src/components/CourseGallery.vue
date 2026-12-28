@@ -44,13 +44,13 @@ onUnmounted(() => resize?.disconnect())
 <template>
   <section v-if="programs.length" class="gallery" aria-labelledby="gallery-title">
     <header>
-      <h2 id="gallery-title">{{ t('Study programs') }}</h2>
+      <h2 id="gallery-title">{{ t('Study paths') }}</h2>
       <div v-if="before || after" class="ways">
         <button
           type="button"
           :disabled="!before"
           aria-controls="program-strip"
-          :aria-label="t('Previous study programs')"
+          :aria-label="t('Previous study paths')"
           @click="turn(-1)"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg>
@@ -59,7 +59,7 @@ onUnmounted(() => resize?.disconnect())
           type="button"
           :disabled="!after"
           aria-controls="program-strip"
-          :aria-label="t('More study programs')"
+          :aria-label="t('More study paths')"
           @click="turn(1)"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg>

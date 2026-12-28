@@ -347,7 +347,7 @@ function changeCourse(id: string): void {
             @change="changeCourse(($event.target as HTMLSelectElement).value)"
           >
             <option value="">{{ t('Lesson map') }}</option>
-            <optgroup v-if="fields.length" :label="t('Study programs')">
+            <optgroup v-if="fields.length" :label="t('Study paths')">
               <option v-for="track in fields" :key="track.id" :value="track.id">
                 {{ track.title }}
               </option>

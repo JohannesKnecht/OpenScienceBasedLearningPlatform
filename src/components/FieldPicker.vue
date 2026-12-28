@@ -31,8 +31,8 @@ const selection = computed(() =>
 <template>
   <section v-if="fields.length" aria-labelledby="study-fields">
     <div class="section-title">
-      <h2 id="study-fields">{{ t('Study programs') }}</h2>
-      <RouterLink v-if="selected" to="/courses">{{ t('All programs') }}</RouterLink>
+      <h2 id="study-fields">{{ t('Study paths') }}</h2>
+      <RouterLink v-if="selected" to="/courses">{{ t('All study paths') }}</RouterLink>
     </div>
     <div id="program-tiles" class="fields" :class="{ expanded }">
       <RouterLink
@@ -57,7 +57,7 @@ const selection = computed(() =>
       :aria-expanded="expanded"
       @click="expanded = !expanded"
     >
-      {{ expanded ? t('Show fewer programs') : t('Show all {n} programs', { n: fields.length }) }}
+      {{ expanded ? t('Show fewer study paths') : t('Show all {n} study paths', { n: fields.length }) }}
       <svg
         aria-hidden="true"
         width="16"
@@ -74,7 +74,7 @@ const selection = computed(() =>
       v-if="selected && selection"
       class="program-selection"
       role="group"
-      :aria-label="t('Entire study program')"
+      :aria-label="t('Whole study path')"
     >
       <div>
         <strong v-if="!progress.hasExplicitSelection.value">{{
@@ -104,10 +104,10 @@ const selection = computed(() =>
       >
         {{
           !progress.hasExplicitSelection.value
-            ? t('Focus this program')
+            ? t('Focus on this path')
             : selection.all
-              ? t('Remove program courses')
-              : t('Add entire program')
+              ? t('Remove the courses of this path')
+              : t('Add the whole path')
         }}
       </button>
     </div>
