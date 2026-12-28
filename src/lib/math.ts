@@ -30,6 +30,7 @@ const functions = new Set([
 ])
 const accents = new Map(Object.entries({
   bar: '¯', overline: '¯', hat: '^', widehat: '^', dot: '˙', ddot: '¨', vec: '→',
+  tilde: '˜', widetilde: '˜',
 }))
 const spaces = new Map(Object.entries({
   ',': '0.167em', ';': '0.28em', ' ': '0.33em', quad: '1em', qquad: '2em', '!': '-0.167em',
@@ -147,7 +148,7 @@ export function equation(source: string, display = false): VNode | null {
     if (spaces.has(command)) return h('mspace', { width: spaces.get(command) })
     if (fonts.has(command)) return atom(depth + 1, fonts.get(command)!)
     if (accents.has(command)) return h('mover', { accent: 'true' }, [
-      arg(), h('mo', { stretchy: ['overline', 'widehat'].includes(command) ? 'true' : 'false' }, accents.get(command)!),
+      arg(), h('mo', { stretchy: ['overline', 'widehat', 'widetilde'].includes(command) ? 'true' : 'false' }, accents.get(command)!),
     ])
     switch (command) {
       case 'frac': return h('mfrac', [arg(), arg()])

@@ -14,7 +14,6 @@ const props = defineProps<{
   as?: 'article' | 'li'
   topic?: { courseId: string; row: Lesson | CourseUnit }
   remote?: {
-    preview?: LessonPreview
     minutes: number
     flashcards: number
     placed: boolean
@@ -23,6 +22,7 @@ const props = defineProps<{
     practise?: RouteLocationRaw
     prerequisite?: RouteLocationRaw
   }
+  remotePreview?: LessonPreview
   lessonId: string
   title: string
   index?: number
@@ -89,17 +89,17 @@ async function read() {
     <div v-if="remote" class="remote-details">
       <ul class="lesson-facts" role="list">
         <li>{{ t('{n} min', { n: remote.minutes }) }}</li>
-        <li v-if="remote.preview?.questions">
-          {{ remote.preview.questions === 1 ? t('{n} exercise', { n: 1 }) : t('{n} exercises', { n: remote.preview.questions }) }}
+        <li v-if="remotePreview?.questions">
+          {{ remotePreview.questions === 1 ? t('{n} exercise', { n: 1 }) : t('{n} exercises', { n: remotePreview.questions }) }}
         </li>
         <li v-if="remote.flashcards">
           {{ remote.flashcards === 1 ? t('{n} flashcard', { n: 1 }) : t('{n} flashcards', { n: remote.flashcards }) }}
         </li>
         <li v-if="remote.placed" class="placement">{{ t('Taken as known') }}</li>
       </ul>
-      <p v-if="!expanded && remote.preview?.goal" class="aim remote-aim">
+      <p v-if="!expanded && remotePreview?.goal" class="aim remote-aim">
         <span>{{ t('Learning objective') }}</span>
-        <StudyText :text="remote.preview.goal" :lang="remote.preview.english ? 'en' : undefined" />
+        <StudyText :text="remotePreview.goal" :lang="remotePreview.english ? 'en' : undefined" />
       </p>
       <div v-if="!expanded" class="topic-actions remote-actions">
         <RouterLink v-if="remote.reading" class="practise-topic" :to="remote.reading" :aria-describedby="bodyId + '-title'">
@@ -111,7 +111,7 @@ async function read() {
         <RouterLink v-if="remote.learn" class="learn-topic" :to="remote.learn" :aria-describedby="bodyId + '-title'">
           {{ t('Learn this') }}
         </RouterLink>
-        <RouterLink v-if="remote.practise" class="practise-topic" :to="remote.practise" :aria-describedby="bodyId + '-title'">
+        <RouterLink v-if="remote.practise && remotePreview?.questions" class="practise-topic" :to="remote.practise" :aria-describedby="bodyId + '-title'">
           {{ t('Practise this') }}
         </RouterLink>
         <RouterLink v-if="remote.prerequisite" class="practise-topic" :to="remote.prerequisite" :aria-describedby="bodyId + '-title'">
