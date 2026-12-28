@@ -49,10 +49,8 @@ const courses = computed(() => {
 })
 
 function stageTitle(semester: number) {
-  if (semester < 0) return ''
-  if (isSchool.value)
-    return semester < 6 ? 'Elementary school' : semester < 9 ? 'Middle school' : 'High school'
-  return semester <= 6 ? 'Bachelor' : 'Master'
+  if (semester < 0 || !isSchool.value) return ''
+  return semester < 6 ? 'Elementary school' : semester < 9 ? 'Middle school' : 'High school'
 }
 
 const stages = computed(() => [
@@ -142,6 +140,9 @@ watch(query, () => {
         {{ matches.length === 1 ? t('1 course') : t('{n} courses', { n: matches.length }) }}
       </p>
     </div>
+    <p v-if="field && !isSchool" class="path-note">
+      {{ t('This is the app’s own study plan, not a university program. It leads to no degree.') }}
+    </p>
     <div v-if="field" class="guide">
       <p class="muted">
         {{ t('Follow the suggested order or choose any courses you like.') }}
@@ -168,9 +169,11 @@ watch(query, () => {
     </div>
     <template v-else-if="field">
       <section v-for="[name, terms] in sections" :key="name">
-        <h3 v-if="name">{{ t(name) }}</h3>
+        <h3 v-if="name" class="stage">{{ t(name) }}</h3>
         <div v-for="[semester, ids] in terms" :key="semester" class="term">
-          <h4 v-if="semester >= 0" class="eyebrow">{{ termName(isSchool, semester) }}</h4>
+          <component :is="name ? 'h4' : 'h3'" v-if="semester >= 0" class="eyebrow">{{
+            termName(isSchool, semester)
+          }}</component>
           <CourseList :course-ids="ids" />
         </div>
       </section>
@@ -202,6 +205,9 @@ watch(query, () => {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 14px;
+}
+.path-note {
+  margin-bottom: 6px;
 }
 .module-map {
   font-weight: 710;
@@ -251,20 +257,20 @@ watch(query, () => {
   justify-content: space-between;
   margin-top: 15px;
 }
-h3 {
+.stage {
   font-size: 19px;
   margin-top: 22px;
 }
 .term {
   margin-top: 15px;
 }
-h4 {
+.term > .eyebrow {
   letter-spacing: 0.08em;
   display: flex;
   align-items: center;
   gap: 12px;
 }
-h4::after {
+.term > .eyebrow::after {
   content: '';
   height: 1px;
   background: var(--color-border);
