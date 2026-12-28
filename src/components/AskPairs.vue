@@ -50,6 +50,7 @@ function match(side: 0 | 1, index: number) {
 
 <style scoped>
 .pairs {
+  --code-space: pre-wrap;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;

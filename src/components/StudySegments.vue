@@ -19,7 +19,9 @@ defineEmits<{ word: [word: string] }>()
 </script>
 <template>
   <template v-for="(segment, index) in segments" :key="index"
-    ><code v-if="segment.kind === 'code'">{{ segment.value }}</code
+    ><code v-if="segment.kind === 'code'" :class="{ whole: segment.value.length < 21 }">{{
+      segment.value
+    }}</code
     ><span
       v-else-if="segment.kind === 'math'"
       class="study-equation"
@@ -54,6 +56,9 @@ code {
   padding: 1px 3px;
   background: var(--color-surface-strong);
   color: var(--color-accent-strong);
+}
+.whole {
+  white-space: var(--code-space, pre);
 }
 .study-equation {
   display: inline-block;

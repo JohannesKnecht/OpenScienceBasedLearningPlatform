@@ -27,6 +27,7 @@ const root = new Set(['.github/workflows/pages.yml', 'AGENTS.md', 'README.md', '
   'index.html', 'package.json', 'package-lock.json', 'tsconfig.json', 'vite.config.ts',
   'retire/privacy.html', 'retire/offline-worker.js', 'test/memory.test.ts', 'test/answers.test.ts',
   'test/language.test.ts', 'test/lessonData.test.ts', 'test/math.test.ts', 'test/screens.test.ts',
+  'test/circuitScene.test.ts',
   'tools/review.mjs', 'tools/inspect.mjs', 'tools/browsers.mjs', 'tools/live.mjs',
   'src/i18n/de.ts', 'src/i18n/one.ts', 'src/assets/osblp.svg', 'src/assets/main.css', 'src/assets/base.css'])
 // A changed drawing or renderer requires a fresh review before its first public commit.
@@ -53,7 +54,7 @@ const graphics = new Map(Object.entries({
   "src/components/LessonScreen.vue": "0f065d6dfd37a2654a531e3b91157d90b1515f9f",
   "src/components/LessonTopic.vue": "598284adbab5b3b85455841dd4eb4e99520e91c1",
   "src/components/MaterialFlashcards.vue": "f2e3f03767c78a511de4d427e3b23ae66cae43c1",
-  "src/components/MaterialQuestions.vue": "45749f9c05f3c76f6f376f31ad8aeeec6a88d6f3",
+  "src/components/MaterialQuestions.vue": "2097904ae11ee48bc65e649247848a6f08c2632e",
   "src/components/MaterialReader.vue": "b24d576c17eaa0ae86f13171970550c6ea3da901",
   "src/components/ProgramCourses.vue": "c7aa070224bc2a6dce70ad8573254a4589e65903",
   "src/components/ProgramGraph.vue": "f0ae384fae1b1aec039afd6645c11bea92db0474",
