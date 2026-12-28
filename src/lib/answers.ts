@@ -85,7 +85,7 @@ function meaning(answers: string[], task = '') {
   const forms = answers.map(plain)
   const has = (form: string) => forms.includes(form)
 
-  const single = forms.filter((form) => !has(form.replace(/,/g, ', ')) || !form.includes(','))
+  const single = forms.filter((form) => !listAlias(form, forms))
 
   const large = (form: string) =>
     GROUPED.test(form) &&
@@ -194,6 +194,66 @@ export function codeWidth(answers: string[]) {
   return digits && /^0\d+$/.test(digits) ? digits.length : 0
 }
 
+// A second, spaced spelling distinguishes a list from a decimal comma.
+function listAlias(form: string, forms: string[]) {
+  if (!form.includes(',') || /,\s/.test(form)) return false
+  const compact = form.replace(/\s+%$/, '%')
+  return forms.some((other) =>
+    /,\s/.test(other) && other.replace(/,\s+/g, ',').replace(/\s+%$/, '%') === compact,
+  )
+}
+
+const numericText = (value: string) => value.trim().toLowerCase().replace(/^−/, '-')
+
+// Normalize a written percentage without dropping its marker or guessing a unit.
+function percentDigits(value: string) {
+  const text = numericText(value)
+  const match = /^([+-]?\d+(?:[.,]\d+)?)[ \u00a0\u202f]*%$/.exec(text)
+  return match?.[1]
+}
+
+function groupedInPrompt(value: string, task: string) {
+  if (!GROUPED.test(value) || !value.includes(isGerman() ? '.' : ',')) return false
+  const numbers = task.replace(/(\d)[ '’\u00a0\u202f](?=\d{3}\b)/g, '$1').split(/\D+/)
+  return numbers.includes(joined(value).replace('-', ''))
+}
+
+function samePercent(answers: string[], input: string, task: string) {
+  const given = percentDigits(input)
+  if (!given) return false
+  const forms = answers.map(numericText)
+  const keys = forms
+    .filter((form) => !listAlias(form, forms))
+    .map(percentDigits)
+    .filter((key) => key !== undefined)
+  if (keys.includes(given)) return true
+  if (groupedInPrompt(given, task)) return false
+  return keys.some((key) =>
+    !(GROUPED.test(key) && keys.includes(joined(key))) &&
+    key.replace(',', '.') === given.replace(',', '.'),
+  )
+}
+
+// Free text keeps its declared aliases. Unit and word conversions are separate.
+export function acceptsText(answers: string[], input: string, task = '') {
+  const value = numericText(input)
+  if (!value) return false
+  if (answers.some((key) => numericText(key) === value)) return true
+  if (codeWidth(answers) && /^[+-]?0\d+$/.test(value)) return false
+  if (value.endsWith('%')) return samePercent(answers, value, task)
+  if (!/^[+-]?\d+(?:[.,]\d+)?$/.test(value)) return false
+  if (groupedInPrompt(value, task)) return false
+
+  // Keep the original decimal-key grammar and compare digits without rounding.
+  const expected = answers.map(numericText)
+  const given = normal(value)
+  return expected.some((key) =>
+    /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(key) &&
+    !(GROUPED.test(key) && expected.includes(joined(key))) &&
+    normal(key) === given,
+  )
+}
+
 export function acceptsAnswer(
   { answers = [], task = '', literal }: { answers?: string[]; task?: string; literal?: boolean },
   input: string,
@@ -204,21 +264,26 @@ export function acceptsAnswer(
   if (CALL.test(answers[0] ?? '') && !answers.some((code) => letters(code) === letters(input)))
     return false
   const accepts = meaning(answers, task)
-  if (accepts(input, task)) return true
+  if (accepts(input, task) || samePercent(answers, input, task)) return true
   const number = bare(task, input, answers)
   return number !== undefined && accepts(number)
 }
 
+// Form hints are shown only for exactly equal values. Keep both sides as ratios.
 function numberIn(text: string) {
+  if (text.length > 256) return
   const [, sign, number, percent, whole, top, bottom] =
     /^([+-]?)(?:(\d+(?:[.,]\d+)?|[.,]\d+)( ?%)?|(?:(\d+) )?(\d+)\/(\d+))$/.exec(text) ?? []
-  if (!number && !Number(bottom)) return
-  const size = number
-    ? Number(number.replace(',', '.')) / (percent ? 100 : 1)
-    : Number(whole ?? 0) + Number(top) / Number(bottom)
-  const digits = /[.,]/.test(number ?? '') ? 'decimal' : 'whole'
-  const form = number ? (percent ? 'percent' : digits) : whole ? 'mixed' : 'fraction'
-  return { value: sign === '-' ? -size : size, form, parts: Number(bottom ?? 1) } as const
+  if (!number && !bottom) return
+  const decimals = number?.split(/[.,]/)[1]?.length ?? 0
+  const parts = BigInt(bottom ?? 1)
+  if (!parts) return
+  const numerator = number
+    ? BigInt(number.replace(/[.,]/, ''))
+    : BigInt(whole ?? 0) * parts + BigInt(top!)
+  const denominator = number ? 10n ** BigInt(decimals + (percent ? 2 : 0)) : parts
+  const form = number ? (percent ? 'percent' : decimals ? 'decimal' : 'whole') : whole ? 'mixed' : 'fraction'
+  return { top: sign === '-' ? -numerator : numerator, denominator, form, parts } as const
 }
 
 export function wantedForm(
@@ -232,10 +297,10 @@ export function wantedForm(
   if (thousands(typed, task)) return
   const goal = numberIn(plain(answers[0] ?? ''))
   const given = numberIn(typed)
-  if (!goal || !given || Math.abs(goal.value - given.value) > 1e-12 * Math.abs(goal.value)) return
+  if (!goal || !given || goal.top * given.denominator !== given.top * goal.denominator) return
   if (/[.,]\d*0$/.test(plain(answers[0]!))) return
   if (goal.form !== given.form)
-    return goal.form === 'fraction' && Number.isInteger(goal.value) ? undefined : goal.form
+    return goal.form === 'fraction' && goal.top % goal.denominator === 0n ? undefined : goal.form
   return given.parts > goal.parts ? 'smaller' : undefined
 }
 
