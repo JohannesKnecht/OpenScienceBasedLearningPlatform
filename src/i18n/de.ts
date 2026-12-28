@@ -32,7 +32,7 @@ export default {
   "All stages": "Alle Abschnitte",
   "All {total} courses included by default": "Standardmäßig sind alle {total} Kurse enthalten",
   "Almost. Look at the spelling.": "Fast. Sieh dir die Schreibweise an.",
-  "Alternative": "Alternative",
+  "Answer marked incorrect in the quiz": "Im Quiz als falsch gewertete Antwort",
   "Another question": "Noch eine Frage",
   "Another try": "Noch ein Versuch",
   "Answer": "Antwort",

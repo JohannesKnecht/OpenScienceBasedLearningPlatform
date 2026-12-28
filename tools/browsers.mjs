@@ -378,6 +378,17 @@ async function checkStudy(page, lang, courses, network, checkPublicView, symbols
       const tabs = topic.locator('.materials')
       await tabs.locator('[data-material=example]').click()
       await topic.locator('.worked .answer, .worked .steps, .worked .walkthrough ol').first().waitFor()
+      const prediction = topic.locator('.worked .steps li:has(.outcomes)').first()
+      if (await prediction.count()) {
+        await prediction.locator('.outcomes dd').waitFor()
+        const toggle = prediction.locator('.rejected-option summary')
+        const rejected = prediction.locator('.rejected-option .study-text').first()
+        assert.ok(!await rejected.isVisible())
+        await toggle.press('Enter')
+        await rejected.waitFor()
+        await toggle.press('Enter')
+        await rejected.waitFor({ state: 'hidden' })
+      }
       await tabs.locator('[data-material=lessons]').click()
       await topic.locator('.reading-body .material section').first().waitFor()
       await tabs.locator('[data-material=exercises]').click()
