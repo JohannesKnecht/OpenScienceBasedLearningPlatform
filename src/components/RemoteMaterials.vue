@@ -27,7 +27,7 @@ const props = defineProps<{
 const route = useRoute()
 const { catalog, content, progress, session, untranslated } = useLearningWorkspace()
 const key = props.courseId + ':' + props.lesson.id
-const needsSteps = computed(() => session.active && !progress.isLessonUnlocked(props.lesson.id))
+const needsSteps = computed(() => !progress.isLessonUnlocked(props.lesson.id))
 const state = ref<'loading' | 'ready' | 'failed'>('loading')
 
 // This component only mounts inside the disclosure the learner opened.
@@ -99,6 +99,10 @@ function material(view: string) {
     view: view === 'example' ? 'lessons' : view, worked: view === 'example' ? '1' : undefined,
   } }
 }
+const prerequisites = computed(() => {
+  const page = material('lessons')
+  return { ...page, query: { ...page.query, prerequisite: '1' } }
+})
 </script>
 
 <template>
@@ -176,8 +180,11 @@ function material(view: string) {
         {{ t('Practise this') }}
       </RouterLink>
     </div>
+    <div v-else-if="!readingOnly && !session.active" class="actions">
+      <RouterLink class="ui-button" :to="prerequisites">{{ t('Prerequisites') }}</RouterLink>
+    </div>
   </div>
-  <LessonPrerequisites v-if="!readingOnly && needsSteps && content?.canOpen(key)" :lesson-id="lesson.id" />
+  <LessonPrerequisites v-if="!readingOnly && session.active && needsSteps && content?.canOpen(key)" :lesson-id="lesson.id" />
 </template>
 
 <style scoped>

@@ -29,7 +29,7 @@ const idPattern = /^[a-z0-9][a-z0-9_-]{0,79}$/
 function limitFor(path) {
   if (path === endpoint) return 3_000_000
   if (path === graphIndex) return 2_000_000
-  if (/^\/OSBLP-Content\/plans\/[a-z0-9][a-z0-9_-]{0,79}\.json$/.test(path)) return 500_000
+  if (/^\/OSBLP-Content\/(?:plans|previews)\/[a-z0-9][a-z0-9_-]{0,79}\.json$/.test(path)) return 500_000
   if (/^\/OSBLP-Content\/lessons\/[a-z0-9][a-z0-9_-]{0,79}\/[a-z0-9][a-z0-9_-]{0,79}\.json$/.test(path)) return 200_000
   return 0
 }
@@ -301,6 +301,7 @@ function selectedLesson(course, lesson) {
   assert.ok(idPattern.test(course.id) && idPattern.test(lesson.id))
   return {
     course, lesson,
+    preview: rootPath + 'previews/' + course.id + '.json',
     plan: rootPath + 'plans/' + course.id + '.json',
     body: rootPath + 'lessons/' + course.id + '/' + lesson.id + '.json',
     play: '#/play/' + course.id + '/' + lesson.id,
@@ -316,6 +317,8 @@ async function checkStudy(page, lang, courses, network, checkPublicView, symbols
   const { course, lesson, plan, body, play } = first
   await find('.catalog input[type=search]').fill(course.title[lang])
   network.allowed.add(plan)
+  network.allowed.add(first.preview)
+  const response = page.waitForResponse(item => new URL(item.url()).pathname === first.preview)
   await find('[data-course="' + course.id + '"]').press('Enter')
   await find('.reader .tabs').waitFor()
   if (course.later || course.lessons.some(row => !row.title)) assert.ok(network.requested.has(plan))
@@ -324,6 +327,29 @@ async function checkStudy(page, lang, courses, network, checkPublicView, symbols
 
   const topic = find('[id="topic-' + lesson.id + '"]')
   await checkSymbol(topic, symbols, lesson.id)
+  const previewResponse = await response
+  assert.ok(previewResponse.ok() && network.requested.has(first.preview))
+  const preview = await previewResponse.json()
+  assert.ok(preview.course === course.id && preview.lessons.length)
+  const record = preview.lessons.find(item => item.id === lesson.id)
+  const facts = record[lang] ?? record.en
+  const badges = topic.locator('.lesson-facts li')
+  await badges.first().waitFor()
+  if (facts.goal) {
+    await topic.locator('.remote-aim').waitFor()
+    const field = find('.reader .filter input[type=search]')
+    await field.fill(facts.goal)
+    await topic.locator('.remote-aim').waitFor()
+    assert.ok(await topic.count())
+    await field.fill('')
+    await topic.locator('.topic-title').waitFor()
+  }
+  if (facts.questions) {
+    await topic.locator('.remote-actions a').nth(1).waitFor()
+    const counts = await badges.allTextContents()
+    assert.ok(counts[1]?.includes(String(facts.questions)))
+  }
+  assert.ok(!network.requested.has(body))
   network.allowed.add(body)
   await topic.locator('.topic-title').press('Enter')
   await topic.locator('.overview .materials a').first().waitFor()
@@ -378,6 +404,7 @@ async function checkStudy(page, lang, courses, network, checkPublicView, symbols
   const other = available.find(item => item.course !== course) ?? available[1]
   if (other) {
     network.allowed.add(other.plan)
+    network.allowed.add(other.preview)
     network.allowed.add(other.body)
     const previous = await find('.play .title h1').elementHandle()
     await Promise.all([
@@ -397,12 +424,16 @@ async function checkStudy(page, lang, courses, network, checkPublicView, symbols
     .map(row => selectedLesson(c, row)))[0]
   if (dependent) {
     network.allowed.add(dependent.plan)
-    network.allowed.add(dependent.body)
+    network.allowed.add(dependent.preview)
+    assert.ok(!network.requested.has(dependent.body))
     await page.goto(new URL(dependent.play + '?known=1', page.url()).href)
     await page.waitForURL(url => url.hash.includes('prerequisite=1'))
     const row = find('[id="topic-' + dependent.lesson.id + '"]')
     await row.locator('.prerequisites li').first().waitFor()
-    await row.locator('.overview .materials a[href*="view=flashcards"]').click()
+    assert.ok(!network.requested.has(dependent.body))
+    assert.equal(await row.locator('.prerequisite-preview a.primary[href*="/' + dependent.lesson.id + '"]').count(), 0)
+    network.allowed.add(dependent.body)
+    await row.locator('.prerequisite-preview nav a[href*="view=flashcards"]').click()
     await row.locator('.cards .card summary').first().waitFor()
     assert.equal(await row.locator('.overview .actions').count(), 0)
     assert.equal(await find('.play .title').count(), 0)
