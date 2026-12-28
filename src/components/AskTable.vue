@@ -124,6 +124,7 @@ form {
   gap: 12px;
 }
 table {
+  --code-space: pre-wrap;
   max-width: 100%;
   border-collapse: separate;
   border-spacing: 4px;

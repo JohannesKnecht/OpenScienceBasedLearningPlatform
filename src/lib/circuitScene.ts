@@ -22,7 +22,7 @@ const ROOM: Record<string, Point> = {
   battery: [27, 13],
   swing: [19, 19],
   lamp: [19, 19],
-  switch: [22, 13],
+  switch: [22, 16],
   resistor: [23, 10],
   heater: [25, 12],
   motor: [20, 20],
@@ -106,6 +106,28 @@ export function sizeOf(circuit: Circuit, i: number, slider = startOf(circuit)) {
   return `${show(number)} ${unit ?? 'Ω'}`
 }
 
+type Box = [left: number, top: number, right: number, bottom: number]
+const shared = ([a, b, c, d]: Box, [e, f, g, h]: Box) =>
+  Math.max(0, Math.min(c, g) - Math.max(a, e)) * Math.max(0, Math.min(d, h) - Math.max(b, f))
+const between = ([a, b, c, d]: Box, [e, f, g, h]: Box) =>
+  Math.hypot(Math.max(0, e - c, a - g), Math.max(0, f - d, b - h))
+const around = ([x, y]: Point, [wide, high]: Point): Box => [x - wide, y - high, x + wide, y + high]
+const along = ([a, b]: Point, [c, d]: Point): Box => [
+  Math.min(a, c) - 2,
+  Math.min(b, d) - 2,
+  Math.max(a, c) + 2,
+  Math.max(b, d) + 2,
+]
+// Three pixels of air on each side keep two names from reading as one.
+const airy = ({ text, x, y, anchor }: Label): Box => {
+  const wide = textWidth(text, SIZE)
+  const left = x - { start: 0, middle: wide / 2, end: wide }[anchor]
+  return [left - 3, y - 11, left + wide + 3, y + 4]
+}
+// The ways to put a name next to a place in the picture. The usual way comes first and is free.
+type Way = (at: Point) => Label[]
+type Name = [price: number, way: Way][]
+
 const steep = ([, , a, b]: Part) => a[0] === b[0]
 function roomOf([kind, , , , unit]: Part, thing: string, turned: boolean): Point {
   if (THINGS.includes(kind)) return [Math.max(24, textWidth(thing, SIZE) / 2 + 9), 14]
@@ -144,36 +166,144 @@ export function plan(figure: Circuit, setting: Setting = {}, lift?: Lift): Plan 
   }
 
   const margin = sees('levels') ? 34 : 24
-  const side = (x: number, named: boolean) =>
+  const words = lines.map((line) => line.flatMap((text, k) => (k ? text : text.split(' '))))
+  const side = (x: number, names?: string[][]) =>
     Math.max(
       margin,
       ...parts.flatMap((part, i) => {
-        const beside = named ? 12 + widest(lines[i]!) : 8
+        const beside = names ? 12 + widest(names[i]!) : 8
         return steep(part) && part[2][0] === x ? [room(i, true)[0] + beside] : []
       }),
     )
-  const span = (left: number, right: number) => (WIDTH - left - right) / columns
-  const [outLeft, outRight] = [side(x0, true), side(x1, true)]
-  const [inLeft, inRight] = [side(x0, false), side(x1, false)]
-  const ways: Point[] = [
-    [outLeft, outRight],
-    [outLeft, inRight],
-    [inLeft, outRight],
-    [inLeft, inRight],
-  ]
-  const [left, right] = ways.find((way) => span(...way) >= (columns > 1 ? 66 : 104)) ?? ways[3]!
-  const across = Math.min(span(left, right), columns > 1 ? 104 : 168)
+  // Names beside the outer parts stand outside or inside, in one line or word below word.
+  const ways = [lines, words].flatMap((names) =>
+    [true, false].flatMap((outLeft) =>
+      [true, false].map((outRight) => ({
+        names,
+        outLeft,
+        outRight,
+        left: side(x0, outLeft ? names : undefined),
+        right: side(x1, outRight ? names : undefined),
+      })),
+    ),
+  )
+  const span = ({ left, right }: { left: number; right: number }) =>
+    (WIDTH - left - right) / columns
   const high = rows > 2 ? 66 : rows > 1 ? 76 : 96
-  const start = left + (WIDTH - left - right - across * columns) / 2
-  const beyond = (y: number) =>
+  // A ring of 12 pixels marks a point that can be tapped. Its name stays outside.
+  const [above, under] = probe ? [18, 28] : [16, 25]
+  const named = (y: number) => sees('levels') || points.some(([[, row]]) => row === y)
+  const beyond = (y: number, name: number) =>
     Math.max(
-      24,
+      named(y) ? name : 24,
       ...parts.flatMap((part, i) =>
         !steep(part) && part[2][1] === y ? [room(i, false)[1] + (lines[i]!.length ? 27 : 10)] : [],
       ),
     )
-  const [top, bottom] = [beyond(y1), y1 > y0 ? beyond(y0) : 24]
+  const [top, bottom] = [beyond(y1, above + 12), y1 > y0 ? beyond(y0, under + 6) : 24]
   const flat = top + (y1 - y0) * high + bottom
+
+  const rooms = parts.map((part, i) => room(i, steep(part)))
+  const lowest = (y: number) => y === y0 && y1 > y0
+  const partName = (i: number, names: string[][], sides: number[]): Name => {
+    const [wide, tall] = rooms[i]!
+    if (!steep(parts[i]!)) {
+      const text = lines[i]!.join(' · ')
+      const down = lowest(parts[i]![2][1]) ? tall + 18 : -tall - 9
+      return [[0, ([x, y]) => (text ? [{ text, x, y: y + down, anchor: 'middle' }] : [])]]
+    }
+    const own = names[i]!
+    const last = 16 * (own.length - 1)
+    const stack = (side: number, out: number, down: number): Way => ([x, y]) =>
+      own.map((text, k) => ({
+        text,
+        x: x + side * out,
+        y: y + down + 16 * k,
+        anchor: side < 0 ? 'end' : 'start',
+      }))
+    const usual = sides.map((side, k): Name[number] => [2 * k, stack(side, wide + 9, 4 - last / 2)])
+    if (sees('levels')) return usual.slice(0, 1)
+    // Where there is no room beside the part, a corner next to the wire is left.
+    const corners = [tall + 15, -tall - 8 - last].flatMap((down) => [stack(1, 7, down), stack(-1, 7, down)])
+    return [...usual, ...corners.map((way): Name[number] => [8, way])]
+  }
+  const pointName = (text: string, y: number, side: number): Name => {
+    const upright = (down: number): Way => ([x, y]) => [{ text, x, y: y + down, anchor: 'middle' }]
+    const next = (side: number): Way => ([x, y]) => [
+      { text, x: x + side * above, y: y + 4, anchor: side < 0 ? 'end' : 'start' },
+    ]
+    const near = (lowest(y) ? [under, -above] : [-above, under]).map(upright)
+    const all = [side ? next(side) : near[0]!, ...near, next(1), next(-1)]
+    return all.slice(0, sees('levels') ? 1 : all.length).map((way, k) => [k ? 2 : 0, way])
+  }
+
+  // Upright parts alone need less width than upright parts with others in the wires between them.
+  const wished = columns < 2 ? 104 : parts.every(steep) ? 56 : 66
+  // One way to share the width. Each name takes the place where it covers least of all the rest
+  // and stands nearer to its own part than to any other.
+  const layout = (way: (typeof ways)[number]) => {
+    const { left, right, outLeft, outRight } = way
+    const across = Math.min(span(way), columns > 1 ? 104 : 168)
+    const start = left + (WIDTH - left - right - across * columns) / 2
+    const flatly = ([x, y]: Place): Point => [start + (x - x0) * across, top + (y1 - y) * high]
+    const sideOf = (x: number) => (x === x0 ? outLeft : x === x1 && x1 > x0 && !outRight) ? -1 : 1
+    const spots = parts.map(([, , a, b]): Point => {
+      const [p, q] = [flatly(a), flatly(b)]
+      return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]
+    })
+    const dots = points.map(([where]) => flatly(where))
+    const names = [
+      ...parts.map(([, , [x]], i) => {
+        const inner = x > x0 && x < x1
+        return { at: spots[i]!, ways: partName(i, way.names, inner ? [1, -1] : [sideOf(x)]), chosen: 0 }
+      }),
+      ...points.map(([[x, y], text], i) => {
+        const outer = (x === x0 || x === x1) && x1 > x0 && y > y0 && y < y1
+        return { at: dots[i]!, ways: pointName(text, y, outer ? sideOf(x) : 0), chosen: 0 }
+      }),
+    ]
+    const bodies = [
+      ...spots.map((spot, i) => around(spot, rooms[i]!)),
+      ...dots.map((dot) => around(dot, [7, 7])),
+    ]
+    const threads = [...wiresOf(circuit), ...parts.map(([, , a, b]) => [a, b] as const)].map(
+      ([a, b]) => along(flatly(a), flatly(b)),
+    )
+    const costs = (i: number, way: number) => {
+      const boxes = (j: number, way: number) => names[j]!.ways[way]![1](names[j]!.at).map(airy)
+      const others = names.flatMap(({ chosen }, j) => (j === i ? [] : boxes(j, chosen)))
+      const strange = bodies.filter((_, j) => j !== i)
+      return boxes(i, way).reduce((sum, box) => {
+        const covered = [...others, ...strange, ...threads].map((other) => shared(box, other))
+        const outside = Math.max(0, -box[0]) + Math.max(0, box[2] - WIDTH)
+        const nearest = Math.min(...strange.map((other) => between(box, other)))
+        const doubt = Math.max(0, between(box, bodies[i]!) + 4 - nearest)
+        return covered.reduce((a, b) => a + b, sum) + 40 * outside + doubt ** 2
+      }, names[i]!.ways[way]![0])
+    }
+    let cost = 0
+    for (let round = 0; round < 2; round++) {
+      cost = 3 * Math.max(0, wished - span(way)) + (way.names === words ? 7 : 0)
+      names.forEach((name, i) => {
+        let least = Infinity
+        for (let way = 0; way < name.ways.length && least > 0; way++) {
+          const here = costs(i, way)
+          if (here < least) [least, name.chosen] = [here, way]
+        }
+        cost += least
+      })
+    }
+    return { left, right, across, start, sideOf, names, cost }
+  }
+  const enough = Math.min(wished - 10, 0.85 * span(ways[3]!))
+  const possible = ways.filter((way) => span(way) >= enough)
+  let best = layout(possible[0]!)
+  for (const way of possible.slice(1)) {
+    if (!best.cost) break
+    const next = layout(way)
+    if (next.cost < best.cost) best = next
+  }
+  const { left, right, across, start, sideOf, names } = best
 
   const tilt = lift?.tilt ?? 0
   const all = [...(lift?.volts.values() ?? []), 0]
@@ -193,27 +323,17 @@ export function plan(figure: Circuit, setting: Setting = {}, lift?: Lift): Plan 
   const ground = (place: Place) => raised(place, 0)
   const place = (place: Place) => raised(place, ((lift?.volts.get(at(place)) ?? low) - low) / range)
 
-  const leftwards = (x: number) =>
-    x === x0 ? left === outLeft : x === x1 && x1 > x0 && right !== outRight
+  const nameAt = (i: number, at: Point) => {
+    const { ways, chosen } = names[i]!
+    return ways[tilt > 0.5 ? 0 : chosen]![1](at)
+  }
   const drawn = parts.map((part, i): Drawn => {
     const [kind, name, a, b] = part
     const [p, q] = [place(a), place(b)]
     const [x, y] = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]
     const turned = steep(part)
-    const [wide, tallness] = room(i, turned)
-    const labels: Label[] = []
-    if (turned) {
-      const outer = leftwards(a[0])
-      const anchor = outer ? 'end' : 'start'
-      lines[i]!.forEach((text, k, { length }) => {
-        const height = y + 4 + (k - (length - 1) / 2) * 16
-        labels.push({ text, x: x + (outer ? -1 : 1) * (wide + 9), y: height, anchor })
-      })
-    } else if (lines[i]!.length) {
-      const below = a[1] === y0 && y1 > y0
-      const text = lines[i]!.join(' · ')
-      labels.push({ text, x, y: below ? y + tallness + 18 : y - tallness - 9, anchor: 'middle' })
-    }
+    const [wide, tallness] = rooms[i]!
+    const labels = nameAt(i, [x, y])
     const way = (Math.atan2(q[1] - p[1], q[0] - p[0]) * 180) / Math.PI
     const turn = UPRIGHT.includes(kind) ? 0 : way
     return {
@@ -233,15 +353,13 @@ export function plan(figure: Circuit, setting: Setting = {}, lift?: Lift): Plan 
     const [x, y] = place(where)
     const [first, last] = [where[0] === x0, where[0] === x1 && x1 > x0]
 
-    const [above, under] = probe ? [18, 28] : [12, 21]
     if (tilt > 0.5 && where[1] > y0) {
-
       const here = parts.filter(([, , a, b]) => [at(a), at(b)].includes(at(where)))
       const free = !first && !last && here.length > 0 && !here.some(steep)
       return { x, y: y + (free ? under : -above), anchor: 'middle' }
     }
     if ((first || last) && where[1] > y0 && where[1] < y1)
-      return leftwards(where[0])
+      return sideOf(where[0]) < 0
         ? { x: x - above, y: y + 4, anchor: 'end' }
         : { x: x + above, y: y + 4, anchor: 'start' }
     const below = where[1] === y0 && y1 > y0
@@ -259,9 +377,10 @@ export function plan(figure: Circuit, setting: Setting = {}, lift?: Lift): Plan 
       [x0 - 0.18, y1 + 0.25],
     ].map(([x, y]) => ground([x!, y!])),
     parts: drawn,
-    points: points.map(([where, name]) => {
+    points: points.map(([where, name], i) => {
       const [x, y] = place(where)
-      return { name, x, y, label: { text: name, ...beside(where) } }
+      const label = tilt > 0.5 ? { text: name, ...beside(where) } : nameAt(parts.length + i, [x, y])[0]!
+      return { name, x, y, label }
     }),
     beside,
     ...(probe && { display: [WIDTH / 2, height + 22] }),

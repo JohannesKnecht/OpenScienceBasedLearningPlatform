@@ -186,6 +186,7 @@ article + article { border-top: 2px solid #d5e5d9; }
   font-weight: 750;
 }
 table {
+  --code-space: pre-wrap;
   max-width: 100%;
   margin-block: 10px 4px;
   border-spacing: 4px;
