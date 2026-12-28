@@ -128,12 +128,15 @@ export function equation(source: string, display = false): VNode | null {
     }
     if (/^[0-9]$/.test(token)) {
       let number = token
-      if (digits) {
+      while (digits) {
         while (/^\d$/.test(tokens[at] ?? '')) number += tokens[at++]
-        if (tokens[at] === '.' && /^\d$/.test(tokens[at + 1] ?? '')) {
-          number += tokens[at++]
-          while (/^\d$/.test(tokens[at] ?? '')) number += tokens[at++]
-        }
+        // A comma inside a number is written {,}. A plain comma separates the items of a list.
+        const comma = tokens.slice(at, at + 3).join('') === '{,}'
+        const point = tokens[at] === '.' && !number.includes('.')
+        const next = at + (comma ? 3 : 1)
+        if (!(comma || point) || !/^\d$/.test(tokens[next] ?? '')) break
+        number += comma ? ',' : '.'
+        at = next
       }
       return h('mn', font === 'bold' ? { class: 'math-bold' } : null, number)
     }

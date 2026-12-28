@@ -2,6 +2,7 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { MANY, useCoursePlace } from '../lib/coursePlace'
 import { useRoute } from 'vue-router'
+import AiNote from '../components/AiNote.vue'
 import BackLink from '../components/BackLink.vue'
 import MaterialFlashcards from '../components/MaterialFlashcards.vue'
 import MaterialQuestions from '../components/MaterialQuestions.vue'
@@ -345,6 +346,7 @@ watch(
         {{ t('Not yet available for the current content') }}
       </span>
     </div>
+    <AiNote v-if="accessible.length" lesson />
     <p v-if="rows.length && rows.every(r => r.lesson.metadata.status === 'unpublished')" class="muted" role="status">{{ t('This course has an outline, but its lessons are not available yet.') }}</p>
     <details v-if="course.foundations?.length" class="foundations">
       <summary>{{ t('Recommended background') }}</summary>

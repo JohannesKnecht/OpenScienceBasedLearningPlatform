@@ -6,6 +6,7 @@ import { canType } from '../lib/answers'
 import { intoSight } from '../lib/intoSight'
 import { t } from '../lib/language'
 import { shuffled } from '../lib/screens'
+import LessonFigure from './LessonFigure.vue'
 import LessonQuestion from './LessonQuestion.vue'
 import StudyText from './StudyText.vue'
 
@@ -76,6 +77,7 @@ async function reveal() {
       <p v-if="!quick" class="eyebrow">{{ card.label ?? labels[card.kind] }}</p>
       <h2 :id="id" class="card-prompt"><StudyText :text="card.front" /></h2>
     </div>
+    <LessonFigure v-if="card.figure && !question" :figure="card.figure" :open="!revealed" />
     <template v-if="question">
       <LessonQuestion
         :question="question"

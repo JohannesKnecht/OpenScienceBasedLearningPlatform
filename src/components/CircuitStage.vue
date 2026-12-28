@@ -16,6 +16,7 @@ import {
   type Setting,
   type Working,
 } from '../lib/circuit'
+import { lives } from '../lib/circuitClock'
 import { levels, plan, reading, spread, THINGS, tracks, WIDTH } from '../lib/circuitScene'
 import { t } from '../lib/language'
 import CircuitPart from './CircuitPart.vue'
@@ -614,7 +615,8 @@ onBeforeUnmount(() => {
       </g>
     </g>
   </svg>
-  <p :id="id + 'state'" class="told" aria-live="polite">{{ words }}</p>
+  <!-- While time runs, the values change with every picture. A screen reader could never keep up. -->
+  <p :id="id + 'state'" class="told" :aria-live="lives(figure) ? 'off' : 'polite'">{{ words }}</p>
 </template>
 
 <style scoped>

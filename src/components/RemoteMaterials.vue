@@ -8,6 +8,8 @@ import { t } from '../lib/language'
 import { practicePage } from '../lib/round'
 import { playRoute } from '../lib/smallLessons'
 import { useLearningWorkspace } from '../lib/workspace'
+import AiLabel from './AiLabel.vue'
+import AiNote from './AiNote.vue'
 import EnglishNote from './EnglishNote.vue'
 import LessonFigure from './LessonFigure.vue'
 import LessonPrerequisites from './LessonPrerequisites.vue'
@@ -127,6 +129,8 @@ const prerequisites = computed(() => {
         {{ t('Flashcards') }} <strong>{{ deck.length }}</strong>
       </RouterLink>
     </nav>
+    <AiLabel v-if="!readingOnly" />
+    <AiNote v-else lesson />
     <template v-if="part === 'lessons'">
       <div v-if="goal" class="aim">
         <h3 class="eyebrow">{{ goal.label }}</h3>

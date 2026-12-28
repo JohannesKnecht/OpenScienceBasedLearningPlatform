@@ -7,6 +7,7 @@ import { t } from '../lib/language'
 import {
   allOff,
   astray,
+  attempts,
   axesOf,
   fits,
   patience,
@@ -106,13 +107,15 @@ function checkPlace() {
 
 const making = computed(() => props.question.make !== undefined)
 const reachedIt = ref(false)
-let changes = 0
+// The search for the shortest way is worth its time only once.
+const limit = computed(() => patience(props.question))
+let tried = attempts(props.question)
 function change(setting: Setting, settled: boolean) {
   if (!making.value || props.done || !settled) return
   reachedIt.value = fits(props.question, setting)
   if (reachedIt.value) emit('solve')
-  else if (++changes >= patience(props.question)) {
-    changes = 0
+  else if (tried(setting) >= limit.value) {
+    tried = attempts(props.question, setting)
     emit('miss')
   }
 }

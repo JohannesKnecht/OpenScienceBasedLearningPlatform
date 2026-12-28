@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { t } from '../lib/language'
+import AiLabel from './AiLabel.vue'
 import SubjectArt from './SubjectArt.vue'
 
 defineProps<{
@@ -25,6 +26,7 @@ defineEmits<{ toggle: [] }>()
         t('{solved} / {total} solved', { solved: solved ?? 0, total })
       }}</span>
       <span v-if="done" class="studied"><span aria-hidden="true">✓</span> {{ t('Studied') }}</span>
+      <AiLabel v-if="!focused" />
     </div>
     <h1 class="page-title">{{ title }}</h1>
     <p v-if="goal && !focused" class="goal">{{ goal }}</p>

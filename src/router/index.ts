@@ -108,6 +108,7 @@ export function createLearningRouter(history: RouterHistory) {
       { path: '/:pathMatch(.*)*', redirect: '/learn' },
     ],
 
-    scrollBehavior: (_to, _from, saved) => saved ?? { top: 0 },
+    scrollBehavior: (to, _from, saved) =>
+      saved ?? (to.query.about === 'ai' ? { el: '#about-ai', top: 76 } : { top: 0 }),
   })
 }

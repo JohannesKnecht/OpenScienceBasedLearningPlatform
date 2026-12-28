@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onUnmounted, ref, shallowRef } from 'vue'
 import { RouterLink } from 'vue-router'
+import AiLabel from '../components/AiLabel.vue'
 import { baseIdOf } from '../lib/goals'
 import { t } from '../lib/language'
 import { gradePlacement, type Placement } from '../lib/placement'
@@ -104,10 +105,13 @@ function confirm() {
 
 <template>
   <article class="placement panel">
-    <h1 class="page-title">{{ t('Placement test') }}</h1>
+    <div class="head">
+      <h1 class="page-title">{{ t('Placement test') }}</h1>
+      <AiLabel />
+    </div>
     <template v-if="!content?.placementDigest">
       <h2 data-placement-unavailable>{{ t('Not yet available for the current content') }}</h2>
-      <p>{{ t('Read any published lesson. The knowledge graph shows where you can start learning.') }}</p>
+      <p>{{ t('Read any lesson. The knowledge graph shows where you can start.') }}</p>
       <div class="actions">
         <RouterLink class="ui-button primary" to="/courses">{{ t('Browse courses') }}</RouterLink>
         <RouterLink class="ui-button" to="/graph">{{ t('Knowledge graph') }}</RouterLink>
@@ -200,6 +204,11 @@ function confirm() {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 .page-title {
   margin: 0;

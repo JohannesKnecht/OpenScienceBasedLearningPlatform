@@ -125,6 +125,69 @@ async function monitor(ctx, base, errors) {
   return { allowed, requested }
 }
 
+const phrases = {
+  en: {
+    label: 'AI', notice: 'Written and checked by AI. Mistakes are possible.', more: 'More',
+    lessons: 'AI writes and checks the lessons. More about this',
+    read: 'Read the explanation first', hide: 'Hide the explanation',
+  },
+  de: {
+    label: 'KI', notice: 'Von KI geschrieben und geprüft. Fehler sind möglich.', more: 'Mehr dazu',
+    lessons: 'KI schreibt und prüft die Lektionen. Mehr dazu',
+    read: 'Erst die Erklärung lesen', hide: 'Erklärung ausblenden',
+  },
+}
+const textOf = async item => (await item.innerText()).replace(/\s+/g, ' ').trim()
+const inSight = item => item.evaluate(node => {
+  const { left, top, right, bottom } = node.getBoundingClientRect()
+  return right > left && bottom > top && left >= 0 && top >= 0 && right <= innerWidth + 1 && bottom <= innerHeight + 1
+})
+
+// The small label stands on every view with a lesson. A tap on it shows the whole sentence.
+async function checkLabel(page, lang, place = '') {
+  const { label, notice } = phrases[lang]
+  const button = page.locator(place + ' .ai-label button').first()
+  await button.waitFor()
+  await button.scrollIntoViewIfNeeded()
+  assert.equal(await textOf(button), label)
+  assert.equal(await button.getAttribute('aria-label'), notice)
+  const tip = page.locator('.ai-label .tip')
+  await button.press('Enter')
+  await tip.waitFor()
+  assert.equal(await textOf(tip), notice)
+  assert.ok(await inSight(tip))
+  assert.ok(await page.evaluate(() =>
+    document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1))
+  await button.press('Escape')
+  await tip.waitFor({ state: 'detached' })
+}
+
+// The notice stands above the first step. A longer explanation opens there as well. A single
+// paragraph is the sentence to keep, so it would give the answer away and has no button.
+async function checkStart(page, lang, { text, tutorial, screens }) {
+  const say = phrases[lang]
+  const notice = page.locator('.play .ai-note')
+  assert.equal(await textOf(notice), say.notice + ' ' + say.more)
+  assert.ok(await inSight(notice))
+  await checkLabel(page, lang, '.play')
+  if (!screens?.length) return
+  const step = page.locator('.play .screen').first()
+  await step.waitFor()
+  const [above, below] = [await notice.boundingBox(), await step.boundingBox()]
+  assert.ok(above.y + above.height <= below.y)
+  const explain = page.locator('.play .explain')
+  assert.equal(await explain.count(), Number(Boolean(tutorial || text.length > 1)))
+  if (!await explain.count()) return
+  assert.ok((await explain.boundingBox()).height >= 44)
+  for (const [name, open] of [[say.read, false], [say.hide, true], [say.read, false]]) {
+    assert.equal(await textOf(explain), name)
+    assert.equal(await explain.getAttribute('aria-expanded'), String(open))
+    assert.equal(await page.locator('.play .explanation').isVisible(), open)
+    await explain.press('Enter')
+  }
+  await explain.press('Enter')
+}
+
 async function checkSymbol(container, symbols, lesson) {
   const icon = container.locator('svg.lesson-symbol')
   await icon.waitFor()
@@ -324,6 +387,7 @@ async function checkStudy(page, lang, courses, network, checkPublicView, symbols
   if (course.later || course.lessons.some(row => !row.title)) assert.ok(network.requested.has(plan))
   assert.ok(!network.requested.has(body))
   await checkPublicView()
+  assert.equal(await textOf(find('.reader .ai-note')), phrases[lang].notice + ' ' + phrases[lang].more)
 
   const topic = find('[id="topic-' + lesson.id + '"]')
   await checkSymbol(topic, symbols, lesson.id)
@@ -351,9 +415,13 @@ async function checkStudy(page, lang, courses, network, checkPublicView, symbols
   }
   assert.ok(!network.requested.has(body))
   network.allowed.add(body)
+  const bodyResponse = page.waitForResponse(item => new URL(item.url()).pathname === body)
   await topic.locator('.topic-title').press('Enter')
   await topic.locator('.overview .materials a').first().waitFor()
   assert.ok(network.requested.has(body))
+  const material = await (await bodyResponse).json()
+  const place = '[id="topic-' + lesson.id + '"] .overview'
+  await checkLabel(page, lang, place)
   const checkReader = async () => {
     const intact = await topic.evaluate(row =>
       document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1 &&
@@ -383,6 +451,7 @@ async function checkStudy(page, lang, courses, network, checkPublicView, symbols
     await answer.waitFor()
     assert.ok(await answer.evaluate(node => Boolean(node.textContent.trim())))
     await checkReader()
+    await checkLabel(page, lang, place)
     await summary.press('Enter')
     await answer.waitFor({ state: 'hidden' })
     if (mode === 'flashcards') {
@@ -434,6 +503,7 @@ async function checkStudy(page, lang, courses, network, checkPublicView, symbols
   await start.click()
   await page.waitForURL(url => url.hash === play)
   await find('.play .title h1').waitFor()
+  await checkStart(page, lang, material[lang] ?? material.en)
 
   // A direct visit must wait for the user before reading the saved profile or text.
   network.allowed.delete(plan)
@@ -570,6 +640,18 @@ async function check(browser, base, lang, width, height, entry) {
     if (entry) assert.ok(await page.locator('script[type=module]').first().getAttribute('src') === entry)
     await view('learn', '.hero h1')
     await checkPublicView()
+    const notice = $('.hero .ai-note')
+    assert.equal(await textOf(notice), phrases[lang].lessons)
+    assert.ok(await inSight(notice))
+    const [above, below] = [await notice.boundingBox(), await $('.hero .actions').boundingBox()]
+    assert.ok(above.y + above.height <= below.y + 1)
+    await notice.press('Enter')
+    await view('how', '#about-ai:focus')
+    assert.ok(await inSight($('#about-ai')))
+    assert.equal(await $('.made a[href="/OSBLP-Content/impressum.html#' + lang + '"]').count(), 2)
+    await $('.methods a[href$="#/learn"]').click()
+    await view('learn', '.hero h1')
+    await checkPublicView()
     await checkGallery(page)
     await checkPublicView()
     const offered = placement?.schemaVersion === 1 && typeof placement.digest === 'string' &&
@@ -617,6 +699,7 @@ async function check(browser, base, lang, width, height, entry) {
     await view('learn', '.hero')
     await $(choice).click()
     await view('courses', 'input[type=search]')
+    assert.equal(await textOf($('.ai-note')), phrases[lang].lessons)
     await checkPublicView()
     await page.reload()
     await view('courses', 'input[type=search]')

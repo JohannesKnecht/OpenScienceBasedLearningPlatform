@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import AiNote from '../components/AiNote.vue'
 import BackLink from '../components/BackLink.vue'
 import CourseExercise from '../components/CourseExercise.vue'
 import EnglishNote from '../components/EnglishNote.vue'
@@ -16,6 +17,7 @@ import { t } from '../lib/language'
 import { morning } from '../lib/memory'
 import { keepPlace, place } from '../lib/place'
 import { canFindPlace, wayBack } from '../lib/round'
+import { explains } from '../lib/screens'
 import {
   knownRoute,
   lessonAfter,
@@ -67,6 +69,11 @@ const reading = computed(() =>
 )
 const steps = computed(() => reading.value ? 1 : (lesson.value?.screens?.length ?? 0))
 
+const explanation = computed(() =>
+  workspace.content && !reading.value && base.value && explains(base.value) ? base.value : undefined,
+)
+const explaining = ref(false)
+
 const reached = computed(() => {
   const share = reading.value && stage.value === 'problem' ? 0.5 : solved.value / (steps.value + 1)
   if (!inRound.value) return stage.value === 'end' ? 1 : share
@@ -83,7 +90,7 @@ watch(
     if (route.name !== 'play') return
     stage.value = known.value || !steps.value ? 'problem' : 'steps'
     solved.value = start.value = known.value ? 0 : Math.min(place(key.value), steps.value)
-    looking.value = missed.value = shown.value = kept.value = false
+    looking.value = missed.value = shown.value = kept.value = explaining.value = false
     wasWhole = done.value.size === list.value.length
     wasSolved =
       progress.isUnitSolved(key.value) && !progress.progressState.ideas?.[key.value]?.assumed
@@ -234,6 +241,7 @@ async function goOn() {
           {{ row.title }}
         </p>
         <h1><StudyText :text="lesson.title" /></h1>
+        <AiNote v-if="stage === 'steps' || known || !steps" lesson />
       </div>
 
       <template v-if="steps && !known">
@@ -246,6 +254,17 @@ async function goOn() {
         >
           {{ looking ? t('Hide the steps') : t('Look at the steps again') }}
         </button>
+        <template v-if="explanation && stage === 'steps'">
+          <button
+            type="button"
+            class="look explain"
+            :aria-expanded="explaining"
+            @click="explaining = !explaining"
+          >
+            {{ explaining ? t('Hide the explanation') : t('Read the explanation first') }}
+          </button>
+          <LessonReading v-show="explaining" class="explanation" :lesson="explanation" explanation />
+        </template>
         <LessonReading
           v-if="reading"
           v-show="stage === 'steps' || looking"
@@ -367,6 +386,19 @@ async function goOn() {
   font-size: clamp(22px, 5vw, 28px);
   line-height: 1.25;
 }
+/* The notice stays low, so that the first task keeps its place on a small phone. */
+.title .ai-note {
+  display: block;
+  margin-bottom: -8px;
+  padding: 3px 0 4px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+@media (max-height: 700px) {
+  .body:has(.ai-note) {
+    padding-top: 2px;
+  }
+}
 .go {
   min-height: 52px;
   font-size: 16px;
@@ -397,6 +429,14 @@ async function goOn() {
 .look {
   justify-self: start;
   padding-left: 0;
+}
+/* The area for the finger reaches into the gaps, so that the first question stays in sight. */
+.explain {
+  margin-block: -14px -20px;
+}
+.explanation {
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--color-border);
 }
 .end {
   display: grid;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, useId, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue'
 import type { Circuit } from '../runtime/model'
 import { equipped, measure, sizeIn, startOf, work, type Setting } from '../lib/circuit'
 import { advance, begin, lives, type Shot } from '../lib/circuitClock'
@@ -57,6 +57,8 @@ watch(
         ...(!same('probe') && { tips: fresh.tips }),
         ...(!same('swap') && { put: 0 }),
       }
+    // The memory of a moment belongs to the parts and wires of its circuit.
+    if (!(['parts', 'wires', 'points', 'charged'] as const).every(same)) restart()
   },
 )
 watch(
@@ -84,25 +86,52 @@ const back = ref<number>()
 const calm =
   (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false) ||
   !globalThis.requestAnimationFrame
-function run(seconds: number) {
-  if (!timed.value || hidden.value || !running.value) return
-  const next = advance(props.figure, setting.value, full.value, last(), seconds)
+const goes = () => timed.value && !hidden.value && running.value
+const ahead = (shot: Shot, seconds: number) =>
+  advance(props.figure, setting.value, full.value, shot, seconds)
+function add(next: Shot[]) {
   const from = next[next.length - 1]!.time - span.value
   shots.value = [...shots.value.filter(({ time }) => time >= from), ...next]
   const { broken } = last().working
   if (broken.length > setting.value.broken.length) setting.value = { ...setting.value, broken }
 }
+const run = (seconds: number) => goes() && add(ahead(last(), seconds))
+
+// Without motion the whole strip appears at once. Short pieces of work keep the page quick meanwhile.
+let rest: ReturnType<typeof setTimeout> | undefined
+function fill() {
+  clearTimeout(rest)
+  if (!calm || !goes()) return
+  const next: Shot[] = []
+  let shot = last()
+  const end = shot.time + span.value - 1e-6
+  const piece = () => {
+    const pause = performance.now() + 20
+    while (shot.time < end && performance.now() < pause) {
+      next.push(...ahead(shot, 0.1))
+      shot = next[next.length - 1]!
+    }
+    if (shot.time < end) rest = setTimeout(piece)
+    else add(next)
+  }
+  piece()
+}
+function restart() {
+  shots.value = timed.value ? [first()] : []
+  back.value = undefined
+  running.value = true
+  fill()
+}
+onMounted(fill)
+onBeforeUnmount(() => clearTimeout(rest))
 watch(setting, (now, before) => {
   if (!timed.value || JSON.stringify(now) === JSON.stringify(before)) return
   shots.value = [...shots.value.slice(0, -1), { ...last(), rough: 2 }]
   back.value = undefined
   if (!running.value && now.broken === before.broken) running.value = true
-  if (calm) run(span.value)
+  fill()
 })
-watch([timed, hidden], () => {
-  shots.value = timed.value ? [first()] : []
-  if (calm) run(span.value)
-})
+watch([timed, hidden], restart)
 const shot = computed(() => {
   if (!timed.value) return undefined
   const time = back.value
@@ -163,8 +192,11 @@ const sliderText = computed(() => {
   return (sees('values') || hertz) && i >= 0 ? sizeOf(circuit, i, setting.value.slider) : ''
 })
 const things = computed(() => props.figure.swap?.[1] ?? [])
-const sizes = (thing: (typeof things.value)[number]) =>
-  sees('values') && thing[2] !== undefined && sizeIn(thing[2]).number ? ` ${thing[2]}` : ''
+function sizes([, , size]: (typeof things.value)[number], put: number) {
+  if (!sees('values') || size === undefined || !sizeIn(size).number) return ''
+  const place = props.figure.parts.findIndex(([, name]) => name === props.figure.swap![0])
+  return ' ' + sizeOf(equipped(props.figure, put), place)
+}
 const tips = computed(() => (props.figure.probe ? setting.value.tips : []))
 </script>
 
@@ -232,7 +264,7 @@ const tips = computed(() => (props.figure.probe ? setting.value.tips : []))
         :disabled="!playing"
         @click="change({ put: i })"
       >
-        {{ thing[0] }}{{ sizes(thing) }}
+        {{ thing[0] }}{{ sizes(thing, i) }}
       </button>
     </div>
     <div v-if="tips.length" class="row" role="group" :aria-label="figure.probe![0]">

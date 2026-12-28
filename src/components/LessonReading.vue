@@ -8,14 +8,16 @@ import ExampleTrace from './ExampleTrace.vue'
 import StudyText from './StudyText.vue'
 import WorkedExample from './WorkedExample.vue'
 
-const props = defineProps<{ lesson: Lesson }>()
+// The explanation leaves out what stands elsewhere on the page of a lesson with small steps.
+const props = defineProps<{ lesson: Lesson; explanation?: boolean }>()
 const { catalog } = useLearningWorkspace()
 const paragraphs = computed(() => props.lesson.sections.flatMap(section => section.body))
+const examples = computed(() => (props.explanation ? [] : props.lesson.workedExamples))
 
 // A voluntary check before reading never grants mastery or counts as practice.
 const diagnostic = computed(() => {
   const bank = catalog.getAssessment(props.lesson.assessmentId)
-  if (!bank?.diagnostic) return undefined
+  if (!bank?.diagnostic || props.explanation) return undefined
   return { ...bank, id: bank.diagnostic.id, items: [bank.diagnostic], passRule: { minCorrect: 1 } }
 })
 </script>
@@ -32,13 +34,13 @@ const diagnostic = computed(() => {
       />
     </details>
 
-    <section v-if="!lesson.screens?.length">
+    <section v-if="explanation || !lesson.screens?.length">
       <h2 class="eyebrow">{{ t('The idea') }}</h2>
       <p v-if="lesson.tutorial?.primer"><StudyText :text="lesson.tutorial.primer" /></p>
       <p v-if="paragraphs[0]"><StudyText :text="paragraphs[0]" /></p>
     </section>
 
-    <section v-if="lesson.definitions.length">
+    <section v-if="!explanation && lesson.definitions.length">
       <h2 class="eyebrow">{{ t('Key terms') }}</h2>
       <dl>
         <div v-for="(entry, i) in lesson.definitions" :key="i">
@@ -59,7 +61,7 @@ const diagnostic = computed(() => {
       <WorkedExample :example="lesson.tutorial" guided />
     </template>
 
-    <section v-for="example in lesson.workedExamples" :key="example.id" class="worked">
+    <section v-for="example in examples" :key="example.id" class="worked">
       <h2 class="eyebrow">{{ t('Worked example') }}</h2>
       <p class="prompt"><StudyText :text="example.prompt" /></p>
       <ExampleTrace

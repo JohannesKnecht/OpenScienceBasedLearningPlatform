@@ -30,18 +30,19 @@ const section = ref<HTMLElement>()
 const why = computed(() => props.screen.why ?? props.screen.choices?.[0]?.[1] ?? '')
 const asked = computed(() => [props.screen.text, props.screen.ask].filter(Boolean).join(' '))
 
-async function finish() {
+async function finish(_alone: boolean, shown: boolean) {
   done.value = true
   await nextTick()
 
   let [target, block]: [Element | undefined, ScrollLogicalPosition] = [reason.value, 'nearest']
 
-  const picture = surprises(props.screen) && section.value?.querySelector('figure')
+  // The picture shows the solution. On a small screen it can lie above the page that is in sight.
+  const picture = (shown || surprises(props.screen)) && section.value?.querySelector('figure')
   if (picture) {
     const [{ top }, { bottom }] = [picture, target!].map((part) =>
       part!.getBoundingClientRect(),
     ) as [DOMRect, DOMRect]
-    if (bottom - top > window.innerHeight - 160) [target, block] = [picture, 'start']
+    if (top < 0 || bottom - top > window.innerHeight - 160) [target, block] = [picture, 'start']
   }
   intoSight(target, block)
   button.value?.focus({ preventScroll: true })

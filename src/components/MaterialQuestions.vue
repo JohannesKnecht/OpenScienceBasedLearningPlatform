@@ -4,7 +4,7 @@ import type { AssessmentItem, Question } from '../runtime/model'
 import { tex } from '../lib/formula'
 import { t } from '../lib/language'
 import { itemsOf, kindOf, surprises } from '../lib/questions'
-import { shuffled } from '../lib/screens'
+import { mixed, shuffled } from '../lib/screens'
 import LessonFigure from './LessonFigure.vue'
 import LessonQuestion from './LessonQuestion.vue'
 import StudyText from './StudyText.vue'
@@ -67,7 +67,9 @@ function solved(question: Question): Question {
       <p :id="`${id}-${index}-prompt`" class="prompt"><StudyText :text="item.prompt" /></p>
 
       <ol v-if="item.type === 'multiple-choice'" type="A" :aria-label="t('Choices')">
-        <li v-for="option in item.options" :key="option"><StudyText :text="option" /></li>
+        <li v-for="option in mixed(item.id, item.options)" :key="option">
+          <StudyText :text="option" />
+        </li>
       </ol>
       <ul v-else-if="item.type === 'order'" :aria-label="t('Items to arrange')">
         <li v-for="option in item.options" :key="option"><StudyText :text="option" /></li>

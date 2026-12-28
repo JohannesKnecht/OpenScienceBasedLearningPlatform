@@ -1,4 +1,5 @@
-import german from '../i18n/de'
+import german from '../i18n/de.ts'
+import one from '../i18n/one.ts'
 
 export const languages = ['en', 'de'] as const
 export type Language = (typeof languages)[number]
@@ -47,12 +48,17 @@ export function chooseLanguage(next: Language) {
   location.reload()
 }
 
-export function translate(
-  text: string,
-  values: Record<string, string | number> = {},
-  into: Language = language,
-) {
-  const found = into === 'de' ? (words[text] ?? text) : text
+type Values = Record<string, string | number>
+
+// Many words change with the number, so one thing has a text of its own.
+function forOne(text: string, values: Values): string {
+  const [, single] = Object.entries(one[text] ?? {}).find(([name]) => values[name] === 1) ?? []
+  return single ? forOne(single, values) : text
+}
+
+export function translate(text: string, values: Values = {}, into: Language = language) {
+  const key = forOne(text, values)
+  const found = into === 'de' ? (words[key] ?? key) : key
   return found.replace(/\{(\w+)\}/g, (whole, name: string) => String(values[name] ?? whole))
 }
-export const t = (text: string, values?: Record<string, string | number>) => translate(text, values)
+export const t = (text: string, values?: Values) => translate(text, values)
