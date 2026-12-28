@@ -179,6 +179,17 @@ const later = computed(() => {
 })
 // Keep a single remote lesson open.
 const currentId = computed(() => opened.value.values().next().value)
+// An explicit material link must win over the saved filter and disclosure for that view.
+watch(
+  () => route.fullPath,
+  () => {
+    const lesson = selected.value?.lesson
+    if (!content || !lesson || route.name !== 'course' || visiting.value || !available(lesson)) return
+    if (search.value && !visible.value.some(row => row.lesson.id === lesson.id)) search.value = ''
+    if (currentId.value !== lesson.id) opened.value = new Set([lesson.id])
+  },
+  { immediate: true },
+)
 const showingPrerequisites = computed(() => (session.active || route.query.prerequisite === '1') && !!currentId.value &&
   visible.value.some(row => row.lesson.id === currentId.value) &&
   !progress.isLessonUnlocked(currentId.value))
@@ -257,16 +268,29 @@ function showProgress(id: string) {
   focusTopic(id)
 }
 
-// Let the router complete scroll restoration before moving focus to an explicitly linked row.
+// Focus linked rows after render. Wait for router scroll restoration before positioning them.
 watch(
-  [() => route.path, () => route.query.lesson, mode, () => route.query.worked, () => route.query.prerequisite],
+  [reader, () => route.path, () => route.query.lesson, mode, () => route.query.worked, () => route.query.prerequisite],
   (_, __, cleanup) => {
     const id = selected.value?.lesson.id
     if (route.name !== 'course' || visiting.value || route.query.prerequisite === '1' || !id) return
-    const frame = requestAnimationFrame(() => focusTopic(id))
+    const topic = reader.value?.ownerDocument.getElementById('topic-' + id)
+    if (!topic) return
+    const title = topic.querySelector<HTMLButtonElement>('.topic-title')
+    // Keep an active material link when switching panels within this row.
+    const doc = topic.ownerDocument
+    if (!topic.contains(doc.activeElement)) title?.focus({ preventScroll: true })
+    const frame = requestAnimationFrame(() => {
+      // A new keystroke may have moved focus since the route changed.
+      const active = doc.activeElement
+      if (active && topic.contains(active)) {
+        if (active === title || active.matches('[data-material]')) title?.scrollIntoView({ block: 'start' })
+        else active.scrollIntoView({ block: 'nearest' })
+      }
+    })
     cleanup(() => cancelAnimationFrame(frame))
   },
-  { immediate: true, flush: 'post' },
+  { flush: 'post' },
 )
 </script>
 
@@ -425,7 +449,7 @@ watch(
             </div>
             <RemoteMaterials
               v-else-if="content"
-              :key="course.id + ':' + lesson.id + ':' + mode + ':' + (route.query.worked === '1' ? 'example' : 'body')"
+              :key="course.id + ':' + lesson.id"
               :course-id="course.id"
               :lesson="lesson"
               :cards="cards"

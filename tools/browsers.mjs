@@ -387,7 +387,16 @@ async function checkStudy(page, lang, courses, network, checkPublicView, symbols
     await answer.waitFor({ state: 'hidden' })
     if (mode === 'flashcards') {
       const tabs = topic.locator('.materials')
-      await tabs.locator('[data-material=example]').click()
+      const switchPanel = async name => {
+        const link = tabs.locator('[data-material=' + name + ']')
+        await link.press('Enter')
+        await tabs.locator('[data-material=' + name + '][aria-current=page]').waitFor()
+        const keptFocus = await link.evaluate(node => new Promise(resolve =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve(document.activeElement === node))),
+        ))
+        assert.ok(keptFocus)
+      }
+      await switchPanel('example')
       await topic.locator('.worked .answer, .worked .steps, .worked .walkthrough ol').first().waitFor()
       await checkReader()
       const prediction = topic.locator('.worked .steps li:has(.outcomes)').first()
@@ -401,10 +410,22 @@ async function checkStudy(page, lang, courses, network, checkPublicView, symbols
         await toggle.press('Enter')
         await rejected.waitFor({ state: 'hidden' })
       }
-      await tabs.locator('[data-material=lessons]').click()
+      await switchPanel('lessons')
       await topic.locator('.reading-body .material section').first().waitFor()
-      await tabs.locator('[data-material=exercises]').click()
+      await switchPanel('exercises')
       await topic.locator('.overview > .questions article').first().waitFor()
+
+      // A stale filter and closed disclosure must not hide an explicit destination.
+      await toggle.press('Enter')
+      await topic.locator('.topic-title[aria-expanded=false]').waitFor()
+      const filter = find('.reader .filter input[type=search]')
+      await filter.fill('_'.repeat(96))
+      await topic.waitFor({ state: 'hidden' })
+      await find('.tabs a[href*="view=lessons"]').press('Enter')
+      await topic.locator('.reading-body .material section').first().waitFor()
+      await switchPanel('exercises')
+      await topic.locator('.overview > .questions article').first().waitFor()
+      assert.equal(await filter.inputValue(), '')
     }
   }
   await checkPublicView()
@@ -458,6 +479,7 @@ async function checkStudy(page, lang, courses, network, checkPublicView, symbols
     network.allowed.add(dependent.body)
     await row.locator('.prerequisite-preview nav a[href*="view=flashcards"]').click()
     await row.locator('.cards .card summary').first().waitFor()
+    await row.locator('.topic-title:focus').waitFor()
     assert.equal(await row.locator('.overview .actions').count(), 0)
     assert.equal(await find('.play .title').count(), 0)
     assert.ok(network.requested.has(dependent.body))
