@@ -33,13 +33,19 @@ const visiting = computed(() => wayBack(route))
 const previews = shallowRef<ReadonlyMap<string, LessonPreview>>()
 watch(
   () => route.name === 'course' && !visiting.value ? course.value?.id : undefined,
-  async (id, _, cleanup) => {
+  (id, _, cleanup) => {
     previews.value = undefined
     if (!content || !id) return
     const request = new AbortController()
-    cleanup(() => request.abort())
-    const result = await content.loadPreviews(id, request.signal)
-    if (!request.signal.aborted) previews.value = result
+    // Let Vue finish mounting the course before starting the preview request's timer.
+    const task = window.setTimeout(async () => {
+      const result = await content.loadPreviews(id, request.signal)
+      if (!request.signal.aborted) previews.value = result
+    }, 0)
+    cleanup(() => {
+      window.clearTimeout(task)
+      request.abort()
+    })
   },
   { immediate: true },
 )
@@ -121,6 +127,7 @@ const mode = computed(() => views.value.find((v) => v.id === route.query.view)?.
 const selected = computed(() => rows.value.find((r) => r.lesson.id === route.query.lesson))
 const visible = computed(() => {
   const term = search.value.toLowerCase().trim()
+  if (content && mode.value === 'lessons' && !term) return accessible.value
   void content?.state.loaded
   return accessible.value.filter((r) => {
     if (content && mode.value === 'flashcards' && !r.cards.length) return false
@@ -204,22 +211,26 @@ function readingPage(lesson: Lesson, view: 'flashcards' | 'exercises' | 'example
     worked: view === 'example' ? '1' : undefined,
   } }
 }
-function lessonPreview(lesson: Lesson, flashcards: number) {
-  const preview = previews.value?.get(lesson.id)
-  const key = lesson.moduleId + ':' + lesson.id
-  const canStudy = progress.isLessonUnlocked(lesson.id)
-  return {
-    preview,
-    minutes: lesson.estimatedMinutes,
-    flashcards,
-    placed: session.active && progress.isPlaced(lesson.id) && progress.getLessonState(lesson.id) !== 'mastered',
-    reading: mode.value !== 'lessons' || route.query.worked === '1' || route.query.prerequisite === '1'
-      ? lessonPage(lesson) : undefined,
-    learn: canStudy ? playRoute(key) : undefined,
-    practise: canStudy && preview?.questions ? { ...practicePage(key), query: { from: 'course' } } : undefined,
-    prerequisite: canStudy ? undefined : lessonPage(lesson, '1'),
-  }
-}
+const hasReadingLinks = computed(() =>
+  mode.value !== 'lessons' || route.query.worked === '1' || route.query.prerequisite === '1',
+)
+// Reuse row details and link destinations when a topic opens or previews arrive.
+const remoteDetails = computed(() => {
+  if (!content) return undefined
+  return new Map(accessible.value.map(({ lesson, cards }) => {
+    const key = lesson.moduleId + ':' + lesson.id
+    const canStudy = progress.isLessonUnlocked(lesson.id)
+    return [lesson.id, {
+      minutes: lesson.estimatedMinutes,
+      flashcards: cards.length,
+      placed: session.active && progress.isPlaced(lesson.id) && progress.getLessonState(lesson.id) !== 'mastered',
+      reading: hasReadingLinks.value ? lessonPage(lesson) : undefined,
+      learn: canStudy ? playRoute(key) : undefined,
+      practise: canStudy ? { ...practicePage(key), query: { from: 'course' } } : undefined,
+      prerequisite: canStudy ? undefined : lessonPage(lesson, '1'),
+    }]
+  }))
+})
 const browseContext = computed(() => ({
   field: field.value,
   lesson: selected.value?.lesson.id,
@@ -371,7 +382,8 @@ watch(
             as="li"
             :lesson-id="lesson.id"
             :topic="hasPreview(lesson.id) ? { courseId: course.id, row: lesson } : undefined"
-            :remote="content ? lessonPreview(lesson, cards.length) : undefined"
+            :remote="remoteDetails?.get(lesson.id)"
+            :remote-preview="previews?.get(lesson.id)"
             :title="lessonLabel(lesson)"
             :expanded="content ? currentId === lesson.id : opened.has(lesson.id)"
             :badge="
@@ -465,7 +477,11 @@ watch(
 
 <style scoped>
 .reader,
-.group,
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
 .challenges,
 .challenges article {
   display: grid;
@@ -540,8 +556,8 @@ watch(
   gap: 9px;
 }
 .topics {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 10px;
   list-style: none;
   padding: 0;

@@ -354,6 +354,16 @@ async function checkStudy(page, lang, courses, network, checkPublicView, symbols
   await topic.locator('.topic-title').press('Enter')
   await topic.locator('.overview .materials a').first().waitFor()
   assert.ok(network.requested.has(body))
+  const checkReader = async () => {
+    const intact = await topic.evaluate(row =>
+      document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1 &&
+      [...row.querySelectorAll('.study-equation')].every(node => node.querySelector('math')) &&
+      [...row.querySelectorAll('.study-table')].every(node =>
+        node.tabIndex === 0 && node.querySelectorAll('[role="row"]').length >= 2),
+    )
+    assert.ok(intact)
+  }
+  await checkReader()
   for (const [mode, selector] of [
     ['flashcards', '.cards .card'],
     ['exercises', '.questions article'],
@@ -372,12 +382,14 @@ async function checkStudy(page, lang, courses, network, checkPublicView, symbols
     await summary.press('Enter')
     await answer.waitFor()
     assert.ok(await answer.evaluate(node => Boolean(node.textContent.trim())))
+    await checkReader()
     await summary.press('Enter')
     await answer.waitFor({ state: 'hidden' })
     if (mode === 'flashcards') {
       const tabs = topic.locator('.materials')
       await tabs.locator('[data-material=example]').click()
       await topic.locator('.worked .answer, .worked .steps, .worked .walkthrough ol').first().waitFor()
+      await checkReader()
       const prediction = topic.locator('.worked .steps li:has(.outcomes)').first()
       if (await prediction.count()) {
         await prediction.locator('.outcomes dd').waitFor()

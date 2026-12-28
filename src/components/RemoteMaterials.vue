@@ -190,8 +190,8 @@ const prerequisites = computed(() => {
 <style scoped>
 .prerequisites { margin-top: 16px; }
 .overview {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 16px;
   line-height: 1.6;
   font-size: 15px;
@@ -259,8 +259,8 @@ const prerequisites = computed(() => {
 .screens,
 .step,
 .words {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 16px;
 }
 .screens { gap: 0; }
