@@ -87,13 +87,13 @@ const examples = computed(() =>
                   <dt>{{ t('Expected result') }}</dt>
                   <dd><StudyText :text="step.trace.result" /></dd>
                 </div>
-                <div>
-                  <dt>{{ t('Alternative') }}</dt>
-                  <dd><StudyText :text="step.trace.alternative" /></dd>
-                </div>
               </dl>
             </template>
             <p v-if="step.explanation"><StudyText :text="step.explanation" /></p>
+            <details v-if="step.trace" class="rejected-option">
+              <summary>{{ t('Answer marked incorrect in the quiz') }}</summary>
+              <StudyText :text="step.trace.alternative" />
+            </details>
           </div>
         </li>
       </ol>
@@ -133,8 +133,7 @@ h3:not(.eyebrow) {
   color: var(--color-accent-strong);
   margin: 4px 0;
 }
-.terms,
-.outcomes {
+.terms {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: 8px;
@@ -200,14 +199,27 @@ section + section {
   font-size: 14px;
 }
 .outcomes {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
   margin: 8px 0 10px;
+  font-size: 15px;
 }
-.outcomes div:first-child {
+.outcomes > div {
   background: #e6f5eb;
   color: var(--color-accent-strong);
 }
 .outcomes dt {
   font-size: 12px;
+}
+.rejected-option {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--color-text-soft);
+}
+.rejected-option summary {
+  cursor: pointer;
+  padding-block: 10px;
+  font-weight: 650;
+}
+.rejected-option[open] {
+  padding-bottom: 10px;
 }
 </style>
