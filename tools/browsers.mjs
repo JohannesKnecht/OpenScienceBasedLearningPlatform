@@ -92,6 +92,8 @@ async function monitor(ctx, base, errors) {
   const origin = new URL(base).origin
   const allowed = new Set([endpoint])
   const requested = new Set()
+  const late = new Set()
+  const lost = new Set()
   ctx.setDefaultTimeout(20000)
   ctx.on('page', page => {
     page.on('pageerror', () => errors.push('script'))
@@ -115,6 +117,8 @@ async function monitor(ctx, base, errors) {
         const headers = await req.allHeaders()
         if (!headers.cookie && !headers.authorization && !headers.referer) {
           requested.add(url.pathname)
+          if (lost.has(url.pathname)) return route.abort()
+          if (late.has(url.pathname)) await new Promise(resolve => setTimeout(resolve, 600))
           return route.continue()
         }
       }
@@ -122,7 +126,7 @@ async function monitor(ctx, base, errors) {
     errors.push('unexpected request')
     await route.abort()
   })
-  return { allowed, requested }
+  return { allowed, requested, late, lost }
 }
 
 const phrases = {
@@ -371,6 +375,28 @@ function selectedLesson(course, lesson) {
   }
 }
 
+// A lesson that changes its height while the page scrolls slips away from the finger that taps it.
+async function checkSteady(page, courses, network) {
+  const course = courses.reduce((longest, item) => item.lessons.length > longest.lessons.length ? item : longest)
+  const { plan, preview } = selectedLesson(course, course.lessons[0])
+  network.allowed.add(plan)
+  network.allowed.add(preview)
+  await page.goto(new URL('#/courses/' + course.id, page.url()).href)
+  await page.locator('[id="topic-' + course.lessons.at(-1).id + '"]').waitFor()
+  const { before, after } = await page.evaluate(async () => {
+    const rows = [...document.querySelectorAll('.reader .topic')]
+    const heights = () => [document.documentElement.scrollHeight, ...rows.map(row => row.offsetHeight)]
+    const before = heights()
+    for (const row of rows) {
+      row.scrollIntoView({ block: 'center', behavior: 'instant' })
+      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
+    }
+    return { before, after: heights() }
+  })
+  assert.ok(before[0] > page.viewportSize().height)
+  assert.deepEqual(after, before)
+}
+
 async function checkStudy(page, lang, courses, network, checkPublicView, symbols) {
   const find = sel => page.locator(sel)
   const available = courses.flatMap(course => course.lessons
@@ -381,9 +407,12 @@ async function checkStudy(page, lang, courses, network, checkPublicView, symbols
   await find('.catalog input[type=search]').fill(course.title[lang])
   network.allowed.add(plan)
   network.allowed.add(first.preview)
+  network.late.add(first.preview)
   const response = page.waitForResponse(item => new URL(item.url()).pathname === first.preview)
   await find('[data-course="' + course.id + '"]').press('Enter')
   await find('.reader .tabs').waitFor()
+  // Goals that came after the titles would push a lesson away from the finger that taps it.
+  const goals = await find('.reader .remote-aim').count()
   if (course.later || course.lessons.some(row => !row.title)) assert.ok(network.requested.has(plan))
   assert.ok(!network.requested.has(body))
   await checkPublicView()
@@ -395,6 +424,7 @@ async function checkStudy(page, lang, courses, network, checkPublicView, symbols
   assert.ok(previewResponse.ok() && network.requested.has(first.preview))
   const preview = await previewResponse.json()
   assert.ok(preview.course === course.id && preview.lessons.length)
+  assert.equal(goals, preview.lessons.filter(item => (item[lang] ?? item.en).goal).length)
   const record = preview.lessons.find(item => item.id === lesson.id)
   const facts = record[lang] ?? record.en
   const badges = topic.locator('.lesson-facts li')
@@ -530,6 +560,16 @@ async function checkStudy(page, lang, courses, network, checkPublicView, symbols
     await find('.play .title h1').waitFor()
     assert.ok(network.requested.has(other.body))
     assert.equal(await find('.content-status[role=alert]').count(), 0)
+    // A lost file leaves out the goals. The lessons stay in reach.
+    if (other.course !== course) {
+      network.lost.add(other.preview)
+      await page.goto(new URL('#/courses/' + other.course.id, page.url()).href)
+      await find('[id="topic-' + other.lesson.id + '"]').waitFor()
+      assert.ok(network.requested.has(other.preview))
+      assert.equal(await find('.reader .remote-aim').count(), 0)
+      assert.equal(await find('.content-status').count(), 0)
+      network.lost.clear()
+    }
   }
 
   // The graph controls study credit. A deep link must keep reading and cards available.
@@ -740,6 +780,7 @@ async function check(browser, base, lang, width, height, entry) {
     await view('courses', 'input[type=search]')
     await checkPublicView()
     await checkStudy(page, lang, courses, network, checkPublicView, art?.symbols)
+    await checkSteady(page, courses, network)
     assert.deepEqual(errors, [])
   } finally {
     await ctx.close()
