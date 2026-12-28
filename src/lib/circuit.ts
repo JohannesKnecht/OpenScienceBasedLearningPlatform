@@ -14,12 +14,12 @@ export const USUAL: Record<string, number> = {
   capacitor: 0.1,
   coil: 10,
 }
-const SOURCES = ['battery', 'swing']
+export const SOURCES = ['battery', 'swing']
 
 const USERS = ['lamp', 'motor', 'heater', 'buzzer']
 export const WORKS = [...USERS, 'led']
 
-const ONE_WAY = ['led', 'diode']
+export const ONE_WAY = ['led', 'diode']
 const OPEN = ['voltmeter', 'gap', 'insulator']
 
 const FREE = ['switch', 'ammeter', 'counter', 'fuse', 'conductor']
@@ -84,7 +84,7 @@ export interface Full {
 
 export const at = (place: Place) => place.join()
 const between = (a: number, b: number, c: number) => Math.min(a, c) < b && b < Math.max(a, c)
-const inside = ([x, y]: Place, a: Place, b: Place) =>
+export const inside = ([x, y]: Place, a: Place, b: Place) =>
   (x === a[0] && x === b[0] && between(a[1], y, b[1])) ||
   (y === a[1] && y === b[1] && between(a[0], x, b[0]))
 
@@ -111,10 +111,12 @@ export function wiresOf({ parts, wires = [], points = [] }: Circuit): [Place, Pl
 
 const POWERS: Record<string, number> = { M: 1e6, k: 1e3, '': 1, m: 1e-3, µ: 1e-6, n: 1e-9 }
 
+// A number, a prefix and a unit. The lesson check accepts a size only if this expression reads it.
+export const QUANTITY = /^(-?\d+(?:\.\d+)?)? ?([Mkmµn]?)([ΩVAFH]|Hz)$/
+
 export function sizeIn(quantity: Quantity) {
   if (typeof quantity === 'number') return { number: quantity, scale: 1 }
-  const [, number = '1', power = ''] =
-    /^(-?\d+(?:\.\d+)?)? ?([Mkmµn]?)(?:[ΩVAFH]|Hz)$/.exec(quantity) ?? []
+  const [, number = '1', power = ''] = QUANTITY.exec(quantity) ?? []
   return { number: Number(number), scale: POWERS[power]! }
 }
 
@@ -371,8 +373,14 @@ export function probed(circuit: Circuit, working: Working, tips?: Setting['tips'
   return high === undefined || low === undefined ? 0 : digits(high - low)
 }
 
-export function made(figure: Circuit, goal: Goal, setting: Setting = {}, full = measure(figure)) {
-  const [circuit, working] = [equipped(figure, setting.put), work(figure, setting, full)]
+export function made(
+  figure: Circuit,
+  goal: Goal,
+  setting: Setting = {},
+  full = measure(figure),
+  working = work(figure, setting, full),
+) {
+  const circuit = equipped(figure, setting.put)
   const find = (name: string) => circuit.parts.findIndex(([, other]) => other === name)
   return Object.entries(goal).every(([name, wanted]) => {
     const i = find(name)
@@ -437,5 +445,13 @@ export function settings(circuit: Circuit): Setting[] {
 
 export function wayTo(circuit: Circuit, goal: Goal) {
   const full = measure(circuit)
-  return settings(circuit).find((setting) => made(circuit, goal, setting, full))
+  const known = new Map<string, Working>()
+  // The tips of a meter change nothing in the circuit, so one result serves all their places.
+  const result = (setting: Setting) => {
+    const state = JSON.stringify([setting.closed, setting.put, setting.slider])
+    const working = known.get(state) ?? work(circuit, setting, full)
+    known.set(state, working)
+    return working
+  }
+  return settings(circuit).find((one) => made(circuit, goal, one, full, result(one)))
 }

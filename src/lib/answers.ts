@@ -29,6 +29,16 @@ const UNITS = [
   'euro € euros eur',
   'dollar $ dollars',
 ].map((line) => line.split(' '))
+// Beside the number of an answer these are units as well. In a sentence, "a" is no ampere.
+const SYMBOLS = [
+  'v volt volts',
+  'a ampere amperes amp amps',
+  'ω ohm ohms',
+  'w watt watts',
+  'hz hertz',
+  'n newton newtons',
+  'j joule joules',
+].map((line) => line.split(' '))
 const SPEED = /^(?:mm|cm|m|km)\/(?:s|min|h)$/
 const NUMBER = /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/
 
@@ -62,7 +72,7 @@ const isGerman = () => globalThis.document?.documentElement.lang === 'de'
 
 function thousands(value: string, task: string) {
   if (!GROUPED.test(value) || !value.includes(isGerman() ? '.' : ',')) return false
-  const numbers = task.replace(/(\d)[., '’](?=\d{3})/g, '$1').split(/\D+/)
+  const numbers = task.replace(/(\d)[., '’\u00a0\u202f](?=\d{3})/g, '$1').split(/\D+/)
   return value.endsWith('0') || numbers.includes(joined(value).replace('-', ''))
 }
 
@@ -102,7 +112,9 @@ function meaning(answers: string[], task = '') {
     const value = plain(text)
     if (GROUPED.test(value) && values.includes(joined(value))) return true
 
-    if (thousands(value, task)) return has(value) && !has(normal(value))
+    // Beside 1.2 or 1,200 the form 1.200 is a decimal, and a German reader means twelve hundred by it.
+    if (thousands(value, task))
+      return has(value) && !forms.some((form) => form !== value && normal(form) === normal(value))
     return has(value) || values.includes(normal(value, question, exact))
   }
 }
@@ -185,7 +197,12 @@ function bare(question: string, input: string, answers: string[] = []) {
   const { number, unit = '' } = amount(input) ?? {}
   if (!number) return
   const [given, units] = [measure(unit), unitsOf(answers, number, question)]
-  const fits = given && units.length ? units.includes(given) : named(question, unit)
+
+  // The sign in "80 % of 50 people" asks for no percentage, and 0.5 % is no other way to write 0.5.
+  const percent = /percent|prozent|what %/i.test(question) &&
+    !/\b(?:as|als) (?:an? |eine? )?(?:decimal|dezimal|komma)/i.test(question)
+  const fits = given && units.length ? units.includes(given)
+    : given === '%' ? percent : named(question, unit)
   return fits ? number : undefined
 }
 
@@ -203,12 +220,13 @@ function listAlias(form: string, forms: string[]) {
   )
 }
 
-const numericText = (value: string) => value.trim().toLowerCase().replace(/^−/, '-')
+const numericText = (value: string) =>
+  value.trim().toLowerCase().replace(/^[−–]/, '-').replace(/^([+-]) /, '$1')
 
 // Normalize a written percentage without dropping its marker or guessing a unit.
 function percentDigits(value: string) {
   const text = numericText(value)
-  const match = /^([+-]?\d+(?:[.,]\d+)?)[ \u00a0\u202f]*%$/.exec(text)
+  const match = /^([+-]?\d+(?:[.,]\d+)?)[ \u00a0\u202f]*(?:%|(?:percent|prozent)\.?)$/.exec(text)
   return match?.[1]
 }
 
@@ -234,40 +252,51 @@ function samePercent(answers: string[], input: string, task: string) {
   )
 }
 
-// Free text keeps its declared aliases. Unit and word conversions are separate.
-export function acceptsText(answers: string[], input: string, task = '') {
-  const value = numericText(input)
-  if (!value) return false
-  if (answers.some((key) => numericText(key) === value)) return true
-  if (codeWidth(answers) && /^[+-]?0\d+$/.test(value)) return false
-  if (value.endsWith('%')) return samePercent(answers, value, task)
-  if (!/^[+-]?\d+(?:[.,]\d+)?$/.test(value)) return false
-  if (groupedInPrompt(value, task)) return false
-
-  // Keep the original decimal-key grammar and compare digits without rounding.
-  const expected = answers.map(numericText)
-  const given = normal(value)
-  return expected.some((key) =>
-    /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(key) &&
-    !(GROUPED.test(key) && expected.includes(joined(key))) &&
-    normal(key) === given,
-  )
+// "29 Sekunden" says the same as "29 s". The number and the unit must both agree. A word without
+// an entry in the lists above counts as a unit only if the answer puts a space before it.
+function sameQuantity(answers: string[], input: string, task: string) {
+  const unitOf = (unit: string) =>
+    measure(unit) ?? SYMBOLS.find((names) => names.includes(unit))?.[0]
+  const { number, unit = '' } = amount(input) ?? {}
+  const given = unitOf(unit)
+  if (!number || given === '%') return false
+  const numbers = answers.map(amount).flatMap((own, i) => {
+    if (!own) return []
+    const same = given
+      ? unitOf(own.unit) === given
+      : own.unit === unit && /^[+\-−–]?[\d.,/ ]*\d [\p{L}°][^\s\d]*$/u.test(answers[i]!.trim())
+    return same ? own.number : []
+  })
+  return meaning(numbers, task)(number)
 }
 
+// The screens of a lesson, the final check and the daily review all judge a typed answer here.
 export function acceptsAnswer(
   { answers = [], task = '', literal }: { answers?: string[]; task?: string; literal?: boolean },
   input: string,
-) {
+): boolean {
   if (!input.trim()) return false
-  if (literal || codeWidth(answers)) return answers.some((code) => input.trim() === code.trim())
+  if (literal || codeWidth(answers)) {
+    if (answers.some((code) => input.trim() === code.trim())) return true
+
+    // Each zero of a code counts. Ordinary numbers beside a code keep their usual spellings.
+    const others = answers.filter((answer) => !codeWidth([answer]))
+    return !literal && others.length > 0 && !/^[+-]?0\d/.test(plain(input)) &&
+      acceptsAnswer({ answers: others, task }, input)
+  }
   const letters = (text: string) => text.replace(/[^\p{L}]/gu, '')
   if (CALL.test(answers[0] ?? '') && !answers.some((code) => letters(code) === letters(input)))
     return false
   const accepts = meaning(answers, task)
-  if (accepts(input, task) || samePercent(answers, input, task)) return true
-  const number = bare(task, input, answers)
-  return number !== undefined && accepts(number)
+  const same = (text: string, question?: string) =>
+    accepts(text, question) || samePercent(answers, text, task) || sameQuantity(answers, text, task)
+  if (same(input, task)) return true
+  const inner = bare(task, input, answers)
+  return inner !== undefined && same(inner)
 }
+
+export const acceptsText = (answers: string[], input: string, task = '') =>
+  acceptsAnswer({ answers, task }, input)
 
 // Form hints are shown only for exactly equal values. Keep both sides as ratios.
 function numberIn(text: string) {

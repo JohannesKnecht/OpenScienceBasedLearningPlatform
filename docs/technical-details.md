@@ -23,7 +23,7 @@ npm run check
 npm run browsers
 ```
 
-The browser checks require network access to the published catalogue. A loopback server serves the local build and relays anonymous requests for the catalogue, graph and selected materials. The response bytes stay in memory for one run. The checks use temporary profiles in Chromium and WebKit in German and English at 360 × 640 and 1440 × 900. The graph also runs at 1418 × 745. Test output is limited to pass or fail.
+The browser checks require network access to the published catalogue. A loopback server serves the local build and relays anonymous requests for the catalogue, graph and selected materials. The response bytes stay in memory for one run. The checks use temporary profiles in Chromium and WebKit in German and English at 360 × 640 and 1440 × 900. The graph also runs at 1418 × 745. The journey also looks for the notice about AI on the start page, in the catalogue, in a course and before the first step of a lesson. Test output is limited to pass or fail.
 
 ## Delivery
 

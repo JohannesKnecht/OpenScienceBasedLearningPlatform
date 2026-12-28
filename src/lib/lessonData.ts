@@ -4,7 +4,11 @@ import type {
 } from '../runtime/model'
 import type { Flashcard } from './flashcardEngine'
 import { kindsOf } from '../runtime/kinds.ts'
+import {
+  circuitShape, effort, goal, keepsControls, MOST_EFFORT, reachable, validCircuit, validGoal, whole,
+} from './circuitData.ts'
 import { formula } from './figure.ts'
+import { allOff, astray, axesOf, boxesOf, reached, surprises, switched } from './questions.ts'
 
 // Only called on a size-limited JSON response. Reject oversized containers
 // before validating every child or building any interactive illustration.
@@ -63,45 +67,47 @@ const expression = nonblank(80).refine(source => {
   }
 })
 
-const figure: z.ZodType<Figure> = z.discriminatedUnion('kind', [
+// The fields of a figure that change after the answer.
+const after = z.record(z.string().max(12), z.unknown()).optional()
+const shape = z.discriminatedUnion('kind', [
   z.strictObject({
-    kind: z.literal('cells'), mark, rows: list(z.tuple([caption, list(caption, 20)]), 10),
+    kind: z.literal('cells'), mark, after, rows: list(z.tuple([caption, list(caption, 20)]), 10),
     below: list(caption, 20).optional(),
   }),
-  z.strictObject({ kind: z.literal('lines'), mark, lines: list(label, 24) }),
-  z.strictObject({ kind: z.literal('bars'), mark, unit, bars: list(z.tuple([label, n]), 16) }),
+  z.strictObject({ kind: z.literal('lines'), mark, after, lines: list(label, 24) }),
+  z.strictObject({ kind: z.literal('bars'), mark, after, unit, bars: list(z.tuple([label, n]), 16) }),
   z.strictObject({
-    kind: z.literal('graph'), mark, edges: list(edge, 12),
+    kind: z.literal('graph'), mark, after, edges: list(edge, 12),
     nodes: list(label, 16).optional(), arrows: z.boolean().optional(),
   }),
   z.strictObject({
-    kind: z.literal('grid'), mark, rows: count, columns: count,
+    kind: z.literal('grid'), mark, after, rows: count, columns: count,
     fill: list(z.tuple([label, z.int().min(1).max(256)]), 16).optional(),
   }).refine(f => (f.fill ?? []).reduce((sum, [, size]) => sum + size, 0) <= f.rows * f.columns),
   z.strictObject({
-    kind: z.literal('line'), mark, unit, from: n, to: n, points,
+    kind: z.literal('line'), mark, after, unit, from: n, to: n, points,
     step: positive.optional(), divisions: count.optional(),
     ranges: list(z.tuple([n, n, caption]), 16, 0).optional(),
   }).refine(f => span(f.from, f.to) &&
     (!f.step || ((f.to - f.from) / f.step) * (f.divisions ?? 1) <= 256)),
   z.strictObject({
-    kind: z.literal('time'), mark, unit, from: n.optional(), to: n,
+    kind: z.literal('time'), mark, after, unit, from: n.optional(), to: n,
     rows: list(z.tuple([label, list(coordinates, 24, 0)]), 12),
   }).refine(f => span(f.from ?? 0, f.to) && f.rows.every(([, spans]) =>
     spans.every(([lo, hi]) => (f.from ?? 0) <= lo && lo < hi && hi <= f.to))),
   z.strictObject({
-    kind: z.literal('wave'), mark, unit, from: n.optional(), to: n, points,
+    kind: z.literal('wave'), mark, after, unit, from: n.optional(), to: n, points,
     rows: list(z.tuple([label, list(coordinates, 24)]), 12),
     levels: list(caption, 16).optional(), slope: z.boolean().optional(),
   }).refine(f => span(f.from ?? 0, f.to) && f.rows.every(([, changes]) =>
     changes.every(([at]) => (f.from ?? 0) <= at && at <= f.to))),
   z.strictObject({
-    kind: z.literal('plot'), mark, x: axis, y: axis, slider: slider.optional(),
+    kind: z.literal('plot'), mark, after, x: axis, y: axis, slider: slider.optional(),
     curves: list(z.tuple([expression, caption]), 8, 0).optional(),
     points: list(z.tuple([n, n, caption]), 32, 0).optional(),
   }).refine(f => !!(f.curves?.length || f.points?.length)),
   z.strictObject({
-    kind: z.literal('draw'), mark, points: z.record(nonblank(32), coordinates),
+    kind: z.literal('draw'), mark, after, points: z.record(nonblank(32), coordinates),
     lines: list(edge, 32).optional(), arrows: list(edge, 16).optional(),
     circles: list(z.tuple([label, positive]), 12).optional(),
     angles: list(z.tuple([label, label, label, caption]), 16).optional(),
@@ -115,10 +121,29 @@ const figure: z.ZodType<Figure> = z.discriminatedUnion('kind', [
   }),
   // The solution view explores every switch setting, so cap the state space.
   z.strictObject({
-    kind: z.literal('switches'), mark, unit, boxes: list(z.tuple([label, n]), 8),
-    total: caption.optional(), levels: list(caption, 16).optional(),
+    kind: z.literal('switches'), mark, after, unit, boxes: list(z.tuple([label, n]), 8),
+    total: caption.optional(), levels: list(caption, 16).optional(), rule: expression.optional(),
+  }).refine(f => {
+    // A rule names the boxes a to d. From e on a letter would have another meaning.
+    if (f.rule === undefined) return true
+    if (f.boxes.length > 4) return false
+    return states(f).map(on => switched(f, on)).every(value =>
+      Number.isFinite(value) && (!f.levels || f.levels[value] !== undefined))
   }),
+  z.strictObject({ ...circuitShape, after }).refine(validCircuit),
 ])
+const states = (f: Figure) =>
+  Array.from({ length: 2 ** allOff(f).length }, (_, state) => allOff(f).map((_, i) => !!(state & (1 << i))))
+
+// What changes after the answer has to give a whole figure of the same kind again.
+const figure: z.ZodType<Figure> = shape.refine(f => {
+  const { after, ...now } = f
+  if (!after) return true
+  if (['kind', 'after', 'secret'].some(key => Object.hasOwn(after, key))) return false
+  const later = shape.safeParse({ ...now, ...after })
+  return later.success && keepsControls(f, later.data) && Object.entries(after).some(([key, value]) =>
+      JSON.stringify(value) !== JSON.stringify((now as Record<string, unknown>)[key]))
+})
 
 const fill = z.strictObject({
   head: list(caption, 12).optional(),
@@ -126,6 +151,7 @@ const fill = z.strictObject({
 }).refine(({ head, rows }) =>
   rows.every(row => row.length === (head ?? rows[0]!).length) && rows.some(row => row.some(Array.isArray)))
 const tiles = list(label, 16, 2)
+const spot = z.union([n, list(n, 2)])
 const question = {
   figure: figure.optional(),
   answers: list(nonblank(120), 32).optional(), literal: z.boolean().optional(),
@@ -134,6 +160,8 @@ const question = {
   also: list(tiles, 12).optional(), as: z.enum(['math', 'code', 'lines', 'row']).optional(),
   spare: list(pair, 8).optional(), fill: fill.optional(),
   tap: z.union([label, list(label, 16)]).optional(), switch: n.optional(),
+  from: list(label, 16, 2).optional(), make: goal.optional(),
+  place: z.strictObject({ at: spot, snap: spot, near: spot.optional() }).optional(),
   replies: list(z.union([pair, z.tuple([text, text, text])]), 16).optional(),
 }
 // Never invoke a renderer from a schema refinement. Nested range checks
@@ -151,8 +179,42 @@ function tapTargets(f: Figure): string[] {
     case 'draw': return Object.keys(f.points).filter(name => !name.startsWith('_'))
     case 'switches': return f.boxes.map(([name]) => name)
     case 'grid': return (f.fill ?? []).map(([name]) => name)
+    case 'circuit': return [...f.parts.map(([, name]) => name), ...(f.points ?? []).map(([, name]) => name)]
     default: return []
   }
+}
+
+// The mark starts at the beginning of each axis and moves in steps.
+function validPlace(q: Question): boolean {
+  const { figure: f, place } = q
+  if (!place || (f?.kind !== 'line' && (f?.kind !== 'plot' || f.slider))) return false
+  const axes = axesOf(q)
+  const each = (value: number | number[]) => typeof value === 'number' ? axes.map(() => value) : value
+  const [goals, steps, near] = [[place.at].flat(), each(place.snap), each(place.near ?? 0)]
+  if ([goals, steps, near].some(({ length }) => length !== axes.length)) return false
+  if (!axes.every(({ from, to }, i) => {
+    const [goal, step, room, length] = [goals[i]!, steps[i]!, near[i]!, to - from]
+    return length / step >= 4 && length / step <= 100 && from <= goal && goal <= to &&
+      whole((goal - from) / step) && room >= 0 && room < length / 6
+  })) return false
+  // The answer must not stand in the picture already, and the axes stay the same after it.
+  const ends = (g: typeof f) => JSON.stringify(g.kind === 'line' ? [g.from, g.to] : [g.x.slice(1), g.y.slice(1)])
+  return astray(q, axes.map(({ from }) => from)).some(Boolean) &&
+    !(f.points ?? []).some(point => goals.every((goal, i) => Math.abs(Number(point[i]) - goal) <= 1e-9)) &&
+    ends({ ...f, ...f.after } as typeof f) === ends(f)
+}
+
+function validMake({ figure: f, make = {} }: Question): boolean {
+  if (f?.kind === 'circuit') return validGoal(f, make)
+  if (f?.kind !== 'plot' || !f.slider) return false
+  const [name, from, to, step, start = from] = f.slider
+  const [wanted, ...more] = Object.entries(make)
+  if (!wanted || more.length || wanted[0] !== name || typeof wanted[1] === 'string') return false
+  const [low = 0, high = low] = [wanted[1]].flat()
+  // The slider only stops at its steps, so one of them has to lie within the limits.
+  const first = from + Math.max(0, Math.ceil((low - from) / step - 1e-6)) * step
+  return first <= Math.min(high, to) + 1e-9 &&
+    (start < low - 1e-9 || start > high + 1e-9)
 }
 
 function validQuestion(q: Question): boolean {
@@ -168,17 +230,27 @@ function validQuestion(q: Question): boolean {
   }
   if (q.choices && !unique(q.choices.map(([a]) => a))) return false
   if (q.pairs && (!unique(q.pairs.map(([a]) => a)) || !unique(q.pairs.map(([, b]) => b)))) return false
+  if (q.from && (!unique(q.from) || (!q.tap && !q.fill))) return false
+  if (q.from && q.fill && !boxesOf(q).every(right => right.some(answer => q.from!.includes(answer)))) return false
   if (q.tap) {
     if (!q.figure) return false
     const targets = [q.tap].flat()
     const parts = tapTargets(q.figure)
+    if (q.from && !(q.from.length > targets.length && q.from.every(name => parts.includes(name)) &&
+        targets.every(target => q.from!.includes(target)))) return false
     return unique(targets) && targets.every(target => parts.includes(target))
   }
+  if (q.place) return validPlace(q)
+  if (q.make) return validMake(q)
   if (q.switch !== undefined) {
     const f = q.figure
     if (f?.kind === 'grid')
       return !f.fill && Number.isInteger(q.switch) && q.switch >= 1 && q.switch <= f.rows * f.columns
     if (f?.kind !== 'switches' || f.boxes.length > 8) return false
+    if (f.rule !== undefined) {
+      const [off, ...on] = states(f)
+      return !reached(q, off!) && on.some(state => reached(q, state))
+    }
     const values: number[] = []
     for (const [, value] of f.boxes) values.push(value, ...values.map(v => v + value))
     return values.some(value => Math.abs(value - q.switch!) <= 1e-9)
@@ -189,7 +261,7 @@ function validQuestion(q: Question): boolean {
 const screen = z.strictObject({
   text, ask: text.optional(), why: text.optional(), ...question,
 }).refine(s => s.ask ? !!(s.why || s.choices) && validQuestion(s)
-  : Object.keys(s).every(key => key === 'text' || key === 'figure'))
+  : Object.keys(s).every(key => key === 'text' || key === 'figure') && !surprises(s))
 const prompt = { prompt: text, explanation: text }
 const test = z.union([
   z.strictObject({ ...prompt, ...question }).refine(validQuestion),
@@ -226,9 +298,23 @@ const detail = z.strictObject({ schemaVersion: z.literal(1), course: id, id, de:
     en.classic?.practice.length === de.classic?.practice.length &&
     en.classic?.minCorrect === de.classic?.minCorrect))
 
+// To find a way to a goal the app visits the states of a circuit one by one. This search only starts
+// when every bound holds. One language may ask for as much of it as four of the largest circuits.
+function solvable({ screens = [], check, reviews = [], classic }: z.infer<typeof words>) {
+  const { practice = [], application, diagnostic, review } = classic ?? {}
+  const tests = [check, ...reviews, ...practice, application, diagnostic, review]
+  const asked: Question[] = [...screens, ...tests.flatMap(q => q && !('options' in q) ? q : [])]
+  const circuits = asked.flatMap(({ figure, make }) =>
+    figure?.kind === 'circuit' && make ? [{ figure, make }] : [])
+  return circuits.reduce((sum, { figure }) => sum + effort(figure), 0) <= 4 * MOST_EFFORT &&
+    circuits.every(({ figure, make }) => reachable(figure, make))
+}
+
 export function parseLesson(input: unknown) {
   bounded(input)
-  return detail.parse(input)
+  const lesson = detail.parse(input)
+  if (!solvable(lesson.en) || (lesson.de && !solvable(lesson.de))) throw Error()
+  return lesson
 }
 
 function asItem(test: Test, skillId: string, id: string): AssessmentItem {

@@ -3,10 +3,10 @@ import { computed, nextTick, ref, useId, watch } from 'vue'
 import LessonQuestion from './LessonQuestion.vue'
 import StudyText from './StudyText.vue'
 import type { Assessment, AssessmentItem, AssessmentRunResult } from '../runtime/model'
-import { acceptsText } from '../lib/answers'
+import { acceptsText, shownAnswer } from '../lib/answers'
 import { intoSight } from '../lib/intoSight'
 import { t } from '../lib/language'
-import { shuffled } from '../lib/screens'
+import { mixed, shuffled } from '../lib/screens'
 
 const props = defineProps<{
   assessment: Assessment
@@ -64,7 +64,9 @@ function evaluateItem(item: AssessmentItem, answer: string): boolean {
 function answerOf(item: AssessmentItem): string {
   if (item.type === 'problem') return ''
   if (item.type === 'multiple-choice') return item.correctAnswer
-  return item.type === 'text' ? (item.acceptedAnswers[0] ?? '') : item.correctOrder.join(' | ')
+  return item.type === 'text'
+    ? shownAnswer(item.acceptedAnswers, item.prompt)
+    : item.correctOrder.join(' | ')
 }
 const over = computed(() => !!props.singleAttempt && submitted.value)
 const problems = computed(() => props.assessment.items.filter((item) => item.type === 'problem'))
@@ -150,7 +152,7 @@ function submitAssessment(): void {
 
       <div v-if="item.type === 'multiple-choice'" class="assessment-runner__options">
         <label
-          v-for="option in item.options"
+          v-for="option in mixed(item.id, item.options)"
           :key="option"
           class="assessment-runner__option"
           :class="{ 'is-correct': over && option === item.correctAnswer }"

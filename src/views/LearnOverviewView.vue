@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
+import AiNote from '../components/AiNote.vue'
 import CourseGallery from '../components/CourseGallery.vue'
 import JourneyArt from '../components/JourneyArt.vue'
 import NeededFor from '../components/NeededFor.vue'
@@ -216,6 +217,7 @@ async function start(known?: string) {
             {{ t('Choose a course') }}
           </RouterLink>
         </div>
+        <AiNote v-if="!empty" />
       </div>
     </article>
     <div class="extras">
@@ -398,6 +400,13 @@ async function start(known?: string) {
 .start .primary:active {
   transform: translateY(2px);
   box-shadow: none;
+}
+.start .ai-note {
+  margin-bottom: -10px;
+  color: #d3e6df;
+}
+.start .ai-note:focus-visible {
+  outline-color: white;
 }
 .extras {
   margin: 9px 0 17px;

@@ -111,3 +111,67 @@ describe('Written input', () => {
     }
   })
 })
+
+describe('Quantities', () => {
+  // The screens of a lesson and the final check must judge the same spelling alike, in both languages.
+  function judge(answers: string[], inputs: string[], expected: boolean, task = '') {
+    const saved = Object.getOwnPropertyDescriptor(globalThis, 'document')
+    try {
+      for (const lang of ['en', 'de']) {
+        Object.defineProperty(globalThis, 'document', { configurable: true, value: { documentElement: { lang } } })
+        for (const input of inputs) {
+          const place = `${lang}: "${input}" for ${JSON.stringify(answers)} ${task}`
+          assert.equal(acceptsAnswer({ answers, task }, input), expected, 'screen, ' + place)
+          assert.equal(acceptsText(answers, input, task), expected, 'final check, ' + place)
+        }
+      }
+    } finally {
+      if (saved) Object.defineProperty(globalThis, 'document', saved)
+      else Reflect.deleteProperty(globalThis, 'document')
+    }
+  }
+
+  it('accepts a unit that is written out, shortened or joined to the number', () => {
+    judge(['29 s'], ['29 s', '29s', '29 s.', '29 Sek', '29 Sek.', '29 sec', '29 Sekunden', '29 seconds', '29,0 s', '+29 s'], true)
+    judge(['1.2 s'], ['1,2 Sekunden', '1.2 seconds', '1,2s', '1.20 Sek.'], true)
+    judge(['-3 m'], ['–3 Meter', '− 3 m', '-3 metres'], true)
+    judge(['5 V'], ['5V', '5 Volt', '5 volts'], true)
+    judge(['0.45 A'], ['0,45A', '0.45 Ampere', '0,45 amps'], true)
+    judge(['10 Ω'], ['10Ω', '10 Ohm', '10 ohms'], true)
+    judge(['3 blocks'], ['3blocks', '3 Blocks'], true)
+    judge(['50 %'], ['50%', '50 Prozent', '50 percent'], true)
+  })
+
+  it('needs both the number and the unit', () => {
+    judge(['29 s'], ['29', '29 min', '29 ms', '29 m', '30 Sekunden', '2.9 s', '-29 s', '29 s s', '29 s 5', '29 blocks', 's', 's 29'], false)
+    judge(['1.2 s'], ['1,2 Minuten', '12 Sekunden', '1.3 s', '1.2'], false)
+    judge(['5 V'], ['5 A', '5 Watt', '50 V'], false)
+    judge(['3 blocks'], ['3 stones', '4 blocks', '3 blocks high'], false)
+    judge(['a 3'], ['3 a', '3 Ampere'], false)
+    judge(['50 %'], ['50', '0.5', '51 Prozent'], false)
+  })
+
+  it('reads a sign as a sign, however it is typed', () => {
+    judge(['-4'], ['-4', '−4', '–4', '- 4', '– 4', '-4,0', '-4.'], true)
+    judge(['-4'], ['4', '+4', '--4', '−5'], false)
+    judge(['4'], ['+4', '+ 4', '4.'], true)
+    judge(['4'], ['–4', '- 4'], false)
+  })
+
+  it('takes a percent sign only where the question asks for a percentage', () => {
+    judge(['64'], ['64 %', '64%', '64 Prozent'], true, 'What percentage of the boxes is full?')
+    judge(['64'], ['64 %', '64%'], false, 'How many of 80 boxes are 80 %?')
+    judge(['0.64'], ['0.64 %', '0,64%'], false, 'Write 64 percent as a decimal.')
+    judge(['0.64'], ['0.64', '0,64'], true, 'Write 64 percent as a decimal.')
+  })
+
+  it('keeps codes and literal answers exact', () => {
+    judge(['0029'], ['0029'], true)
+    judge(['0029'], ['29', '029', '0029 s', '0029.0'], false)
+    for (const input of ['29 Sekunden', '29s', '29 s.', '29,0 s'])
+      check(!acceptsAnswer({ answers: ['29 s'], literal: true }, input))
+    check(acceptsAnswer({ answers: ['29 s'], literal: true }, ' 29 s '))
+    judge(['f(29)'], ['F(29)'], false)
+    judge(['f(29)'], ['f(29)', 'f( 29 )'.replaceAll(' ', '')], true)
+  })
+})

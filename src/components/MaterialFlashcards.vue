@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
+import { computed, ref, useId } from 'vue'
 import type { Flashcard } from '../lib/flashcardEngine'
 import { t } from '../lib/language'
 import LessonFigure from './LessonFigure.vue'
@@ -10,6 +10,7 @@ const props = defineProps<{
   heading?: 'h2' | 'h3'
 }>()
 const titleId = useId()
+const opened = ref<Record<string, boolean>>({})
 
 function order(card: Flashcard) {
   if (card.preview) return 0
@@ -31,9 +32,13 @@ const previews = computed(() => [...props.cards].sort((a, b) => order(a) - order
       {{ t('Answer from memory, then open a card to check. Your review dates stay the same.') }}
     </p>
     <div v-for="card in previews" :key="card.id" class="card">
-
-      <LessonFigure v-if="card.figure" :figure="card.figure" class="picture" />
-      <details>
+      <LessonFigure
+        v-if="card.figure"
+        :figure="card.figure"
+        :open="!opened[card.id]"
+        class="picture"
+      />
+      <details @toggle="opened[card.id] = ($event.target as HTMLDetailsElement).open">
         <summary>
           <StudyText :text="card.front" />
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" /></svg>

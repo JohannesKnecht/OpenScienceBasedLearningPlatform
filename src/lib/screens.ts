@@ -1,5 +1,5 @@
-import type { CourseUnit, Question, Screen } from '../runtime/model'
-import { itemsOf } from './questions'
+import type { CourseUnit, Lesson, Question, Screen } from '../runtime/model'
+import { itemsOf } from './questions.ts'
 
 function seed(text: string) {
   let value = 2166136261
@@ -19,6 +19,12 @@ export function shuffled(key: string, question: Question): number[] {
 
   const sorted = order.every((value, i) => value === i)
   return sorted && count > 1 && !question.choices ? [...order.slice(1), order[0]!] : order
+}
+
+// The data often names the right option first. The id of a task keeps its order in both languages.
+export function mixed(id: string, options: string[]) {
+  const choices = options.map((option): [string, string] => [option, ''])
+  return shuffled(id, { choices }).map((i) => options[i]!)
 }
 
 export type TextPart = { text: string; word?: string }
@@ -82,6 +88,10 @@ export function marks(screens: Screen[], words: Record<string, string> = {}): Ma
     return { text, ask, reply: Object.fromEntries(rest) }
   })
 }
+
+// A single paragraph is the sentence to keep. Before the first step it would give answers away.
+export const explains = ({ sections, tutorial }: Lesson) =>
+  !!tutorial || sections.flatMap((section) => section.body).length > 1
 
 export function lessonMinutes(unit: CourseUnit) {
   const guide = unit.tutorial

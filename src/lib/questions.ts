@@ -1,8 +1,8 @@
-import { kindsOf, type Kind } from '../runtime/kinds'
+import { kindsOf, type Kind } from '../runtime/kinds.ts'
 import type { Figure, Question } from '../runtime/model'
-import { acceptsAnswer } from './answers'
-import { made, moves, wayTo, type Setting } from './circuit'
-import { formula, show } from './figure'
+import { acceptsAnswer } from './answers.ts'
+import { made, moves, startOf, wayTo, type Setting } from './circuit.ts'
+import { formula, show } from './figure.ts'
 
 export const kindOf = (question: Question): Kind | undefined => kindsOf(question)[0]
 
@@ -99,8 +99,9 @@ export function axesOf(question: Question) {
 
 export const snapped = (question: Question, at: number[]) =>
   axesOf(question).map(({ from, to, step }, i) => {
-    const value = Math.min(to, Math.max(from, at[i]!))
-    return Number((from + Math.round((value - from) / step) * step).toFixed(9))
+    const last = Math.floor((to - from) / step + 1e-9)
+    const steps = Math.min(last, Math.max(0, Math.round((at[i]! - from) / step)))
+    return Number((from + steps * step).toFixed(9))
   })
 
 export function astray(question: Question, at: number[]) {
@@ -128,3 +129,20 @@ export function solution({ figure, make = {} }: Question): Setting {
 
 export const patience = (question: Question) =>
   2 * (question.figure?.kind === 'circuit' ? moves(question.figure, solution(question)) : 1) + 3
+
+const sliderAt = ({ figure }: Question) => {
+  if (figure?.kind === 'circuit') return startOf(figure)
+  const [, from = 0, , , start = from] = (figure?.kind === 'plot' && figure.slider) || []
+  return start
+}
+
+// A key moves a slider by one step only. So steps in the same direction count as one attempt.
+export function attempts(question: Question, { slider }: Setting = {}) {
+  let [count, value, way] = [0, slider ?? sliderAt(question), 0]
+  return ({ slider = value }: Setting) => {
+    const turn = Math.sign(slider - value)
+    if (!turn || turn !== way) count++
+    ;[value, way] = [slider, turn]
+    return count
+  }
+}

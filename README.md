@@ -27,6 +27,6 @@ When you come back, the app can bring earlier questions into your next round. Yo
 
 ## A project in progress
 
-The project is growing in stages. The app shows what is available today. You can explore the learning methods in either language without an account. Your progress stays in your browser, and you can download a backup to keep it safe.
+The project is growing in stages. The app shows what is available today. AI tools write and check the lessons, and so far no teacher or other expert has checked them. The app says so before each lesson and [explains how the lessons are made](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/?language=en#/how?about=ai). You can explore the learning methods in either language without an account. Your progress stays in your browser, and you can download a backup to keep it safe.
 
 [Technical details](docs/technical-details.md) · [Legal notice and privacy](https://johannesknecht.github.io/OSBLP-Content/impressum.html#en)

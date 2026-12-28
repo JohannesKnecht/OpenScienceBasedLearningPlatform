@@ -1,9 +1,17 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
+import { onMounted, ref } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 import { t } from '../lib/language'
 import { useLearningWorkspace } from '../lib/workspace'
 
-const { catalog } = useLearningWorkspace()
+const { catalog, notices } = useLearningWorkspace()
+const route = useRoute()
+const contact = notices?.[0]
+const made = ref<HTMLElement>()
+// The router scrolls to this heading. Read on from here with a keyboard or a screen reader too.
+onMounted(() => {
+  if (route.query.about === 'ai') made.value?.focus({ preventScroll: true })
+})
 const methods = [
   {
     label: t('Knowledge graph'),
@@ -63,6 +71,20 @@ const methods = [
       <h2>{{ t('What the research tells us') }}</h2>
       <p>{{ t('Studies of learning inform these choices. Results vary with the task and the learner. The effectiveness of this particular app has not been tested in a study with learners.') }}</p>
     </aside>
+    <section class="made" aria-labelledby="about-ai">
+      <h2 id="about-ai" ref="made" tabindex="-1">{{ t('How the lessons are made') }}</h2>
+      <p>{{ t('All lessons, tasks, translations and pictures are made with AI tools for this project. Other AI runs solve the tasks without seeing the solutions. They also check the content, the language and the origin.') }}</p>
+      <p>{{ t('Programs check the format, the calculations where possible and how similar a text is to earlier ones.') }}</p>
+      <p>{{ t('So far no teacher or other expert has checked the lessons. Mistakes can remain.') }}</p>
+      <p v-if="contact">
+        {{ t('The operator named in the legal notice is responsible for the content.') }}
+        <a :href="contact.url" target="_blank" rel="noopener noreferrer">{{ contact.title }}</a>
+      </p>
+      <p>
+        {{ t('Have you found a mistake? Or do you think that a text or picture violates your rights? Write to the operator. We check it and take the lesson offline if needed.') }}
+        <a v-if="contact" :href="contact.url" target="_blank" rel="noopener noreferrer">{{ t('Contact in the legal notice') }}</a>
+      </p>
+    </section>
     <RouterLink class="ui-button primary" to="/learn">← {{ t('Back to today') }}</RouterLink>
   </article>
 </template>
@@ -168,5 +190,13 @@ details p {
 }
 .evidence h2 {
   font-size: 1.1rem;
+}
+.made {
+  border-top: 1px solid var(--color-border);
+  padding-top: 18px;
+  margin-bottom: 26px;
+}
+.made h2 {
+  outline: none;
 }
 </style>

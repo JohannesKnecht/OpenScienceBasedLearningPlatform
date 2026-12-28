@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
 import { t } from '../lib/language'
+import AiLabel from './AiLabel.vue'
 import BackLink from './BackLink.vue'
 
 defineProps<{ to: RouteLocationRaw; value?: number; label?: string }>()
@@ -12,6 +13,7 @@ defineProps<{ to: RouteLocationRaw; value?: number; label?: string }>()
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg>
     </BackLink>
     <progress v-if="label" :value="value" max="1" :aria-label="label" />
+    <AiLabel />
   </header>
 </template>
 

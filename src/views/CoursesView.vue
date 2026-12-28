@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import AiNote from '../components/AiNote.vue'
 import ProgramCourses from '../components/ProgramCourses.vue'
 import FieldPicker from '../components/FieldPicker.vue'
 import { useLearningWorkspace } from '../lib/workspace'
@@ -66,6 +67,7 @@ const { targetLessonIds, selectedModules, clearTargetLessons, selectedPaths, tog
           </button>
         </div>
       </div>
+      <AiNote v-if="catalog.allCourses.length" />
     </header>
     <ProgramCourses :field-id="field?.id">
       <FieldPicker :fields="fields" :selected="field" />
