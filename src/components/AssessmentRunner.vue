@@ -3,6 +3,7 @@ import { computed, nextTick, ref, useId, watch } from 'vue'
 import LessonQuestion from './LessonQuestion.vue'
 import StudyText from './StudyText.vue'
 import type { Assessment, AssessmentItem, AssessmentRunResult } from '../runtime/model'
+import { acceptsText } from '../lib/answers'
 import { intoSight } from '../lib/intoSight'
 import { t } from '../lib/language'
 import { shuffled } from '../lib/screens'
@@ -55,16 +56,7 @@ function evaluateItem(item: AssessmentItem, answer: string): boolean {
     return answer === item.correctAnswer
   }
 
-  if (item.type === 'text') {
-    const value = normalize(answer).replace(/^−/, '-')
-    return item.acceptedAnswers.some((expected) => {
-      if (normalize(expected) === value) return true
-
-      if (/^-?(0|[1-9]\d*)(\.\d+)?$/.test(expected) && /^[+-]?\d+([.,]\d+)?$/.test(value))
-        return Number(expected) === Number(value.replace(',', '.'))
-      return false
-    })
-  }
+  if (item.type === 'text') return acceptsText(item.acceptedAnswers, answer, item.prompt)
 
   return normalize(answer) === item.correctOrder.map(normalize).join(' | ')
 }
