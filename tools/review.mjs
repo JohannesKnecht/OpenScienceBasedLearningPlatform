@@ -50,7 +50,7 @@ const graphics = new Map(Object.entries({
   "src/components/LessonFigure.vue": "903ad83f77e44a84ed32e53fd091d442ef2e8680",
   "src/components/LessonGraphCanvas.vue": "85a798d9dd871cf968a847c4ab95bf57769cd315",
   "src/components/LessonScreen.vue": "6626fc994cc152bde55c1a44f9a6aa2be6c7dbed",
-  "src/components/LessonTopic.vue": "ad0f1ef6e4521c3e9edae8e0c244ca4690eb4af1",
+  "src/components/LessonTopic.vue": "c43631f1e6b3677ca015206667ea62e57bcac137",
   "src/components/MaterialFlashcards.vue": "64f5a5da9d0c11be45b505c20f7318b53b06bf9b",
   "src/components/MaterialQuestions.vue": "26d44bcd20e966c5cf5dde1d8febe174fe63be3c",
   "src/components/MaterialReader.vue": "f23443bdbdb285d0b16e5120b850b2df13395ccd",

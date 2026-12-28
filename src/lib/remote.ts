@@ -145,12 +145,25 @@ const outline = z.strictObject({
   lessons: list(z.strictObject({ id, title }), 1000, 1),
   later: list(z.strictObject({ id, title }), 2000).optional(),
 })
-async function read(path: string, limit: number, digest?: string): Promise<unknown> {
+const previewText = z.strictObject({
+  goal: z.string().max(400).refine(text => text === text.trim() &&
+    !/[\p{Cc}\p{Cf}\p{Cs}<>\u2028\u2029\ufffd]|https?:\/\/|javascript:/iu.test(text)),
+  questions: z.int().min(0).max(55),
+})
+const previewSchema = z.strictObject({
+  schemaVersion: version, course: id,
+  lessons: list(z.strictObject({ id, en: previewText, de: previewText.optional() }), 1000, 1),
+})
+export type LessonPreview = Readonly<z.infer<typeof previewText> & { english: boolean }>
+const previewCacheSize = 6
+
+async function read(path: string, limit: number, digest?: string, caller?: AbortSignal): Promise<unknown> {
   const stop = new AbortController()
   const timer = setTimeout(() => stop.abort(), 8000)
+  const signal = caller ? AbortSignal.any([caller, stop.signal]) : stop.signal
   try {
     const response = await fetch(root + path, {
-      signal: stop.signal, mode: 'same-origin', redirect: 'error', referrerPolicy: 'no-referrer',
+      signal, mode: 'same-origin', redirect: 'error', referrerPolicy: 'no-referrer',
       credentials: 'omit', cache: 'no-store',
     })
     if (response.status !== 200 || !response.body ||
@@ -165,7 +178,7 @@ async function read(path: string, limit: number, digest?: string): Promise<unkno
     while (true) {
       const { value, done } = await reader.read()
       if (done) break
-      if (length + value.byteLength > limit) { await reader.cancel(); throw Error() }
+      if (length + value.byteLength > limit) throw Error()
       if (bytes) bytes.set(value, length)
       else raw += decoder.decode(value, { stream: true })
       length += value.byteLength
@@ -202,7 +215,7 @@ function build(input: unknown) {
   }
   const tracks = new Map<string, Track>()
   const plans = new Map<string, string[]>()
-  const rows = new Map<string, { row: Lesson; check: Assessment; cards: Flashcard[] }>()
+  const rows = new Map<string, { row: Lesson; check: Assessment; cards: Flashcard[]; englishOnly: boolean }>()
   const needsPlan = new Set<string>()
   const parentsLeft = new Map<string, number>()
   const successors = new Map<string, string[]>()
@@ -250,7 +263,8 @@ function build(input: unknown) {
         successors.set(parent, children)
       }
       const key = c.id + ':' + item.id
-      if (language === 'de' && !item.locked && (c.english || item.english)) untranslated.add(key)
+      const englishOnly = !!(c.english || item.english)
+      if (language === 'de' && !item.locked && englishOnly) untranslated.add(key)
       const heading = item.title?.[language] ?? t('Lesson {n}', { n: i + 1 })
       const skillIds = [item.id]
       const row: Lesson = {
@@ -268,7 +282,7 @@ function build(input: unknown) {
         front: '', back: '', prerequisites: skillIds,
       }))
       cards.push(...pending)
-      rows.set(key, { row, check, cards: pending })
+      rows.set(key, { row, check, cards: pending, englishOnly })
       curriculum.lessons.push(row)
       curriculum.assessments.push(check)
       curriculum.skills.push({
@@ -311,9 +325,44 @@ export async function connect() {
   const { curriculum, plans, needsPlan, rows, cards, untranslated, byCourse, placementDigest } = data
   const state = shallowReactive({ waiting: false, failed: false, loaded: 0, retryPath: '', readOnly: false, unavailable })
   const requests = new Map<string, Promise<void>>()
+  const previewCache = new Map<string, ReadonlyMap<string, LessonPreview>>()
   let open = 0
   // Reading published material does not require opening the learner's profile.
   const canOpen = (key: string) => rows.get(key)?.row.metadata.status === 'ready'
+
+  async function loadPreviews(course: string, signal?: AbortSignal): Promise<ReadonlyMap<string, LessonPreview> | undefined> {
+    if (signal?.aborted) return
+    const cached = previewCache.get(course)
+    if (cached) {
+      previewCache.delete(course)
+      previewCache.set(course, cached)
+      return cached
+    }
+    const published = plans.get(course)?.filter(lesson => canOpen(course + ':' + lesson))
+    if (!published?.length) return
+    // Informational data has an independent failure path and never loads lesson bodies.
+    try {
+      const input = await read('previews/' + course + '.json', 500_000, undefined, signal)
+      if (signal?.aborted) return
+      const result = previewSchema.safeParse(input)
+      if (!result.success || result.data.course !== course ||
+          result.data.lessons.length !== published.length) return
+      const entries = new Map<string, LessonPreview>()
+      for (const [i, item] of result.data.lessons.entries()) {
+        if (item.id !== published[i] || rows.get(course + ':' + item.id)?.englishOnly !== !item.de) return
+        entries.set(item.id, { ...(item[language] ?? item.en), english: language === 'de' && !item.de })
+      }
+      previewCache.delete(course)
+      previewCache.set(course, entries)
+      if (previewCache.size > previewCacheSize) {
+        const oldest = previewCache.keys().next()
+        if (!oldest.done) previewCache.delete(oldest.value)
+      }
+      return entries
+    } catch {
+      return undefined
+    }
+  }
 
   let attempt = 0
   let accepts: ((ids: readonly string[]) => boolean) | undefined
@@ -391,7 +440,7 @@ export async function connect() {
   return {
     curriculum, cards, untranslated,
     loader: {
-      state, load, canOpen, loadPlacement, legacySkillIds: data.legacySkillIds,
+      state, load, canOpen, loadPlacement, loadPreviews, legacySkillIds: data.legacySkillIds,
       get placementDigest() { return placementDigest },
       acceptsPlacement: (ids: readonly string[]) => accepts?.(ids) ?? false,
       symbol: (lesson: string) => data.symbols.get(lesson),

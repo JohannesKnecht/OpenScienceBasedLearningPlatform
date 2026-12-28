@@ -10,11 +10,14 @@ const props = defineProps<{
   allOpen: boolean
   outlineOnly?: boolean
   titleOnly?: boolean
+  withGoals?: boolean
 }>()
 defineEmits<{ toggle: [] }>()
 const label = computed(
   () =>
-    props.titleOnly
+    props.withGoals
+      ? t('Search titles and learning objectives')
+      : props.titleOnly
       ? t('Search lesson titles')
       : ({ exercises: t('Search exercises'), flashcards: t('Search flashcards') })[props.mode] ??
         t('Search lessons'),
@@ -27,7 +30,7 @@ const label = computed(
       type="search"
       autocomplete="off"
       :spellcheck="false"
-      :placeholder="!titleOnly && matches && matches <= MANY ? t('Search') : label"
+      :placeholder="!titleOnly && !withGoals && matches && matches <= MANY ? t('Search') : label"
       :aria-label="label"
     />
     <button

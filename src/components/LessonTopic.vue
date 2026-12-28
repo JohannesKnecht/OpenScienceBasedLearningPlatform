@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import type { CourseUnit, Lesson } from '../runtime/model'
 import { goalOf } from '../lib/abilities'
 import { practicePage } from '../lib/round'
@@ -9,8 +9,20 @@ import { useLearningWorkspace } from '../lib/workspace'
 import StudyText from './StudyText.vue'
 import SkillSymbol from './SkillSymbol.vue'
 import { t } from '../lib/language'
+import type { LessonPreview } from '../lib/remote'
 const props = defineProps<{
+  as?: 'article' | 'li'
   topic?: { courseId: string; row: Lesson | CourseUnit }
+  remote?: {
+    preview?: LessonPreview
+    minutes: number
+    flashcards: number
+    placed: boolean
+    reading?: RouteLocationRaw
+    learn?: RouteLocationRaw
+    practise?: RouteLocationRaw
+    prerequisite?: RouteLocationRaw
+  }
   lessonId: string
   title: string
   index?: number
@@ -47,7 +59,7 @@ async function read() {
 }
 </script>
 <template>
-  <article class="topic panel" :id="'topic-' + lessonId">
+  <component :is="as ?? 'article'" class="topic panel" :class="{ 'remote-topic': remote }" :id="'topic-' + lessonId">
     <button
       type="button"
       class="topic-title"
@@ -56,12 +68,13 @@ async function read() {
       @click="$emit('toggle')"
     >
       <SkillSymbol :id="lessonId" :index="index" :field="field" :title="title" />
-      <span :id="bodyId + '-title'"
+      <span :id="bodyId + '-title'" class="title-label"
         >{{ title
         }}<span v-if="solved && !skipped" class="solved" :aria-label="t('Solved')"> ✓</span></span
       >
-      <small>{{ skipped ? t('Taken as known') : badge }}</small>
+      <small v-if="!remote && (skipped || badge !== '')">{{ skipped ? t('Taken as known') : badge }}</small>
       <svg
+        class="chevron"
         viewBox="0 0 20 20"
         fill="none"
         stroke="currentColor"
@@ -73,7 +86,40 @@ async function read() {
         <path d="m5 8 5 5 5-5" />
       </svg>
     </button>
-    <div v-if="preview" class="preview">
+    <div v-if="remote" class="remote-details">
+      <ul class="lesson-facts" role="list">
+        <li>{{ t('{n} min', { n: remote.minutes }) }}</li>
+        <li v-if="remote.preview?.questions">
+          {{ remote.preview.questions === 1 ? t('{n} exercise', { n: 1 }) : t('{n} exercises', { n: remote.preview.questions }) }}
+        </li>
+        <li v-if="remote.flashcards">
+          {{ remote.flashcards === 1 ? t('{n} flashcard', { n: 1 }) : t('{n} flashcards', { n: remote.flashcards }) }}
+        </li>
+        <li v-if="remote.placed" class="placement">{{ t('Taken as known') }}</li>
+      </ul>
+      <p v-if="!expanded && remote.preview?.goal" class="aim remote-aim">
+        <span>{{ t('Learning objective') }}</span>
+        <StudyText :text="remote.preview.goal" :lang="remote.preview.english ? 'en' : undefined" />
+      </p>
+      <div v-if="!expanded" class="topic-actions remote-actions">
+        <RouterLink v-if="remote.reading" class="practise-topic" :to="remote.reading" :aria-describedby="bodyId + '-title'">
+          {{ t('Read this') }}
+        </RouterLink>
+        <button v-else type="button" class="practise-topic" :aria-describedby="bodyId + '-title'" @click="read">
+          {{ t('Read this') }}
+        </button>
+        <RouterLink v-if="remote.learn" class="learn-topic" :to="remote.learn" :aria-describedby="bodyId + '-title'">
+          {{ t('Learn this') }}
+        </RouterLink>
+        <RouterLink v-if="remote.practise" class="practise-topic" :to="remote.practise" :aria-describedby="bodyId + '-title'">
+          {{ t('Practise this') }}
+        </RouterLink>
+        <RouterLink v-if="remote.prerequisite" class="practise-topic" :to="remote.prerequisite" :aria-describedby="bodyId + '-title'">
+          {{ t('Prerequisites') }}
+        </RouterLink>
+      </div>
+    </div>
+    <div v-else-if="preview" class="preview">
       <p v-if="preview.text" class="aim">
         <span>{{ preview.label }}</span>
         <StudyText :text="preview.text" />
@@ -104,8 +150,10 @@ async function read() {
         >
       </div>
     </div>
-    <div v-if="expanded" ref="body" :id="bodyId" class="body" tabindex="-1"><slot /></div>
-  </article>
+    <div v-if="expanded" ref="body" :id="bodyId" class="body" tabindex="-1" role="region" :aria-labelledby="bodyId + '-title'">
+      <slot />
+    </div>
+  </component>
 </template>
 <style scoped>
 .topic {
@@ -131,9 +179,10 @@ async function read() {
 .topic-title[aria-expanded='true'] {
   background: #f1f7f0;
 }
-.topic-title[aria-expanded='true'] svg:last-child {
+.topic-title[aria-expanded='true'] .chevron {
   transform: rotate(180deg);
 }
+.chevron { margin-inline-start: auto; }
 .topic-title svg {
   color: var(--color-accent);
   flex: none;
@@ -215,13 +264,88 @@ async function read() {
   padding: var(--pad);
   scroll-margin-top: 16px;
 }
+.remote-topic {
+  --symbol-size: 40px;
+  --title-gap: 12px;
+}
+.remote-topic .topic-title {
+  gap: var(--title-gap);
+  min-height: 60px;
+  padding-block: 12px 8px;
+  line-height: 1.35;
+  scroll-margin-block: 12px;
+}
+.remote-topic .topic-title :deep(.lesson-symbol) {
+  width: var(--symbol-size);
+  height: var(--symbol-size);
+  padding: 8px;
+  border-radius: 12px;
+  background: #e7f2e8;
+}
+.remote-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 0 var(--pad) 14px calc(var(--pad) + var(--symbol-size) + var(--title-gap));
+}
+.remote-topic .topic-title[aria-expanded='true'] + .remote-details {
+  padding-top: 10px;
+  padding-bottom: 0;
+}
+.lesson-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lesson-facts li {
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: var(--color-surface-subtle);
+  color: var(--color-text-soft);
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.lesson-facts .placement { color: var(--color-accent-strong); }
+.remote-aim { max-width: 62ch; margin: 0; font-size: 14px; }
+.remote-aim > :deep(.study-text) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.remote-actions { max-width: none; flex-wrap: wrap; }
+.remote-actions :is(a, button) { flex: 0 1 auto; padding-inline: 14px; }
 .solved {
   color: var(--color-accent);
+}
+@media (min-width: 840px) {
+  .topic-title[aria-expanded='false'] + .remote-details {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 20px;
+    padding-bottom: 20px;
+  }
+  .remote-actions {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    justify-content: flex-end;
+    max-width: 21rem;
+  }
+  .remote-actions :is(a, button) { padding-inline: 16px; }
 }
 @media (max-width: 660px) {
   .topic-title {
     gap: 7px;
     font-size: 14px;
   }
+}
+@media (max-width: 520px) {
+  .remote-topic { --symbol-size: 36px; --title-gap: 9px; }
+  .remote-details { padding-inline: var(--pad); }
+  .remote-actions :is(a, button) { flex: 1 1 auto; padding-inline: 8px; font-size: 13px; }
 }
 </style>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { MANY, useCoursePlace } from '../lib/coursePlace'
 import { useRoute } from 'vue-router'
 import BackLink from '../components/BackLink.vue'
@@ -10,6 +10,7 @@ import MaterialReader from '../components/MaterialReader.vue'
 import StudyText from '../components/StudyText.vue'
 import CountHint from '../components/CountHint.vue'
 import CourseHeader from '../components/CourseHeader.vue'
+import LessonPrerequisites from '../components/LessonPrerequisites.vue'
 import LessonTopic from '../components/LessonTopic.vue'
 import type { Lesson } from '../runtime/model'
 import CourseTabs from '../components/CourseTabs.vue'
@@ -19,7 +20,8 @@ import StepMaterial from '../components/StepMaterial.vue'
 import { useLearningWorkspace } from '../lib/workspace'
 import { courseContents } from '../lib/courseContents'
 import { t } from '../lib/language'
-import { wayBack } from '../lib/round'
+import type { LessonPreview } from '../lib/remote'
+import { practicePage, wayBack } from '../lib/round'
 import { nextInRow, playRoute, solvedInRow, solvedRows } from '../lib/smallLessons'
 
 const workspace = useLearningWorkspace()
@@ -27,6 +29,21 @@ const { catalog, progress, content, session } = workspace
 const route = useRoute()
 const course = computed(() => catalog.getCourse(String(route.params.courseId)))
 const rows = computed(() => (course.value ? courseContents(workspace, course.value.id) : []))
+const visiting = computed(() => wayBack(route))
+const previews = shallowRef<ReadonlyMap<string, LessonPreview>>()
+watch(
+  () => route.name === 'course' && !visiting.value ? course.value?.id : undefined,
+  async (id, _, cleanup) => {
+    previews.value = undefined
+    if (!content || !id) return
+    const request = new AbortController()
+    cleanup(() => request.abort())
+    const result = await content.loadPreviews(id, request.signal)
+    if (!request.signal.aborted) previews.value = result
+  },
+  { immediate: true },
+)
+
 function lessonLabel(lesson: Lesson) {
   const { untranslated } = workspace
   return untranslated?.has(lesson.moduleId + ':' + lesson.id) && !untranslated.has(lesson.moduleId)
@@ -43,12 +60,14 @@ const inPlan = computed(
 )
 const divided = computed(() => rows.value.some((row) => row.lesson.size))
 const total = computed(() => rows.value.reduce((n, r) => n + (r.lesson.size ?? 1), course.value?.laterCount ?? 0))
+const exerciseCount = computed(() => previews.value &&
+  [...previews.value.values()].reduce((total, preview) => total + preview.questions, 0))
 const views = computed(() => {
   if (content) {
     const cards = accessible.value.reduce((n, r) => n + r.cards.length, 0)
     return [
       { id: 'lessons', label: t('Lessons'), count: total.value },
-      ...(accessible.value.length ? [{ id: 'exercises', label: t('Exercises') }] : []),
+      ...(accessible.value.length ? [{ id: 'exercises', label: t('Exercises'), count: exerciseCount.value }] : []),
       ...(cards ? [{ id: 'flashcards', label: t('Flashcards'), count: cards }] : []),
     ]
   }
@@ -81,10 +100,17 @@ const open = computed(() =>
 )
 const next = computed(() => {
   const row = open.value.find(item => progress.isLessonUnlocked(item.id)) ??
-    (!session.active ? open.value[0] : undefined)
-  if (!row?.size || !course.value) return undefined
-  const lesson = nextInRow(row, records.value.get(course.value.id + ':' + row.id))
-  return { row: row.id, title: lesson.title, key: course.value.id + ':' + lesson.id }
+    (!content && !session.active ? open.value[0] : undefined)
+  if (row?.size && course.value) {
+    const lesson = nextInRow(row, records.value.get(course.value.id + ':' + row.id))
+    return { row: row.id, title: lesson.title, key: course.value.id + ':' + lesson.id }
+  }
+  if (!content || !open.value.length) return undefined
+  const id = catalog.getLessonStudyOrder(open.value.map(lesson => lesson.id), progress.isLessonKnown)
+    .find(id => progress.isLessonUnlocked(id))
+  const lesson = id && catalog.getLesson(id)
+  if (!lesson || !available(lesson)) return undefined
+  return { row: lesson.id, title: lesson.title, key: lesson.moduleId + ':' + lesson.id }
 })
 function solvedOf(lesson: Lesson) {
   if (progress.getLessonState(lesson.id) === 'mastered') return lesson.size ?? 1
@@ -98,10 +124,12 @@ const visible = computed(() => {
   void content?.state.loaded
   return accessible.value.filter((r) => {
     if (content && mode.value === 'flashcards' && !r.cards.length) return false
+    if (content && mode.value === 'exercises' && previews.value?.get(r.lesson.id)?.questions === 0) return false
     if (mode.value === 'flashcards' && !r.cards.length && !r.lesson.size) return false
     if (mode.value === 'exercises' && !r.questions.length && !r.lesson.size) return false
     if (!term) return true
-    if (content) return r.lesson.title.toLowerCase().includes(term)
+    if (content) return r.lesson.title.toLowerCase().includes(term) ||
+      previews.value?.get(r.lesson.id)?.goal.toLowerCase().includes(term) === true
     if (catalog.getModule(r.lesson.moduleId)?.title.toLowerCase().includes(term)) return true
     if (r.lesson.title.toLowerCase().includes(term)) return true
     if (r.lesson.steps?.some((step) => step.title.toLowerCase().includes(term))) return true
@@ -144,9 +172,11 @@ const later = computed(() => {
 })
 // Keep a single remote lesson open.
 const currentId = computed(() => opened.value.values().next().value)
-const showingPrerequisites = computed(() => session.active && !!currentId.value &&
+const showingPrerequisites = computed(() => (session.active || route.query.prerequisite === '1') && !!currentId.value &&
   visible.value.some(row => row.lesson.id === currentId.value) &&
   !progress.isLessonUnlocked(currentId.value))
+const prerequisiteOnly = computed(() => route.query.prerequisite === '1' &&
+  selected.value?.lesson.id === currentId.value ? currentId.value : undefined)
 const allOpen = computed(() => visible.value.every((r) => opened.value.has(r.lesson.id)))
 function toggleAll() {
   if (content) return
@@ -162,6 +192,34 @@ function toggle(id: string) {
   else opened.value.add(id)
 }
 const field = computed(() => catalog.allTracks.find((track) => track.id === route.query.field)?.id)
+function lessonPage(lesson: Lesson, prerequisite?: '1') {
+  return { name: 'course', params: { courseId: lesson.moduleId }, query: {
+    field: field.value, lesson: lesson.id, view: 'lessons', prerequisite,
+  } }
+}
+function readingPage(lesson: Lesson, view: 'flashcards' | 'exercises' | 'example') {
+  const page = lessonPage(lesson)
+  return { ...page, query: {
+    ...page.query, view: view === 'example' ? 'lessons' : view,
+    worked: view === 'example' ? '1' : undefined,
+  } }
+}
+function lessonPreview(lesson: Lesson, flashcards: number) {
+  const preview = previews.value?.get(lesson.id)
+  const key = lesson.moduleId + ':' + lesson.id
+  const canStudy = progress.isLessonUnlocked(lesson.id)
+  return {
+    preview,
+    minutes: lesson.estimatedMinutes,
+    flashcards,
+    placed: session.active && progress.isPlaced(lesson.id) && progress.getLessonState(lesson.id) !== 'mastered',
+    reading: mode.value !== 'lessons' || route.query.worked === '1' || route.query.prerequisite === '1'
+      ? lessonPage(lesson) : undefined,
+    learn: canStudy ? playRoute(key) : undefined,
+    practise: canStudy && preview?.questions ? { ...practicePage(key), query: { from: 'course' } } : undefined,
+    prerequisite: canStudy ? undefined : lessonPage(lesson, '1'),
+  }
+}
 const browseContext = computed(() => ({
   field: field.value,
   lesson: selected.value?.lesson.id,
@@ -172,7 +230,6 @@ const libraryContext = computed(() => ({
   course: browseContext.value.lesson || browseContext.value.view ? course.value?.id : undefined,
 }))
 
-const visiting = computed(() => wayBack(route))
 const visited = computed(() =>
   visiting.value && selected.value && available(selected.value.lesson) ? selected.value : undefined,
 )
@@ -183,6 +240,10 @@ function focusTopic(id: string) {
   const title = topic?.querySelector<HTMLButtonElement>('.topic-title')
   title?.focus({ preventScroll: true })
   title?.scrollIntoView({ block: 'start' })
+}
+function showProgress(id: string) {
+  session.begin()
+  focusTopic(id)
 }
 
 // Let the router complete scroll restoration before moving focus to an explicitly linked row.
@@ -283,14 +344,17 @@ watch(
     </section>
     <template v-else>
       <CourseFilter
+        v-if="!content || mode !== 'exercises' || exerciseCount !== 0"
         v-model="search"
         :mode="mode"
         :matches="visible.length + later.length"
         :outline-only="!!content || !!later.length"
-        :title-only="!!content"
+        :title-only="!!content && !previews"
+        :with-goals="!!content && !!previews"
         :all-open="allOpen"
         @toggle="toggleAll"
       />
+      <p v-else class="muted" role="status">{{ t('This course has no exercises.') }}</p>
       <div v-if="selected && !search && visible.includes(selected)" class="jump">
         <a
           :href="'#topic-' + selected.lesson.id"
@@ -300,60 +364,81 @@ watch(
       </div>
       <section v-for="group in groups" :key="group.id" class="group">
         <h2 v-if="group.title !== course.title">{{ group.title }}</h2>
-        <LessonTopic
-          v-for="{ lesson, questions, cards } in group.items"
-          :key="lesson.id"
-          :lesson-id="lesson.id"
-          :topic="hasPreview(lesson.id) ? { courseId: course.id, row: lesson } : undefined"
-          :title="lessonLabel(lesson)"
-          :expanded="content ? currentId === lesson.id : opened.has(lesson.id)"
-          :badge="
-            content
-              ? mode === 'flashcards' ? cards.length
-                : session.active && progress.isPlaced(lesson.id) && progress.getLessonState(lesson.id) !== 'mastered'
-                  ? t('Taken as known')
-                  : t('{n} min', { n: lesson.estimatedMinutes })
-              : mode === 'lessons'
-              ? lesson.size
-                ? solvedOf(lesson) + ' / ' + lesson.size
-                : t('{n} min', { n: lesson.estimatedMinutes })
-              : lesson.size
+        <ol class="topics" role="list">
+          <LessonTopic
+            v-for="{ lesson, questions, cards } in group.items"
+            :key="lesson.id"
+            as="li"
+            :lesson-id="lesson.id"
+            :topic="hasPreview(lesson.id) ? { courseId: course.id, row: lesson } : undefined"
+            :remote="content ? lessonPreview(lesson, cards.length) : undefined"
+            :title="lessonLabel(lesson)"
+            :expanded="content ? currentId === lesson.id : opened.has(lesson.id)"
+            :badge="
+              content
                 ? ''
-                : mode === 'exercises'
-                  ? questions.length
-                  : cards.length
-          "
-          :solved="progress.isUnitSolved(course.id + ':' + lesson.id)"
-          :skipped="!content && !!progress.progressState.ideas?.[course.id + ':' + lesson.id]?.assumed"
-          @toggle="toggle(lesson.id)"
-        >
-          <RemoteMaterials
-            v-if="content"
-            :key="course.id + ':' + lesson.id + ':' + mode + ':' + (route.query.worked === '1' ? 'example' : 'body')"
-            :course-id="course.id"
-            :lesson="lesson"
-            :cards="cards"
-            :mode="mode"
-          />
-          <StepList v-else-if="lesson.size && mode === 'lessons'" :course-id="course.id" :row="lesson" />
-          <StepMaterial
-            v-else-if="lesson.size"
-            :course-id="course.id"
-            :row="lesson"
-            :view="mode"
-            :cards="cards"
+                : mode === 'lessons'
+                ? lesson.size
+                  ? solvedOf(lesson) + ' / ' + lesson.size
+                  : t('{n} min', { n: lesson.estimatedMinutes })
+                : lesson.size
+                  ? ''
+                  : mode === 'exercises'
+                    ? questions.length
+                    : cards.length
+            "
+            :solved="content
+              ? session.active && (progress.isUnitSolved(course.id + ':' + lesson.id) || progress.getLessonState(lesson.id) === 'mastered')
+              : progress.isUnitSolved(course.id + ':' + lesson.id)"
+            :skipped="!content && !!progress.progressState.ideas?.[course.id + ':' + lesson.id]?.assumed"
+            @toggle="toggle(lesson.id)"
           >
-            <MaterialQuestions :questions="questions" />
-          </StepMaterial>
-          <MaterialReader
-            v-else-if="mode === 'lessons'"
-            :lesson="lesson"
-            :cards="cards"
-            hide-objective
-          />
-          <MaterialQuestions v-else-if="mode === 'exercises'" :questions="questions" />
-          <MaterialFlashcards v-else-if="mode === 'flashcards'" :cards="cards" />
-        </LessonTopic>
+            <div v-if="content && prerequisiteOnly === lesson.id" class="prerequisite-preview">
+              <LessonPrerequisites v-if="showingPrerequisites" :lesson-id="lesson.id" />
+              <div class="prerequisite-actions">
+                <button v-if="!session.active" class="ui-button" type="button" @click="showProgress(lesson.id)">
+                  {{ t('Show my progress') }}
+                </button>
+                <RouterLink v-else-if="progress.isLessonUnlocked(lesson.id)" class="ui-button primary"
+                  :to="playRoute(lesson.moduleId + ':' + lesson.id)">{{ t('Learn this') }}</RouterLink>
+              </div>
+              <nav class="prerequisite-actions" :aria-label="lesson.title">
+                <RouterLink class="ui-button" :to="lessonPage(lesson)">{{ t('Lesson') }}</RouterLink>
+                <RouterLink class="ui-button" :to="readingPage(lesson, 'example')">{{ t('Worked example') }}</RouterLink>
+                <RouterLink v-if="previews?.get(lesson.id)?.questions !== 0" class="ui-button"
+                  :to="readingPage(lesson, 'exercises')">{{ t('Exercises') }}</RouterLink>
+                <RouterLink v-if="cards.length" class="ui-button"
+                  :to="readingPage(lesson, 'flashcards')">{{ t('Flashcards') }}</RouterLink>
+              </nav>
+            </div>
+            <RemoteMaterials
+              v-else-if="content"
+              :key="course.id + ':' + lesson.id + ':' + mode + ':' + (route.query.worked === '1' ? 'example' : 'body')"
+              :course-id="course.id"
+              :lesson="lesson"
+              :cards="cards"
+              :mode="mode"
+            />
+            <StepList v-else-if="lesson.size && mode === 'lessons'" :course-id="course.id" :row="lesson" />
+            <StepMaterial
+              v-else-if="lesson.size"
+              :course-id="course.id"
+              :row="lesson"
+              :view="mode"
+              :cards="cards"
+            >
+              <MaterialQuestions :questions="questions" />
+            </StepMaterial>
+            <MaterialReader
+              v-else-if="mode === 'lessons'"
+              :lesson="lesson"
+              :cards="cards"
+              hide-objective
+            />
+            <MaterialQuestions v-else-if="mode === 'exercises'" :questions="questions" />
+            <MaterialFlashcards v-else-if="mode === 'flashcards'" :cards="cards" />
+          </LessonTopic>
+        </ol>
       </section>
       <section v-if="later.length" class="upcoming" aria-labelledby="later-heading">
         <h2 id="later-heading">{{ t('Later lessons') }}</h2>
@@ -454,6 +539,23 @@ watch(
 .group {
   gap: 9px;
 }
+.topics {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.topics > :deep(.remote-topic:not(:has(.body))) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 11rem;
+}
+@media (max-width: 660px) {
+  .topics > :deep(.remote-topic:not(:has(.body))) { contain-intrinsic-block-size: auto 14rem; }
+}
+.prerequisite-preview { display: grid; gap: 12px; }
+.prerequisite-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .reader :deep(.tabs:has(> a:nth-child(3):last-child)) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
