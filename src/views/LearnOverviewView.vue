@@ -178,11 +178,13 @@ async function start(known?: string) {
         </p>
         <p v-if="!empty && fromZero && next" class="promise">
           {{ content
-            ? t('Read any published lesson. The knowledge graph shows where you can start learning.')
+            ? t('Read any lesson. The knowledge graph shows where you can start.')
             : t('Choose any available lesson and learn at your own pace.') }}
-          <span v-if="!session.active">{{ t('This browser saves your progress as you learn so you can pick up where you left off.') }}</span>
+          <span v-if="!session.active">{{ t('This browser saves your progress as you learn.') }}</span>
         </p>
 
+        <!-- Before the button, so that everybody can know it before the first lesson. -->
+        <AiNote v-if="!empty" />
         <div class="actions">
           <button v-if="next" type="button" class="ui-button" :class="{ primary: !finished || (content && ahead.lesson) }" @click="start()">
             {{
@@ -217,7 +219,6 @@ async function start(known?: string) {
             {{ t('Choose a course') }}
           </RouterLink>
         </div>
-        <AiNote v-if="!empty" />
       </div>
     </article>
     <div class="extras">
@@ -402,7 +403,7 @@ async function start(known?: string) {
   box-shadow: none;
 }
 .start .ai-note {
-  margin-bottom: -10px;
+  margin: -8px 0;
   color: #d3e6df;
 }
 .start .ai-note:focus-visible {

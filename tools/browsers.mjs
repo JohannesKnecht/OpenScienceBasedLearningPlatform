@@ -643,6 +643,8 @@ async function check(browser, base, lang, width, height, entry) {
     const notice = $('.hero .ai-note')
     assert.equal(await textOf(notice), phrases[lang].lessons)
     assert.ok(await inSight(notice))
+    const [above, below] = [await notice.boundingBox(), await $('.hero .actions').boundingBox()]
+    assert.ok(above.y + above.height <= below.y + 1)
     await notice.press('Enter')
     await view('how', '#about-ai:focus')
     assert.ok(await inSight($('#about-ai')))

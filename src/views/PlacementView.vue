@@ -111,7 +111,7 @@ function confirm() {
     </div>
     <template v-if="!content?.placementDigest">
       <h2 data-placement-unavailable>{{ t('Not yet available for the current content') }}</h2>
-      <p>{{ t('Read any published lesson. The knowledge graph shows where you can start learning.') }}</p>
+      <p>{{ t('Read any lesson. The knowledge graph shows where you can start.') }}</p>
       <div class="actions">
         <RouterLink class="ui-button primary" to="/courses">{{ t('Browse courses') }}</RouterLink>
         <RouterLink class="ui-button" to="/graph">{{ t('Knowledge graph') }}</RouterLink>

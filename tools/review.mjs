@@ -61,7 +61,7 @@ const graphics = new Map(Object.entries({
   "src/components/SubjectArt.vue": "d32d57dfa5824fc31acd53d281393d33d5536e24",
   "src/views/CanView.vue": "fc951d8b3132f8949e2845213328afce389f7a8c",
   "src/views/GraphView.vue": "c8ebcded1498230d8b43259ea2b8b47d5d8a93c5",
-  "src/views/LearnOverviewView.vue": "9f256f085605b93ae02614a1f5442e6d42dfb8a8",
+  "src/views/LearnOverviewView.vue": "fd62cd3b4a16568cf7ee6254c86f362f2a0bdef7",
   "src/views/ModuleView.vue": "bf93ae540dde021886a273b3a5d2303a782c50af",
   "src/views/PlayView.vue": "471dbf4a344d2b36f526a135e829ffa2a0ca87f3"
 }))
