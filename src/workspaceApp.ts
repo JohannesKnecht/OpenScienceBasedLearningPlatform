@@ -103,7 +103,7 @@ export function createLearningApp(
       }
     }
   })
-  router.beforeResolve(async (to) => {
+  router.beforeResolve(async (to, from) => {
     if (!content || to.meta.requestProgress) return
     content.leave()
     if (to.name === 'play' || to.name === 'again') {
@@ -140,7 +140,9 @@ export function createLearningApp(
     if (to.name === 'course') {
       const course = String(to.params.courseId)
       if (!catalog.getCourse(course)) return { name: 'courses', replace: true }
-      if (!wayBack(to)) await content.load([course])
+      if (wayBack(to)) return
+      const entering = from.name !== 'course' || from.params.courseId !== course || wayBack(from)
+      await Promise.all([content.load([course]), entering && content.loadPreviews(course)])
     }
   })
   const app = createApp(App)

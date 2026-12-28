@@ -157,13 +157,12 @@ const previewSchema = z.strictObject({
 export type LessonPreview = Readonly<z.infer<typeof previewText> & { english: boolean }>
 const previewCacheSize = 6
 
-async function read(path: string, limit: number, digest?: string, caller?: AbortSignal): Promise<unknown> {
+async function read(path: string, limit: number, digest?: string, patience = 8000): Promise<unknown> {
   const stop = new AbortController()
-  const timer = setTimeout(() => stop.abort(), 8000)
-  const signal = caller ? AbortSignal.any([caller, stop.signal]) : stop.signal
+  const timer = setTimeout(() => stop.abort(), patience)
   try {
     const response = await fetch(root + path, {
-      signal, mode: 'same-origin', redirect: 'error', referrerPolicy: 'no-referrer',
+      signal: stop.signal, mode: 'same-origin', redirect: 'error', referrerPolicy: 'no-referrer',
       credentials: 'omit', cache: 'no-store',
     })
     if (response.status !== 200 || !response.body ||
@@ -330,20 +329,22 @@ export async function connect() {
   // Reading published material does not require opening the learner's profile.
   const canOpen = (key: string) => rows.get(key)?.row.metadata.status === 'ready'
 
-  async function loadPreviews(course: string, signal?: AbortSignal): Promise<ReadonlyMap<string, LessonPreview> | undefined> {
-    if (signal?.aborted) return
+  // The page of a course waits for the goals. Goals that came after the titles would push the
+  // lessons down just when somebody taps one. A slow or failed file only leaves them out.
+  async function loadPreviews(course: string): Promise<void> {
     const cached = previewCache.get(course)
     if (cached) {
       previewCache.delete(course)
       previewCache.set(course, cached)
-      return cached
+      return
     }
     const published = plans.get(course)?.filter(lesson => canOpen(course + ':' + lesson))
     if (!published?.length) return
     // Informational data has an independent failure path and never loads lesson bodies.
+    state.waiting = true
+    open++
     try {
-      const input = await read('previews/' + course + '.json', 500_000, undefined, signal)
-      if (signal?.aborted) return
+      const input = await read('previews/' + course + '.json', 500_000, undefined, 3000)
       const result = previewSchema.safeParse(input)
       if (!result.success || result.data.course !== course ||
           result.data.lessons.length !== published.length) return
@@ -358,9 +359,10 @@ export async function connect() {
         const oldest = previewCache.keys().next()
         if (!oldest.done) previewCache.delete(oldest.value)
       }
-      return entries
     } catch {
-      return undefined
+      // The course stays usable without its goals.
+    } finally {
+      state.waiting = --open > 0
     }
   }
 
@@ -440,7 +442,8 @@ export async function connect() {
   return {
     curriculum, cards, untranslated,
     loader: {
-      state, load, canOpen, loadPlacement, loadPreviews, legacySkillIds: data.legacySkillIds,
+      state, load, canOpen, loadPlacement, loadPreviews,
+      previews: (course: string) => previewCache.get(course), legacySkillIds: data.legacySkillIds,
       get placementDigest() { return placementDigest },
       acceptsPlacement: (ids: readonly string[]) => accepts?.(ids) ?? false,
       symbol: (lesson: string) => data.symbols.get(lesson),

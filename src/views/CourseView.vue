@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { MANY, useCoursePlace } from '../lib/coursePlace'
 import { useRoute } from 'vue-router'
 import AiNote from '../components/AiNote.vue'
@@ -21,7 +21,6 @@ import StepMaterial from '../components/StepMaterial.vue'
 import { useLearningWorkspace } from '../lib/workspace'
 import { courseContents } from '../lib/courseContents'
 import { t } from '../lib/language'
-import type { LessonPreview } from '../lib/remote'
 import { practicePage, wayBack } from '../lib/round'
 import { nextInRow, playRoute, solvedInRow, solvedRows } from '../lib/smallLessons'
 
@@ -31,25 +30,8 @@ const route = useRoute()
 const course = computed(() => catalog.getCourse(String(route.params.courseId)))
 const rows = computed(() => (course.value ? courseContents(workspace, course.value.id) : []))
 const visiting = computed(() => wayBack(route))
-const previews = shallowRef<ReadonlyMap<string, LessonPreview>>()
-watch(
-  () => route.name === 'course' && !visiting.value ? course.value?.id : undefined,
-  (id, _, cleanup) => {
-    previews.value = undefined
-    if (!content || !id) return
-    const request = new AbortController()
-    // Let Vue finish mounting the course before starting the preview request's timer.
-    const task = window.setTimeout(async () => {
-      const result = await content.loadPreviews(id, request.signal)
-      if (!request.signal.aborted) previews.value = result
-    }, 0)
-    cleanup(() => {
-      window.clearTimeout(task)
-      request.abort()
-    })
-  },
-  { immediate: true },
-)
+// The router has asked for them before it opened this page.
+const previews = computed(() => course.value && !visiting.value ? content?.previews(course.value.id) : undefined)
 
 function lessonLabel(lesson: Lesson) {
   const { untranslated } = workspace
@@ -573,8 +555,6 @@ watch(
   padding: 13px 0;
   border-top: 1px solid var(--color-border);
   color: #43584e;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 3rem;
 }
 .upcoming li span { display: inline-block; vertical-align: middle; width: calc(100% - 5.2rem); }
 .upcoming li small { display: inline-block; text-align: right; width: 5.2rem; font-size: 0.85rem; }
@@ -588,13 +568,6 @@ watch(
   list-style: none;
   padding: 0;
   margin: 0;
-}
-.topics > :deep(.remote-topic:not(:has(.body))) {
-  content-visibility: auto;
-  contain-intrinsic-block-size: auto 11rem;
-}
-@media (max-width: 660px) {
-  .topics > :deep(.remote-topic:not(:has(.body))) { contain-intrinsic-block-size: auto 14rem; }
 }
 .prerequisite-preview { display: grid; gap: 12px; }
 .prerequisite-actions { display: flex; flex-wrap: wrap; gap: 8px; }
