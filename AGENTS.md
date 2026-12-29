@@ -1,6 +1,13 @@
 # OSBLP engineering
 
-[Flashcard Creation](https://github.com/JohannesKnecht/flashcard_creation) is the definitive guide for how to formulate flashcards. Read and follow it before creating, revising or reviewing recall cards. The guide governs flashcard formulation; project-specific requirements for factual accuracy, prerequisites, learning activities, review and release still apply. Course authoring remains in the content project; this is not a license to add course material to the frontend.
+## Learning design guides
+
+- [Learn Factory](https://github.com/JohannesKnecht/learn_factory): lessons and courses.
+- [Prerequisite Check](https://github.com/JohannesKnecht/prerequisite_check): prerequisite verification.
+- [Knowledge Graph](https://github.com/JohannesKnecht/knowledge_graph): knowledge structure and learning paths.
+- [Flashcard Creation](https://github.com/JohannesKnecht/flashcard_creation): definitive flashcard formulation guide.
+
+Read and follow the relevant guides before changing learning behavior or reviewing learning material. Project-specific requirements for factual accuracy, prerequisites, learning activities, review and release still apply. Course authoring remains outside the frontend.
 
 ## **EVERY CHANGE MUST BE LEGALLY CLEARED BEFORE THE FIRST PUBLIC PUSH**
 

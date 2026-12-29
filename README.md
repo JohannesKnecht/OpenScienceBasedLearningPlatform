@@ -13,11 +13,16 @@ OSBLP is a free, independent learning project for people who want to start from 
 - **Spaced repetition** — Practice returns on later days. Your results influence the next interval. Time between attempts can help a memory last.
 - **Interleaving** — When several topics are due, cards can alternate. Switching between similar tasks can help you notice which approach fits. The app currently groups cards by review schedule.
 
-[Flashcard Creation](https://github.com/JohannesKnecht/flashcard_creation) is the definitive guide for how to formulate flashcards. Read and follow it before creating, revising or reviewing recall cards. Course authoring remains in the content project; this is not a license to add course material to the frontend.
-
 [Explore the methods and practical tips](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/?language=en#/how)
 
 Learning research informs these choices. Outcomes vary with the learner and the task. The effectiveness of OSBLP itself has yet to be tested in a study with learners.
+
+## Learning design guides
+
+- [Learn Factory](https://github.com/JohannesKnecht/learn_factory): lessons and courses.
+- [Prerequisite Check](https://github.com/JohannesKnecht/prerequisite_check): prerequisite verification.
+- [Knowledge Graph](https://github.com/JohannesKnecht/knowledge_graph): knowledge structure and learning paths.
+- [Flashcard Creation](https://github.com/JohannesKnecht/flashcard_creation): definitive flashcard formulation guide.
 
 ## A few minutes at a time
 
