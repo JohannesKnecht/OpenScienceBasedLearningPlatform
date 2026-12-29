@@ -17,6 +17,7 @@ import {
   type Working,
 } from '../lib/circuit'
 import { lives } from '../lib/circuitClock'
+import { describeCircuit } from '../lib/circuitDescription'
 import { levels, plan, reading, spread, THINGS, tracks, WIDTH } from '../lib/circuitScene'
 import { t } from '../lib/language'
 import CircuitPart from './CircuitPart.vue'
@@ -273,6 +274,9 @@ const calm =
   (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false) ||
   !globalThis.requestAnimationFrame
 const flat = computed(() => plan(props.figure, props.setting))
+const diagram = computed(() =>
+  props.hidden ? describeCircuit(circuit.value, flat.value, props.setting, name => state(name) === 'marked') : '',
+)
 const ways = computed(() =>
   props.hidden || sees('still') ? [] : tracks(circuit.value, flat.value.place),
 )
@@ -461,8 +465,9 @@ onBeforeUnmount(() => {
     :viewBox="`0 0 ${WIDTH} ${scene.height}`"
     :role="tapping || playing ? 'group' : 'img'"
     :aria-label="t('Circuit')"
-    :aria-describedby="id + 'state'"
+    :aria-describedby="diagram ? `${id}drawing ${id}state` : id + 'state'"
   >
+    <desc v-if="diagram" :id="id + 'drawing'">{{ diagram }}</desc>
     <defs>
       <radialGradient :id="id + 'night'" cx="50%" cy="40%" r="85%">
         <stop offset="0" stop-color="#1d3a30" />
@@ -516,7 +521,7 @@ onBeforeUnmount(() => {
       :y2="line.v"
       :style="{ stroke: line.colour }"
     />
-    <g :class="['dots', { hot: working.short, light: coloured }]">
+    <g :class="['dots', { hot: !hidden && working.short, light: coloured }]">
       <template v-for="(way, i) in ways" :key="'way' + i">
         <path
           v-for="n in way.dots"

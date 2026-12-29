@@ -3,11 +3,14 @@ import { computed, ref } from 'vue'
 import { useLearningWorkspace } from '../lib/workspace'
 import type { Track } from '../runtime/model'
 import { t } from '../lib/language'
+import { hasStudyPath } from '../lib/programCourse'
 import SubjectArt, { fieldArt } from './SubjectArt.vue'
 
 const { catalog, progress } = useLearningWorkspace()
 const props = defineProps<{ fields: Track[]; selected?: Track }>()
 const expanded = ref(false)
+const studyPaths = computed(() => props.fields.every((field) => hasStudyPath(catalog, field.id)))
+const studyPathSelected = computed(() => hasStudyPath(catalog, props.selected?.id))
 
 const programs = computed(() =>
   props.selected
@@ -31,8 +34,10 @@ const selection = computed(() =>
 <template>
   <section v-if="fields.length" aria-labelledby="study-fields">
     <div class="section-title">
-      <h2 id="study-fields">{{ t('Study paths') }}</h2>
-      <RouterLink v-if="selected" to="/courses">{{ t('All study paths') }}</RouterLink>
+      <h2 id="study-fields">{{ t(studyPaths ? 'Study paths' : 'Subject areas') }}</h2>
+      <RouterLink v-if="selected" to="/courses">
+        {{ t(studyPaths ? 'All study paths' : 'All subject areas') }}
+      </RouterLink>
     </div>
     <div id="program-tiles" class="fields" :class="{ expanded }">
       <RouterLink
@@ -44,7 +49,7 @@ const selection = computed(() =>
         :data-field="field.id"
       >
         <SubjectArt :subject="fieldArt(field)" />
-        <span
+        <span class="field-title"
           >{{ field.title
           }}<small aria-hidden="true">{{ t('{n} lessons', { n: count(field.id) }) }}</small></span
         >
@@ -57,7 +62,11 @@ const selection = computed(() =>
       :aria-expanded="expanded"
       @click="expanded = !expanded"
     >
-      {{ expanded ? t('Show fewer study paths') : t('Show all {n} study paths', { n: fields.length }) }}
+      {{
+        expanded
+          ? t(studyPaths ? 'Show fewer study paths' : 'Show fewer subject areas')
+          : t(studyPaths ? 'Show all {n} study paths' : 'Show all {n} subject areas', { n: fields.length })
+      }}
       <svg
         aria-hidden="true"
         width="16"
@@ -74,7 +83,7 @@ const selection = computed(() =>
       v-if="selected && selection"
       class="program-selection"
       role="group"
-      :aria-label="t('Whole study path')"
+      :aria-label="t(studyPathSelected ? 'Whole study path' : 'All courses in this subject area')"
     >
       <div>
         <strong v-if="!progress.hasExplicitSelection.value">{{
@@ -89,7 +98,9 @@ const selection = computed(() =>
         <p class="muted">
           {{
             t(
-              'Select every course in {title}, including all stages. Shared courses are selected once.',
+              studyPathSelected
+                ? 'Select every course in {title}, including all stages. Shared courses are selected once.'
+                : 'Select every course in {title}. Shared courses are selected once.',
               { title: selected.title },
             )
           }}
@@ -104,10 +115,10 @@ const selection = computed(() =>
       >
         {{
           !progress.hasExplicitSelection.value
-            ? t('Focus on this path')
+            ? t(studyPathSelected ? 'Focus on this path' : 'Focus on this subject area')
             : selection.all
-              ? t('Remove the courses of this path')
-              : t('Add the whole path')
+              ? t(studyPathSelected ? 'Remove the courses of this path' : 'Remove courses in this subject area')
+              : t(studyPathSelected ? 'Add the whole path' : 'Add all courses in this subject area')
         }}
       </button>
     </div>
@@ -180,10 +191,12 @@ h2 {
   line-height: 1.26;
   text-decoration: none;
   color: var(--color-heading);
-  hyphens: auto;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
   min-height: 60px;
+}
+.field-title {
+  min-inline-size: 0;
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 .fields a:hover {
   border-color: var(--color-accent);
@@ -199,7 +212,7 @@ h2 {
 }
 @container (min-width: 860px) {
   .fields {
-    --columns: 5;
+    --columns: 4;
   }
   .fields a {
     gap: 8px;
@@ -218,7 +231,7 @@ h2 {
     padding: 6px;
   }
   .fields:not(.expanded) a {
-    flex-basis: min(174px, 72%);
+    flex-basis: min(226px, 80%);
   }
   .show-programs {
     display: flex;

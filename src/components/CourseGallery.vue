@@ -2,6 +2,7 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { t } from '../lib/language'
+import { hasStudyPath } from '../lib/programCourse'
 import { useLearningWorkspace } from '../lib/workspace'
 import SubjectArt, { fieldArt } from './SubjectArt.vue'
 
@@ -9,6 +10,7 @@ const { catalog } = useLearningWorkspace()
 const programs = catalog.allTracks.filter(
   (track) => track.tags.includes('first-semester'),
 )
+const studyPaths = programs.every((track) => hasStudyPath(catalog, track.id))
 const strip = ref<HTMLElement>()
 const before = ref(false)
 const after = ref(false)
@@ -44,13 +46,13 @@ onUnmounted(() => resize?.disconnect())
 <template>
   <section v-if="programs.length" class="gallery" aria-labelledby="gallery-title">
     <header>
-      <h2 id="gallery-title">{{ t('Study paths') }}</h2>
+      <h2 id="gallery-title">{{ t(studyPaths ? 'Study paths' : 'Subject areas') }}</h2>
       <div v-if="before || after" class="ways">
         <button
           type="button"
           :disabled="!before"
           aria-controls="program-strip"
-          :aria-label="t('Previous study paths')"
+          :aria-label="t(studyPaths ? 'Previous study paths' : 'Previous subject areas')"
           @click="turn(-1)"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg>
@@ -59,7 +61,7 @@ onUnmounted(() => resize?.disconnect())
           type="button"
           :disabled="!after"
           aria-controls="program-strip"
-          :aria-label="t('More study paths')"
+          :aria-label="t(studyPaths ? 'More study paths' : 'More subject areas')"
           @click="turn(1)"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg>
@@ -70,7 +72,7 @@ onUnmounted(() => resize?.disconnect())
       <li v-for="program in programs" :key="program.id">
         <RouterLink @focus="reveal" :to="{ name: 'courses', query: { field: program.id } }">
           <span class="art"><SubjectArt :subject="fieldArt(program)" /></span>
-          <span>{{ program.title }}</span>
+          <span class="title">{{ program.title }}</span>
         </RouterLink>
       </li>
     </ul>
@@ -81,6 +83,7 @@ onUnmounted(() => resize?.disconnect())
 .gallery {
   margin: 0 0 24px;
   min-width: 0;
+  container-type: inline-size;
 }
 header,
 .ways,
@@ -149,12 +152,19 @@ a {
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.02em;
+  max-inline-size: min(20rem, 85cqi);
+}
+.title {
+  min-inline-size: 0;
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 .art {
   display: grid;
   place-items: center;
   width: 54px;
   height: 48px;
+  flex: none;
   border-radius: 10px;
   background: #e3f5e9;
 }

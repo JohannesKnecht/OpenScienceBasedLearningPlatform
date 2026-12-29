@@ -9,6 +9,7 @@ import { useLearningProgress, useLearningWorkspace } from '../lib/workspace'
 import { createGraphIndex, graphIndex } from '../lib/graphIndex'
 import { readGraph } from '../lib/remote'
 import { playRoute } from '../lib/smallLessons'
+import { hasStudyPath } from '../lib/programCourse'
 import { language, t } from '../lib/language'
 
 const workspace = useLearningWorkspace()
@@ -31,6 +32,8 @@ const fields = catalog.allTracks.filter(
   (field) =>
     field.tags.includes('first-semester') || modules.some((unit) => unit.fieldId === field.id),
 )
+const subjectAreas = fields.filter((field) => !hasStudyPath(catalog, field.id))
+const studyPaths = fields.filter((field) => hasStudyPath(catalog, field.id))
 const byCourse = new Map(modules.map((course) => [course.id, course]))
 const courses = [...allCourses, ...modules].sort((a, b) => a.title.localeCompare(b.title))
 const programCourse = computed(() =>
@@ -342,13 +345,18 @@ function changeCourse(id: string): void {
             <path d="M3 7l9-4 9 4-9 4zm0 5 9 4 9-4M3 17l9 4 9-4" />
           </svg>
           <select
-            :aria-label="t('Course focus')"
+            :aria-label="t('Graph focus')"
             :value="graphFocus"
             @change="changeCourse(($event.target as HTMLSelectElement).value)"
           >
             <option value="">{{ t('Lesson map') }}</option>
-            <optgroup v-if="fields.length" :label="t('Study paths')">
-              <option v-for="track in fields" :key="track.id" :value="track.id">
+            <optgroup v-if="subjectAreas.length" :label="t('Subject areas')">
+              <option v-for="track in subjectAreas" :key="track.id" :value="track.id">
+                {{ track.title }}
+              </option>
+            </optgroup>
+            <optgroup v-if="studyPaths.length" :label="t('Study paths')">
+              <option v-for="track in studyPaths" :key="track.id" :value="track.id">
                 {{ track.title }}
               </option>
             </optgroup>
