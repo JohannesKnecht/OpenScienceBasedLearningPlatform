@@ -20,9 +20,11 @@ Learning research informs these choices. Outcomes vary with the learner and the 
 ## Learning design guides
 
 - [Learn Factory](https://github.com/JohannesKnecht/learn_factory): lessons and courses.
-- [Prerequisite Check](https://github.com/JohannesKnecht/prerequisite_check): prerequisite verification.
+- [Prerequisite Check](https://github.com/JohannesKnecht/prerequisite_check): discovering and verifying graph dependencies.
 - [Knowledge Graph](https://github.com/JohannesKnecht/knowledge_graph): knowledge structure and learning paths.
 - [Flashcard Creation](https://github.com/JohannesKnecht/flashcard_creation): definitive flashcard formulation guide.
+
+[Proposed learning progression policy](docs/learning-progression.md)
 
 ## A few minutes at a time
 

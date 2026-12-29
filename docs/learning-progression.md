@@ -1,0 +1,9 @@
+# Proposed learning progression policy
+
+The prerequisite graph represents which concepts and skills depend on each other. OSBLP combines that graph with each learner's memory and practice state to decide when to introduce new concepts.
+
+**Proposed threshold: prerequisite memory stability greater than seven days.** Before introducing a new concept, require each necessary prerequisite concept to have estimated FSRS stability greater than 7 days (strictly greater, not greater than or equal to). The goal is for foundations to be retrievable from long-term memory with little conscious effort, preserving working-memory capacity for the new idea. Reinforce insufficiently stable prerequisites through spaced repetition; an unrelated weak concept does not block a learning path.
+
+For FSRS versions that define stability as the interval corresponding to 90% recall probability, use that stability value in days. For versions with different internal stability parameters, use the equivalent estimated time to 90% retrievability (S90). See the [FSRS memory-state documentation](https://github.com/open-spaced-repetition/awesome-fsrs/wiki/ABC-of-FSRS). Stability estimates retention, not automaticity or demonstrated procedural mastery. Skills also need suitable independent practice. Follow [Learn Factory](https://github.com/JohannesKnecht/learn_factory) for spaced, unaided lesson-level reviews alongside flashcard reviews; keep evidence of factual recall distinct from evidence of application.
+
+This is a design proposal, not a claim about the deployed implementation or a scientifically validated universal cutoff. The concept-level stability calculation for multiple recall cards, treatment of missing estimates, and handling of current retrievability are implementation decisions to resolve explicitly before enforcing this policy.
