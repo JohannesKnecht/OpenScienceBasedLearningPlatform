@@ -138,15 +138,15 @@ describe('Quantities', () => {
     judge(['5 V'], ['5V', '5 Volt', '5 volts'], true)
     judge(['0.45 A'], ['0,45A', '0.45 Ampere', '0,45 amps'], true)
     judge(['10 Ω'], ['10Ω', '10 Ohm', '10 ohms'], true)
-    judge(['3 blocks'], ['3blocks', '3 Blocks'], true)
+    judge(['3 zqvfx'], ['3zqvfx', '3 Zqvfx'], true)
     judge(['50 %'], ['50%', '50 Prozent', '50 percent'], true)
   })
 
   it('needs both the number and the unit', () => {
-    judge(['29 s'], ['29', '29 min', '29 ms', '29 m', '30 Sekunden', '2.9 s', '-29 s', '29 s s', '29 s 5', '29 blocks', 's', 's 29'], false)
+    judge(['29 s'], ['29', '29 min', '29 ms', '29 m', '30 Sekunden', '2.9 s', '-29 s', '29 s s', '29 s 5', '29 zqvfx', 's', 's 29'], false)
     judge(['1.2 s'], ['1,2 Minuten', '12 Sekunden', '1.3 s', '1.2'], false)
     judge(['5 V'], ['5 A', '5 Watt', '50 V'], false)
-    judge(['3 blocks'], ['3 stones', '4 blocks', '3 blocks high'], false)
+    judge(['3 zqvfx'], ['3 qvznk', '4 zqvfx', '3 zqvfx xztq'], false)
     judge(['a 3'], ['3 a', '3 Ampere'], false)
     judge(['50 %'], ['50', '0.5', '51 Prozent'], false)
   })
@@ -158,11 +158,17 @@ describe('Quantities', () => {
     judge(['4'], ['–4', '- 4'], false)
   })
 
-  it('takes a percent sign only where the question asks for a percentage', () => {
-    judge(['64'], ['64 %', '64%', '64 Prozent'], true, 'What percentage of the boxes is full?')
-    judge(['64'], ['64 %', '64%'], false, 'How many of 80 boxes are 80 %?')
-    judge(['0.64'], ['0.64 %', '0,64%'], false, 'Write 64 percent as a decimal.')
-    judge(['0.64'], ['0.64', '0,64'], true, 'Write 64 percent as a decimal.')
+  it('accepts a percent marker only in the matching context', () => {
+    judge(['64'], ['64 %', '64%', '64 Prozent'], true, 'percentage')
+    judge(['64'], ['64 %', '64%'], false, '80 %')
+    judge(['64'], ['64 %', '64%', '64 Prozent'], true, 'What percentage of zqv is xztq?')
+    judge(['64'], ['64 %', '64%'], false, 'How many of 80 zqv are 80 %?')
+    judge(['64'], ['64 %', '64%'], true, 'Wie viel Prozent von zqv sind xztq?')
+    judge(['64'], ['64 %', '64%'], false, 'Wie viele von 80 zqv sind 80 %?')
+    for (const context of ['Write zqv (64 percent) as a decimal.', 'Schreibe zqv (64 Prozent) als Dezimalzahl.']) {
+      judge(['0.64'], ['0.64 %', '0,64%'], false, context)
+      judge(['0.64'], ['0.64', '0,64'], true, context)
+    }
   })
 
   it('keeps codes and literal answers exact', () => {

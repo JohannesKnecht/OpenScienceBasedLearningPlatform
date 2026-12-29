@@ -47,15 +47,15 @@ const ladder = (...names: string[]): Circuit => ({
 
 describe('Names in a circuit', () => {
   it('keep apart next to three upright parts', () => {
-    clean(ladder('One', 'Two', 'Three'))
-    clean(ladder('Small motor', 'Supply', 'Large motor'))
-    clean(ladder('Kleiner Motor', 'Versorgung', 'Großer Motor'))
-    clean(ladder('Hauptmotor', 'Quelle', 'Hilfsmotor'))
+    clean(ladder('Qkh', 'Kmd', 'Lvfcs'))
+    clean(ladder('Vwzjj wqrbf', 'Rzdqjc', 'Vntdn wqrbf'))
+    clean(ladder('Sjzlzkf Ggfgt', 'Lhfvqtdczb', 'Mtdßvf Ggfgt'))
+    clean(ladder('Syzbfwbrgf', 'Chzjjy', 'Tjjrvwdrqf'))
   })
 
   it('keep apart next to four and five upright parts', () => {
     clean(ladder('A', 'B', 'C', 'D'))
-    clean(ladder('Fan', 'Cell', 'Pump', 'Mill'))
+    clean(ladder('Hyv', 'Gzjj', 'Bxwd', 'Gljj'))
     clean(ladder('A', 'B', 'C', 'D', 'E'))
   })
 
@@ -63,25 +63,25 @@ describe('Names in a circuit', () => {
     const wide: Circuit = {
       kind: 'circuit',
       parts: [
-        ['motor', 'Small motor', [0, 0], [0, 1]],
-        ['switch', 'Key 1', [0, 1], [1, 1]],
-        ['resistor', 'R 1', [0, 0], [1, 0]],
-        ['battery', 'Supply', [1, 0], [1, 1]],
-        ['resistor', 'R 2', [1, 1], [2, 1]],
-        ['switch', 'Key 2', [1, 0], [2, 0]],
-        ['motor', 'Large motor', [2, 0], [2, 1]],
+        ['motor', 'Vwzjj wqrbf', [0, 0], [0, 1]],
+        ['switch', 'Byx 1', [0, 1], [1, 1]],
+        ['resistor', 'D 1', [0, 0], [1, 0]],
+        ['battery', 'Rzdqjc', [1, 0], [1, 1]],
+        ['resistor', 'D 2', [1, 1], [2, 1]],
+        ['switch', 'Byx 2', [1, 0], [2, 0]],
+        ['motor', 'Vntdn wqrbf', [2, 0], [2, 1]],
       ],
     }
     clean(wide)
-    clean({ ...wide, closed: ['Key 1', 'Key 2'] })
+    clean({ ...wide, closed: ['Byx 1', 'Byx 2'] })
   })
 
   it('find a place next to marked points', () => {
     clean({
       kind: 'circuit',
       parts: [
-        ['battery', 'Supply', [0, 0], [0, 1]],
-        ['motor', 'Motor', [2, 1], [2, 0]],
+        ['battery', 'Rzdqjc', [0, 0], [0, 1]],
+        ['motor', 'Ggfgt', [2, 1], [2, 0]],
       ],
       wires: [across(1, 0, 2), across(0, 0, 2)],
       points: [[[0, 1], 'P'], [[1, 1], 'Q'], [[2, 1], 'R'], [[2, 0], 'S']],
@@ -104,21 +104,21 @@ describe('Names in a circuit', () => {
 
   it('stand word below word only where one line has no room', () => {
     const lines = (figure: Circuit) => plan(figure).parts.map(({ labels }) => labels.map(({ text }) => text))
-    assert.deepEqual(lines(ladder('Small motor', 'Supply')), [['Small motor'], ['Supply']])
-    assert.deepEqual(lines(ladder('Small motor', 'Supply', 'Large motor')), [['Small', 'motor'], ['Supply'], ['Large', 'motor']])
+    assert.deepEqual(lines(ladder('Vwzjj wqrbf', 'Rzdqjc')), [['Vwzjj wqrbf'], ['Rzdqjc']])
+    assert.deepEqual(lines(ladder('Vwzjj wqrbf', 'Rzdqjc', 'Vntdn wqrbf')), [['Vwzjj', 'wqrbf'], ['Rzdqjc'], ['Vntdn', 'wqrbf']])
   })
 
   it('stay in the usual place when there is room', () => {
-    const { parts } = plan(ladder('Motor', 'Cell'))
+    const { parts } = plan(ladder('Ggfgt', 'Gzjj'))
     const [motor, cell] = parts as [Plan['parts'][0], Plan['parts'][0]]
     assert.deepEqual([motor.labels[0]!.anchor, cell.labels[0]!.anchor], ['end', 'start'])
     assert.ok(motor.labels[0]!.x < motor.x - motor.wide && cell.labels[0]!.x > cell.x + cell.wide)
-    const flat = plan({ kind: 'circuit', parts: [['switch', 'Key', [0, 1], [1, 1]], ['motor', 'Motor', [0, 0], [1, 0]]] }).parts
+    const flat = plan({ kind: 'circuit', parts: [['switch', 'Byx', [0, 1], [1, 1]], ['motor', 'Ggfgt', [0, 0], [1, 0]]] }).parts
     assert.ok(flat[0]!.labels[0]!.y < flat[0]!.y && flat[1]!.labels[0]!.y > flat[1]!.y)
   })
 
-  it('leave room for the numbers of a picture with volts', () => {
-    const figure: Circuit = { ...ladder('Motor 1', 'Cell', 'Motor 2'), show: ['levels'] }
+  it('preserve label offsets when levels are shown', () => {
+    const figure: Circuit = { ...ladder('Ggfgt 1', 'Gzjj', 'Ggfgt 2'), show: ['levels'] }
     for (const { labels, x, wide } of plan(figure).parts.slice(1))
       for (const label of labels) assert.equal(label.x, x + wide + 9)
   })
