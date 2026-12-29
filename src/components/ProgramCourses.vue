@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { t } from '../lib/language'
-import { termName } from '../lib/programCourse'
+import { hasStudyPath, termName } from '../lib/programCourse'
 import { useLearningWorkspace } from '../lib/workspace'
 import CourseList from './CourseList.vue'
 
@@ -14,15 +14,15 @@ const batchSize = 32
 const limit = ref(batchSize)
 const field = computed(() => (props.fieldId ? catalog.getTrack(props.fieldId) : undefined))
 const isSchool = computed(() => !!field.value?.grades)
+const studyPath = computed(() => hasStudyPath(catalog, props.fieldId))
 const courses = computed(() => {
   void content?.state.loaded
   if (props.fieldId && !field.value) return []
   const shared = (field.value ? catalog.getTrackCourses(field.value.id) : catalog.allCourses).map(
     (course) => ({
       id: course.id,
-      semester: isSchool.value
-        ? (field.value?.grades?.[course.id] ?? -1)
-        : (field.value?.semesters?.[course.id] ?? 1),
+      semester: field.value?.grades?.[course.id] ??
+        (studyPath.value ? field.value?.semesters?.[course.id] : undefined),
       title: searchable(course.title),
       topics: [
         ...course.moduleIds.map((id) => catalog.getModule(id)?.title),
@@ -45,11 +45,11 @@ const courses = computed(() => {
       topics: [course.caseTitle, ...(course.units ?? []).map((u) => u.title)],
     }))
   const list = [...shared, ...other]
-  return field.value ? list.sort((a, b) => a.semester - b.semester) : list
+  return field.value ? list.sort((a, b) => (a.semester ?? -1) - (b.semester ?? -1)) : list
 })
 
-function stageTitle(semester: number) {
-  if (semester < 0 || !isSchool.value) return ''
+function stageTitle(semester?: number) {
+  if (semester === undefined || !isSchool.value) return ''
   return semester < 6 ? 'Elementary school' : semester < 9 ? 'Middle school' : 'High school'
 }
 
@@ -82,7 +82,7 @@ const matches = computed(() => {
   return list.sort((a, b) => rank(a.title) - rank(b.title))
 })
 const sections = computed(() => {
-  const groups = new Map<string, Map<number, string[]>>()
+  const groups = new Map<string, Map<number | undefined, string[]>>()
   for (const item of matches.value) {
     const name = stageTitle(item.semester)
     if (!groups.has(name)) groups.set(name, new Map())
@@ -141,14 +141,15 @@ watch(query, () => {
       </p>
     </div>
     <p v-if="field && !isSchool" class="path-note">
-      {{ t('This is the app’s own study plan, not a university program. It leads to no degree.') }}
+      {{ t(studyPath
+        ? 'This is the app’s own study plan, not a university program. It leads to no degree.'
+        : 'These courses are for self-study. They are not a university program and do not lead to a degree.') }}
     </p>
-    <div v-if="field" class="guide">
+    <div v-if="field && studyPath" class="guide">
       <p class="muted">
         {{ t('Follow the suggested order or choose any courses you like.') }}
       </p>
       <RouterLink
-        v-if="catalog.curriculum.degreeModules?.some((m) => m.fieldId === fieldId)"
         class="module-map"
         :to="{ name: 'graph', query: { field: fieldId } }"
         >{{ t('View connections →') }}</RouterLink
@@ -170,9 +171,9 @@ watch(query, () => {
     <template v-else-if="field">
       <section v-for="[name, terms] in sections" :key="name">
         <h3 v-if="name" class="stage">{{ t(name) }}</h3>
-        <div v-for="[semester, ids] in terms" :key="semester" class="term">
-          <component :is="name ? 'h4' : 'h3'" v-if="semester >= 0" class="eyebrow">{{
-            termName(isSchool, semester)
+        <div v-for="[semester, ids] in terms" :key="semester ?? 'available'" class="term">
+          <component :is="name ? 'h4' : 'h3'" class="eyebrow">{{
+            semester === undefined ? t('Available courses') : termName(isSchool, semester)
           }}</component>
           <CourseList :course-ids="ids" />
         </div>

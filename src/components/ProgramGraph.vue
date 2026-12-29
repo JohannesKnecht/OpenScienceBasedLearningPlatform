@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { courseStatus, termName } from '../lib/programCourse'
+import { courseStatus, hasStudyPath, termName } from '../lib/programCourse'
 import { useLearningWorkspace } from '../lib/workspace'
 import { t } from '../lib/language'
 
 type Node = {
   id: string
   title: string
-  semester: number
+  semester?: number
   requires: string[]
   lessonIds?: string[]
 }
@@ -22,16 +22,20 @@ const lines = ref<{ d: string; long: boolean }[]>([])
 const modules = computed(() =>
   (catalog.curriculum.degreeModules ?? []).filter((unit) => unit.fieldId === props.fieldId),
 )
+const track = computed(() => catalog.getTrack(props.fieldId))
+function levelName(semester?: number) {
+  return semester === undefined ? t('Available courses') : termName(!!track.value?.grades, semester)
+}
 const levels = computed(() => {
-  const track = catalog.getTrack(props.fieldId)
-  const terms = new Map<number, Node[]>()
+  const field = track.value
+  const studyPath = hasStudyPath(catalog, props.fieldId)
+  const terms = new Map<number | undefined, Node[]>()
   function add(item: Node) {
     if (!terms.has(item.semester)) terms.set(item.semester, [])
     terms.get(item.semester)!.push(item)
   }
-  if (track || modules.value.length) {
-
-    const ids = new Set([...(track?.courseIds ?? []), ...modules.value.flatMap((m) => m.requires)])
+  if (field || modules.value.length) {
+    const ids = new Set([...(field?.courseIds ?? []), ...modules.value.flatMap((m) => m.requires)])
     for (const id of ids) {
       const course = catalog.getCourse(id)
       if (!course) continue
@@ -47,7 +51,7 @@ const levels = computed(() => {
       add({
         id,
         title: course.title,
-        semester: track?.grades?.[id] ?? track?.semesters?.[id] ?? 1,
+        semester: field?.grades?.[id] ?? (studyPath ? field?.semesters?.[id] : undefined),
         requires: [...requires],
         lessonIds,
       })
@@ -55,9 +59,9 @@ const levels = computed(() => {
   }
   modules.value.forEach(add)
   return [...terms]
-    .sort(([a], [b]) => a - b)
+    .sort(([a], [b]) => (a ?? -1) - (b ?? -1))
     .map(([semester, nodes]) => ({
-      label: termName(!!catalog.getTrack(props.fieldId)?.grades, semester),
+      label: levelName(semester),
       nodes,
     }))
 })
@@ -71,7 +75,7 @@ const visible = computed<Level[]>(() => {
       label: t('Builds on'),
       nodes: nodes.value.filter((other) => item.requires.includes(other.id)),
     },
-    { label: termName(!!catalog.getTrack(props.fieldId)?.grades, item.semester), nodes: [item] },
+    { label: levelName(item.semester), nodes: [item] },
     {
       label: t('Used directly by'),
       nodes: nodes.value.filter((other) => other.requires.includes(item.id)),
@@ -401,7 +405,8 @@ h3 {
   padding: 12px 9px;
   font-size: 14px;
   box-shadow: 0 3px 0 #c6ded2;
-  overflow-wrap: anywhere;
+  hyphens: auto;
+  overflow-wrap: break-word;
   min-width: 0;
 }
 .row .planned {

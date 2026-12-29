@@ -135,12 +135,14 @@ const phrases = {
     lessons: 'AI writes and checks the lessons. More about this',
     read: 'Read the explanation first', hide: 'Hide the explanation',
     path: 'This is the app’s own study plan, not a university program. It leads to no degree.',
+    subject: 'These courses are for self-study. They are not a university program and do not lead to a degree.',
   },
   de: {
     label: 'KI', notice: 'Von KI geschrieben und geprüft. Fehler sind möglich.', more: 'Mehr dazu',
     lessons: 'KI schreibt und prüft die Lektionen. Mehr dazu',
     read: 'Erst die Erklärung lesen', hide: 'Erklärung ausblenden',
     path: 'Das ist ein eigener Lernplan der App, kein Hochschulstudium. Er führt zu keinem Abschluss.',
+    subject: 'Diese Kurse sind zum Selbstlernen gedacht. Sie sind kein Hochschulstudium und führen zu keinem Abschluss.',
   },
 }
 const textOf = async item => (await item.innerText()).replace(/\s+/g, ' ').trim()
@@ -209,7 +211,7 @@ async function checkSymbol(container, symbols, lesson) {
   }
 }
 
-async function checkGraph(page, size, symbols) {
+async function checkGraph(page, size, symbols, lang) {
   const find = sel => page.locator(sel)
   const selected = '.graph-node[aria-pressed=true]'
   const checkVisible = async () => {
@@ -293,6 +295,9 @@ async function checkGraph(page, size, symbols) {
   if (await groups.count() > 1) {
     await picker.selectOption(await groups.first().locator('option').first().getAttribute('value'))
     await find('.program-graph [data-node]').first().waitFor()
+    assert.equal(await groups.first().getAttribute('label'), lang === 'de' ? 'Themenbereiche' : 'Subject areas')
+    assert.deepEqual((await find('.program-graph .board h3').allTextContents()).map(s => s.trim()),
+      [lang === 'de' ? 'Verfügbare Kurse' : 'Available courses'])
   }
   const course = await groups.last().locator('option').last().getAttribute('value')
   await picker.selectOption(course)
@@ -324,8 +329,14 @@ async function checkCatalogue(page, lang) {
   await find('#program-tiles a').first().press('Enter')
   await find('#program-tiles a[aria-current=true]').waitFor()
   // Nobody may take a study path for a university program.
-  assert.equal(await textOf(find('.path-note')), phrases[lang].path)
+  assert.equal(await textOf(find('.path-note')), phrases[lang].subject)
   assert.doesNotMatch(await textOf(find('.program')), /\b(?:Bachelor|Master|Studiengang|Studiengänge)\b/)
+  // A subject filter in a plain catalogue is never evidence of a curriculum.
+  assert.equal(await textOf(find('#study-fields')), lang === 'de' ? 'Themenbereiche' : 'Subject areas')
+  assert.equal((await find('.program .term > .eyebrow').textContent()).trim(), lang === 'de' ? 'Verfügbare Kurse' : 'Available courses')
+  assert.equal(await find('.program .guide').count(), 0)
+  assert.ok(await find('#program-tiles [data-field]').evaluateAll(tiles =>
+    tiles.length > 0 && tiles.every(tile => tile.scrollWidth <= tile.clientWidth + 1)))
   await find('#program-tiles a[aria-current=true]').click()
   await find('#program-tiles a[aria-current=true]').waitFor({ state: 'detached' })
 }
@@ -767,7 +778,7 @@ async function check(browser, base, lang, width, height, entry) {
     }
     network.allowed.add(graphIndex)
     await menu('graph', 'main h1')
-    await checkGraph(page, size, art?.symbols)
+    await checkGraph(page, size, art?.symbols, lang)
     await menu('courses', 'input[type=search]')
     const other = lang === 'de' ? 'en' : 'de'
     await $(`.language-toggle [lang="${other}"]`).click()

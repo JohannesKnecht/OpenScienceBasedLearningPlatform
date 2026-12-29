@@ -7,6 +7,7 @@ const one: Record<string, Record<string, string>> = {
   },
   'First come {n} topics from “{title}”.': { n: 'First comes one topic from “{title}”.' },
   'Show all {n} study paths': { n: 'Show the study path' },
+  'Show all {n} subject areas': { n: 'Show the subject area' },
   'The next question comes in {n} days.': { n: 'The next question comes tomorrow.' },
   'The next question comes {n} days later.': { n: 'The next question comes one day later.' },
   'We also take {n} topics from “{title}” as known.': {
