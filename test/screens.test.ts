@@ -3,24 +3,24 @@ import assert from 'node:assert/strict'
 import { textWidth } from '../src/lib/labels.ts'
 import { explains, mixed, shuffled } from '../src/lib/screens.ts'
 
-const ids = Array.from({ length: 200 }, (_, i) => 'sample:check:' + i)
+const ids = Array.from({ length: 200 }, (_, i) => 'zq00:zq01:' + i)
 
 describe('Order of options', () => {
-  const options = ['right', 'near', 'far', 'other']
+  const options = ['zq02', 'zq03', 'zq04', 'zq05']
 
   it('keeps every option and does not always show the first one first', () => {
     const places = [0, 0, 0, 0]
     for (const id of ids) {
       const shown = mixed(id, options)
       assert.deepEqual([...shown].sort(), [...options].sort())
-      places[shown.indexOf('right')]!++
+      places[shown.indexOf('zq02')]!++
     }
-    assert.deepEqual(options, ['right', 'near', 'far', 'other'])
+    assert.deepEqual(options, ['zq02', 'zq03', 'zq04', 'zq05'])
     for (const count of places) assert.ok(count > 25 && count < 75, places.join(' '))
   })
 
   it('stays the same for one item after a reload and in the other language', () => {
-    const german = ['richtig', 'nah', 'fern', 'anders']
+    const german = ['vq02', 'vq03', 'vq04', 'vq05']
     for (const id of ids) {
       const order = mixed(id, options).map((option) => options.indexOf(option))
       assert.deepEqual(mixed(id, options).map((option) => options.indexOf(option)), order)
@@ -29,30 +29,30 @@ describe('Order of options', () => {
   })
 
   it('mixes them as the screens of a lesson mix their choices', () => {
-    const choices = options.map((option): [string, string] => [option, 'Because of this.'])
+    const choices = options.map((option): [string, string] => [option, 'zq06'])
     for (const id of ids)
       assert.deepEqual(mixed(id, options), shuffled(id, { choices }).map((i) => options[i]))
   })
 
   it('leaves short lists whole', () => {
-    assert.deepEqual(mixed('one', ['yes']), ['yes'])
-    assert.deepEqual(mixed('two', ['yes', 'no']).sort(), ['no', 'yes'])
+    assert.deepEqual(mixed('zq07', ['zq10']), ['zq10'])
+    assert.deepEqual(mixed('zq08', ['zq10', 'zq09']).sort(), ['zq09', 'zq10'])
   })
 })
 
 describe('Explanation before the first step', () => {
   const lesson = (...sections: string[][]) =>
     ({ sections: sections.map((body) => ({ body })) }) as unknown as Parameters<typeof explains>[0]
-  const tutorial = { insight: 'Go round once.' }
+  const tutorial = { insight: 'zq11' }
 
-  it('is offered for several paragraphs or a guided example', () => {
-    assert.equal(explains(lesson(['One.', 'Two.'])), true)
-    assert.equal(explains(lesson(['One.'], ['Two.'])), true)
-    assert.equal(explains({ ...lesson(['One.']), tutorial } as never), true)
+  it('returns true for multiple paragraphs or a tutorial', () => {
+    assert.equal(explains(lesson(['zq12', 'zq13'])), true)
+    assert.equal(explains(lesson(['zq12'], ['zq13'])), true)
+    assert.equal(explains({ ...lesson(['zq12']), tutorial } as never), true)
   })
 
-  it('is missing where the only paragraph is the sentence to keep', () => {
-    assert.equal(explains(lesson(['One.'])), false)
+  it('returns false for zero or one paragraph without a tutorial', () => {
+    assert.equal(explains(lesson(['zq12'])), false)
     assert.equal(explains(lesson([])), false)
     assert.equal(explains(lesson()), false)
   })

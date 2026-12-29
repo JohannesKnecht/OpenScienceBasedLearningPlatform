@@ -7,19 +7,19 @@ import { attempts, snapped } from '../src/lib/questions.ts'
 import type { Circuit, Question } from '../src/runtime/model.ts'
 
 type Data = Record<string, unknown>
-const check = { prompt: 'How many lamps are in the loop?', explanation: 'There is one.', answers: ['1'] }
-const words = (more: Data): Data => ({ text: ['A small loop.'], check, cards: [], ...more })
+const check = { prompt: 'zq01', explanation: 'zq02', answers: ['1'] }
+const words = (more: Data): Data => ({ text: ['zq03'], check, cards: [], ...more })
 function parses(lesson: Data) {
   try {
-    parseLesson(JSON.parse(JSON.stringify({ schemaVersion: 1, course: 'sample', id: 'loop', ...lesson })))
+    parseLesson(JSON.parse(JSON.stringify({ schemaVersion: 1, course: 'zq04', id: 'zq05', ...lesson })))
     return true
   } catch {
     return false
   }
 }
-const screen = (more: Data) => ({ text: 'Look at the picture.', ask: 'What now?', why: 'So it is.', ...more })
+const screen = (more: Data) => ({ text: 'zq06', ask: 'zq07', why: 'zq08', ...more })
 const asks = (figure: unknown, question: Data) => parses({ en: words({ screens: [screen({ figure, ...question })] }) })
-const choices = [['One', 'Right.'], ['Two', 'There is only one.']]
+const choices = [['zq09', 'zq10'], ['zq11', 'zq12']]
 const draws = (figure: unknown) => asks(figure, { choices })
 
 /** One test for each valid and each invalid input, so that a failure names the rule. */
@@ -30,8 +30,7 @@ function rules(accepts: (input: never) => boolean, valid: Data, invalid: Data) {
     it(`refuses ${name}`, () => assert.equal(accepts(input as never), false))
 }
 
-// A battery on the left, a switch at the top and a lamp on the right.
-const battery = ['battery', 'Battery', [0, 0], [0, 1], 9]
+const battery = ['battery', 'Zq13', [0, 0], [0, 1], 9]
 const lamp = ['lamp', 'A', [1, 1], [1, 0]]
 const back = [[1, 0], [0, 0]]
 const loop = { kind: 'circuit', parts: [battery, ['switch', 'S', [0, 1], [1, 1]], lamp], wires: [back] }
@@ -39,14 +38,14 @@ const dimmer = {
   ...loop, parts: [battery, ['resistor', 'R', [0, 1], [1, 1], 10], lamp], slider: ['R', 0, 50, 5],
 }
 const gap = {
-  ...loop, parts: [battery, ['gap', 'Gap', [0, 1], [1, 1]], lamp],
-  swap: ['Gap', [['Cork', 'insulator'], ['Key', 'conductor']]],
+  ...loop, parts: [battery, ['gap', 'Zq14', [0, 1], [1, 1]], lamp],
+  swap: ['Zq14', [['Zq15', 'insulator'], ['Zq16', 'conductor']]],
 }
 const spots = [[[0, 1], 'P'], [[1, 1], 'Q'], [[1, 0], 'N']]
-const meter = { ...dimmer, slider: undefined, points: spots, probe: ['Meter', 'P', 'P'] }
+const meter = { ...dimmer, slider: undefined, points: spots, probe: ['Zq17', 'P', 'P'] }
 const slow = { ...loop, parts: [battery, ['resistor', 'R', [0, 1], [1, 1], 10], ['capacitor', 'C', [1, 1], [1, 0]]] }
 
-describe('A circuit in a lesson', () => {
+describe('Circuit schema', () => {
   const part = (...row: unknown[]) => ({ ...loop, parts: [battery, ['switch', 'S', [0, 1], [1, 1]], row] })
   const size = (kind: string, value: unknown) => part(kind, 'A', [1, 1], [1, 0], value)
   const wire = (...places: number[][]) => ({ ...loop, wires: [back, places] })
@@ -61,17 +60,17 @@ describe('A circuit in a lesson', () => {
   const ends = Array.from({ length: 15 }, (_, i) => [[i % 5, Math.floor(i / 5)], `P${i}`])
   const zigzag = (count: number) => Array.from({ length: count }, (_, i) => [1 + i % 2, 0])
   rules(draws, {
-    'a loop with a battery, a switch and a lamp': loop,
+    'a valid three-part circuit': loop,
     'a closed switch, a marked part and values': { ...loop, closed: ['S'], mark: ['A', 'S'], show: ['values', 'volts'] },
     'a battery without a name': { ...loop, parts: [['battery', '', [0, 0], [0, 1]], ...loop.parts.slice(1)] },
     'sizes with a prefix and the right unit': size('lamp', '4.7 kΩ'),
     'a resistor without resistance': size('resistor', 0),
-    'a source that swings': { ...loop, parts: [['swing', 'Source', [0, 0], [0, 1], '2 Hz'], ...loop.parts.slice(1)] },
-    'a meter that shows thousandths': size('ammeter', 'mA'),
+    'a swing with an explicit size': { ...loop, parts: [['swing', 'Zq18', [0, 0], [0, 1], '2 Hz'], ...loop.parts.slice(1)] },
+    'an ammeter with a display unit': size('ammeter', 'mA'),
     'a slider that starts in between': { ...dimmer, slider: ['R', 0, 50, 5, 25] },
-    'two things for one gap': gap,
-    'a meter with two tips': meter,
-    'a strip of a capacitor that fills': { ...slow, trace: [['C', 'volts', 'Filling']], span: 20, charged: [['C', 0]] },
+    'two swap options': gap,
+    'a two-tip probe': meter,
+    'a trace with an initial charge': { ...slow, trace: [['C', 'volts', 'zq19']], span: 20, charged: [['C', 0]] },
     'hidden values': { ...loop, secret: true },
     'the full grid': { ...loop, wires: [back, [[1, 1], [4, 1], [4, 3]]] },
     'twelve parts': chain(12),
@@ -79,8 +78,8 @@ describe('A circuit in a lesson', () => {
     'wires with forty places': { ...loop, wires: [back, zigzag(19), zigzag(19)] },
     'five switches': chain(5, 'switch'),
   }, {
-    'an unknown part': part('bulb', 'A', [1, 1], [1, 0]),
-    'an unknown field': { ...loop, colour: 'red' },
+    'an unknown part': part('zq20', 'A', [1, 1], [1, 0]),
+    'an unknown field': { ...loop, zq21: 'zq22' },
     'a lamp without a name': part('lamp', '', [1, 1], [1, 0]),
     'two parts with one name': part('lamp', 'S', [1, 1], [1, 0]),
     'a point with the name of a part': { ...loop, points: [[[0, 0], 'A']] },
@@ -110,7 +109,7 @@ describe('A circuit in a lesson', () => {
     'a closed lamp': { ...loop, closed: ['A'] },
     'a switch that is closed twice': { ...loop, closed: ['S', 'S'] },
     'an unknown marked part': { ...loop, mark: ['T'] },
-    'an unknown view': { ...loop, show: ['colours'] },
+    'an unknown view': { ...loop, show: ['zq23'] },
     'thirteen parts': chain(13),
     'thirteen points': { ...chain(12), points: ends.slice(0, 13) },
     'wires with more than forty places': { ...loop, wires: [back, zigzag(20), zigzag(19)] },
@@ -124,34 +123,33 @@ describe('A circuit in a lesson', () => {
     'a slider with a single step': { ...dimmer, slider: ['R', 5, 10, 5] },
     'a slider with 101 steps': { ...dimmer, slider: ['R', 0, 101, 1] },
     'a slider with endless steps': { ...dimmer, slider: ['R', 0, 50, 0] },
-    'a slider that takes all resistance from a lamp': { ...dimmer, slider: ['A', 0, 50, 5] },
-    'a single thing for a gap': { ...gap, swap: ['Gap', [['Key', 'conductor']]] },
-    'six things for a gap': { ...gap, swap: ['Gap', [...'abcdef'].map((name) => [name, 'conductor'])] },
-    'two things with one name': { ...gap, swap: ['Gap', [['Key', 'conductor'], ['Key', 'insulator']]] },
-    'a battery for a gap': { ...gap, swap: ['Gap', [['Key', 'conductor'], ['Cell', 'battery']]] },
-    'things for an unknown gap': { ...gap, swap: ['Hole', gap.swap[1]] },
-    'a tip at an unknown point': { ...meter, probe: ['Meter', 'P', 'T'] },
-    'a meter without points': { ...meter, points: undefined },
-    'a meter with the name of a point': { ...meter, probe: ['P', 'P', 'Q'] },
-    'a slider and things for a gap at once': { ...gap, slider: ['A', 5, 50, 5] },
-    'a charged lamp': { ...loop, charged: [['A', 5]] },
-    'two charges for one capacitor': { ...slow, charged: [['C', 5], ['C', 0]] },
-    'a strip where nothing changes with time': { ...loop, trace: [['A', 'amps']] },
-    'a strip of an unknown part': { ...slow, trace: [['T', 'amps']] },
-    'three strips': { ...slow, trace: [['C', 'amps'], ['C', 'volts'], ['R', 'volts']] },
-    'a strip over a moment': { ...slow, span: 1 },
-    'a strip over an hour': { ...slow, span: 3600 },
-    'a long strip with a diode, which needs smaller steps': {
+    'a slider range that allows zero lamp resistance': { ...dimmer, slider: ['A', 0, 50, 5] },
+    'one swap option': { ...gap, swap: ['Zq14', [['Zq16', 'conductor']]] },
+    'six swap options': { ...gap, swap: ['Zq14', [...'abcdef'].map((name) => [name, 'conductor'])] },
+    'duplicate swap option names': { ...gap, swap: ['Zq14', [['Zq16', 'conductor'], ['Zq16', 'insulator']]] },
+    'a source as a swap option': { ...gap, swap: ['Zq14', [['Zq16', 'conductor'], ['Zq24', 'battery']]] },
+    'a swap with an unknown target': { ...gap, swap: ['Zq25', gap.swap[1]] },
+    'a probe tip with an unknown point': { ...meter, probe: ['Zq17', 'P', 'T'] },
+    'a probe with no points': { ...meter, points: undefined },
+    'a probe name that duplicates a point': { ...meter, probe: ['P', 'P', 'Q'] },
+    'both a slider and a swap': { ...gap, slider: ['A', 5, 50, 5] },
+    'an initial charge for a part that cannot store it': { ...loop, charged: [['A', 5]] },
+    'duplicate initial charges': { ...slow, charged: [['C', 5], ['C', 0]] },
+    'a trace on a static circuit': { ...loop, trace: [['A', 'amps']] },
+    'a trace for an unknown part': { ...slow, trace: [['T', 'amps']] },
+    'three traces': { ...slow, trace: [['C', 'amps'], ['C', 'volts'], ['R', 'volts']] },
+    'a span shorter than the schema minimum': { ...slow, span: 1 },
+    'a span above the maximum': { ...slow, span: 3600 },
+    'a span above the limit for a diode': {
       ...slow, parts: [battery, ['diode', 'D', [0, 1], [1, 1]], slow.parts[2]], span: 30,
     },
   })
 })
 
-describe('A task to change a circuit', () => {
+describe('Circuit goal validation', () => {
   const change = ({ figure, make }: { figure: unknown; make: unknown }) => asks(figure, { make })
   const bright = { ...dimmer, slider: ['R', 0, 50, 5, 50] }
-  // Five lamps in one loop.
-  const corners = [[1, 1], [2, 1], [3, 1], [3, 0], [2, 0], [1, 0]]
+    const corners = [[1, 1], [2, 1], [3, 1], [3, 0], [2, 0], [1, 0]]
   const row = {
     ...loop, parts: [...loop.parts.slice(0, 2), ...corners.slice(1).map((end, i) => ['lamp', `L${i}`, corners[i], end])],
   }
@@ -166,51 +164,51 @@ describe('A task to change a circuit', () => {
     })],
   })
   rules(change, {
-    'a lamp that has to shine': { figure: loop, make: { A: 'on' } },
-    'a lamp that has to go out': { figure: { ...loop, closed: ['S'] }, make: { A: 'off' } },
-    'a brightness by the slider': { figure: bright, make: { A: 'bright' } },
-    'a value of the slider itself': { figure: bright, make: { R: [20, 30] } },
-    'a thing that has to be found': { figure: gap, make: { A: 'on' } },
-    'volts between two points': { figure: meter, make: { Meter: [4, 5] } },
-    'a slider while time runs': { figure: { ...slow, slider: ['R', 10, 50, 10] }, make: { R: 40 } },
-    'four goals at once': { figure: row, make: shine(4) },
-    'a lamp that has to be as bright as another one': { figure: row, make: { L0: 'L1' } },
+    'a reachable on state': { figure: loop, make: { A: 'on' } },
+    'a reachable off state': { figure: { ...loop, closed: ['S'] }, make: { A: 'off' } },
+    'a reachable bright state': { figure: bright, make: { A: 'bright' } },
+    'a slider target range': { figure: bright, make: { R: [20, 30] } },
+    'a reachable goal with swap options': { figure: gap, make: { A: 'on' } },
+    'a probe target range': { figure: meter, make: { Zq17: [4, 5] } },
+    'a slider target on a time-varying circuit': { figure: { ...slow, slider: ['R', 10, 50, 10] }, make: { R: 40 } },
+    'four goals': { figure: row, make: shine(4) },
+    'a goal that references another part': { figure: row, make: { L0: 'L1' } },
   }, {
-    'an unknown name': { figure: loop, make: { T: 'on' } },
-    'an unknown state': { figure: loop, make: { A: 'warm' } },
-    'a battery that shines': { figure: loop, make: { Battery: 'on' } },
-    'a number for a lamp': { figure: bright, make: { A: 20 } },
-    'a lamp that is as bright as nothing': { figure: loop, make: { A: 'T' } },
-    'five goals at once': { figure: row, make: shine(5) },
-    'limits in the wrong order': { figure: bright, make: { R: [30, 20] } },
-    'a goal that holds from the start': { figure: loop, make: { A: 'off' } },
-    'a goal that nothing reaches': { figure: loop, make: { A: 'broken' } },
-    'a circuit without anything to change': { figure: { ...loop, parts: [battery, lamp], wires: [back, [[0, 1], [1, 1]]] }, make: { A: 'off' } },
-    'no goal at all': { figure: loop, make: {} },
-    'hidden values': { figure: { ...loop, secret: true }, make: { A: 'on' } },
-    'a lamp that has to shine while time runs': {
+    'an unknown goal target': { figure: loop, make: { T: 'on' } },
+    'an unknown target state': { figure: loop, make: { A: 'zq26' } },
+    'a state goal on an unsupported part kind': { figure: loop, make: { Zq13: 'on' } },
+    'a numeric goal on a lamp': { figure: bright, make: { A: 20 } },
+    'a goal that references a missing part': { figure: loop, make: { A: 'T' } },
+    'five goals': { figure: row, make: shine(5) },
+    'a descending target range': { figure: bright, make: { R: [30, 20] } },
+    'a goal already met at the initial setting': { figure: loop, make: { A: 'off' } },
+    'an unreachable goal': { figure: loop, make: { A: 'broken' } },
+    'a goal with no adjustable settings': { figure: { ...loop, parts: [battery, lamp], wires: [back, [[0, 1], [1, 1]]] }, make: { A: 'off' } },
+    'an empty goal object': { figure: loop, make: {} },
+    'a goal with hidden values': { figure: { ...loop, secret: true }, make: { A: 'on' } },
+    'a part state goal on a time-varying circuit': {
       figure: { ...loop, parts: [...loop.parts, ['capacitor', 'C', [1, 1], [2, 1]]], wires: [back, [[2, 1], [2, 0], [1, 0]]] },
       make: { A: 'on' },
     },
-    'more settings than a slow phone can search': { figure: large(5), make: { R: 50 } },
-    'another kind of picture': { figure: { kind: 'lines', lines: ['One'] }, make: { One: 'on' } },
+    'a state space above the per-question budget': { figure: large(5), make: { R: 50 } },
+    'an unsupported figure kind': { figure: { kind: 'lines', lines: ['zq09'] }, make: { zq09: 'on' } },
   })
 
-  it('refuses the largest circuit only because of its task', () => assert.equal(draws(large(5)), true))
+  it('accepts a circuit over the goal budget when it has no goal', () => assert.equal(draws(large(5)), true))
 
-  it('limits the work for all tasks of a lesson together', () => {
+  it('enforces the aggregate goal search budget', () => {
     const figure = large(3) as unknown as Circuit
     const one = effort(figure)
-    assert.ok(one > MOST_EFFORT / 2 && one <= MOST_EFFORT, `the sample is large, but allowed: ${one}`)
+    assert.ok(one > MOST_EFFORT / 2 && one <= MOST_EFFORT, `expected effort within the per-question budget: ${one}`)
     const lesson = (count: number) =>
       parses({ en: words({ screens: Array.from({ length: count }, () => screen({ figure, make: { R: 50 } })) }) })
     assert.equal(lesson(Math.floor((4 * MOST_EFFORT) / one)), true)
     assert.equal(lesson(Math.floor((4 * MOST_EFFORT) / one) + 1), false)
   })
 
-  it('checks the second language and every other place of a question too', () => {
+  it('validates goals in both translations, checks and reviews', () => {
     const [good, bad] = ['on', 'off'].map((state) => ({ figure: loop, make: { A: state } }))
-    const test = { prompt: 'Let the lamp shine.', explanation: 'The loop has to be closed.' }
+    const test = { prompt: 'zq32', explanation: 'zq33' }
     const en = words({ screens: [screen(good!)] })
     assert.equal(parses({ en, de: en }), true)
     assert.equal(parses({ en, de: words({ screens: [screen(bad!)] }) }), false)
@@ -221,13 +219,13 @@ describe('A task to change a circuit', () => {
   })
 })
 
-describe('A picture that changes after the answer', () => {
-  const bars = { kind: 'bars', bars: [['Red', 2], ['Blue', 3]] }
+describe('Figure overrides after an answer', () => {
+  const bars = { kind: 'bars', bars: [['Zq34', 2], ['Zq35', 3]] }
   const line = { kind: 'line', from: 0, to: 10 }
-  const curve = { kind: 'plot', x: ['x', 0, 10], y: ['y', 0, 10], curves: [['a*x', 'line']], slider: ['a', 0, 2, 0.5] }
+  const curve = { kind: 'plot', x: ['x', 0, 10], y: ['y', 0, 10], curves: [['a*x', 'zq37']], slider: ['a', 0, 2, 0.5] }
   rules(draws, {
-    'another marked bar': { ...bars, after: { mark: ['Red'] } },
-    'a point on the line': { ...line, after: { points: [[4, 'here']] } },
+    'another marked bar': { ...bars, after: { mark: ['Zq34'] } },
+    'a point on the line': { ...line, after: { points: [[4, 'zq36']] } },
     'a closed switch': { ...loop, after: { closed: ['S'], show: ['values'] } },
     'values that were hidden': { ...loop, secret: true, after: { show: ['values'] } },
     'a new slider': { ...dimmer, slider: undefined, after: { slider: ['R', 0, 50, 5] } },
@@ -235,34 +233,34 @@ describe('A picture that changes after the answer', () => {
   }, {
     'nothing that changes': { ...bars, after: {} },
     'the same picture again': { ...bars, after: { bars: bars.bars } },
-    'another kind of picture': { ...bars, after: { kind: 'lines', lines: ['One'] } },
-    'a change after the change': { ...bars, after: { mark: ['Red'], after: { mark: ['Blue'] } } },
+    'a change to another figure kind': { ...bars, after: { kind: 'lines', lines: ['zq09'] } },
+    'a change after the change': { ...bars, after: { mark: ['Zq34'], after: { mark: ['Zq35'] } } },
     'values that hide afterwards': { ...loop, after: { secret: true } },
-    'an unknown field': { ...bars, after: { colour: 'red' } },
+    'an unknown field': { ...bars, after: { zq21: 'zq22' } },
     'a picture that breaks its own rules': { ...line, after: { to: -5 } },
     'a circuit that breaks its own rules': { ...loop, after: { closed: ['T'] } },
-    'a point that a tip may touch and that disappears': { ...meter, after: { points: spots.slice(0, 2) } },
-    'fewer things for a gap': { ...gap, swap: ['Gap', [...gap.swap[1], ['Coin', 'conductor']]], after: { swap: gap.swap } },
+    'a change that removes a probe point': { ...meter, after: { points: spots.slice(0, 2) } },
+    'a change that removes a swap option': { ...gap, swap: ['Zq14', [...gap.swap[1], ['Zq38', 'conductor']]], after: { swap: gap.swap } },
     'another range of a slider': { ...dimmer, after: { slider: ['R', 0, 100, 10] } },
     'another range of a slider on a curve': { ...curve, after: { slider: ['a', 0, 4, 0.5] } },
-    'a list instead of fields': { ...bars, after: ['Red'] },
+    'a list instead of fields': { ...bars, after: ['Zq34'] },
   })
 
-  it('needs a question, because nothing else ends the wait', () => {
-    const shown = (figure: unknown) => parses({ en: words({ screens: [{ text: 'Look.', figure }] }) })
+  it('rejects an override or hidden values on a screen without a question', () => {
+    const shown = (figure: unknown) => parses({ en: words({ screens: [{ text: 'zq39', figure }] }) })
     assert.equal(shown(bars), true)
-    assert.equal(shown({ ...bars, after: { mark: ['Red'] } }), false)
+    assert.equal(shown({ ...bars, after: { mark: ['Zq34'] } }), false)
     assert.equal(shown({ ...loop, secret: true }), false)
   })
 
   it('works on a card too', () => {
-    const card = (figure: unknown) => parses({ en: words({ cards: [['Which bar is lower?', 'Red', ['Blue'], figure]] }) })
-    assert.equal(card({ ...bars, after: { mark: ['Red'] } }), true)
-    assert.equal(card({ ...bars, after: { mark: 'Red' } }), false)
+    const card = (figure: unknown) => parses({ en: words({ cards: [['zq40', 'Zq34', ['Zq35'], figure]] }) })
+    assert.equal(card({ ...bars, after: { mark: ['Zq34'] } }), true)
+    assert.equal(card({ ...bars, after: { mark: 'Zq34' } }), false)
   })
 })
 
-describe('A mark that the learner puts in its place', () => {
+describe('Placement validation', () => {
   const line = { kind: 'line', from: 0, to: 10 }
   const plane = { kind: 'plot', x: ['x', 0, 10], y: ['y', -5, 5], points: [[2, 2, 'A']] }
   const puts = ({ figure = line, ...place }: { figure?: unknown }) => asks(figure, { place })
@@ -271,8 +269,8 @@ describe('A mark that the learner puts in its place', () => {
     'a place on a line with some room': { at: 4, snap: 0.5, near: 0.5 },
     'a place on a plane': { figure: plane, at: [4, -1], snap: [1, 0.5], near: [0, 0.5] },
     'one step for both axes': { figure: plane, at: [4, -1], snap: 1 },
-    'a number that a computer rounds': { figure: { kind: 'line', from: 0, to: 1 }, at: 0.3, snap: 0.1 },
-    'a picture that shows the place afterwards': { figure: { ...line, after: { points: [[4, 'here']] } }, at: 4, snap: 1 },
+    'a target on a fractional step boundary': { figure: { kind: 'line', from: 0, to: 1 }, at: 0.3, snap: 0.1 },
+    'a picture that shows the place afterwards': { figure: { ...line, after: { points: [[4, 'zq36']] } }, at: 4, snap: 1 },
   }, {
     'a place beyond the end': { at: 11, snap: 1 },
     'a place between two steps': { at: 4.5, snap: 1 },
@@ -287,11 +285,11 @@ describe('A mark that the learner puts in its place', () => {
     'two numbers on a line': { at: [4, 2], snap: 1 },
     'one number on a plane': { figure: plane, at: 4, snap: 1 },
     'three numbers': { figure: plane, at: [4, 1, 1], snap: 1 },
-    'a place that a point gives away': { figure: plane, at: [2, 2], snap: 1 },
-    'a plane with a slider': { figure: { ...plane, curves: [['a*x', 'line']], slider: ['a', 0, 2, 0.5] }, at: [4, 1], snap: 1 },
+    'a target that coincides with a listed point': { figure: plane, at: [2, 2], snap: 1 },
+    'a plane with a slider': { figure: { ...plane, curves: [['a*x', 'zq37']], slider: ['a', 0, 2, 0.5] }, at: [4, 1], snap: 1 },
     'a line that changes its ends afterwards': { figure: { ...line, after: { to: 20 } }, at: 4, snap: 1 },
-    'another kind of picture': { figure: { kind: 'bars', bars: [['Red', 2]] }, at: 2, snap: 1 },
-    'an unknown field': { at: 4, snap: 1, hint: 'right' },
+    'an unsupported figure kind': { figure: { kind: 'bars', bars: [['Zq34', 2]] }, at: 2, snap: 1 },
+    'an unknown field': { at: 4, snap: 1, zq41: 'zq42' },
   })
 
   it('keeps the mark on its steps and within the axis', () => {
@@ -300,8 +298,8 @@ describe('A mark that the learner puts in its place', () => {
   })
 })
 
-describe('A slider that has to reach a value', () => {
-  const curve = { kind: 'plot', x: ['x', 0, 10], y: ['y', 0, 20], curves: [['a*x', 'line']], slider: ['a', 0, 2, 0.5] }
+describe('Plot slider goal validation', () => {
+  const curve = { kind: 'plot', x: ['x', 0, 10], y: ['y', 0, 20], curves: [['a*x', 'zq37']], slider: ['a', 0, 2, 0.5] }
   const slides = ({ figure = curve, make }: { figure?: unknown; make: unknown }) => asks(figure, { make })
   rules(slides, {
     'a value': { make: { a: 1.5 } },
@@ -316,55 +314,55 @@ describe('A slider that has to reach a value', () => {
     'a range in the wrong order': { make: { a: [1.5, 1] } },
     'a value beyond the end': { make: { a: 2.5 } },
     'a value where the slider starts': { make: { a: 0 } },
-    'a picture without a slider': { figure: { ...curve, curves: [['x', 'line']], slider: undefined }, make: { a: 1 } },
+    'a picture without a slider': { figure: { ...curve, curves: [['x', 'zq37']], slider: undefined }, make: { a: 1 } },
   })
 })
 
-describe('Switches with a rule', () => {
+describe('Switch expression and output validation', () => {
   const boxes = [['A', 1], ['B', 1]]
   const both = { kind: 'switches', boxes, rule: 'a*b' }
   const sets = ({ goal = 1, ...figure }: { goal?: number }) => asks(figure, { switch: goal })
   rules(sets, {
-    'a rule with two boxes': both,
-    'names for all results': { ...both, levels: ['off', 'on'] },
-    'the usual signs of a calculation': { ...both, rule: '(a + b) − a × b' },
-    'boxes without a rule, as before': { kind: 'switches', boxes: [['A', 1], ['B', 2]], goal: 3 },
+    'an expression with two operands': both,
+    'a label for each output value': { ...both, levels: ['off', 'on'] },
+    'Unicode operators and parentheses': { ...both, rule: '(a + b) − a × b' },
+    'omitted rule expression': { kind: 'switches', boxes: [['A', 1], ['B', 2]], goal: 3 },
   }, {
-    'a rule that is no calculation': { ...both, rule: 'a*(' },
-    'a rule with foreign words': { ...both, rule: 'alert(a)' },
-    'a letter without a box': { ...both, rule: 'a*c' },
-    'a result without end': { ...both, rule: '1/a' },
-    'a result without a name': { ...both, rule: 'a+b', levels: ['off', 'on'] },
-    'more boxes than letters': { ...both, boxes: [...'ABCDE'].map((name) => [name, 1]) },
-    'a goal that nothing reaches': { ...both, goal: 2 },
-    'a goal that holds from the start': { ...both, goal: 0 },
+    'a malformed expression': { ...both, rule: 'a*(' },
+    'an unsupported function call': { ...both, rule: 'alert(a)' },
+    'an unbound variable': { ...both, rule: 'a*c' },
+    'a non-finite result': { ...both, rule: '1/a' },
+    'a missing output label': { ...both, rule: 'a+b', levels: ['off', 'on'] },
+    'too many boxes for the available variables': { ...both, boxes: [...'ABCDE'].map((name) => [name, 1]) },
+    'an unreachable output': { ...both, goal: 2 },
+    'an output already met at the initial state': { ...both, goal: 0 },
   })
 })
 
-describe('Names to choose from', () => {
+describe('Tap and fill option validation', () => {
   const taps = (question: Data) => asks(meter, question)
-  const fill = { head: ['Part', 'State'], rows: [['Lamp', ['on']], ['Switch', ['open', 'off']]] }
+  const fill = { head: ['zq43', 'zq44'], rows: [['zq45', ['zq28']], ['zq46', ['zq30', 'zq29']]] }
   rules(taps, {
-    'a part of a circuit': { tap: 'A' },
-    'a point of a circuit': { tap: ['P', 'Q'] },
-    'fewer parts to choose from': { tap: 'A', from: ['A', 'R'] },
-    'tiles for a table': { fill, from: ['on', 'off', 'closed'] },
+    'a part name as a target': { tap: 'A' },
+    'a pair of point names as a target': { tap: ['P', 'Q'] },
+    'a subset of parts as options': { tap: 'A', from: ['A', 'R'] },
+    'options covering every fill cell': { fill, from: ['zq28', 'zq29', 'zq31'] },
   }, {
-    'an unknown part': { tap: 'T' },
-    'an unknown name to choose from': { tap: 'A', from: ['A', 'T'] },
-    'a choice without the right part': { tap: 'A', from: ['R', 'Battery'] },
-    'a choice of right parts only': { tap: ['A', 'R'], from: ['A', 'R'] },
-    'a name twice': { tap: 'A', from: ['A', 'R', 'R'] },
-    'a box without a right tile': { fill, from: ['on', 'closed'] },
-    'tiles for a typed answer': { answers: ['1'], from: ['1', '2'] },
+    'an unknown target name': { tap: 'T' },
+    'an unknown option name': { tap: 'A', from: ['A', 'T'] },
+    'options missing the target': { tap: 'A', from: ['R', 'Zq13'] },
+    'options containing only targets': { tap: ['A', 'R'], from: ['A', 'R'] },
+    'duplicate options': { tap: 'A', from: ['A', 'R', 'R'] },
+    'options missing a valid fill value': { fill, from: ['zq28', 'zq31'] },
+    'options on a typed answer': { answers: ['1'], from: ['1', '2'] },
   })
 })
 
-describe('The way to a goal', () => {
-  it('moves only the tips of the meter that have to move', () => {
+describe('Circuit goal search and attempt counting', () => {
+  it('changes exactly one probe tip for the reachable goal', () => {
     const figure = meter as unknown as Circuit
-    const way = wayTo(figure, { Meter: [4, 5] })
-    assert.ok(way && made(figure, { Meter: [4, 5] }, way))
+    const way = wayTo(figure, { Zq17: [4, 5] })
+    assert.ok(way && made(figure, { Zq17: [4, 5] }, way))
     assert.equal(way.tips?.filter((name) => name !== 'P').length, 1)
   })
 
@@ -374,7 +372,7 @@ describe('The way to a goal', () => {
     const slide = (...values: number[]) => count(...values.map((slider) => ({ slider })))
     assert.deepEqual(slide(15, 20, 25, 30), [1, 1, 1, 1])
     assert.deepEqual(slide(15, 10, 5, 10), [1, 2, 2, 3])
-    // A switch does not move the slider. So each tap counts.
+    // Discrete changes and the first slider value each increment the count.
     assert.deepEqual(count({ closed: ['S'] }, { closed: [] }, { slider: 15 }, { slider: 20 }), [1, 2, 3, 3])
   })
 })
