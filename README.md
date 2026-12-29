@@ -13,6 +13,8 @@ OSBLP is a free, independent learning project for people who want to start from 
 - **Spaced repetition** — Practice returns on later days. Your results influence the next interval. Time between attempts can help a memory last.
 - **Interleaving** — When several topics are due, cards can alternate. Switching between similar tasks can help you notice which approach fits. The app currently groups cards by review schedule.
 
+General principles for writing concise, context-first recall cards: [Flashcard Creation](https://github.com/JohannesKnecht/flashcard_creation). This is a separate design reference for flashcards, not an evaluation of OSBLP's learning outcomes.
+
 [Explore the methods and practical tips](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/?language=en#/how)
 
 Learning research informs these choices. Outcomes vary with the learner and the task. The effectiveness of OSBLP itself has yet to be tested in a study with learners.
