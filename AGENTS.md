@@ -1,5 +1,7 @@
 # OSBLP engineering
 
+[Flashcard Creation](https://github.com/JohannesKnecht/flashcard_creation) is the definitive guide for how to formulate flashcards. Read and follow it before creating, revising or reviewing recall cards. The guide governs flashcard formulation; project-specific requirements for factual accuracy, prerequisites, learning activities, review and release still apply. Course authoring remains in the content project; this is not a license to add course material to the frontend.
+
 ## **EVERY CHANGE MUST BE LEGALLY CLEARED BEFORE THE FIRST PUBLIC PUSH**
 
 **Stop if rights, notices, consent, data protection or claims remain unresolved. A public branch, commit, log or pull request can already disclose a file. Resolve doubts privately with the owner and seek qualified advice when needed.**
