@@ -17,7 +17,7 @@ OSBLP is a free, independent learning project for people who want to start from 
 
 Learning research informs these choices. Outcomes vary with the learner and the task. The effectiveness of OSBLP itself has yet to be tested in a study with learners.
 
-## Learning design guides
+## Definitive learning-methodology references
 
 - [Learn Factory](https://github.com/JohannesKnecht/learn_factory): lessons and courses.
 - [Prerequisite Check](https://github.com/JohannesKnecht/prerequisite_check): discovering and verifying graph dependencies.
@@ -25,6 +25,8 @@ Learning research informs these choices. Outcomes vary with the learner and the 
 - [Flashcard Creation](https://github.com/JohannesKnecht/flashcard_creation): definitive flashcard formulation guide.
 
 [Proposed learning progression policy](docs/learning-progression.md)
+
+These guides are definitive. Methodology changes require explicit owner approval before updating the relevant public guide.
 
 ## A few minutes at a time
 

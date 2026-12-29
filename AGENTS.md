@@ -1,15 +1,16 @@
 # OSBLP engineering
 
-## Learning design guides
+## Definitive learning-methodology references
 
-- [Learn Factory](https://github.com/JohannesKnecht/learn_factory): lessons and courses.
-- [Prerequisite Check](https://github.com/JohannesKnecht/prerequisite_check): discovering and verifying graph dependencies.
-- [Knowledge Graph](https://github.com/JohannesKnecht/knowledge_graph): knowledge structure and learning paths.
-- [Flashcard Creation](https://github.com/JohannesKnecht/flashcard_creation): definitive flashcard formulation guide.
+- [Learn Factory](https://github.com/JohannesKnecht/learn_factory): lesson and course design, practice and retention.
+- [Prerequisite Check](https://github.com/JohannesKnecht/prerequisite_check): discover and verify graph dependencies.
+- [Knowledge Graph](https://github.com/JohannesKnecht/knowledge_graph): graph structure and presentation.
+- [Flashcard Creation](https://github.com/JohannesKnecht/flashcard_creation): atomic recall and card formulation.
+- [OSBLP](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform): learner progression and application behavior.
 
-Individual learner readiness and mastery thresholds belong to OSBLP, not to the graph-authoring guides. See the [proposed learning progression policy](docs/learning-progression.md) before changing progression behavior.
+These are the definitive instructions for applicable learning methodology. Follow the relevant guides before creating, revising or reviewing learning material or behavior. Do not invent a conflicting local method or maintain a separate version of these rules. If a methodological change is needed, propose it to the owner, obtain explicit approval before editing the relevant public guide, then update the guide first and apply the approved change here. Technical, factual, privacy, rights and release requirements remain in force. A conflict with an existing format or implementation must be raised rather than silently overriding the guide or weakening a check.
 
-Read and follow the relevant guides before changing learning behavior or reviewing learning material. Project-specific requirements for factual accuracy, prerequisites, learning activities, review and release still apply. Course authoring remains outside the frontend.
+Individual learner readiness and mastery thresholds belong to OSBLP; see [proposed learning progression](docs/learning-progression.md). Course authoring remains outside the frontend.
 
 ## **EVERY CHANGE MUST BE LEGALLY CLEARED BEFORE THE FIRST PUBLIC PUSH**
 
