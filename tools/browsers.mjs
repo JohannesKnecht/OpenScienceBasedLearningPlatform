@@ -420,7 +420,30 @@ async function checkSteady(page, courses, network) {
   network.allowed.add(plan)
   network.allowed.add(preview)
   await page.goto(new URL('#/courses/' + course.id, page.url()).href)
-  await page.locator('[id="topic-' + course.lessons.at(-1).id + '"]').waitFor()
+  const published = course.lessons.filter(row => !row.locked)
+  await page.locator('[id="topic-' + published.at(-1).id + '"]').waitFor()
+
+  const parents = new Map(courses.flatMap(item => item.lessons.map(row => [row.id, row.requires])))
+  const depths = new Map()
+  // Measure graph distance from the catalogue independently of the rendered order.
+  for (const row of published) {
+    const stack = [row.id]
+    while (stack.length) {
+      const id = stack.at(-1)
+      const prerequisites = parents.get(id)
+      const pending = prerequisites.find(parent => !depths.has(parent))
+      if (pending) {
+        stack.push(pending)
+      } else {
+        depths.set(id, Math.max(0, ...prerequisites.map(parent => depths.get(parent) + 1)))
+        stack.pop()
+      }
+    }
+  }
+  const ordered = published.toSorted((a, b) => depths.get(a.id) - depths.get(b.id))
+  const topics = await page.locator('.reader .topic').evaluateAll(rows => rows.map(row => row.id))
+  assert.ok(topics.length === ordered.length && ordered.every((row, i) => topics[i] === 'topic-' + row.id),
+    'The lesson list must follow the graph depth and preserve ties')
   const { before, after } = await page.evaluate(async () => {
     const rows = [...document.querySelectorAll('.reader .topic')]
     const heights = () => [document.documentElement.scrollHeight, ...rows.map(row => row.offsetHeight)]

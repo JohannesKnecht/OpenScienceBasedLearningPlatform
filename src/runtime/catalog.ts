@@ -27,6 +27,10 @@ export interface LessonGraphEdge {
   toLessonId: string
 }
 
+export function compareLessonGraphNodes(a: LessonGraphNode, b: LessonGraphNode): number {
+  return a.level - b.level || a.order - b.order
+}
+
 // Iterative postorder keeps the requested target and prerequisite order, including
 // the point at which a known skill cuts off its branch. Shared paths occur once.
 function prerequisiteOrder<T>(
@@ -292,7 +296,7 @@ export function createCurriculumCatalog(
 
   function getLessonGraphPathLessonIds(targets: string[]): string[] {
     return studyNodes(targets)
-      .sort((a, b) => a.level - b.level || a.order - b.order)
+      .sort(compareLessonGraphNodes)
       .map(node => node.lessonId)
   }
 

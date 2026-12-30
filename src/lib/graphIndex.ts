@@ -1,4 +1,4 @@
-import type { CurriculumCatalog, LessonGraphEdge, LessonGraphNode } from '../runtime/catalog'
+import { compareLessonGraphNodes, type CurriculumCatalog, type LessonGraphEdge, type LessonGraphNode } from '../runtime/catalog'
 
 type Row = Record<string, unknown>
 const limit = 15_000
@@ -31,7 +31,7 @@ export function createGraphIndex(nodes: LessonGraphNode[], edges: LessonGraphEdg
       for (const parent of byId.get(id)?.prerequisiteLessonIds ?? []) seen.add(parent)
     }
     return nodes.filter(node => seen.has(node.lessonId))
-      .sort((a, b) => a.level - b.level || a.order - b.order)
+      .sort(compareLessonGraphNodes)
       .map(node => node.lessonId)
   }
   return { nodes, edges, byId, path }

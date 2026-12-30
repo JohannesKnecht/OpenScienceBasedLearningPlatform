@@ -13,6 +13,7 @@ import CountHint from '../components/CountHint.vue'
 import CourseHeader from '../components/CourseHeader.vue'
 import LessonPrerequisites from '../components/LessonPrerequisites.vue'
 import LessonTopic from '../components/LessonTopic.vue'
+import { compareLessonGraphNodes } from '../runtime/catalog'
 import type { Lesson } from '../runtime/model'
 import CourseTabs from '../components/CourseTabs.vue'
 import CourseFilter from '../components/CourseFilter.vue'
@@ -143,11 +144,19 @@ const visible = computed(() => {
 })
 const groups = computed(() =>
   (course.value?.moduleIds ?? [])
-    .map((id) => ({
-      id,
-      title: catalog.getModule(id)?.title,
-      items: visible.value.filter((r) => r.lesson.moduleId === id),
-    }))
+    .map((id) => {
+      const items = visible.value.filter((r) => r.lesson.moduleId === id)
+      if (mode.value === 'lessons') {
+        items.sort((a, b) => {
+          const first = catalog.getLessonGraphNode(a.lesson.id)
+          const second = catalog.getLessonGraphNode(b.lesson.id)
+          if (!first) return second ? 1 : 0
+          if (!second) return -1
+          return compareLessonGraphNodes(first, second)
+        })
+      }
+      return { id, title: catalog.getModule(id)?.title, items }
+    })
     .filter((group) => group.items.length),
 )
 const { search, expanded: opened } = useCoursePlace(
