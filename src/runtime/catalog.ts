@@ -75,6 +75,12 @@ export function createCurriculumCatalog(
   }
 
   const trackMap = new Map(curriculum.tracks.map((track) => [track.id, track]))
+  for (const track of curriculum.tracks) {
+    for (const alias of track.aliases ?? []) {
+      if (trackMap.has(alias)) throw Error('Duplicate program alias')
+      trackMap.set(alias, track)
+    }
+  }
   const courseMap = new Map(curriculum.courses.map((course) => [course.id, course]))
   const moduleMap = new Map(curriculum.modules.map((module) => [module.id, module]))
   const lessonMap = new Map(curriculum.lessons.map((lesson) => [lesson.id, lesson]))

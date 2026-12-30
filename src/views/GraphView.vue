@@ -39,14 +39,19 @@ const courses = [...allCourses, ...modules].sort((a, b) => a.title.localeCompare
 const programCourse = computed(() =>
   typeof route.query.course === 'string' ? byCourse.get(route.query.course) : undefined,
 )
-const browseField = computed(() => catalog.allTracks.find(track => track.id === route.query.field)?.id)
+const browseField = computed(() => typeof route.query.field === 'string'
+  ? catalog.getTrack(route.query.field)?.id
+  : undefined)
 const field = computed(() => {
   if (route.query.map === 'lessons' || typeof route.query.lesson === 'string') return undefined
   return fields.find((track) => track.id === (browseField.value ?? programCourse.value?.fieldId))
 })
 const graphFocus = computed(() => {
   if (!field.value) return courseId.value
-  return programCourse.value?.fieldId === field.value.id ? programCourse.value.id : field.value.id
+  const requested = route.query.course
+  if (typeof requested === 'string' &&
+      (field.value.courseIds.includes(requested) || programCourse.value?.fieldId === field.value.id)) return requested
+  return field.value.id
 })
 function selectInProgram(id: string) {
   const query = { field: field.value?.id, course: id || undefined }

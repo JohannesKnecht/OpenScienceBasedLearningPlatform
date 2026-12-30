@@ -27,7 +27,8 @@ export function termName(grades: boolean, semester: number) {
 }
 
 export function hasStudyPath(catalog: CurriculumCatalog, fieldId?: string) {
-  // Every ungraded catalogue entry carries a number, including unassigned courses.
-  // Only an actual module plan can establish that a subject has academic terms.
-  return catalog.curriculum.degreeModules?.some((module) => module.fieldId === fieldId) ?? false
+  if (!fieldId) return false
+  const field = catalog.getTrack(fieldId)
+  return field?.bachelorSemesters !== undefined ||
+    (catalog.curriculum.degreeModules?.some((module) => module.fieldId === fieldId) ?? false)
 }

@@ -58,6 +58,8 @@ export interface Track {
   courseIds: string[]
   grades?: Record<string, number>
   semesters?: Record<string, number>
+  bachelorSemesters?: number
+  aliases?: string[]
   tags: string[]
 }
 

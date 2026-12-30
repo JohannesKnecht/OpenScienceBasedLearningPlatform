@@ -10,7 +10,11 @@ import { t } from '../lib/language'
 const { catalog, progress } = useLearningWorkspace()
 const route = useRoute()
 const fields = catalog.allTracks.filter((track) => track.tags.includes('first-semester'))
-const field = computed(() => fields.find((track) => track.id === route.query.field))
+const field = computed(() => {
+  const requested = route.query.field
+  const selected = typeof requested === 'string' ? catalog.getTrack(requested) : undefined
+  return selected?.tags.includes('first-semester') ? selected : undefined
+})
 const { targetLessonIds, selectedModules, clearTargetLessons, selectedPaths, toggleSelection } =
   progress
 </script>
