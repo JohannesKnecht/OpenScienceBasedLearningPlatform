@@ -736,6 +736,7 @@ export default {
   "Review your result": "Ergebnis prüfen",
   "Skip this check": "Diese Prüfung überspringen",
   "Start placement test": "Einstufungstest starten",
+  "Choose a course to take its placement test.": "Wähle einen Kurs aus, um seinen Einstufungstest zu machen.",
   "Stop and review": "Aufhören und Ergebnis ansehen",
   "Suggested next lesson:": "Empfohlene nächste Lektion:",
   "This lesson has no suitable placement check.": "Für diese Lektion gibt es keine geeignete Einstufungsprüfung.",
