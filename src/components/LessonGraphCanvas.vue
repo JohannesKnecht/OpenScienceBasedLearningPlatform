@@ -284,6 +284,7 @@ async function navigate(e: KeyboardEvent, id: string) {
   if (target) reveal(target, el, false)
 }
 let observer: ResizeObserver | undefined
+let resizeFrame = 0
 function locate() {
   fit()
   nextTick(() => revealSelection(true))
@@ -348,29 +349,28 @@ onMounted(() => {
   if (viewport.value && typeof ResizeObserver !== 'undefined') {
     let firstMeasurement = true
     observer = new ResizeObserver(([entry]) => {
-      if (!entry) return
-      navigatorBar.value?.update()
-      const width = entry.contentRect.width
+      const width = entry?.contentRect.width ?? 0
       if (width <= 0) return
-      laneWidth.value = Math.max(
-        282,
-        Math.min(
-          364,
-          width < 600
-            ? Math.round(width * 0.93)
-            : Math.round(width / Math.max(2, Math.floor(width / 310))),
-        ),
-      )
-      const count = graphColumns(width)
-      if (count !== columns.value) {
-        columns.value = count
-      }
-      nextTick(() => {
+      // Vue's layout writes must run after ResizeObserver finishes delivering its entries.
+      cancelAnimationFrame(resizeFrame)
+      resizeFrame = requestAnimationFrame(() => {
         navigatorBar.value?.update()
-
-        revealSelection(firstMeasurement)
-        measureRows()
-        firstMeasurement = false
+        laneWidth.value = Math.max(
+          282,
+          Math.min(
+            364,
+            width < 600
+              ? Math.round(width * 0.93)
+              : Math.round(width / Math.max(2, Math.floor(width / 310))),
+          ),
+        )
+        columns.value = graphColumns(width)
+        void nextTick(() => {
+          navigatorBar.value?.update()
+          revealSelection(firstMeasurement)
+          measureRows()
+          firstMeasurement = false
+        })
       })
     })
     observer.observe(viewport.value)
@@ -380,6 +380,7 @@ onMounted(() => {
 })
 onUnmounted(() => {
   observer?.disconnect()
+  cancelAnimationFrame(resizeFrame)
   for (const name of ['gesturestart', 'gesturechange', 'gestureend'])
     viewport.value?.removeEventListener(name, stopBrowserGesture)
 })

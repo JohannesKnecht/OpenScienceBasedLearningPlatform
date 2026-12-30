@@ -51,7 +51,7 @@ const graphics = new Map(Object.entries({
   "src/components/LearningSummary.vue": "a7f24f835c20768c2600ec7880360ab279d8fbaa",
   "src/components/LessonCircuit.vue": "ec02de73e3b74e76be0011dc18306cb9624e62a2",
   "src/components/LessonFigure.vue": "903ad83f77e44a84ed32e53fd091d442ef2e8680",
-  "src/components/LessonGraphCanvas.vue": "85a798d9dd871cf968a847c4ab95bf57769cd315",
+  "src/components/LessonGraphCanvas.vue": "4fc169312f81f6d30cb264286f1a9c908b8ed313",
   "src/components/LessonScreen.vue": "0f065d6dfd37a2654a531e3b91157d90b1515f9f",
   "src/components/LessonTopic.vue": "598284adbab5b3b85455841dd4eb4e99520e91c1",
   "src/components/MaterialFlashcards.vue": "f2e3f03767c78a511de4d427e3b23ae66cae43c1",
