@@ -9,6 +9,7 @@ const props = defineProps<{ lessonId: string; inGraph?: boolean }>()
 const { catalog, content, progress } = useLearningWorkspace()
 const route = useRoute()
 const panel = ref<HTMLElement>()
+const courseId = computed(() => catalog.getLessonModule(props.lessonId)?.courseId)
 
 const missing = computed(() => catalog.getLessonGraphPredecessors(props.lessonId)
   .filter(node => !progress.isLessonKnown(node.lessonId))
@@ -63,12 +64,9 @@ watch(() => route.fullPath, (_, __, cleanup) => {
       class="graph-path"
       :to="{ name: 'graph', query: { field: route.query.field, course: route.params.courseId, lesson: lessonId } }"
     >{{ t('View path in the graph') }}</RouterLink>
-    <div class="placement">
-      <RouterLink class="placement-link" to="/placement">{{ t('Placement test') }}</RouterLink>
-      <span v-if="!content?.placementDigest" class="placement-unavailable">
-        {{ t('Not yet available for the current content') }}
-      </span>
-    </div>
+    <RouterLink v-if="content && courseId" :to="{ name: 'course-placement', params: { courseId } }">
+      {{ t('Placement test') }}
+    </RouterLink>
   </section>
 </template>
 
@@ -91,11 +89,4 @@ ul { padding-inline-start: 1.3rem; }
 a { font-weight: 650; }
 a:not(.ui-button) { display: inline-block; padding-block: 5px; }
 .next-step { min-width: 0; white-space: normal; }
-.placement {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  column-gap: 8px;
-}
-.placement-unavailable { color: var(--color-text-soft); font-size: 13px; }
 </style>

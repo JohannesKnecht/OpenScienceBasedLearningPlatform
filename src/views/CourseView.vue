@@ -334,10 +334,9 @@ watch(
     </CourseHeader>
     <div v-if="content && accessible.length && !showingPrerequisites" class="course-placement">
       <p>{{ t('You can view all published lessons and cards. To track progress, complete each lesson’s prerequisites first.') }}</p>
-      <RouterLink class="placement-link" to="/placement">{{ t('Placement test') }}</RouterLink>
-      <span v-if="!content.placementDigest" class="placement-unavailable">
-        {{ t('Not yet available for the current content') }}
-      </span>
+      <RouterLink class="placement-link" :to="{ name: 'course-placement', params: { courseId: course.id } }">
+        {{ t('Placement test') }}
+      </RouterLink>
     </div>
     <AiNote v-if="accessible.length" lesson />
     <p v-if="rows.length && rows.every(r => r.lesson.metadata.status === 'unpublished')" class="muted" role="status">{{ t('This course has an outline, but its lessons are not available yet.') }}</p>
@@ -548,7 +547,6 @@ watch(
 }
 .course-placement p { flex-basis: 100%; }
 .placement-link { font-weight: 700; padding-block: 5px; }
-.placement-unavailable { font-size: 13px; }
 .foundations summary, .foundations a {
   display: block;
   padding: 10px 0;

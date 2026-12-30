@@ -27,6 +27,7 @@ const root = new Set(['.github/workflows/pages.yml', 'AGENTS.md', 'README.md', '
   'docs/learning-progression.md', '.gitignore',
   'index.html', 'package.json', 'package-lock.json', 'tsconfig.json', 'vite.config.ts',
   'retire/privacy.html', 'retire/offline-worker.js', 'test/memory.test.ts', 'test/answers.test.ts',
+  'test/coursePlacement.test.ts',
   'test/language.test.ts', 'test/lessonData.test.ts', 'test/math.test.ts', 'test/screens.test.ts',
   'test/circuitScene.test.ts',
   'tools/review.mjs', 'tools/inspect.mjs', 'tools/browsers.mjs', 'tools/live.mjs',
