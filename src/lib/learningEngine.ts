@@ -1,4 +1,5 @@
 import type { FlashcardSchedule } from './flashcardEngine'
+import { isCoursePlacementResult } from './coursePlacement'
 import { previousPlace } from './place'
 import { computed, reactive, toRaw } from 'vue'
 import { settle, visit, wayTo, type Home } from './goals'
@@ -71,6 +72,7 @@ export interface LearningProgress {
 
   placed?: string[]
   placement?: { digest: string; ids: string[] }
+  coursePlacement?: string[]
 
   homes?: Home[]
 
@@ -218,7 +220,7 @@ export function createLearningProgress(
   persistence: LearningPersistence,
   trackOpenings = false,
   session?: { active: boolean; begin(): void },
-  placement?: Pick<ContentLoader, 'placementDigest' | 'acceptsPlacement'>,
+  placement?: Pick<ContentLoader, 'placementDigest' | 'acceptsPlacement' | 'state'>,
 ) {
   const {
     allLessons,
@@ -379,7 +381,8 @@ export function createLearningProgress(
 
   const placed = computed(() => {
     const entry = progressState.placement
-    return new Set(entry && entry.digest === placement?.placementDigest ? entry.ids : [])
+    const fixed = entry && entry.digest === placement?.placementDigest ? entry.ids : []
+    return new Set([...fixed, ...(progressState.coursePlacement ?? [])])
   })
 
   function isPlaced(id: string): boolean {
@@ -390,13 +393,28 @@ export function createLearningProgress(
     const digest = placement?.placementDigest
     if (session?.active === false || !digest || !ids.length || ids.length > 1500 ||
         !placement.acceptsPlacement(ids) || !ids.every(published)) return false
-    const previous = placed.value
+    const entry = progressState.placement
+    const previous = new Set(entry?.digest === digest ? entry.ids : [])
     const combined = new Set([...previous, ...ids])
     if (combined.size > 1500) return false
     if (combined.size === previous.size) return true
 
     // Credit is independent of XP, review schedules and lesson completion.
     return persist({ placement: { digest, ids: [...combined] } })
+  }
+
+  function recordCoursePlacement(courseId: string, ids: readonly string[]): boolean {
+    if (!placement || placement.state.readOnly || session?.active !== true ||
+        !ids.length || !isCoursePlacementResult(ids)) return false
+    if (!ids.every(id => {
+      const lesson = getLesson(id)
+      return lesson && published(id) && catalog.getLessonModule(id)?.courseId === courseId &&
+        !!lesson.assessmentId && (getAssessment(lesson.assessmentId)?.items.length ?? 0) >= 2
+    })) return false
+
+    // Keep directly demonstrated placement separate from lesson completion and review history.
+    const coursePlacement = [...new Set([...(progressState.coursePlacement ?? []), ...ids])]
+    return coursePlacement.length <= 15_000 && persist({ coursePlacement })
   }
 
   function passed(id: string): boolean {
@@ -987,6 +1005,7 @@ export function createLearningProgress(
     access,
     isPlaced,
     recordPlacement,
+    recordCoursePlacement,
     isLessonKnown,
     canReview,
     recordOpening,

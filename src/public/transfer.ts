@@ -107,6 +107,7 @@ const schema = z.object({
       .regex(/^[01]{0,100}$/)
       .optional(),
     placed: z.array(id).optional(),
+    coursePlacement: z.array(id).max(15_000).optional(),
     placement: z.strictObject({
       digest: z.string().regex(/^[0-9a-f]{64}$/),
       ids: z.array(z.string().regex(/^[a-z0-9][a-z0-9_-]{0,79}$/)

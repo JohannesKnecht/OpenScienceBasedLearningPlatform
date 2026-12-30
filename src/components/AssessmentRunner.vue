@@ -15,6 +15,7 @@ const props = defineProps<{
   singleAttempt?: boolean
   hideScore?: boolean
   hideFeedback?: boolean
+  requireAll?: boolean
 
   hideOffer?: boolean
 }>()
@@ -74,10 +75,13 @@ const problems = computed(() => props.assessment.items.filter((item) => item.typ
 const tried = computed(() => problems.value.every((item) => item.id in tries.value))
 
 const older = computed(() => problems.value.length < props.assessment.items.length)
-const hasAnswer = computed(
-  () =>
-    tried.value && (!older.value || Object.values(answers.value).some((answer) => answer.trim())),
-)
+const hasAnswer = computed(() => {
+  if (!tried.value) return false
+  if (props.requireAll) return props.assessment.items.every(item =>
+    item.type === 'problem' || !!answers.value[item.id]?.trim(),
+  )
+  return !older.value || Object.values(answers.value).some(answer => answer.trim())
+})
 const correctCount = computed(() => Object.values(feedback.value).filter(Boolean).length)
 
 function enter() {
@@ -155,7 +159,7 @@ function submitAssessment(): void {
           v-for="option in mixed(item.id, item.options)"
           :key="option"
           class="assessment-runner__option"
-          :class="{ 'is-correct': over && option === item.correctAnswer }"
+          :class="{ 'is-correct': over && !hideFeedback && option === item.correctAnswer }"
         >
           <input
             v-model="answers[item.id]"
