@@ -49,7 +49,10 @@ const courses = computed(() => {
 })
 
 function stageTitle(semester?: number) {
-  if (semester === undefined || !isSchool.value) return ''
+  if (semester === undefined) return ''
+  const bachelorSemesters = field.value?.bachelorSemesters
+  if (bachelorSemesters !== undefined) return semester <= bachelorSemesters ? 'Bachelor' : 'Master'
+  if (!isSchool.value) return ''
   return semester < 6 ? 'Elementary school' : semester < 9 ? 'Middle school' : 'High school'
 }
 
@@ -173,7 +176,8 @@ watch(query, () => {
         <h3 v-if="name" class="stage">{{ t(name) }}</h3>
         <div v-for="[semester, ids] in terms" :key="semester ?? 'available'" class="term">
           <component :is="name ? 'h4' : 'h3'" class="eyebrow">{{
-            semester === undefined ? t('Available courses') : termName(isSchool, semester)
+            semester === undefined ? t('Available courses') :
+              termName(isSchool, semester - (name === 'Master' ? (field.bachelorSemesters ?? 0) : 0))
           }}</component>
           <CourseList :course-ids="ids" />
         </div>

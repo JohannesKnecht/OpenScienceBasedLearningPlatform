@@ -23,7 +23,8 @@ for (const [dir, item] of Object.entries(JSON.parse(lock).packages)) {
 
 const git = args => execFileSync('git', args, { encoding: 'utf8' })
 const names = git(['ls-files', '-z', '--', '.']).split('\0').filter(Boolean)
-const root = new Set(['.github/workflows/pages.yml', 'AGENTS.md', 'README.md', 'docs/technical-details.md', '.gitignore',
+const root = new Set(['.github/workflows/pages.yml', 'AGENTS.md', 'README.md', 'docs/technical-details.md',
+  'docs/learning-progression.md', '.gitignore',
   'index.html', 'package.json', 'package-lock.json', 'tsconfig.json', 'vite.config.ts',
   'retire/privacy.html', 'retire/offline-worker.js', 'test/memory.test.ts', 'test/answers.test.ts',
   'test/language.test.ts', 'test/lessonData.test.ts', 'test/math.test.ts', 'test/screens.test.ts',
@@ -56,12 +57,12 @@ const graphics = new Map(Object.entries({
   "src/components/MaterialFlashcards.vue": "f2e3f03767c78a511de4d427e3b23ae66cae43c1",
   "src/components/MaterialQuestions.vue": "2097904ae11ee48bc65e649247848a6f08c2632e",
   "src/components/MaterialReader.vue": "b24d576c17eaa0ae86f13171970550c6ea3da901",
-  "src/components/ProgramCourses.vue": "8a05b42c587fed65fd0f3957e3302d9a165b5fc7",
-  "src/components/ProgramGraph.vue": "ea0f4ce41a887300d3b0da0416912ea85e44b2fc",
+  "src/components/ProgramCourses.vue": "7588b11d2204e20a1cdd571fd798e3562361a22e",
+  "src/components/ProgramGraph.vue": "889a48b8f39587acd55a117ecf2dfd635c1dbe5c",
   "src/components/SkillSymbol.vue": "f2c8572009be7f44cb3f1f3bbd83a16ae94c33d8",
   "src/components/SubjectArt.vue": "d32d57dfa5824fc31acd53d281393d33d5536e24",
   "src/views/CanView.vue": "fc951d8b3132f8949e2845213328afce389f7a8c",
-  "src/views/GraphView.vue": "ef65b4610b941fb0b3e106362cfbcbaea8dd5990",
+  "src/views/GraphView.vue": "4458e40294297891e6831639eb7cabf3526be29f",
   "src/views/LearnOverviewView.vue": "fd62cd3b4a16568cf7ee6254c86f362f2a0bdef7",
   "src/views/ModuleView.vue": "bf93ae540dde021886a273b3a5d2303a782c50af",
   "src/views/PlayView.vue": "471dbf4a344d2b36f526a135e829ffa2a0ca87f3"

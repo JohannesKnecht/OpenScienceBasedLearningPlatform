@@ -24,7 +24,12 @@ const modules = computed(() =>
 )
 const track = computed(() => catalog.getTrack(props.fieldId))
 function levelName(semester?: number) {
-  return semester === undefined ? t('Available courses') : termName(!!track.value?.grades, semester)
+  if (semester === undefined) return t('Available courses')
+  const bachelorSemesters = track.value?.bachelorSemesters
+  if (bachelorSemesters === undefined) return termName(!!track.value?.grades, semester)
+  return semester <= bachelorSemesters
+    ? `${t('Bachelor')} · ${termName(false, semester)}`
+    : `${t('Master')} · ${termName(false, semester - bachelorSemesters)}`
 }
 const levels = computed(() => {
   const field = track.value

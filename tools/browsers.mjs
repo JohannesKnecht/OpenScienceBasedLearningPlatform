@@ -211,7 +211,7 @@ async function checkSymbol(container, symbols, lesson) {
   }
 }
 
-async function checkGraph(page, size, symbols, lang) {
+async function checkGraph(page, size, symbols, lang, courses) {
   const find = sel => page.locator(sel)
   const selected = '.graph-node[aria-pressed=true]'
   const checkVisible = async () => {
@@ -293,11 +293,22 @@ async function checkGraph(page, size, symbols, lang) {
   const picker = find('.graph-scope select')
   const groups = picker.locator('optgroup')
   if (await groups.count() > 1) {
-    await picker.selectOption(await groups.first().locator('option').first().getAttribute('value'))
+    const field = await groups.first().locator('option').first().getAttribute('value')
+    await picker.selectOption(field)
     await find('.program-graph [data-node]').first().waitFor()
-    assert.equal(await groups.first().getAttribute('label'), lang === 'de' ? 'Themenbereiche' : 'Subject areas')
-    assert.deepEqual((await find('.program-graph .board h3').allTextContents()).map(s => s.trim()),
-      [lang === 'de' ? 'Verfügbare Kurse' : 'Available courses'])
+    const entries = courses.flatMap(course => [course, ...(course.also ?? [])])
+      .filter(course => course.program.id === field)
+    const bachelorSemesters = entries[0]?.program.bachelorSemesters
+    const labels = (await find('.program-graph .board h3').allTextContents()).map(s => s.trim())
+    if (bachelorSemesters !== undefined) {
+      assert.equal(await groups.first().getAttribute('label'), lang === 'de' ? 'Studienwege' : 'Study paths')
+      const terms = [...new Set(entries.map(course => course.semester))].sort((a, b) => a - b)
+      assert.deepEqual(labels, terms.map(term => term <= bachelorSemesters
+        ? `Bachelor · Semester ${term}` : `Master · Semester ${term - bachelorSemesters}`))
+    } else {
+      assert.equal(await groups.first().getAttribute('label'), lang === 'de' ? 'Themenbereiche' : 'Subject areas')
+      assert.deepEqual(labels, [lang === 'de' ? 'Verfügbare Kurse' : 'Available courses'])
+    }
   }
   const course = await groups.last().locator('option').last().getAttribute('value')
   await picker.selectOption(course)
@@ -307,7 +318,7 @@ async function checkGraph(page, size, symbols, lang) {
   await checkVisible()
 }
 
-async function checkCatalogue(page, lang) {
+async function checkCatalogue(page, lang, courses) {
   const find = sel => page.locator(sel)
   const input = find('.catalog input[type=search]')
   const first = find('.catalog [data-course]').first()
@@ -328,13 +339,24 @@ async function checkCatalogue(page, lang) {
   assert.equal(await toggle.getAttribute('aria-pressed'), 'false')
   await find('#program-tiles a').first().press('Enter')
   await find('#program-tiles a[aria-current=true]').waitFor()
-  // Nobody may take a study path for a university program.
-  assert.equal(await textOf(find('.path-note')), phrases[lang].subject)
-  assert.doesNotMatch(await textOf(find('.program')), /\b(?:Bachelor|Master|Studiengang|Studiengänge)\b/)
-  // A subject filter in a plain catalogue is never evidence of a curriculum.
-  assert.equal(await textOf(find('#study-fields')), lang === 'de' ? 'Themenbereiche' : 'Subject areas')
-  assert.equal((await find('.program .term > .eyebrow').textContent()).trim(), lang === 'de' ? 'Verfügbare Kurse' : 'Available courses')
-  assert.equal(await find('.program .guide').count(), 0)
+  const selected = await find('#program-tiles a[aria-current=true]').getAttribute('data-field')
+  const entries = courses.flatMap(course => [course, ...(course.also ?? [])])
+    .filter(course => course.program.id === selected)
+  const bachelorSemesters = entries[0]?.program.bachelorSemesters
+  if (bachelorSemesters !== undefined) {
+    assert.equal(await textOf(find('.path-note')), phrases[lang].path)
+    const headings = find('.program .stage')
+    const bachelor = entries.some(course => course.semester <= bachelorSemesters)
+    const master = entries.some(course => course.semester > bachelorSemesters)
+    assert.deepEqual(await headings.allTextContents(), [bachelor && 'Bachelor', master && 'Master'].filter(Boolean))
+    assert.ok(await find('.program .guide').isVisible())
+  } else {
+    assert.equal(await textOf(find('.path-note')), phrases[lang].subject)
+    assert.equal(await find('.program .stage').count(), 0)
+    assert.equal(await textOf(find('#study-fields')), lang === 'de' ? 'Themenbereiche' : 'Subject areas')
+    assert.equal((await find('.program .term > .eyebrow').textContent()).trim(), lang === 'de' ? 'Verfügbare Kurse' : 'Available courses')
+    assert.equal(await find('.program .guide').count(), 0)
+  }
   assert.ok(await find('#program-tiles [data-field]').evaluateAll(tiles =>
     tiles.length > 0 && tiles.every(tile => tile.scrollWidth <= tile.clientWidth + 1)))
   await find('#program-tiles a[aria-current=true]').click()
@@ -761,7 +783,7 @@ async function check(browser, base, lang, width, height, entry) {
     await view('courses', 'input[type=search]')
     await checkPublicView()
     assert.equal(await $('html').getAttribute('lang'), lang)
-    await checkCatalogue(page, lang)
+    await checkCatalogue(page, lang, courses)
     await menu('can', '.calendar')
     assert.ok(await page.evaluate(() => window.storageUses.includes('getItem')))
     await menu('courses', 'input[type=search]')
@@ -778,7 +800,7 @@ async function check(browser, base, lang, width, height, entry) {
     }
     network.allowed.add(graphIndex)
     await menu('graph', 'main h1')
-    await checkGraph(page, size, art?.symbols, lang)
+    await checkGraph(page, size, art?.symbols, lang, courses)
     await menu('courses', 'input[type=search]')
     const other = lang === 'de' ? 'en' : 'de'
     await $(`.language-toggle [lang="${other}"]`).click()

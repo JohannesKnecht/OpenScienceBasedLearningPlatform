@@ -19,8 +19,12 @@ const summary = z.strictObject({
   id, title: title.optional(), requires: list(id, 24), minutes: z.int().min(1).max(90),
   cards: z.int().min(0).max(40), locked: z.boolean().optional(), english: z.literal(true).optional(),
 })
-const program = z.strictObject({ id, title, school: z.boolean().optional() })
 const term = z.int().min(0).max(40)
+const program = z.strictObject({
+  id, title, school: z.boolean().optional(),
+  bachelorSemesters: z.int().min(1).max(39).optional(),
+  aliases: list(id, 12).optional(),
+})
 // Optional illustrations are inert geometry. Only these elements and attributes can reach SVG.
 const dimension = z.string().regex(/^-?\d{1,3}(?:\.\d{1,3})?$/)
 const paint = z.string().regex(/^(?:none|#[a-fA-F0-9]{3}(?:[a-fA-F0-9]{3})?)$/)
@@ -231,8 +235,11 @@ function build(input: unknown) {
       const track: Track = tracks.get(field.id) ?? {
         id: field.id, title: field.title[language], tagline: '', description: '',
         tags: ['first-semester'], courseIds: [], ...(field.school ? { grades: {} } : { semesters: {} }),
+        bachelorSemesters: field.bachelorSemesters, aliases: field.aliases,
       }
       if (track.title !== field.title[language] || !!track.grades !== !!field.school ||
+          track.bachelorSemesters !== field.bachelorSemesters || (field.school && field.bachelorSemesters !== undefined) ||
+          track.aliases?.join(',') !== field.aliases?.join(',') ||
           track.courseIds.includes(c.id) || (!track.grades && !semester)) throw Error()
       track.courseIds.push(c.id)
       const terms = track.grades ?? track.semesters!

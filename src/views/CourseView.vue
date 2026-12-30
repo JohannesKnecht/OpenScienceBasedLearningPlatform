@@ -192,7 +192,9 @@ function toggle(id: string) {
   else if (opened.value.has(id)) opened.value.delete(id)
   else opened.value.add(id)
 }
-const field = computed(() => catalog.allTracks.find((track) => track.id === route.query.field)?.id)
+const field = computed(() => typeof route.query.field === 'string'
+  ? catalog.getTrack(route.query.field)?.id
+  : undefined)
 function lessonPage(lesson: Lesson, prerequisite?: '1') {
   return { name: 'course', params: { courseId: lesson.moduleId }, query: {
     field: field.value, lesson: lesson.id, view: 'lessons', prerequisite,
