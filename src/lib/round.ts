@@ -279,6 +279,15 @@ export function nextLesson(learning: Learning): string | undefined {
   const readyLesson = (id: string) => !progress.isLessonKnown(id) && progress.isLessonUnlocked(id)
   // Without modules or partial rows, only the first reachable lesson matters.
   if (!courses.length && !rows.size) {
+    const allSelected = goals && goals.paths.length > 1 && goals.paths.length === catalog.allCourses.length
+    if (allSelected && catalog.primaryCourse && !state.homes?.length && !state.placed?.length &&
+        !Object.keys(state.ideas ?? {}).length) {
+      // Use the catalogue's starter course for a new plan covering every course.
+      const selected = new Set(lessons)
+      const start = catalog.getOrderedCourseLessons(catalog.primaryCourse.id)
+        .find(lesson => selected.has(lesson.id) && readyLesson(lesson.id))
+      if (start) return inBase(start)
+    }
     const id = lessons.find(readyLesson)
     return id ? inBase(catalog.getLesson(id)!) : undefined
   }
