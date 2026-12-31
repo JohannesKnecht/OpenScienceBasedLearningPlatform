@@ -1,7 +1,7 @@
 import { compareLessonGraphNodes, type CurriculumCatalog, type LessonGraphEdge, type LessonGraphNode } from '../runtime/catalog'
+import { maxCatalogLessons, maxCourses } from './catalogLimits.ts'
 
 type Row = Record<string, unknown>
-const limit = 15_000
 
 function check(valid: unknown): asserts valid {
   if (!valid) throw Error()
@@ -30,7 +30,7 @@ export function createGraphIndex(nodes: LessonGraphNode[], edges: LessonGraphEdg
     for (const id of seen) {
       for (const parent of byId.get(id)?.prerequisiteLessonIds ?? []) seen.add(parent)
     }
-    return nodes.filter(node => seen.has(node.lessonId))
+    return [...seen].flatMap(id => byId.get(id) ?? [])
       .sort(compareLessonGraphNodes)
       .map(node => node.lessonId)
   }
@@ -41,7 +41,7 @@ export function createGraphIndex(nodes: LessonGraphNode[], edges: LessonGraphEdg
 export function graphIndex(input: unknown, catalog: CurriculumCatalog, language: 'en' | 'de') {
   fields(input, ['schemaVersion', 'courses'])
   check(input.schemaVersion === 1 && Array.isArray(input.courses) &&
-    input.courses.length === catalog.allCourses.length && input.courses.length <= 1500)
+    input.courses.length === catalog.allCourses.length && input.courses.length <= maxCourses)
   const nodes: LessonGraphNode[] = []
   const edges: LessonGraphEdge[] = []
   const ids = new Set<string>()
@@ -58,7 +58,7 @@ export function graphIndex(input: unknown, catalog: CurriculumCatalog, language:
     const known = catalog.getOrderedCourseLessons(row.id)
     const later = course.laterCount ?? 0
     check(Array.isArray(row.lessons) && row.lessons.length > 0 &&
-      row.lessons.length === known.length + later && nodes.length + row.lessons.length <= limit)
+      row.lessons.length === known.length + later && nodes.length + row.lessons.length <= maxCatalogLessons)
     if (course.later) check(course.later.length === later)
     for (const [j, item] of row.lessons.entries()) {
       fields(item, ['id', 'title', 'requires'])

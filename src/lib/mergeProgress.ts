@@ -1,3 +1,4 @@
+import { maxCatalogLessons } from './catalogLimits.ts'
 import { joinDays } from './days'
 import type { FlashcardSchedule } from './flashcardEngine'
 import { joinHomes } from './goals'
@@ -98,7 +99,7 @@ export function mergeProgress(
     solvedUnits: both(older.solvedUnits, newer.solvedUnits),
     completedModules: both(older.completedModules, newer.completedModules),
     placed: both(older.placed, newer.placed),
-    coursePlacement: both(older.coursePlacement, newer.coursePlacement).slice(0, 15_000),
+    coursePlacement: both(older.coursePlacement, newer.coursePlacement).slice(0, maxCatalogLessons),
 
     first: both(older.first, newer.first).filter((key) => !ideas[key]),
     ...joinHomes(older, newer),

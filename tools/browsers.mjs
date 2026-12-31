@@ -5,6 +5,7 @@ import { extname, sep } from 'node:path'
 import { once } from 'node:events'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { spawnSync } from 'node:child_process'
+import { catalogBytes, courseIndexBytes, graphBytes, lessonBytes, placementBytes } from '../src/lib/catalogLimits.ts'
 
 const prefix = '/OpenScienceBasedLearningPlatform/'
 const endpoint = '/OSBLP-Content/courses.json'
@@ -20,6 +21,7 @@ const types = {
 
 const site = new URL(prefix, 'https://johannesknecht.github.io')
 const graphIndex = '/OSBLP-Content/graph.json'
+const placementIndex = '/OSBLP-Content/placement.json'
 const rootPath = '/OSBLP-Content/'
 const idPattern = /^[a-z0-9][a-z0-9_-]{0,79}$/
 
@@ -27,10 +29,11 @@ const idPattern = /^[a-z0-9][a-z0-9_-]{0,79}$/
 // anonymously and without forwarding headers. Keep the original bytes in memory
 // for this run, never in the release tree, a cross-run cache or a report.
 function limitFor(path) {
-  if (path === endpoint) return 3_000_000
-  if (path === graphIndex) return 2_000_000
-  if (/^\/OSBLP-Content\/(?:plans|previews)\/[a-z0-9][a-z0-9_-]{0,79}\.json$/.test(path)) return 500_000
-  if (/^\/OSBLP-Content\/lessons\/[a-z0-9][a-z0-9_-]{0,79}\/[a-z0-9][a-z0-9_-]{0,79}\.json$/.test(path)) return 200_000
+  if (path === endpoint) return catalogBytes
+  if (path === graphIndex) return graphBytes
+  if (path === placementIndex) return placementBytes
+  if (/^\/OSBLP-Content\/(?:plans|previews)\/[a-z0-9][a-z0-9_-]{0,79}\.json$/.test(path)) return courseIndexBytes
+  if (/^\/OSBLP-Content\/lessons\/[a-z0-9][a-z0-9_-]{0,79}\/[a-z0-9][a-z0-9_-]{0,79}\.json$/.test(path)) return lessonBytes
   return 0
 }
 
@@ -327,6 +330,8 @@ async function checkCatalogue(page, lang, courses) {
   const find = sel => page.locator(sel)
   const input = find('.catalog input[type=search]')
   const first = find('.catalog [data-course]').first()
+  const count = await find('.program .count [role=status]').innerText()
+  assert.equal(Number(count.match(/\d+/)?.[0]), courses.length)
   const title = await first.getAttribute('aria-label')
   await input.fill('!'.repeat(200))
   await first.waitFor({ state: 'detached' })
@@ -829,6 +834,7 @@ async function check(browser, base, lang, width, height, entry) {
     network.allowed.add(graphIndex)
     await menu('graph', 'main h1')
     await checkGraph(page, size, art?.symbols, lang, courses)
+    assert.equal(network.requested.has(graphIndex), courses.some(course => !!course.later))
     await menu('courses', 'input[type=search]')
     const other = lang === 'de' ? 'en' : 'de'
     await $(`.language-toggle [lang="${other}"]`).click()

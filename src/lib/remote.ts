@@ -4,6 +4,10 @@ import type { Assessment, CurriculumDocument, Lesson, Track } from '../runtime/m
 import type { Flashcard } from './flashcardEngine'
 import { language, t } from './language'
 import type { Placement } from './placement'
+import {
+  catalogBytes, courseIndexBytes, graphBytes, lessonBytes, maxCatalogCards, maxCatalogLessons,
+  maxCourses, placementBytes,
+} from './catalogLimits.ts'
 
 const root = '/OSBLP-Content/'
 const id = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,79}$/).refine(v => !(v in Object.prototype) && v !== 'module')
@@ -73,7 +77,7 @@ const index = z.strictObject({
   schemaVersion: version,
   art: z.unknown().optional(),
   placement: z.unknown().optional(),
-  courses: list(z.unknown(), 1500),
+  courses: list(z.unknown(), maxCourses),
 })
 const placementDescriptor = z.strictObject({
   schemaVersion: version, digest: z.string().regex(/^[0-9a-f]{64}$/),
@@ -203,7 +207,7 @@ async function read(path: string, limit: number, digest?: string, patience = 800
 }
 
 // The map contains headings and links only. It cannot change lesson availability.
-export const readGraph = () => read('graph.json', 2_000_000)
+export const readGraph = () => read('graph.json', graphBytes)
 
 function build(input: unknown) {
   const parsed = index.parse(input)
@@ -225,9 +229,11 @@ function build(input: unknown) {
   const queue: string[] = []
   const cards: Flashcard[] = []
   const untranslated = new Set<string>()
+  let lessonCount = 0
   for (const value of parsed.courses) {
     const c = courseSchema.parse(value)
-    if (plans.has(c.id)) throw Error()
+    lessonCount += c.lessons.length + (c.later ?? 0)
+    if (plans.has(c.id) || lessonCount > maxCatalogLessons) throw Error()
     if (c.later || c.lessons.some(item => !item.title)) needsPlan.add(c.id)
     if (language === 'de' && (c.english || (c.lessons.some(item => !item.locked) &&
         c.lessons.every(item => item.locked || item.english)))) untranslated.add(c.id)
@@ -259,7 +265,7 @@ function build(input: unknown) {
     })
     for (const [i, item] of c.lessons.entries()) {
       const needs = item.requires
-      if (parentsLeft.has(item.id) || parentsLeft.size >= 15_000 || cards.length + item.cards > 120_000 ||
+      if (parentsLeft.has(item.id) || cards.length + item.cards > maxCatalogCards ||
           (item.locked && item.cards) || needs.includes(item.id) || new Set(needs).size !== needs.length) throw Error()
       parentsLeft.set(item.id, needs.length)
       if (!needs.length) queue.push(item.id)
@@ -323,7 +329,7 @@ export async function connect() {
   let data: ReturnType<typeof build>
   let unavailable = false
   try {
-    data = build(await read('courses.json', 3_000_000))
+    data = build(await read('courses.json', catalogBytes))
   } catch {
     unavailable = true
     data = build({ schemaVersion: 1, courses: [] })
@@ -351,7 +357,7 @@ export async function connect() {
     state.waiting = true
     open++
     try {
-      const input = await read('previews/' + course + '.json', 500_000, undefined, 3000)
+      const input = await read('previews/' + course + '.json', courseIndexBytes, undefined, 3000)
       const result = previewSchema.safeParse(input)
       if (!result.success || result.data.course !== course ||
           result.data.lessons.length !== published.length) return
@@ -380,7 +386,7 @@ export async function connect() {
     const request = ++attempt
     accepts = undefined
     const [{ parsePlacement, acceptsPlacement }, input] = await Promise.all([
-      import('./placement.ts'), read('placement.json', 500_000, placementDigest),
+      import('./placement.ts'), read('placement.json', placementBytes, placementDigest),
     ])
     if (request !== attempt) throw Error()
     const published = new Set(curriculum.lessons.filter(row => row.metadata.status === 'ready').map(row => row.id))
@@ -394,7 +400,7 @@ export async function connect() {
     if (ids) {
       // A complete catalog already has the titles. Only older catalogs need an outline.
       if (!needsPlan.has(key)) return
-      const result = outline.parse(await read('plans/' + key + '.json', 500_000))
+      const result = outline.parse(await read('plans/' + key + '.json', courseIndexBytes))
       const course = byCourse.get(key)!
       // During a release the catalog and outline may still have different split points.
       const all = result.lessons.concat(result.later ?? [])
@@ -412,7 +418,7 @@ export async function connect() {
     const { row } = entry
     const [{ parseLesson, installLesson }, input] = await Promise.all([
       import('./lessonData.ts'),
-      read('lessons/' + row.moduleId + '/' + row.id + '.json', 200_000),
+      read('lessons/' + row.moduleId + '/' + row.id + '.json', lessonBytes),
     ])
     const doc = parseLesson(input)
     if (doc.id !== row.id || doc.course !== row.moduleId || !canOpen(key) ||
