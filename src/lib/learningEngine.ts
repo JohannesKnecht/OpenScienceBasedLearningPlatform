@@ -1,3 +1,4 @@
+import { maxCatalogLessons } from './catalogLimits.ts'
 import type { FlashcardSchedule } from './flashcardEngine'
 import { isCoursePlacementResult } from './coursePlacement'
 import { previousPlace } from './place'
@@ -414,7 +415,7 @@ export function createLearningProgress(
 
     // Keep directly demonstrated placement separate from lesson completion and review history.
     const coursePlacement = [...new Set([...(progressState.coursePlacement ?? []), ...ids])]
-    return coursePlacement.length <= 15_000 && persist({ coursePlacement })
+    return coursePlacement.length <= maxCatalogLessons && persist({ coursePlacement })
   }
 
   function passed(id: string): boolean {
