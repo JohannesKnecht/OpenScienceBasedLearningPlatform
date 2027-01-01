@@ -5,7 +5,7 @@ import { extname, sep } from 'node:path'
 import { once } from 'node:events'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { spawnSync } from 'node:child_process'
-import { catalogBytes, courseIndexBytes, graphBytes, lessonBytes, placementBytes } from '../src/lib/catalogLimits.ts'
+import { catalogBytes, courseIndexBytes, graphBytes, indexRequestTimeoutMs, lessonBytes, placementBytes } from '../src/lib/catalogLimits.ts'
 
 const prefix = '/OpenScienceBasedLearningPlatform/'
 const endpoint = '/OSBLP-Content/courses.json'
@@ -40,7 +40,7 @@ function limitFor(path) {
 async function readPublic(path, limit) {
   const response = await fetch(new URL(path, site), {
     redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer',
-    signal: AbortSignal.timeout(7500),
+    signal: AbortSignal.timeout(path === endpoint || path === graphIndex ? indexRequestTimeoutMs : 7500),
   })
   const type = response.headers.get('content-type')
   assert.ok(response.status === 200 && /^application\/json(?:;|$)/i.test(type))

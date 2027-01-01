@@ -5,8 +5,8 @@ import type { Flashcard } from './flashcardEngine'
 import { language, t } from './language'
 import type { Placement } from './placement'
 import {
-  catalogBytes, courseIndexBytes, graphBytes, lessonBytes, maxCatalogCards, maxCatalogLessons,
-  maxCourses, placementBytes,
+  catalogBytes, courseIndexBytes, graphBytes, indexRequestTimeoutMs, lessonBytes,
+  maxCatalogCards, maxCatalogLessons, maxCourses, placementBytes,
 } from './catalogLimits.ts'
 
 const root = '/OSBLP-Content/'
@@ -207,7 +207,7 @@ async function read(path: string, limit: number, digest?: string, patience = 800
 }
 
 // The map contains headings and links only. It cannot change lesson availability.
-export const readGraph = () => read('graph.json', graphBytes)
+export const readGraph = () => read('graph.json', graphBytes, undefined, indexRequestTimeoutMs)
 
 function build(input: unknown) {
   const parsed = index.parse(input)
@@ -329,7 +329,7 @@ export async function connect() {
   let data: ReturnType<typeof build>
   let unavailable = false
   try {
-    data = build(await read('courses.json', catalogBytes))
+    data = build(await read('courses.json', catalogBytes, undefined, indexRequestTimeoutMs))
   } catch {
     unavailable = true
     data = build({ schemaVersion: 1, courses: [] })

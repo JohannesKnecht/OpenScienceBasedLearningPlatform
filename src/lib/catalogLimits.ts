@@ -4,6 +4,7 @@ export const graphBytes = 10_000_000
 export const courseIndexBytes = 500_000
 export const lessonBytes = 200_000
 export const placementBytes = 500_000
+export const indexRequestTimeoutMs = 16_000
 
 export const maxCourses = 1_500
 export const maxCatalogLessons = 32_000
