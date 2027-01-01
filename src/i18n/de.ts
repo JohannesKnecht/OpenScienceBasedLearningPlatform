@@ -362,6 +362,8 @@ export default {
   "Steps of this lesson": "Schritte dieser Lektion",
   "Studied": "Gelernt",
   "Study plan": "Lernplan",
+  "School": "Schule",
+  "University": "Hochschule",
   "Study paths": "Studienwege",
   "Subject areas": "Themenbereiche",
   "These courses are for self-study. They are not a university program and do not lead to a degree.": "Diese Kurse sind zum Selbstlernen gedacht. Sie sind kein Hochschulstudium und führen zu keinem Abschluss.",

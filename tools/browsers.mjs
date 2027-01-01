@@ -332,6 +332,31 @@ async function checkCatalogue(page, lang, courses) {
   const first = find('.catalog [data-course]').first()
   const count = await find('.program .count [role=status]').innerText()
   assert.equal(Number(count.match(/\d+/)?.[0]), courses.length)
+  const fields = new Map(courses.flatMap(course => [course, ...(course.also ?? [])])
+    .map(({ program }) => [program.id, !!program.school]))
+  for (const [id, school, heading] of [
+    ['school', true, lang === 'de' ? 'Schule' : 'School'],
+    ['university', false, lang === 'de' ? 'Hochschule' : 'University'],
+  ]) {
+    const expected = courses.filter(course => !!course.program.school === school)
+    const group = find(`.course-group[aria-labelledby="courses-${id}"]`)
+    assert.equal(await group.count(), Number(expected.length > 0))
+    if (expected.length) {
+      const expectedIds = new Set(expected.map(course => course.id))
+      assert.equal(await textOf(group.locator('h3')), heading)
+      assert.ok((await group.locator('[data-course]').evaluateAll(nodes =>
+        nodes.map(node => node.dataset.course))).every(id => expectedIds.has(id)))
+    }
+    const picker = find(`.subject-group[aria-labelledby="subjects-${id}"]`)
+    const subjectCount = [...fields.values()].filter(value => value === school).length
+    assert.equal(await picker.count(), Number(subjectCount > 0))
+    if (subjectCount) {
+      assert.equal(await textOf(picker.locator('h3')), heading)
+      assert.equal(await picker.locator('[data-field]').count(), subjectCount)
+      assert.ok((await picker.locator('[data-field]').evaluateAll(nodes =>
+        nodes.map(node => node.dataset.field))).every(id => fields.get(id) === school))
+    }
+  }
   const title = await first.getAttribute('aria-label')
   await input.fill('!'.repeat(200))
   await first.waitFor({ state: 'detached' })
@@ -353,7 +378,14 @@ async function checkCatalogue(page, lang, courses) {
   const entries = courses.flatMap(course => [course, ...(course.also ?? [])])
     .filter(course => course.program.id === selected)
   const bachelorSemesters = entries[0]?.program.bachelorSemesters
-  if (bachelorSemesters !== undefined) {
+  if (entries[0]?.program.school) {
+    const stages = [...new Set(entries.map(course => course.semester).sort((a, b) => a - b).map(grade =>
+      grade < 6 ? (lang === 'de' ? 'Grundschule' : 'Elementary school')
+        : grade < 9 ? (lang === 'de' ? 'Mittelstufe' : 'Middle school')
+          : (lang === 'de' ? 'Oberstufe' : 'High school')))]
+    assert.deepEqual(await find('.program .stage').allTextContents(), stages)
+    assert.equal(await find('.path-note').count(), 0)
+  } else if (bachelorSemesters !== undefined) {
     assert.equal(await textOf(find('.path-note')), phrases[lang].path)
     const headings = find('.program .stage')
     const bachelor = entries.some(course => course.semester <= bachelorSemesters)

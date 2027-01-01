@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { t } from '../lib/language'
-import { hasStudyPath, termName } from '../lib/programCourse'
+import { educationGroup, educationGroups, hasStudyPath, termName } from '../lib/programCourse'
 import { useLearningWorkspace } from '../lib/workspace'
 import CourseList from './CourseList.vue'
 
@@ -11,7 +11,7 @@ const { catalog, content } = useLearningWorkspace()
 const query = ref('')
 const stage = ref('')
 const batchSize = 32
-const limit = ref(batchSize)
+const limits = ref({ school: batchSize, university: batchSize })
 const field = computed(() => (props.fieldId ? catalog.getTrack(props.fieldId) : undefined))
 const isSchool = computed(() => !!field.value?.grades)
 const studyPath = computed(() => hasStudyPath(catalog, props.fieldId))
@@ -21,6 +21,7 @@ const courses = computed(() => {
   const shared = (field.value ? catalog.getTrackCourses(field.value.id) : catalog.allCourses).map(
     (course) => ({
       id: course.id,
+      education: educationGroup(catalog.getTrack(course.trackId)),
       semester: field.value?.grades?.[course.id] ??
         (studyPath.value ? field.value?.semesters?.[course.id] : undefined),
       title: searchable(course.title),
@@ -40,6 +41,7 @@ const courses = computed(() => {
     .filter((course) => !props.fieldId || course.fieldId === props.fieldId)
     .map((course) => ({
       id: course.id,
+      education: educationGroup(catalog.getTrack(course.fieldId)),
       semester: course.semester,
       title: searchable(course.title),
       topics: [course.caseTitle, ...(course.units ?? []).map((u) => u.title)],
@@ -84,6 +86,11 @@ const matches = computed(() => {
   const rank = (title: string) => (title === term ? 0 : title.includes(term) ? 1 : 2)
   return list.sort((a, b) => rank(a.title) - rank(b.title))
 })
+const groups = computed(() => educationGroups.map((group) => ({
+  ...group,
+  courses: matches.value.filter((course) => course.education === group.id),
+})).filter((group) => group.courses.length))
+
 const sections = computed(() => {
   const groups = new Map<string, Map<number | undefined, string[]>>()
   for (const item of matches.value) {
@@ -95,16 +102,16 @@ const sections = computed(() => {
   }
   return groups
 })
+function resetLimits() {
+  limits.value = { school: batchSize, university: batchSize }
+}
 function clearFilters() {
   query.value = ''
   stage.value = ''
-  limit.value = batchSize
+  resetLimits()
 }
 watch(() => props.fieldId, clearFilters)
-watch(query, () => {
-  limit.value = batchSize
-
-})
+watch(query, resetLimits)
 </script>
 <template>
   <section :key="fieldId" class="program" :aria-label="t('Course catalog')">
@@ -184,15 +191,23 @@ watch(query, () => {
       </section>
     </template>
     <template v-else>
-      <CourseList :course-ids="matches.slice(0, limit).map((c) => c.id)" />
-      <button
-        v-if="matches.length > limit"
-        class="ui-button more"
-        type="button"
-        @click="limit += batchSize"
+      <section
+        v-for="group in groups"
+        :key="group.id"
+        class="course-group"
+        :aria-labelledby="'courses-' + group.id"
       >
-        {{ t('Show more courses') }}
-      </button>
+        <h3 :id="'courses-' + group.id">{{ t(group.label) }}</h3>
+        <CourseList :course-ids="group.courses.slice(0, limits[group.id]).map((course) => course.id)" />
+        <button
+          v-if="group.courses.length > limits[group.id]"
+          class="ui-button more"
+          type="button"
+          @click="limits[group.id] += batchSize"
+        >
+          {{ t('Show more courses') }}
+        </button>
+      </section>
     </template>
     <div v-if="search" class="programs-after-results"><slot /></div>
   </section>
@@ -297,6 +312,15 @@ watch(query, () => {
 }
 .count h2 {
   font-size: 21px;
+}
+.course-group h3 {
+  font-size: 18px;
+  margin: 0 0 10px;
+}
+.course-group + .course-group {
+  margin-top: 24px;
+  border-top: 1px solid var(--color-border);
+  padding-top: 20px;
 }
 .programs-after-results {
   margin-top: 20px;
