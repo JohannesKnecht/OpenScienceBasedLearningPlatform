@@ -282,7 +282,7 @@ const example = z.strictObject({
 const classic = z.strictObject({
   definitions: list(z.strictObject({
     term: text, meaning: text, question: text.optional(), answer: text.optional(), wrong: wrong.optional(),
-  }).refine(d => !d.answer || !!d.question), 24),
+  }).refine(d => !d.answer || !!d.question), 24, 0),
   example: example.optional(), practice: list(test, 12, 2), minCorrect: z.int().min(2).max(12),
   application: test.optional(), diagnostic: test.optional(), review: test.optional(),
 }).refine(c => c.minCorrect <= c.practice.length && unique(c.practice.map(q => q.prompt.trim().replace(/\s+/g, ' ').toLowerCase())))
