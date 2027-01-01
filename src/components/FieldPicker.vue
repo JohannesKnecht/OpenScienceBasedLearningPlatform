@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useLearningWorkspace } from '../lib/workspace'
 import type { Track } from '../runtime/model'
 import { t } from '../lib/language'
-import { hasStudyPath } from '../lib/programCourse'
+import { educationGroup, educationGroups, hasStudyPath } from '../lib/programCourse'
 import SubjectArt, { fieldArt } from './SubjectArt.vue'
 
 const { catalog, progress } = useLearningWorkspace()
@@ -17,6 +17,11 @@ const programs = computed(() =>
     ? [props.selected, ...props.fields.filter((item) => item !== props.selected)]
     : props.fields,
 )
+
+const groups = computed(() => educationGroups.map((group) => ({
+  ...group,
+  fields: programs.value.filter((field) => educationGroup(field) === group.id),
+})).filter((group) => group.fields.length))
 
 const count = (id: string) =>
   [
@@ -39,21 +44,31 @@ const selection = computed(() =>
         {{ t(studyPaths ? 'All study paths' : 'All subject areas') }}
       </RouterLink>
     </div>
-    <div id="program-tiles" class="fields" :class="{ expanded }">
-      <RouterLink
-        v-for="field in programs"
-        :key="field.id"
-        :to="{ name: 'courses', query: selected === field ? {} : { field: field.id } }"
-        :class="{ chosen: selected === field }"
-        :aria-current="selected === field ? 'true' : undefined"
-        :data-field="field.id"
+    <div id="program-tiles">
+      <section
+        v-for="group in groups"
+        :key="group.id"
+        class="subject-group"
+        :aria-labelledby="'subjects-' + group.id"
       >
-        <SubjectArt :subject="fieldArt(field)" />
-        <span class="field-title"
-          >{{ field.title
-          }}<small aria-hidden="true">{{ t('{n} lessons', { n: count(field.id) }) }}</small></span
-        >
-      </RouterLink>
+        <h3 :id="'subjects-' + group.id">{{ t(group.label) }}</h3>
+        <div class="fields" :class="{ expanded }">
+          <RouterLink
+            v-for="field in group.fields"
+            :key="field.id"
+            :to="{ name: 'courses', query: selected === field ? {} : { field: field.id } }"
+            :class="{ chosen: selected === field }"
+            :aria-current="selected === field ? 'true' : undefined"
+            :data-field="field.id"
+          >
+            <SubjectArt :subject="fieldArt(field)" />
+            <span class="field-title"
+              >{{ field.title
+              }}<small aria-hidden="true">{{ t('{n} lessons', { n: count(field.id) }) }}</small></span
+            >
+          </RouterLink>
+        </div>
+      </section>
     </div>
     <button
       type="button"
@@ -132,7 +147,7 @@ small {
   font-weight: 540;
   margin-top: 4px;
 }
-section {
+section[aria-labelledby="study-fields"] {
   container-type: inline-size;
 }
 .section-title {
@@ -168,12 +183,20 @@ h2 {
 .program-selection p {
   margin: 4px 0 0;
 }
+.subject-group h3 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+.subject-group + .subject-group {
+  margin-top: 16px;
+  border-top: 1px solid var(--color-border);
+  padding-top: 16px;
+}
 .fields {
   --columns: 4;
   --gap: 10px;
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: var(--gap);
 }
 .fields a {

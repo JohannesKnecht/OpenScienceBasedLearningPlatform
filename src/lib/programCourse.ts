@@ -4,6 +4,17 @@ import type { LearningProgress } from './learningEngine'
 import { t } from './language'
 import { nextInRow, solvedInRow, solvedRows } from './smallLessons'
 
+export const educationGroups = [
+  { id: 'school', label: 'School' },
+  { id: 'university', label: 'University' },
+] as const
+
+export type EducationGroup = typeof educationGroups[number]['id']
+
+export function educationGroup(field?: { grades?: Record<string, number> }): EducationGroup {
+  return field?.grades ? 'school' : 'university'
+}
+
 export function courseStatus(course: DegreeModule, progress: LearningProgress) {
   const rows = solvedRows(progress.solvedUnits)
   let latest = -1
