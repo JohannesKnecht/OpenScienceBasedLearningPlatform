@@ -30,6 +30,16 @@ function rules(accepts: (input: never) => boolean, valid: Data, invalid: Data) {
     it(`refuses ${name}`, () => assert.equal(accepts(input as never), false))
 }
 
+it('allows a classic lesson to introduce its terms in the explanation', () => {
+  const classic = {
+    definitions: [],
+    example: { prompt: 'zq18', steps: ['zq19'] },
+    practice: [check, { ...check, prompt: 'zq20' }],
+    minCorrect: 2,
+  }
+  assert(parses({ en: words({ classic }) }))
+})
+
 const battery = ['battery', 'Zq13', [0, 0], [0, 1], 9]
 const lamp = ['lamp', 'A', [1, 1], [1, 0]]
 const back = [[1, 0], [0, 0]]
