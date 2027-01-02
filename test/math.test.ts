@@ -46,3 +46,56 @@ describe('Commas in a formula', () => {
     assert.equal(shown('3.'), 'mn:3 mo:.')
   })
 })
+
+describe('Signs for number theory, sets, logic and geometry', () => {
+  it('shows a congruence with its modulus', () => {
+    assert.equal(shown('a \\equiv b \\pmod{n}'), 'mi:a mo:≡ mi:b mspace:null mo:( mi:mod mspace:null mi:n mo:)')
+  })
+
+  it('shows relations between sets, statements and groups', () => {
+    assert.equal(shown('A \\subset B'), 'mi:A mo:⊂ mi:B')
+    assert.equal(shown('p \\Leftrightarrow q'), 'mi:p mo:⇔ mi:q')
+    assert.equal(shown('N \\trianglelefteq G'), 'mi:N mo:⊴ mi:G')
+    assert.equal(shown('\\bigcup_{i} A_i'), 'mo:⋃ mi:i mi:A mi:i')
+  })
+
+  it('negates the sign that follows', () => {
+    assert.equal(shown('a \\not\\equiv b'), 'mi:a mo:≢ mi:b')
+    assert.equal(shown('A \\not\\subset B'), 'mi:A mo:⊄ mi:B')
+    assert.equal(shown('a \\not= b'), 'mi:a mo:≠ mi:b')
+    assert.equal(equation('a \\not b'), null)
+    assert.equal(equation('a \\not'), null)
+  })
+
+  it('shows angles, triangles and the arrow over two points', () => {
+    assert.equal(shown('\\angle ABC'), 'mi:∠ mi:A mi:B mi:C')
+    assert.equal(shown('\\triangle ABC'), 'mi:△ mi:A mi:B mi:C')
+    assert.equal(shown('\\overrightarrow{AB}'), 'mi:A mi:B mo:→')
+  })
+
+  it('draws the fence that belongs to a matrix', () => {
+    const cells = 'mi:a mi:b mi:c mi:d'
+    assert.equal(shown('\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}'), `mo:( ${cells} mo:)`)
+    assert.equal(shown('\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}'), `mo:| ${cells} mo:|`)
+    assert.equal(shown('\\begin{bmatrix}a&b\\\\c&d\\end{bmatrix}'), `mo:[ ${cells} mo:]`)
+    assert.equal(equation('\\begin{array}a\\end{array}'), null)
+  })
+
+  it('sets a sign above or below another one', () => {
+    assert.equal(shown('X_n \\overset{d}{\\to} X'), 'mi:X mi:n mo:→ mi:d mi:X')
+    assert.equal(shown('\\underset{x}{\\max}'), 'mi:max mi:x')
+  })
+
+  it('reads capital and small Fraktur letters', () => {
+    assert.equal(shown('\\mathfrak{p}'), 'mi:𝔭')
+    assert.equal(shown('\\mathfrak{S}_n'), 'mi:𝔖 mi:n')
+    assert.equal(shown('\\mathfrak{g}'), 'mi:𝔤')
+    assert.equal(shown('\\mathbb{R}'), 'mi:ℝ')
+  })
+
+  it('keeps the two words of an upper and a lower limit apart', () => {
+    assert.equal(shown('\\limsup a_n'), 'mi:lim sup mi:a mi:n')
+    assert.equal(shown('\\liminf a_n'), 'mi:lim inf mi:a mi:n')
+    assert.equal(shown('\\lim a_n'), 'mi:lim mi:a mi:n')
+  })
+})
