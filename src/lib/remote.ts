@@ -290,7 +290,7 @@ function build(input: unknown) {
         metadata: { difficulty: 1, calculatorAllowed: false },
       }
       const pending: Flashcard[] = Array.from({ length: item.cards }, (_, n) => ({
-        id: 'card:' + item.id + ':' + (n + 1), kind: 'definition',
+        id: 'card:' + item.id + ':' + (n + 1), kind: 'definition', label: t('Flashcard'),
         front: '', back: '', prerequisites: skillIds,
       }))
       cards.push(...pending)

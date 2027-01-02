@@ -8,6 +8,7 @@ const letters = new Map(Object.entries({
   pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', upsilon: 'υ', phi: 'ϕ', varphi: 'φ', chi: 'χ',
   psi: 'ψ', omega: 'ω', Gamma: 'Γ', Delta: 'Δ', Theta: 'Θ', Lambda: 'Λ', Xi: 'Ξ', Pi: 'Π',
   Sigma: 'Σ', Upsilon: 'Υ', Phi: 'Φ', Psi: 'Ψ', Omega: 'Ω', ell: 'ℓ', hbar: 'ℏ',
+  vartheta: 'ϑ', varrho: 'ϱ', aleph: 'ℵ', angle: '∠', triangle: '△', vdots: '⋮', ddots: '⋱',
 }))
 const operators = new Map(Object.entries({
   cdot: '⋅', times: '×', le: '≤', leq: '≤', ge: '≥', geq: '≥', ne: '≠', neq: '≠', approx: '≈',
@@ -22,31 +23,42 @@ const operators = new Map(Object.entries({
   cong: '≅', propto: '∝', wedge: '∧', iint: '∬', iiint: '∭', to: '→', leftarrow: '←',
   mapsto: '↦', twoheadrightarrow: '↠', Rightarrow: '⇒', gets: '←', leftrightarrow: '↔',
   iff: '⇔', rightleftharpoons: '⇌', uparrow: '↑', rightharpoonup: '⇀', rightarrow: '→',
+  downarrow: '↓', nearrow: '↗', searrow: '↘', hookrightarrow: '↪', rightrightarrows: '⇉',
+  longrightarrow: '⟶', longmapsto: '⟼', Leftarrow: '⇐', Leftrightarrow: '⇔', implies: '⟹',
+  equiv: '≡', simeq: '≃', asymp: '≍', leqslant: '⩽', geqslant: '⩾', lesssim: '≲', gtrsim: '≳',
+  prec: '≺', succ: '≻', nmid: '∤', colon: ':', mp: '∓', ast: '∗', vee: '∨', nexists: '∄',
+  subset: '⊂', supset: '⊃', supseteq: '⊇', supsetneq: '⊋', ni: '∋', complement: '∁',
+  restriction: '↾', sqcup: '⊔', bigcup: '⋃', bigcap: '⋂', bigsqcup: '⨆', bigoplus: '⨁',
+  bigotimes: '⨂', bigwedge: '⋀', bigvee: '⋁', coprod: '∐', triangleleft: '◁',
+  trianglelefteq: '⊴', rtimes: '⋊', ltimes: '⋉', vdash: '⊢', models: '⊨', bot: '⊥',
   '%': '%', '{': '{', '}': '}', '|': '‖',
 }))
 const functions = new Set([
   'log', 'cos', 'sin', 'ln', 'tan', 'sec', 'max', 'min', 'arctan', 'arccos', 'arcsin', 'csc',
   'dim', 'ker', 'cot', 'det', 'exp', 'deg', 'lim', 'sup', 'liminf', 'tanh', 'arg', 'inf', 'gcd',
+  'limsup', 'sinh', 'cosh', 'coth', 'hom',
 ])
 const accents = new Map(Object.entries({
   bar: '¯', overline: '¯', hat: '^', widehat: '^', dot: '˙', ddot: '¨', vec: '→',
-  tilde: '˜', widetilde: '˜',
+  tilde: '˜', widetilde: '˜', check: 'ˇ', overrightarrow: '→',
 }))
+const stretched = ['overline', 'widehat', 'widetilde', 'overrightarrow']
 const spaces = new Map(Object.entries({
   ',': '0.167em', ';': '0.28em', ' ': '0.33em', quad: '1em', qquad: '2em', '!': '-0.167em',
 }))
 const fonts = new Map(Object.entries({
   mathrm: 'normal', mathsf: 'sans', mathbf: 'bold', boldsymbol: 'bold',
-  mathcal: 'script', mathbb: 'double',
+  mathcal: 'script', mathbb: 'double', mathfrak: 'fraktur',
 }))
 const doubles = Array.from('𝔸𝔹ℂ𝔻𝔼𝔽𝔾ℍ𝕀𝕁𝕂𝕃𝕄ℕ𝕆ℙℚℝ𝕊𝕋𝕌𝕍𝕎𝕏𝕐ℤ')
 const scripts = Array.from('𝒜ℬ𝒞𝒟ℰℱ𝒢ℋℐ𝒥𝒦ℒℳ𝒩𝒪𝒫𝒬ℛ𝒮𝒯𝒰𝒱𝒲𝒳𝒴𝒵')
+// Six signs stand between Z and a in the character table.
+const frakturs = Array.from('𝔄𝔅ℭ𝔇𝔈𝔉𝔊ℌℑ𝔍𝔎𝔏𝔐𝔑𝔒𝔓𝔔ℜ𝔖𝔗𝔘𝔙𝔚𝔛𝔜ℨ' + '[\\]^_`' + '𝔞𝔟𝔠𝔡𝔢𝔣𝔤𝔥𝔦𝔧𝔨𝔩𝔪𝔫𝔬𝔭𝔮𝔯𝔰𝔱𝔲𝔳𝔴𝔵𝔶𝔷')
+const alphabets = new Map([['double', doubles], ['script', scripts], ['fraktur', frakturs]])
+const fences = new Map([['pmatrix', ['(', ')']], ['bmatrix', ['[', ']']], ['vmatrix', ['|', '|']]])
 
 function identifier(symbol: string, font: string) {
-  if (font === 'double' || font === 'script') {
-    const glyphs = font === 'double' ? doubles : scripts
-    symbol = glyphs[symbol.charCodeAt(0) - 65] ?? symbol
-  }
+  symbol = alphabets.get(font)?.[symbol.charCodeAt(0) - 65] ?? symbol
   if (font === 'bold') return h('mi', { mathvariant: 'normal', class: 'math-bold' }, symbol)
   if (font === 'sans') return h('mi', { mathvariant: 'normal', class: 'math-sans' }, symbol)
   return font || /^[Α-Ω]$/.test(symbol)
@@ -98,7 +110,8 @@ export function equation(source: string, display = false): VNode | null {
 
   function table(depth: number, font: string): VNode {
     const name = text()
-    if (!['aligned', 'pmatrix', 'cases'].includes(name)) fail()
+    const fence = fences.get(name)
+    if (!fence && !['aligned', 'cases'].includes(name)) fail()
     const rows: VNode[] = []
     let cells: VNode[] = []
     for (;;) {
@@ -112,7 +125,7 @@ export function equation(source: string, display = false): VNode | null {
     }
     if (text() !== name) fail()
     const body = h('mtable', { class: name === 'aligned' ? 'math-align' : 'math-array' }, rows)
-    if (name === 'pmatrix') return row([op('('), body, op(')')])
+    if (fence) return row([op(fence[0]!), body, op(fence[1]!)])
     if (name === 'cases') return row([op('{'), body])
     return body
   }
@@ -147,11 +160,11 @@ export function equation(source: string, display = false): VNode | null {
     const command = token.slice(1)
     if (letters.has(command)) return identifier(letters.get(command)!, font)
     if (operators.has(command)) return op(operators.get(command)!)
-    if (functions.has(command)) return h('mi', command === 'liminf' ? 'lim inf' : command)
+    if (functions.has(command)) return h('mi', command.replace(/^lim(?=inf|sup)/, 'lim '))
     if (spaces.has(command)) return h('mspace', { width: spaces.get(command) })
     if (fonts.has(command)) return atom(depth + 1, fonts.get(command)!)
     if (accents.has(command)) return h('mover', { accent: 'true' }, [
-      arg(), h('mo', { stretchy: ['overline', 'widehat', 'widetilde'].includes(command) ? 'true' : 'false' }, accents.get(command)!),
+      arg(), h('mo', { stretchy: String(stretched.includes(command)) }, accents.get(command)!),
     ])
     switch (command) {
       case 'frac': return h('mfrac', [arg(), arg()])
@@ -165,6 +178,22 @@ export function equation(source: string, display = false): VNode | null {
         const degree = sequence(depth + 1, font, [']'])
         expect(']')
         return h('mroot', [arg(), degree])
+      }
+      case 'pmod': return row([h('mspace', { width: '0.5em' }), op('('), h('mi', 'mod'),
+        h('mspace', { width: '0.33em' }), arg(), op(')')])
+      case 'not': {
+        const sign = take()
+        const symbol = operators.get(sign.slice(1)) ?? (/^[=<>]$/.test(sign) ? sign : fail())
+        return op((symbol + '\u0338').normalize())
+      }
+      case 'overset':
+      case 'stackrel': {
+        const above = arg()
+        return h('mover', [arg(), above])
+      }
+      case 'underset': {
+        const below = arg()
+        return h('munder', [arg(), below])
       }
       case 'text': return h('mtext', text().replaceAll(' ', '\u00a0'))
       case 'operatorname': return h('mi', { mathvariant: 'normal' }, text())
